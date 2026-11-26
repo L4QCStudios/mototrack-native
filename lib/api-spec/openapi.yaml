@@ -1,0 +1,268 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+paths:
+  /redline/data:
+    get:
+      operationId: getRedlineData
+      summary: Load Redline public collections and the caller's private crew
+      responses:
+        "200":
+          description: App data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RedlineData"
+  /redline/entities/{entity}:
+    parameters:
+      - in: path
+        name: entity
+        required: true
+        schema: { type: string }
+    get:
+      operationId: listRedlineEntities
+      parameters:
+        - in: query
+          name: query
+          schema: { type: string }
+        - in: query
+          name: sort
+          schema: { type: string }
+        - in: query
+          name: limit
+          schema: { type: integer }
+        - in: query
+          name: cursor
+          schema: { type: string }
+      responses:
+        "200":
+          description: Paginated entities
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityPage"
+    post:
+      operationId: createRedlineEntity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EntityRecord"
+      responses:
+        "201":
+          description: Created entity
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityRecord"
+  /redline/entities/{entity}/{id}:
+    parameters:
+      - in: path
+        name: entity
+        required: true
+        schema: { type: string }
+      - in: path
+        name: id
+        required: true
+        schema: { type: string }
+    get:
+      operationId: getRedlineEntity
+      responses:
+        "200":
+          description: Entity
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityRecord"
+    patch:
+      operationId: updateRedlineEntity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EntityRecord"
+      responses:
+        "200":
+          description: Updated entity
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityRecord"
+    delete:
+      operationId: deleteRedlineEntity
+      responses:
+        "204":
+          description: Deleted
+  /redline/entities/{entity}/count:
+    get:
+      operationId: countRedlineEntities
+      parameters:
+        - in: path
+          name: entity
+          required: true
+          schema: { type: string }
+        - in: query
+          name: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Number of matching records
+          content:
+            application/json:
+              schema: { type: integer }
+  /redline/entities/{entity}/aggregate:
+    post:
+      operationId: aggregateRedlineEntities
+      parameters:
+        - in: path
+          name: entity
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EntityRecord"
+      responses:
+        "200":
+          description: Grouped counts and sums
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [rows]
+                properties:
+                  rows:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/EntityRecord"
+  /redline/conditions:
+    get:
+      operationId: getRedlineConditions
+      parameters:
+        - in: query
+          name: lat
+          required: true
+          schema: { type: number }
+        - in: query
+          name: lng
+          required: true
+          schema: { type: number }
+      responses:
+        "200":
+          description: Current riding conditions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Conditions"
+  /redline/crossed/{id}:
+    get:
+      operationId: getCrossedRiders
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Rides that crossed the caller's ride
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EntityRecord"
+  /redline/upload:
+    post:
+      operationId: uploadRedlinePhoto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [base64, mime]
+              properties:
+                base64: { type: string }
+                mime: { type: string }
+      responses:
+        "201":
+          description: Permanent public photo URL
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [file_url]
+                properties:
+                  file_url: { type: string }
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+components:
+  schemas:
+    EntityRecord:
+      type: object
+      additionalProperties: true
+    EntityPage:
+      type: object
+      required: [items, next_cursor, has_more]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/EntityRecord"
+        next_cursor: { type: [string, "null"] }
+        has_more: { type: boolean }
+    RedlineData:
+      type: object
+      required: [user, collections]
+      properties:
+        user:
+          type: [object, "null"]
+          additionalProperties: true
+        collections:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              $ref: "#/components/schemas/EntityRecord"
+    Conditions:
+      type: object
+      required: [tempF, tempC, windMph, precipitation, sky, grip]
+      properties:
+        tempF: { type: number }
+        tempC: { type: number }
+        windMph: { type: number }
+        precipitation: { type: number }
+        sky: { type: string }
+        grip: { type: string }
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+

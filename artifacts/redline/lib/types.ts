@@ -1,0 +1,42 @@
+export type Base = { id: string; created_by_id: string; created_date: string; updated_date?: string };
+export type Pt = { x: number; y: number };
+export type GeoPt = { lat: number; lng: number; t: number };
+export const RIDE_TYPES = ['Commute', 'Twisties', 'Touring', 'Track day', 'Off-road', 'City cruise'] as const;
+export const BIKE_TYPES = ['Sport', 'Naked', 'Cruiser', 'Touring', 'Adventure', 'Dual-sport', 'Classic', 'Electric'] as const;
+export const DIFFICULTIES = ['Easy', 'Moderate', 'Challenging', 'Expert'] as const;
+export const EXPERIENCES = ['Just starting', 'Everyday rider', 'Weekend warrior', 'Long-haul veteran'] as const;
+export const PACES = ['Relaxed', 'Steady', 'Spirited'] as const;
+
+export type Ride = Base & {
+  title: string; rider_name?: string; rider_avatar?: string; ride_date: string; ride_type?: string;
+  distance_mi?: number; duration_min?: number; avg_speed_mph?: number; max_speed_mph?: number;
+  motorcycle_id?: string; motorcycle_label?: string; road_id?: string; road_name?: string;
+  weather?: string; road_conditions?: string; notes?: string; photos?: string[];
+  trace?: Pt[]; route_points?: GeoPt[];
+};
+export type Motorcycle = Base & {
+  nickname: string; make: string; model: string; year?: number; engine_cc?: number; bike_type?: string;
+  photo_url?: string; oil_change_mi?: number; tire_change_mi?: number; is_primary?: boolean; notes?: string;
+};
+export type Road = Base & {
+  name: string; region: string; distance_mi?: number; difficulty?: string; description?: string;
+  best_season?: string; tags?: string[]; photo_url?: string; trace?: Pt[]; added_by_name?: string;
+  rating_sum?: number; rating_count?: number;
+};
+export type RoadRating = Base & { road_id: string; stars: number; comment?: string; rider_name?: string };
+export type Rider = Base & {
+  display_name: string; handle?: string; bio?: string; region?: string; avatar_url?: string;
+  friend_code: string; experience?: string;
+};
+export type Friendship = Base & {
+  requester_id: string; requester_name?: string; requester_avatar?: string; recipient_id: string;
+  recipient_name?: string; status: 'pending' | 'accepted';
+};
+export type RideKudos = Base & { ride_id: string; giver_name?: string };
+export type RideComment = Base & { ride_id: string; body: string; author_name?: string; author_avatar?: string };
+export type RedEvent = Base & {
+  title: string; description?: string; event_date: string; meet_time?: string; meet_location?: string;
+  region?: string; ride_type?: string; invite_types?: string[]; organizer_id?: string; organizer_name?: string; pace?: string;
+};
+export type EventRsvp = Base & { event_id: string; rider_name?: string; rider_avatar?: string };
+export type User = { id: string; email?: string; full_name?: string };

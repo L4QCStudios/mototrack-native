@@ -1,0 +1,340 @@
+import { Router, type Request, type Response, type NextFunction } from "express";
+import { getAuth, clerkClient } from "@clerk/express";
+import { randomInt, randomUUID } from "node:crypto";
+import { pool } from "@workspace/db";
+import type { PoolClient } from "pg";
+import { z } from "zod/v4";
+import { models, entities, getModel, haversine, type Entity, type Row } from "../lib/redline-models";
+
+const router = Router();
+type User = { id: string; email: string; full_name: string; role: string };
+const fail = (status: number, message: string): never => { throw Object.assign(new Error(message), { status }); };
+const asyncRoute = (fn: (req: Request, res: Response) => Promise<unknown>) =>
+  (req: Request, res: Response, next: NextFunction) => { Promise.resolve(fn(req, res)).catch(next); };
+
+async function identity(req: Request, required = false): Promise<User | null> {
+  const id = getAuth(req).userId;
+  if (!id) {
+    if (required) fail(401, "Sign in to continue.");
+    return null;
+  }
+  const found = await pool.query("SELECT * FROM redline_users WHERE id=$1", [id]);
+  if (found.rows[0]) return found.rows[0];
+  const account = await clerkClient.users.getUser(id);
+  const email = account.emailAddresses.find(e => e.id === account.primaryEmailAddressId)?.emailAddress ?? "";
+  const name = [account.firstName, account.lastName].filter(Boolean).join(" ") || email.split("@")[0] || "Rider";
+  const saved = await pool.query("INSERT INTO redline_users(id,email,full_name) VALUES($1,$2,$3) ON CONFLICT(id) DO UPDATE SET email=EXCLUDED.email RETURNING *", [id, email, name]);
+  return saved.rows[0];
+}
+function friendCode() {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  return "RDL-" + Array.from({ length: 4 }, () => alphabet[randomInt(alphabet.length)]).join("");
+}
+async function ensureRider(user: User) {
+  const found = await pool.query("SELECT * FROM riders WHERE created_by_id=$1", [user.id]);
+  if (found.rows[0]) return found.rows[0];
+  for (let attempt = 0; attempt < 6; attempt++) {
+    try {
+      const inserted = await pool.query(
+        "INSERT INTO riders(id,created_by_id,display_name,handle,friend_code,experience) VALUES($1,$2,$3,$4,$5,'Everyday rider') ON CONFLICT(created_by_id) DO UPDATE SET created_by_id=EXCLUDED.created_by_id RETURNING *",
+        [randomUUID(), user.id, user.full_name, user.full_name.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 20) || "rider", friendCode()],
+      );
+      return inserted.rows[0];
+    } catch (error: any) {
+      if (error.code !== "23505" || attempt === 5) throw error;
+    }
+  }
+}
+function isAdmin(user: User) { return user.role === "admin"; }
+function canRead(entity: string, record: Row, user: User | null) {
+  return entity !== "Friendship" || !!user && (isAdmin(user) || record.created_by_id === user.id || record.recipient_id === user.id);
+}
+function canWrite(entity: string, record: Row, user: User) {
+  return isAdmin(user) || record.created_by_id === user.id || entity === "Friendship" && record.recipient_id === user.id;
+}
+async function transaction<T>(fn: (client: PoolClient) => Promise<T>) {
+  const client = await pool.connect();
+  try { await client.query("BEGIN"); const result = await fn(client); await client.query("COMMIT"); return result; }
+  catch (e) { await client.query("ROLLBACK"); throw e; }
+  finally { client.release(); }
+}
+const jsonFields = new Set(["trace", "route_points"]);
+function sqlValue(key: string, value: unknown) { return jsonFields.has(key) ? JSON.stringify(value) : value; }
+async function insert(client: PoolClient, table: string, input: Row, userId: string) {
+  const values: Row = { ...input, id: randomUUID(), created_by_id: userId };
+  const keys = Object.keys(values);
+  const params = keys.map(k => sqlValue(k, values[k]));
+  const result = await client.query(`INSERT INTO "${table}" (${keys.map(k => `"${k}"`).join(",")}) VALUES (${keys.map((_, i) => "$" + (i + 1)).join(",")}) RETURNING *`, params);
+  return result.rows[0];
+}
+function normalizeRead(row: Row) {
+  // pg's DATE parser can depend on the process timezone; expose calendar days as ISO dates.
+  for (const key of ["ride_date", "event_date"]) {
+    if (row[key] instanceof Date) row[key] = row[key].toISOString().slice(0, 10);
+  }
+  return row;
+}
+function parseFilter(req: Request): Row {
+  const value = req.query.query;
+  if (!value) return {};
+  if (typeof value !== "string" || value.length > 30000) fail(400, "Invalid filter");
+  try { return z.record(z.string(), z.unknown()).parse(JSON.parse(value as string)); }
+  catch { return fail(400, "Invalid filter"); }
+}
+function filterSql(entity: Entity, filter: Row, user: User | null) {
+  const allowed = new Set([...Object.keys(models[entity].schema.shape), "id", "created_by_id", "created_date", "updated_date"]);
+  const parts: string[] = [];
+  const values: unknown[] = [];
+  const bind = (v: unknown) => { values.push(v); return "$" + values.length; };
+  if (entity === "Friendship") {
+    if (!user) parts.push("FALSE");
+    else if (!isAdmin(user)) { const ref = bind(user.id); parts.push(`(created_by_id=${ref} OR recipient_id=${ref})`); }
+  }
+  for (const [key, v] of Object.entries(filter)) {
+    if (!allowed.has(key) || jsonFields.has(key)) fail(400, "Unknown filter field");
+    const column = `"${key}"`;
+    if (v !== null && typeof v === "object" && !Array.isArray(v)) {
+      for (const [op, item] of Object.entries(v)) {
+        if (op === "$in" && Array.isArray(item) && item.length <= 500 && item.every(x => typeof x === "string" || typeof x === "number")) {
+          parts.push(item.length ? `${column} IN (${item.map(bind).join(",")})` : "FALSE");
+        } else if (op === "$gte" && (typeof item === "string" || typeof item === "number")) {
+          parts.push(`${column} >= ${bind(item)}`);
+        } else if (op === "$regex" && typeof item === "string" && item.length <= 500) {
+          // Search strings are literal, not executable regular expressions.
+          parts.push(`strpos(lower(${column}::text),lower(${bind(item)}))>0`);
+        } else fail(400, "Unsupported filter operator");
+      }
+    } else if (v === null) parts.push(`${column} IS NULL`);
+    else if (["string", "number", "boolean"].includes(typeof v)) parts.push(`${column}=${bind(v)}`);
+    else fail(400, "Invalid filter value");
+  }
+  return { where: parts.length ? " WHERE " + parts.join(" AND ") : "", values, allowed };
+}
+
+router.get("/data", asyncRoute(async (req, res) => {
+  const user = await identity(req);
+  if (user) await ensureRider(user);
+  const entries = await Promise.all(entities.map(async entity => {
+    const model = models[entity];
+    const { where, values } = filterSql(entity, {}, user);
+    const result = await pool.query(`SELECT * FROM "${model.table}"${where} ORDER BY created_date DESC LIMIT 1000`, values);
+    return [entity, result.rows.map(normalizeRead)];
+  }));
+  res.json({ user, collections: Object.fromEntries(entries) });
+}));
+
+router.get("/entities/:entity", asyncRoute(async (req, res) => {
+  const entity = String(req.params.entity) as Entity, model = getModel(entity);
+  const user = entity === "Friendship" ? await identity(req) : null;
+  const filter = filterSql(entity, parseFilter(req), user);
+  const sort = typeof req.query.sort === "string" ? req.query.sort : "-created_date";
+  const field = sort.replace(/^-/, "");
+  if (!filter.allowed.has(field) || jsonFields.has(field)) fail(400, "Invalid sort");
+  const limit = Math.min(1000, Math.max(1, Number(req.query.limit) || 20));
+  const offset = req.query.cursor ? Number(req.query.cursor) : 0;
+  if (!Number.isSafeInteger(offset) || offset < 0 || offset > 1000000) fail(400, "Invalid cursor");
+  const result = await pool.query(`SELECT * FROM "${model.table}"${filter.where} ORDER BY "${field}" ${sort.startsWith("-") ? "DESC" : "ASC"}, id ASC LIMIT $${filter.values.length + 1} OFFSET $${filter.values.length + 2}`, [...filter.values, limit + 1, offset]);
+  const has_more = result.rows.length > limit;
+  res.json({ items: result.rows.slice(0, limit).map(normalizeRead), next_cursor: has_more ? String(offset + limit) : null, has_more });
+}));
+
+router.get("/entities/:entity/count", asyncRoute(async (req, res) => {
+  const entity = String(req.params.entity) as Entity, model = getModel(entity);
+  const user = entity === "Friendship" ? await identity(req) : null;
+  const { where, values } = filterSql(entity, parseFilter(req), user);
+  const result = await pool.query(`SELECT count(*)::int AS count FROM "${model.table}"${where}`, values);
+  res.json(result.rows[0].count);
+}));
+
+router.post("/entities/:entity/aggregate", asyncRoute(async (req, res) => {
+  const entity = String(req.params.entity) as Entity, model = getModel(entity);
+  const user = entity === "Friendship" ? await identity(req) : null;
+  const body = z.object({
+    query: z.record(z.string(), z.unknown()).optional(),
+    groupBy: z.string().optional(),
+    sum: z.array(z.string()).max(20).optional(),
+  }).parse(req.body);
+  const { where, values, allowed } = filterSql(entity, body.query || {}, user);
+  const numeric = new Set(["distance_mi", "duration_min", "avg_speed_mph", "max_speed_mph", "year", "engine_cc", "oil_change_mi", "tire_change_mi", "rating_sum", "rating_count", "stars"]);
+  if (body.groupBy && (!allowed.has(body.groupBy) || jsonFields.has(body.groupBy))) fail(400, "Invalid group field");
+  for (const field of body.sum || []) if (!allowed.has(field) || !numeric.has(field)) fail(400, "Invalid sum field");
+  const sums = (body.sum || []).map(k => `COALESCE(sum("${k}"),0)::float8 AS "sum_${k}"`);
+  const group = body.groupBy ? `"${body.groupBy}",` : "";
+  const result = await pool.query(`SELECT ${group}count(*)::int AS count${sums.length ? "," + sums.join(",") : ""} FROM "${model.table}"${where}${body.groupBy ? ` GROUP BY "${body.groupBy}"` : ""} LIMIT 1000`, values);
+  res.json({ rows: result.rows });
+}));
+
+router.get("/entities/:entity/:id", asyncRoute(async (req, res) => {
+  const entity = String(req.params.entity), model = getModel(entity);
+  const found = await pool.query(`SELECT * FROM "${model.table}" WHERE id=$1`, [req.params.id]);
+  const record = found.rows[0];
+  if (!record || !canRead(entity, record, entity === "Friendship" ? await identity(req) : null)) fail(404, "Record not found");
+  res.json(normalizeRead(record));
+}));
+
+router.post("/entities/:entity", asyncRoute(async (req, res) => {
+  const user = (await identity(req, true))!;
+  const entity = String(req.params.entity) as Entity, model = getModel(entity);
+  const rider = await ensureRider(user);
+  // Schema strips system fields. Ownership and names are never trusted from the client.
+  const data: Row = model.schema.parse(req.body);
+  const created = await transaction(async client => {
+    if (entity === "Rider") fail(409, "Your rider profile already exists. Edit your profile instead.");
+    if (entity === "Ride") {
+      data.rider_name = rider.display_name;
+      data.rider_avatar = rider.avatar_url || "";
+      if (data.motorcycle_id) {
+        const bike = (await client.query("SELECT * FROM motorcycles WHERE id=$1 AND created_by_id=$2", [data.motorcycle_id, user.id])).rows[0];
+        if (!bike) fail(400, "Motorcycle not found in your garage.");
+        data.motorcycle_label = `${bike.nickname} · ${bike.make} ${bike.model}`;
+      }
+      if (data.road_id) {
+        const road = (await client.query("SELECT * FROM roads WHERE id=$1", [data.road_id])).rows[0];
+        if (!road) fail(400, "Road not found");
+        data.road_name = road.name;
+      }
+    }
+    if (entity === "Road") {
+      data.rating_count = 0; data.rating_sum = 0; data.added_by_name = rider.display_name;
+      if (!data.trace?.length) {
+        const seed = [...data.name].reduce((sum, c) => sum + c.charCodeAt(0), 0);
+        data.trace = Array.from({ length: 26 }, (_, i) => ({ x: i / 25, y: Math.max(.1, Math.min(.9, .5 + Math.sin((i + seed) / 3.1) * .16 + Math.sin((i + seed) / 1.7) * .08)) }));
+      }
+    }
+    if (entity === "Friendship") {
+      data.requester_id = user.id; data.requester_name = rider.display_name; data.requester_avatar = rider.avatar_url || ""; data.status = "pending";
+      if (data.recipient_id === user.id) fail(400, "That's your own code — share it with a friend instead.");
+      const recipient = (await client.query("SELECT * FROM riders WHERE created_by_id=$1", [data.recipient_id])).rows[0];
+      if (!recipient) fail(404, "No rider found for that code.");
+      data.recipient_name = recipient.display_name;
+      // Serialize both directions of a pair to prevent concurrent duplicate requests.
+      await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [[user.id, data.recipient_id].sort().join(":")]);
+      const edge = await client.query("SELECT id FROM friendships WHERE (requester_id=$1 AND recipient_id=$2) OR (requester_id=$2 AND recipient_id=$1)", [user.id, data.recipient_id]);
+      if (edge.rows.length) fail(409, "You two are already connected.");
+    }
+    if (entity === "Motorcycle" && data.is_primary) {
+      await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", ["garage:" + user.id]);
+      await client.query("UPDATE motorcycles SET is_primary=false, updated_date=now() WHERE created_by_id=$1", [user.id]);
+    }
+    if (entity === "RideKudos" || entity === "RideComment") {
+      const exists = await client.query("SELECT id FROM rides WHERE id=$1", [data.ride_id]);
+      if (!exists.rows.length) fail(404, "Ride not found");
+      if (entity === "RideKudos") data.giver_name = rider.display_name;
+      else { data.author_name = rider.display_name; data.author_avatar = rider.avatar_url || ""; }
+    }
+    if (entity === "RoadRating") {
+      const road = await client.query("UPDATE roads SET rating_sum=rating_sum+$1,rating_count=rating_count+1,updated_date=now() WHERE id=$2 RETURNING id", [data.stars, data.road_id]);
+      if (!road.rows.length) fail(404, "Road not found");
+      data.rider_name = rider.display_name;
+    }
+    if (entity === "Event") { data.organizer_id = user.id; data.organizer_name = rider.display_name; }
+    if (entity === "EventRsvp") {
+      const event = await client.query("SELECT id FROM events WHERE id=$1", [data.event_id]);
+      if (!event.rows.length) fail(404, "Event not found");
+      data.rider_name = rider.display_name; data.rider_avatar = rider.avatar_url || "";
+    }
+    return insert(client, model.table, data, user.id);
+  });
+  res.status(201).json(normalizeRead(created));
+}));
+
+router.patch("/entities/:entity/:id", asyncRoute(async (req, res) => {
+  const user = (await identity(req, true))!;
+  const entity = String(req.params.entity) as Entity, model = getModel(entity);
+  let data: Row = model.schema.partial().parse(req.body);
+  const updated = await transaction(async client => {
+    // Lock the owner's garage before any row lock, consistent with create.
+    if (entity === "Motorcycle" && data.is_primary) await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", ["garage:" + user.id]);
+    const record = (await client.query(`SELECT * FROM "${model.table}" WHERE id=$1 FOR UPDATE`, [req.params.id])).rows[0];
+    if (!record) fail(404, "Record not found");
+    if (!canWrite(entity, record, user)) fail(403, "You can only edit your own records.");
+    if (entity === "Friendship") {
+      // Only the recipient can accept, and neither side may rewrite the relationship.
+      if (user.id !== record.recipient_id && !isAdmin(user)) fail(403, "Only the recipient can accept a crew request.");
+      if (data.status !== "accepted") fail(400, "Invalid crew request update");
+      data = { status: "accepted" };
+    }
+    if (entity === "Rider") delete data.friend_code;
+    if (entity === "Road") { delete data.rating_sum; delete data.rating_count; }
+    if (entity === "RideKudos" || entity === "EventRsvp" || entity === "RoadRating") fail(400, "Remove this response and add a new one instead.");
+    if (entity === "Motorcycle" && data.is_primary) await client.query("UPDATE motorcycles SET is_primary=false,updated_date=now() WHERE created_by_id=$1 AND id<>$2", [record.created_by_id, record.id]);
+    const keys = Object.keys(data);
+    if (!keys.length) return record;
+    const result = await client.query(`UPDATE "${model.table}" SET ${keys.map((k, i) => `"${k}"=$${i + 1}`).join(",")}, updated_date=now() WHERE id=$${keys.length + 1} RETURNING *`, [...keys.map(k => sqlValue(k, data[k])), req.params.id]);
+    return result.rows[0];
+  });
+  res.json(normalizeRead(updated));
+}));
+
+router.delete("/entities/:entity/:id", asyncRoute(async (req, res) => {
+  const user = (await identity(req, true))!;
+  const entity = String(req.params.entity), model = getModel(entity);
+  await transaction(async client => {
+    const record = (await client.query(`SELECT * FROM "${model.table}" WHERE id=$1 FOR UPDATE`, [req.params.id])).rows[0];
+    if (!record) fail(404, "Record not found");
+    if (!canWrite(entity, record, user)) fail(403, "You can only delete your own records.");
+    if (entity === "RoadRating") await client.query("UPDATE roads SET rating_sum=greatest(0,rating_sum-$1),rating_count=greatest(0,rating_count-1),updated_date=now() WHERE id=$2", [record.stars, record.road_id]);
+    // Keep the exported app's soft-reference deletion semantics.
+    await client.query(`DELETE FROM "${model.table}" WHERE id=$1`, [req.params.id]);
+  });
+  res.status(204).end();
+}));
+
+router.get("/crossed/:id", asyncRoute(async (req, res) => {
+  const user = (await identity(req, true))!;
+  const ride = (await pool.query("SELECT * FROM rides WHERE id=$1", [req.params.id])).rows[0];
+  if (!ride) fail(404, "Ride not found");
+  if (ride.created_by_id !== user.id) fail(403, "Only the rider can see riders they crossed.");
+  const sample = (points: Row[]) => {
+    const valid = (points || []).filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lng) && Number.isFinite(p.t));
+    return valid.filter((_, i) => i % Math.max(1, Math.ceil(valid.length / 220)) === 0);
+  };
+  const mine = sample(ride.route_points);
+  if (mine.length < 2) { res.json([]); return; }
+  const other = await pool.query("SELECT * FROM rides WHERE ride_date=$1 AND created_by_id<>$2 ORDER BY created_date DESC LIMIT 40", [ride.ride_date, user.id]);
+  const crossed = other.rows.filter(row => sample(row.route_points).some(their => mine.some(point => Math.abs(point.t - their.t) <= 900000 && haversine(point, their) <= .06)));
+  res.json(crossed.map(({ route_points: _private, ...rest }) => normalizeRead(rest)));
+}));
+
+router.get("/conditions", asyncRoute(async (req, res) => {
+  const coords = z.object({ lat: z.coerce.number().min(-90).max(90), lng: z.coerce.number().min(-180).max(180) }).parse(req.query);
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lng}&current=temperature_2m,precipitation,weather_code,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph`;
+  try {
+    const upstream = await fetch(url, { signal: AbortSignal.timeout(10000) });
+    if (!upstream.ok) throw new Error("Weather service unavailable");
+    const current = ((await upstream.json()) as Row).current || {};
+    const tempF = Math.round(current.temperature_2m ?? 0), precipitation = current.precipitation ?? 0, code = current.weather_code ?? 0;
+    const sky = code === 0 ? "Clear" : code <= 2 ? "Partly cloudy" : code === 3 ? "Overcast" : code >= 45 && code <= 48 ? "Fog" : code >= 51 && code <= 67 ? "Rain" : code >= 71 && code <= 77 ? "Snow" : code >= 80 && code <= 82 ? "Showers" : code >= 95 ? "Storm" : "Mixed";
+    const grip = precipitation > 0 || /Rain|Showers|Storm|Snow/.test(sky) ? "Low — wet roads" : tempF < 45 ? "Reduced — cold tires" : tempF > 95 ? "Reduced — heat" : "High — dry";
+    res.json({ tempF, tempC: Math.round((tempF - 32) * 5 / 9), precipitation, windMph: Math.round(current.wind_speed_10m ?? 0), sky, grip });
+  } catch { res.status(503).json({ error: "Weather service unavailable" }); }
+}));
+
+router.post("/upload", asyncRoute(async (req, res) => {
+  const user = (await identity(req, true))!;
+  const data = z.object({ base64: z.string().min(1).max(12_000_000).regex(/^[A-Za-z0-9+/\r\n]*={0,2}$/), mime: z.enum(["image/jpeg", "image/png", "image/webp"]) }).parse(req.body);
+  const bytes = Buffer.from(data.base64, "base64");
+  if (bytes.length > 8 * 1024 * 1024) fail(400, "Choose an image smaller than 8 MB.");
+  const valid = data.mime === "image/jpeg" ? bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff
+    : data.mime === "image/png" ? bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
+    : bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP";
+  if (!valid) fail(400, "This file isn't a supported image.");
+  const id = randomUUID();
+  await pool.query("INSERT INTO redline_media(id,created_by_id,mime,base64) VALUES($1,$2,$3,$4)", [id, user.id, data.mime, bytes.toString("base64")]);
+  // Relative permanent URLs work on the API domain in both preview and production.
+  res.status(201).json({ file_url: `/api/redline/media/${id}` });
+}));
+router.get("/media/:id", asyncRoute(async (req, res) => {
+  const media = (await pool.query("SELECT mime,base64 FROM redline_media WHERE id=$1", [req.params.id])).rows[0];
+  if (!media) fail(404, "Photo not found");
+  res.set({ "Content-Type": media.mime, "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" });
+  res.send(Buffer.from(media.base64, "base64"));
+}));
+
+router.use((error: any, req: Request, res: Response, _next: NextFunction) => {
+  if (error instanceof z.ZodError) { res.status(400).json({ error: error.issues.map(i => `${i.path.join(".")}: ${i.message}`).join("; ") }); return; }
+  if (error.code === "23505") { res.status(409).json({ error: "You've already added this." }); return; }
+  req.log.error({ err: error }, "Redline request failed");
+  res.status(error.status || 500).json({ error: error.status ? error.message : "Something went wrong. Please try again." });
+});
+export default router;

@@ -1,0 +1,47 @@
+{
+  "expo": {
+    "name": "Redline",
+    "slug": "redline",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "redline",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": false
+    },
+    "android": {},
+    "web": {
+      "favicon": "./assets/images/icon.png",
+      "output": "static"
+    },
+    "plugins": [
+      "expo-router",
+      "@clerk/expo",
+      "expo-secure-store",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Redline uses the camera to scan a rider QR code and photograph your bike."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Redline uses your location to record rides and show local riding conditions."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Redline lets you attach photos to rides, bikes and roads.",
+          "cameraPermission": "Redline lets you take photos of rides and bikes."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

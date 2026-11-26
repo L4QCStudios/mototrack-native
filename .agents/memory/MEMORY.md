@@ -1,0 +1,2 @@
+- [Redline product scope](redline-scope.md) — the detailed export spec governs conflicts; keep the rider-first product free of monetisation unless requested.
+- [Generated validation exports](validation-exports.md) — automatic barrels can collide between operation schemas and TypeScript model names.
