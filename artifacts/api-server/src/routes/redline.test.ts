@@ -112,7 +112,7 @@ test("ride audiences protect every HTTP read and linked media", async t => {
         assert.equal((await request(`/entities/${entity}`, stranger, "POST", { ride_id: rides[2].id, body: "Not allowed" })).status, 404);
       }
       assert.equal((await request("/entities/Road", stranger, "POST", { name: prefix, region: "Fixture", photo_url: `/api/redline/media/${photoIds[2]}` })).status, 400);
-      assert.equal((await request("/entities/Ride", stranger, "POST", { title: prefix, ride_date: "2026-11-26", photos: [`https://old-host.invalid/api/redline/media/${photoIds[2]}`] })).status, 400);
+      assert.equal((await request("/entities/Ride", stranger, "POST", { title: prefix, ride_date: "2026-11-26", distance_mi: 1, photos: [`https://old-host.invalid/api/redline/media/${photoIds[2]}`] })).status, 400);
       const comment = await request("/entities/RideComment", stranger, "POST", { ride_id: rides[0].id, body: "Public comment" });
       const edited = await request(`/entities/RideComment/${comment.body.id}`, stranger, "PATCH", { body: "Still public", ride_id: rides[2].id });
       assert.equal(edited.body.ride_id, rides[0].id);
@@ -133,7 +133,7 @@ test("ride audiences protect every HTTP read and linked media", async t => {
     });
     await t.test("crossed riders never exposes an inaccessible ride", async () => {
       const mine = await request("/entities/Ride", stranger, "POST", {
-        title: prefix, ride_date: "2026-11-26", visibility: "private",
+        title: prefix, ride_date: "2026-11-26", visibility: "private", distance_mi: 1,
         route_points: [{ lat: 40, lng: -105, t: timestamp }, { lat: 40.001, lng: -105, t: timestamp + 1000 }],
       });
       const crossed = await request(`/crossed/${mine.body.id}`, stranger);
@@ -142,7 +142,7 @@ test("ride audiences protect every HTTP read and linked media", async t => {
       assert.equal((await request(`/crossed/${mine.body.id}`, owner)).status, 403);
     });
     await t.test("new rides default to crew and concurrent recording retries save once", async () => {
-      const data = { title: prefix + "-retry", ride_date: "2026-11-26", idempotency_key: prefix + "-recording" };
+      const data = { title: prefix + "-retry", ride_date: "2026-11-26", idempotency_key: prefix + "-recording", distance_mi: 1 };
       const [first, retry] = await Promise.all([request("/entities/Ride", owner, "POST", data), request("/entities/Ride", owner, "POST", data)]);
       assert.equal(first.status, 201);
       assert.equal(retry.status, 201);

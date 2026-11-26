@@ -28,18 +28,49 @@ import type {
   AggregateRedlineEntities200,
   Conditions,
   CountRedlineEntitiesParams,
+  DiscardedRide,
   EntityPage,
   EntityRecord,
   GetRedlineConditionsParams,
   HealthStatus,
   ListRedlineEntitiesParams,
   RedlineData,
+  RideRewardCompletion,
+  RideRewardResult,
+  RideUsage,
   UploadRedlinePhoto201,
   UploadRedlinePhotoBody
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
 import type { ErrorType , BodyType } from '../custom-fetch';
+
+// https://stackoverflow.com/questions/49579094/typescript-conditional-types-filter-out-readonly-properties-pick-only-requir/49579497#49579497
+type IfEquals<X, Y, A = X, B = never> = (<T>() => T extends X ? 1 : 2) extends <
+T,
+>() => T extends Y ? 1 : 2
+? A
+: B;
+
+type WritableKeys<T> = {
+[P in keyof T]-?: IfEquals<
+  { [Q in P]: T[P] },
+  { -readonly [Q in P]: T[P] },
+  P
+>;
+}[keyof T];
+
+type UnionToIntersection<U> =
+  (U extends any ? (k: U)=>void : never) extends ((k: infer I)=>void) ? I : never;
+type DistributeReadOnlyOverUnions<T> = T extends any ? NonReadonly<T> : never;
+
+type Writable<T> = Pick<T, WritableKeys<T>>;
+type NonReadonly<T> = [T] extends [UnionToIntersection<T>] ? {
+  [P in keyof Writable<T>]: T[P] extends object
+    ? NonReadonly<NonNullable<T[P]>>
+    : T[P];
+} : DistributeReadOnlyOverUnions<T>;
+
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -64,6 +95,270 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetRideUsageUrl = () => {
+
+
+
+
+  return `/api/redline/usage`
+}
+
+/**
+ * @summary Current caller allowance using UTC calendar months
+ */
+export const getRideUsage = async ( options?: Parameters<typeof customFetch>[1]): Promise<RideUsage> => {
+
+  return customFetch<RideUsage>(getGetRideUsageUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetRideUsageQueryKey = () => {
+    return [
+    `/api/redline/usage`
+    ] as const;
+    }
+
+
+export const getGetRideUsageQueryOptions = <TData = Awaited<ReturnType<typeof getRideUsage>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRideUsage>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRideUsageQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRideUsage>>> = ({ signal }) => getRideUsage({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRideUsage>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetRideUsageQueryResult = NonNullable<Awaited<ReturnType<typeof getRideUsage>>>
+export type GetRideUsageQueryError = ErrorType<unknown>
+
+
+export function useGetRideUsage<TData = Awaited<ReturnType<typeof getRideUsage>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRideUsage>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRideUsage>>,
+          TError,
+          Awaited<ReturnType<typeof getRideUsage>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetRideUsage<TData = Awaited<ReturnType<typeof getRideUsage>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRideUsage>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRideUsage>>,
+          TError,
+          Awaited<ReturnType<typeof getRideUsage>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetRideUsage<TData = Awaited<ReturnType<typeof getRideUsage>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRideUsage>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Current caller allowance using UTC calendar months
+ */
+
+export function useGetRideUsage<TData = Awaited<ReturnType<typeof getRideUsage>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRideUsage>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetRideUsageQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCheckRideEligibilityUrl = () => {
+
+
+
+
+  return `/api/redline/start-eligibility`
+}
+
+/**
+ * Does not consume or reserve a ride. Saves recheck under the same user lock.
+ * @summary Check allowance before requesting recording location
+ */
+export const checkRideEligibility = async ( options?: Parameters<typeof customFetch>[1]): Promise<RideUsage> => {
+
+  return customFetch<RideUsage>(getCheckRideEligibilityUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCheckRideEligibilityMutationKey = () => ['checkRideEligibility'] as const;
+
+export const getCheckRideEligibilityMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkRideEligibility>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof checkRideEligibility>>, TError,void, TContext> => {
+
+const mutationKey = getCheckRideEligibilityMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof checkRideEligibility>>, void> = () => {
+
+
+          return  checkRideEligibility(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CheckRideEligibilityMutationResult = NonNullable<Awaited<ReturnType<typeof checkRideEligibility>>>
+
+    export type CheckRideEligibilityMutationError = ErrorType<unknown>
+
+
+    /**
+ * @summary Check allowance before requesting recording location
+ */
+export const useCheckRideEligibility = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkRideEligibility>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof checkRideEligibility>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getCheckRideEligibilityMutationOptions(options), queryClient);
+    }
+
+export const getCompleteSimulatedRideRewardUrl = () => {
+
+
+
+
+  return `/api/redline/rewards`
+}
+
+/**
+ * @summary Explicitly simulated rewarded completion; never a real ad or payment
+ */
+export const completeSimulatedRideReward = async (rideRewardCompletion: RideRewardCompletion, options?: Parameters<typeof customFetch>[1]): Promise<RideRewardResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<RideRewardResult>(getCompleteSimulatedRideRewardUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(rideRewardCompletion)
+  }
+);}
+
+
+
+
+
+export const getCompleteSimulatedRideRewardMutationKey = () => ['completeSimulatedRideReward'] as const;
+
+export const getCompleteSimulatedRideRewardMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completeSimulatedRideReward>>, TError,CompleteSimulatedRideRewardMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof completeSimulatedRideReward>>, TError,CompleteSimulatedRideRewardMutationVariables, TContext> => {
+
+const mutationKey = getCompleteSimulatedRideRewardMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof completeSimulatedRideReward>>, CompleteSimulatedRideRewardMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  completeSimulatedRideReward(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CompleteSimulatedRideRewardMutationResult = NonNullable<Awaited<ReturnType<typeof completeSimulatedRideReward>>>
+    export type CompleteSimulatedRideRewardMutationBody = BodyType<RideRewardCompletion>
+    export type CompleteSimulatedRideRewardMutationError = ErrorType<unknown>
+    export type CompleteSimulatedRideRewardMutationVariables = {data: BodyType<RideRewardCompletion>}
+
+    /**
+ * @summary Explicitly simulated rewarded completion; never a real ad or payment
+ */
+export const useCompleteSimulatedRideReward = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completeSimulatedRideReward>>, TError,CompleteSimulatedRideRewardMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof completeSimulatedRideReward>>,
+        TError,
+        CompleteSimulatedRideRewardMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCompleteSimulatedRideRewardMutationOptions(options), queryClient);
+    }
 
 export const getGetRedlineDataUrl = () => {
 
@@ -285,7 +580,7 @@ export const getCreateRedlineEntityUrl = (entity: string,) => {
 }
 
 export const createRedlineEntity = async (entity: string,
-    entityRecord: EntityRecord, options?: Parameters<typeof customFetch>[1]): Promise<EntityRecord> => {
+    entityRecord: NonReadonly<EntityRecord>, options?: Parameters<typeof customFetch>[1]): Promise<DiscardedRide | EntityRecord> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -301,7 +596,7 @@ export const createRedlineEntity = async (entity: string,
     }
     return headers;
   };
-return customFetch<EntityRecord>(getCreateRedlineEntityUrl(entity),
+return customFetch<DiscardedRide | EntityRecord>(getCreateRedlineEntityUrl(entity),
   {
     ...options,
     method: 'POST',
@@ -344,9 +639,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type CreateRedlineEntityMutationResult = NonNullable<Awaited<ReturnType<typeof createRedlineEntity>>>
-    export type CreateRedlineEntityMutationBody = BodyType<EntityRecord>
+    export type CreateRedlineEntityMutationBody = BodyType<NonReadonly<EntityRecord>>
     export type CreateRedlineEntityMutationError = ErrorType<unknown>
-    export type CreateRedlineEntityMutationVariables = {entity: string;data: BodyType<EntityRecord>}
+    export type CreateRedlineEntityMutationVariables = {entity: string;data: BodyType<NonReadonly<EntityRecord>>}
 
     export const useCreateRedlineEntity = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRedlineEntity>>, TError,CreateRedlineEntityMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
@@ -473,7 +768,7 @@ export const getUpdateRedlineEntityUrl = (entity: string,
 
 export const updateRedlineEntity = async (entity: string,
     id: string,
-    entityRecord: EntityRecord, options?: Parameters<typeof customFetch>[1]): Promise<EntityRecord> => {
+    entityRecord: NonReadonly<EntityRecord>, options?: Parameters<typeof customFetch>[1]): Promise<EntityRecord> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -532,9 +827,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type UpdateRedlineEntityMutationResult = NonNullable<Awaited<ReturnType<typeof updateRedlineEntity>>>
-    export type UpdateRedlineEntityMutationBody = BodyType<EntityRecord>
+    export type UpdateRedlineEntityMutationBody = BodyType<NonReadonly<EntityRecord>>
     export type UpdateRedlineEntityMutationError = ErrorType<unknown>
-    export type UpdateRedlineEntityMutationVariables = {entity: string;id: string;data: BodyType<EntityRecord>}
+    export type UpdateRedlineEntityMutationVariables = {entity: string;id: string;data: BodyType<NonReadonly<EntityRecord>>}
 
     export const useUpdateRedlineEntity = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRedlineEntity>>, TError,UpdateRedlineEntityMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
@@ -736,7 +1031,7 @@ export const getAggregateRedlineEntitiesUrl = (entity: string,) => {
 }
 
 export const aggregateRedlineEntities = async (entity: string,
-    entityRecord: EntityRecord, options?: Parameters<typeof customFetch>[1]): Promise<AggregateRedlineEntities200> => {
+    entityRecord: NonReadonly<EntityRecord>, options?: Parameters<typeof customFetch>[1]): Promise<AggregateRedlineEntities200> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -795,9 +1090,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type AggregateRedlineEntitiesMutationResult = NonNullable<Awaited<ReturnType<typeof aggregateRedlineEntities>>>
-    export type AggregateRedlineEntitiesMutationBody = BodyType<EntityRecord>
+    export type AggregateRedlineEntitiesMutationBody = BodyType<NonReadonly<EntityRecord>>
     export type AggregateRedlineEntitiesMutationError = ErrorType<unknown>
-    export type AggregateRedlineEntitiesMutationVariables = {entity: string;data: BodyType<EntityRecord>}
+    export type AggregateRedlineEntitiesMutationVariables = {entity: string;data: BodyType<NonReadonly<EntityRecord>>}
 
     export const useAggregateRedlineEntities = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof aggregateRedlineEntities>>, TError,AggregateRedlineEntitiesMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}

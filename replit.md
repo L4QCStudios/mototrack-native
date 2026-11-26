@@ -33,7 +33,7 @@ Ride telemetry & crew for motorcyclists — an Expo mobile rebuild of the suppli
 
 ## Architecture decisions
 
-- The detailed export specification governed the original rebuild. The user later explicitly added ride privacy and requested monthly limits/placeholder ads and discovery badges; those latter two features are separate downstream work.
+- The detailed export specification governed the original rebuild. Later requests add ride privacy and monthly limits/placeholder ads; road discovery and badges remain downstream work. Never wire real payments or ad networks without the user's request.
 - The latest requested output is native mobile, overriding the older web-stack request.
 - Use provider-managed authentication; never create a shared hardcoded test password.
 - Development examples are public sample content, never the signed-in rider's own history. Production is not automatically seeded.
@@ -50,6 +50,12 @@ Follow EXPORT_SPEC over conflicting older instructions. Preserve the dark instru
 ## Gotchas
 
 - Ride reads, coordinates, reactions, counts, aggregates and photos enforce Public/Crew/Private access on the server. Existing rides retain Public; new recordings default to Crew. Browser API calls stay same-origin for session cookies; native clients use session tokens.
+- Allowances use UTC calendar months and `created_date` (not ride_date). Only live rides with `distance_mi >= 0.5` and `counts_toward_limit=true` use a slot. Never use `ride_type` for allowance logic.
+- The user row serializes allowance checks, saves, distance edits, soft deletes and simulated rewards. Start checks reserve nothing; save rechecks and preserves the client recording on a quota conflict. Reward completions have durable owner-scoped idempotency keys across month resets.
+- Active Pro requires a future expiry, not just a Pro label. Entitlements are server-owned; the upgrade button is non-purchasing. Rewarded ads are explicitly simulated; real ad verification is not implemented.
+- Recordings retain raw distance and seconds/60 for threshold decisions. Auto-discard requires all three: under 0.5 mi, under 60 seconds, and under 10 points. Ride deletion is soft; never change the bonus counter to implement a refund.
+- Shared allowance state suppresses all ads while recording or paused. It refreshes on identity/foreground, at month/expiry boundaries, and every 15 seconds in foreground; post-save interstitials are limited to one per app session.
+- `pnpm --filter @workspace/scripts run test:rides` covers privacy plus monthly allowance HTTP regressions using isolated fixture-owned records.
 - Publish manages production schema updates; do not add startup DDL or deployment migration scripts.
 - Clerk is provisioned automatically. Mobile uses bearer tokens; all writes derive ownership from the verified session.
 - Keep the validation generator's `indexFiles: false`; wildcard model and operation exports have conflicting names.

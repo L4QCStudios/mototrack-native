@@ -8,7 +8,7 @@ import {
   useUploadRedlinePhoto,
 } from '@workspace/api-client-react';
 import { useAuth } from '@clerk/expo';
-import { getGetCrossedRidersQueryKey } from '@workspace/api-client-react';
+import { getGetCrossedRidersQueryKey, getGetRideUsageQueryKey } from '@workspace/api-client-react';
 import { useEffect, useMemo, useRef } from 'react';
 import { AppState } from 'react-native';
 import type {
@@ -124,6 +124,7 @@ export function useWrite() {
   const d = useDeleteRedlineEntity();
   const up = useUploadRedlinePhoto();
   const inval = () => Promise.all([
+    qc.invalidateQueries({ queryKey: getGetRideUsageQueryKey() }),
     qc.invalidateQueries({ queryKey: getGetRedlineDataQueryKey() }),
     qc.invalidateQueries({ predicate: (x) => String(x.queryKey[0] ?? '').startsWith(CROSSED) }),
   ]);

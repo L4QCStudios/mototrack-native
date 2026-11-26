@@ -7,6 +7,8 @@ import { z } from "zod/v4";
 import { models, entities, getModel, haversine, type Entity, type Row } from "../lib/redline-models";
 import { entityAccessSql, rideAccessSql, mediaAccessSql } from "../lib/ride-access";
 import { prepareMedia } from "../lib/ride-media";
+import { CompleteSimulatedRideRewardBody, CompleteSimulatedRideRewardResponse } from "@workspace/api-zod";
+import { readUsage, requireRideCredit, discardRecording, completeReward, SHORT_RIDE_MESSAGE } from "../lib/ride-allowance";
 
 const router = Router();
 // Privacy must be re-evaluated on every request, including media and former crew members.
@@ -88,6 +90,7 @@ function parseFilter(req: Request): Row {
 }
 function filterSql(entity: Entity, filter: Row, user: User | null) {
   const allowed = new Set([...Object.keys(models[entity].schema.shape), "id", "created_by_id", "created_date", "updated_date"]);
+  if (entity === "Ride") { allowed.add("counts_toward_limit"); allowed.add("is_deleted"); }
   const parts: string[] = [];
   const values: unknown[] = [];
   const bind = (v: unknown) => { values.push(v); return "$" + values.length; };
@@ -114,9 +117,31 @@ function filterSql(entity: Entity, filter: Row, user: User | null) {
   return { where: parts.length ? " WHERE " + parts.join(" AND ") : "", values, allowed };
 }
 
+router.get("/usage", asyncRoute(async (req, res) => {
+  const user = (await identity(req, true))!;
+  res.json(await transaction(client => readUsage(client, user.id)));
+}));
+router.post("/start-eligibility", asyncRoute(async (req, res) => {
+  const user = (await identity(req, true))!;
+  // A start check does not reserve a credit; abandon/discard must not spend one.
+  // Saving rechecks under the same lock, so simultaneous recordings cannot overspend.
+  res.json(await transaction(client => readUsage(client, user.id)));
+}));
+router.post("/rewards", asyncRoute(async (req, res) => {
+  const user = (await identity(req, true))!;
+  const input = CompleteSimulatedRideRewardBody.parse(req.body);
+  const result = await transaction(client => completeReward(client, user.id, input.idempotency_key));
+  res.json(CompleteSimulatedRideRewardResponse.parse(result));
+}));
+
 router.get("/data", asyncRoute(async (req, res) => {
   const user = await identity(req);
-  if (user) await ensureRider(user);
+  if (user) {
+    // App-open reset; this never rewrites or deletes ride history.
+    const usage = await transaction(client => readUsage(client, user.id));
+    Object.assign(user, { bonus_rides_this_month: usage.bonus, bonus_rides_last_reset_month: usage.month });
+    await ensureRider(user);
+  }
   const entries = await Promise.all(entities.map(async entity => {
     const model = models[entity];
     const { where, values } = filterSql(entity, {}, user);
@@ -185,12 +210,25 @@ router.post("/entities/:entity", asyncRoute(async (req, res) => {
   const created = await transaction(async client => {
     if (entity === "Rider") fail(409, "Your rider profile already exists. Edit your profile instead.");
     if (entity === "Ride") {
+      const usage = await readUsage(client, user.id);
       if (data.idempotency_key) {
         // Serialize retries even if the first successful HTTP response was lost.
         await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [`recording:${user.id}:${data.idempotency_key}`]);
         const replay = await client.query("SELECT * FROM rides WHERE created_by_id=$1 AND idempotency_key=$2", [user.id, data.idempotency_key]);
-        if (replay.rows[0]) return replay.rows[0];
+        if (replay.rows[0]) {
+          if (replay.rows[0].is_deleted) fail(409, "This recording was already deleted. Start a new ride.");
+          return replay.rows[0];
+        }
       }
+      const distance = data.distance_mi ?? 0;
+      if (discardRecording(distance, (data.duration_min ?? 0) * 60, data.route_points?.length ?? 0)) {
+        return { discarded: true, message: SHORT_RIDE_MESSAGE };
+      }
+      data.counts_toward_limit = distance >= 0.5;
+      if (data.counts_toward_limit) requireRideCredit(usage);
+      data.is_deleted = false;
+      // Align the saved instant with the quota snapshot even across UTC midnight.
+      data.created_date = new Date(usage.server_time);
       data.visibility ??= "crew";
       data.rider_name = rider.display_name;
       data.rider_avatar = rider.avatar_url || "";
@@ -249,7 +287,7 @@ router.post("/entities/:entity", asyncRoute(async (req, res) => {
     await prepareMedia(client, data, user.id);
     return insert(client, model.table, data, user.id);
   });
-  res.status(201).json(normalizeRead(created));
+  res.status(created.discarded ? 200 : 201).json(normalizeRead(created));
 }));
 
 router.patch("/entities/:entity/:id", asyncRoute(async (req, res) => {
@@ -259,8 +297,15 @@ router.patch("/entities/:entity/:id", asyncRoute(async (req, res) => {
   const updated = await transaction(async client => {
     // Lock the owner's garage before any row lock, consistent with create.
     if (entity === "Motorcycle" && data.is_primary) await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", ["garage:" + user.id]);
+    let usage: Awaited<ReturnType<typeof readUsage>> | undefined;
+    if (entity === "Ride") {
+      const owner = (await client.query("SELECT created_by_id FROM rides WHERE id=$1", [req.params.id])).rows[0];
+      if (!owner) fail(404, "Record not found");
+      if (!canWrite(entity, owner, user)) fail(403, "You can only edit your own records.");
+      usage = await readUsage(client, owner.created_by_id);
+    }
     const record = (await client.query(`SELECT * FROM "${model.table}" WHERE id=$1 FOR UPDATE`, [req.params.id])).rows[0];
-    if (!record) fail(404, "Record not found");
+    if (!record || entity === "Ride" && record.is_deleted) fail(404, "Record not found");
     if (!canWrite(entity, record, user)) fail(403, "You can only edit your own records.");
     if (entity === "Friendship") {
       // Only the recipient can accept, and neither side may rewrite the relationship.
@@ -269,7 +314,17 @@ router.patch("/entities/:entity/:id", asyncRoute(async (req, res) => {
       data = { status: "accepted" };
     }
     if (entity === "Rider") delete data.friend_code;
-    if (entity === "Ride") delete data.idempotency_key;
+    if (entity === "Ride") {
+      delete data.idempotency_key;
+      if (data.distance_mi !== undefined) {
+        const qualifies = data.distance_mi >= 0.5;
+        const alreadyCounted = record.counts_toward_limit && (record.distance_mi ?? 0) >= 0.5;
+        // Historical edits cannot spend a current-month slot.
+        const inMonth = new Date(record.created_date).toISOString().slice(0, 7) === usage!.month;
+        if (qualifies && !alreadyCounted && inMonth) requireRideCredit(usage!);
+        data.counts_toward_limit = qualifies;
+      }
+    }
     if (entity === "Road") { delete data.rating_sum; delete data.rating_count; }
     if (entity === "RideKudos" || entity === "EventRsvp" || entity === "RoadRating") fail(400, "Remove this response and add a new one instead.");
     if (entity === "RideComment") {
@@ -294,9 +349,19 @@ router.delete("/entities/:entity/:id", asyncRoute(async (req, res) => {
   const user = (await identity(req, true))!;
   const entity = String(req.params.entity), model = getModel(entity);
   await transaction(async client => {
+    if (entity === "Ride") {
+      const owner = (await client.query("SELECT created_by_id FROM rides WHERE id=$1", [req.params.id])).rows[0];
+      if (!owner) fail(404, "Record not found");
+      if (!canWrite(entity, owner, user)) fail(403, "You can only delete your own records.");
+      await readUsage(client, owner.created_by_id);
+    }
     const record = (await client.query(`SELECT * FROM "${model.table}" WHERE id=$1 FOR UPDATE`, [req.params.id])).rows[0];
     if (!record) fail(404, "Record not found");
     if (!canWrite(entity, record, user)) fail(403, "You can only delete your own records.");
+    if (entity === "Ride") {
+      await client.query("UPDATE rides SET is_deleted=true,updated_date=clock_timestamp() WHERE id=$1", [req.params.id]);
+      return;
+    }
     if (entity === "RoadRating") await client.query("UPDATE roads SET rating_sum=greatest(0,rating_sum-$1),rating_count=greatest(0,rating_count-1),updated_date=now() WHERE id=$2", [record.stars, record.road_id]);
     // Keep the exported app's soft-reference deletion semantics.
     await client.query(`DELETE FROM "${model.table}" WHERE id=$1`, [req.params.id]);
@@ -306,7 +371,7 @@ router.delete("/entities/:entity/:id", asyncRoute(async (req, res) => {
 
 router.get("/crossed/:id", asyncRoute(async (req, res) => {
   const user = (await identity(req, true))!;
-  const ride = (await pool.query("SELECT * FROM rides WHERE id=$1", [req.params.id])).rows[0];
+  const ride = (await pool.query("SELECT * FROM rides WHERE id=$1 AND is_deleted=false", [req.params.id])).rows[0];
   if (!ride) fail(404, "Ride not found");
   if (ride.created_by_id !== user.id) fail(403, "Only the rider can see riders they crossed.");
   const sample = (points: Row[]) => {
@@ -363,6 +428,9 @@ router.use((error: any, req: Request, res: Response, _next: NextFunction) => {
   if (error instanceof z.ZodError) { res.status(400).json({ error: error.issues.map(i => `${i.path.join(".")}: ${i.message}`).join("; ") }); return; }
   if (error.code === "23505") { res.status(409).json({ error: "You've already added this." }); return; }
   req.log.error({ err: error }, "Redline request failed");
-  res.status(error.status || 500).json({ error: error.status ? error.message : "Something went wrong. Please try again." });
+  res.status(error.status || 500).json({
+    error: error.status ? error.message : "Something went wrong. Please try again.",
+    ...(error.code === "RIDE_LIMIT_REACHED" ? { code: error.code, usage: error.usage } : {}),
+  });
 });
 export default router;

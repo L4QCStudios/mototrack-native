@@ -11,6 +11,42 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /redline/usage:
+    get:
+      operationId: getRideUsage
+      summary: Current caller allowance using UTC calendar months
+      responses:
+        "200":
+          description: Authoritative usage and active entitlement
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RideUsage" }
+  /redline/start-eligibility:
+    post:
+      operationId: checkRideEligibility
+      summary: Check allowance before requesting recording location
+      description: Does not consume or reserve a ride. Saves recheck under the same user lock.
+      responses:
+        "200":
+          description: Current eligibility
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RideUsage" }
+  /redline/rewards:
+    post:
+      operationId: completeSimulatedRideReward
+      summary: Explicitly simulated rewarded completion; never a real ad or payment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RideRewardCompletion" }
+      responses:
+        "200":
+          description: A completion can grant only once, including retries across month changes
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RideRewardResult" }
   /redline/data:
     get:
       operationId: getRedlineData
@@ -59,6 +95,11 @@ paths:
             schema:
               $ref: "#/components/schemas/EntityRecord"
       responses:
+        "200":
+          description: Recording auto-discarded because all three minimum thresholds were unmet
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DiscardedRide" }
         "201":
           description: Created entity
           content:
@@ -233,6 +274,49 @@ components:
           minLength: 1
           maxLength: 128
           description: Optional owner-scoped recording key; retries return the original saved ride.
+        counts_toward_limit:
+          type: boolean
+          readOnly: true
+          description: Classified by the server using unrounded distance.
+        is_deleted:
+          type: boolean
+          readOnly: true
+          description: Ride deletion is soft; normal readers never receive deleted rides.
+    DiscardedRide:
+      type: object
+      required: [discarded, message]
+      properties:
+        discarded: { type: boolean, const: true }
+        message: { type: string }
+    RideUsage:
+      type: object
+      required: [user_id, month, timezone, used, allowed, bonus, is_pro, can_start, pro_expires_at, server_time, next_reset_at]
+      properties:
+        user_id: { type: string }
+        month: { type: string, description: "YYYY-MM, UTC calendar month" }
+        timezone: { type: string, enum: [UTC] }
+        used: { type: integer, minimum: 0 }
+        allowed: { type: integer, description: "5 + bonus; is_pro overrides this numeric allowance." }
+        bonus: { type: integer, minimum: 0 }
+        is_pro: { type: boolean }
+        can_start: { type: boolean }
+        pro_expires_at: { type: [string, "null"], format: date-time }
+        server_time: { type: string, format: date-time }
+        next_reset_at: { type: string, format: date-time }
+    RideRewardCompletion:
+      type: object
+      required: [idempotency_key, simulation_completed]
+      properties:
+        idempotency_key: { type: string, minLength: 1, maxLength: 128 }
+        simulation_completed: { type: boolean, const: true }
+    RideRewardResult:
+      type: object
+      required: [granted, completed_month, message, usage]
+      properties:
+        granted: { type: boolean }
+        completed_month: { type: string, description: "Original UTC completion month; old retries cannot grant a new month's bonus." }
+        message: { type: string }
+        usage: { $ref: "#/components/schemas/RideUsage" }
     RideVisibility:
       type: string
       enum: [public, crew, private]

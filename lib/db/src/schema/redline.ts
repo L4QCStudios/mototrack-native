@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, date, doublePrecision, boolean, jsonb, uniqueIndex, integer } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, date, doublePrecision, boolean, jsonb, uniqueIndex, integer, index, primaryKey } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 
 const base = () => ({
@@ -11,6 +11,11 @@ const base = () => ({
 export const users = pgTable("redline_users", {
   id: text("id").primaryKey(), email: text("email").notNull(), full_name: text("full_name"),
   role: text("role").default("user").notNull(),
+  subscription_status: text("subscription_status", { enum: ["free", "pro"] }).default("free").notNull(),
+  subscription_source: text("subscription_source", { enum: ["stripe", "apple", "none"] }).default("none").notNull(),
+  pro_expires_at: timestamp("pro_expires_at", { withTimezone: true }),
+  bonus_rides_this_month: integer("bonus_rides_this_month").default(0).notNull(),
+  bonus_rides_last_reset_month: text("bonus_rides_last_reset_month").default("").notNull(),
   created_date: timestamp("created_date", { withTimezone: true }).defaultNow().notNull(),
 });
 export const riders = pgTable("riders", {
@@ -37,6 +42,8 @@ export const rides = pgTable("rides", {
   // Public is the migration/legacy default. The API explicitly defaults new rides to crew.
   visibility: text("visibility", { enum: ["public", "crew", "private"] }).default("public").notNull(),
   idempotency_key: text("idempotency_key"),
+  counts_toward_limit: boolean("counts_toward_limit").default(true).notNull(),
+  is_deleted: boolean("is_deleted").default(false).notNull(),
   ride_date: date("ride_date", { mode: "string" }).notNull(), ride_type: text("ride_type"),
   distance_mi: doublePrecision("distance_mi"), duration_min: doublePrecision("duration_min"),
   avg_speed_mph: doublePrecision("avg_speed_mph"), max_speed_mph: doublePrecision("max_speed_mph"),
@@ -44,7 +51,15 @@ export const rides = pgTable("rides", {
   road_name: text("road_name"), weather: text("weather"), road_conditions: text("road_conditions"), notes: text("notes"),
   photos: text("photos").array().default([]).notNull(), trace: jsonb("trace").default([]).notNull(),
   route_points: jsonb("route_points").default([]).notNull(), start_label: text("start_label"), end_label: text("end_label"),
-}, t => [uniqueIndex("rides_recording_once").on(t.created_by_id, t.idempotency_key)]);
+}, t => [uniqueIndex("rides_recording_once").on(t.created_by_id, t.idempotency_key), index("rides_owner_month").on(t.created_by_id, t.created_date)]);
+// A durable completion ledger is necessary to prevent retry/replay bonus grants,
+// including replay of an old completion after its month's bonus reset.
+export const rideRewardCompletions = pgTable("ride_reward_completions", {
+  user_id: text("user_id").notNull(),
+  idempotency_key: text("idempotency_key").notNull(),
+  completed_month: text("completed_month").notNull(),
+  created_date: timestamp("created_date", { withTimezone: true }).defaultNow().notNull(),
+}, t => [primaryKey({ columns: [t.user_id, t.idempotency_key] })]);
 export const roadRatings = pgTable("road_ratings", {
   ...base(), road_id: text("road_id").notNull(), stars: integer("stars").notNull(),
   comment: text("comment"), rider_name: text("rider_name"),
@@ -76,7 +91,7 @@ export const media = pgTable("redline_media", {
   id: text("id").primaryKey(), created_by_id: text("created_by_id").notNull(), mime: text("mime").notNull(),
   base64: text("base64").notNull(), created_date: timestamp("created_date", { withTimezone: true }).defaultNow().notNull(),
 });
-export const insertRideSchema = createInsertSchema(rides).omit({ id: true, created_by_id: true, created_date: true, updated_date: true });
+export const insertRideSchema = createInsertSchema(rides).omit({ id: true, created_by_id: true, created_date: true, updated_date: true, counts_toward_limit: true, is_deleted: true });
 export const insertMotorcycleSchema = createInsertSchema(motorcycles).omit({ id: true, created_by_id: true, created_date: true, updated_date: true });
 export type Ride = typeof rides.$inferSelect;
 export type Motorcycle = typeof motorcycles.$inferSelect;

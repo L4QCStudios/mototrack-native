@@ -9,7 +9,9 @@ import {
 } from '@/components/ui';
 import colors from '@/constants/colors';
 import { useColors } from '@/hooks/useColors';
+import { NoticeBar, UsageMeter, AdBanner } from '@/components/usage';
 import { useRedline, useWrite } from '@/lib/data';
+import { useStartRide } from '@/lib/usage';
 import { daysAgoISO, fmtNum } from '@/lib/geo';
 
 const C = colors.dark;
@@ -18,6 +20,7 @@ type Scope = 'crew' | 'all' | 'mine';
 export default function Feed() {
   const t = useColors();
   const st = useRedline();
+  const startRide = useStartRide();
   const { update, remove } = useWrite();
   const [scopeSel, setScopeSel] = useState<Scope>('crew');
   const scopeKey = st.uid ? 'redline.feedScope.' + st.uid : null;
@@ -66,6 +69,9 @@ export default function Feed() {
           ))}
         </Panel>
       ) : null}
+      <NoticeBar />
+      {st.uid && scope === 'mine' ? <UsageMeter /> : null}
+      {startRide.error ? <Body muted>{startRide.error}</Body> : null}
       {st.isError ? <ErrorState onRetry={() => st.refetch()} error={st.error} /> : null}
       {st.isLoading ? <LoadingBlock label="Loading rides…" /> : null}
     </View>
@@ -93,6 +99,7 @@ export default function Feed() {
         <Body>{st.crewIds.length} riders in your crew</Body>
         <Caps color={t.primary}>Add riders by QR or code</Caps>
       </Panel>
+      <AdBanner />
     </View>
   );
 
@@ -112,7 +119,7 @@ export default function Feed() {
         ListEmptyComponent={st.isLoading || st.isError ? undefined : (
           <EmptyState icon="wind" title="No rides here yet"
             description={scope === 'crew' ? 'Add a few riders to your crew, or log your own ride and start the feed.' : scope === 'all' ? 'No public rides yet. Share one publicly and it lands here for every rider.' : 'Log a ride and it will show up right here.'}
-            action={<Button label="Record a ride" icon="radio" onPress={() => router.navigate('/record')} />} />
+            action={<Button label="Record a ride" icon="radio" loading={startRide.checking} disabled={startRide.checking} onPress={() => { void startRide.start(); }} />} />
         )}
       />
     </View>

@@ -8,6 +8,7 @@ import { Body, Button, Caps, Chip, Display, Field, LoadingBlock, Message, NeonTr
 import colors from '@/constants/colors';
 import { useColors } from '@/hooks/useColors';
 import { errMsg, useRedline, useWrite } from '@/lib/data';
+import { useStartRide } from '@/lib/usage';
 import { fmtNum, isDemo } from '@/lib/geo';
 
 const C = colors.dark;
@@ -16,6 +17,7 @@ export default function RoadDetail() {
   const t = useColors();
   const { roadId } = useLocalSearchParams<{ roadId: string }>();
   const st = useRedline();
+  const startRide = useStartRide();
   const { create } = useWrite();
   const [stars, setStars] = useState(5);
   const [note, setNote] = useState('');
@@ -42,7 +44,8 @@ export default function RoadDetail() {
         <Caps color={t.primary}>{road.difficulty ?? 'Moderate'} · added by {road.added_by_name ?? 'a rider'}</Caps>
         <Display size={38}>{road.name.toUpperCase()}</Display>
         <View style={[s.row, { gap: 6 }]}><Feather name="map-pin" size={13} color={C.mutedForeground} /><Text style={s.hint}>{road.region}</Text>{isDemo(road) ? <Chip small label="Demo" /> : null}</View>
-        <Button label="Ride this road" icon="navigation" size="lg" onPress={() => router.navigate({ pathname: '/record', params: { roadId: road.id, roadName: road.name } })} testID="ride-this-road" />
+        <Button label="Ride this road" icon="navigation" size="lg" loading={startRide.checking} disabled={startRide.checking} onPress={() => { void startRide.start({ roadId: road.id, roadName: road.name }); }} testID="ride-this-road" />
+        {startRide.error ? <View style={{ gap: 8 }}><Text style={s.hint}>{startRide.error}</Text><Button label="Retry" icon="refresh-cw" variant="outline" size="sm" onPress={() => { void startRide.start({ roadId: road.id, roadName: road.name }); }} /></View> : null}
         {road.photo_url ? <MediaImage uri={road.photo_url} style={{ height: 200 }} contentFit="cover" /> : null}
         <Panel style={{ gap: 14 }}>
           <NeonTrace points={road.trace} height={170} />

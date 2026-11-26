@@ -8,12 +8,14 @@ import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
 import { TopActions } from '@/components/chrome';
 import { FriendQrCard } from '@/components/crew';
 import {
-  Body, Button, Caps, Chip, Display, ErrorState, Mono, Panel, PulseDot, SectionTitle, SignInCTA, Skeleton, StatBlock,
+  Body, Button, Caps, Chip, Display, ErrorState, Message, Mono, Panel, PulseDot, SectionTitle, SignInCTA, Skeleton, StatBlock,
   NeonTrace, ScreenTop, TelemetryDial, s, tap,
 } from '@/components/ui';
 import colors from '@/constants/colors';
 import { useColors } from '@/hooks/useColors';
+import { AdBanner } from '@/components/usage';
 import { useRedline } from '@/lib/data';
+import { useStartRide } from '@/lib/usage';
 import { daysAgoISO, duration, fmtNum, isDemo, shortDate } from '@/lib/geo';
 
 const C = colors.dark;
@@ -77,6 +79,7 @@ function Conditions({ region }: { region?: string }) {
 
 export default function Home() {
   const t = useColors();
+  const startRide = useStartRide();
   const st = useRedline();
   const signedIn = !!st.uid;
   const source = signedIn ? st.myRides : st.rides;
@@ -127,7 +130,8 @@ export default function Home() {
               <StatBlock label="Avg" value={Math.round(last?.avg_speed_mph ?? 0)} unit="MPH" size={18} />
               <StatBlock label="Max" value={Math.round(last?.max_speed_mph ?? 0)} unit="MPH" size={18} />
             </View>
-            <Button label={signedIn ? 'Start ride' : 'Sign in to log your rides'} icon={signedIn ? 'play' : 'log-in'} size="lg" onPress={() => router.navigate(signedIn ? '/record' : '/login')} testID="start-ride" />
+            <Button label={signedIn ? 'Start ride' : 'Sign in to log your rides'} icon={signedIn ? 'play' : 'log-in'} size="lg" loading={startRide.checking} disabled={startRide.checking} onPress={() => { if (signedIn) void startRide.start(); else router.navigate('/login'); }} testID="start-ride" />
+            {startRide.error ? <View style={{ gap: 8 }}><Message text={startRide.error} /><Button label="Retry" icon="refresh-cw" variant="outline" size="sm" onPress={() => { void startRide.start(); }} testID="start-retry" /></View> : null}
           </Panel>
         )}
 
@@ -194,6 +198,7 @@ export default function Home() {
             </Panel>
           ))}
         </View>
+        <AdBanner />
       </ScrollView>
     </View>
   );

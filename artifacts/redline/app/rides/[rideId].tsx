@@ -8,6 +8,7 @@ import { Body, Button, ErrorState, Caps, Chip, Display, EmptyState, LoadingBlock
 import colors from '@/constants/colors';
 import { useColors } from '@/hooks/useColors';
 import { useRedline, useWrite } from '@/lib/data';
+import { useUsage } from '@/lib/usage';
 import { duration, fmtNum, isDemo, longDate } from '@/lib/geo';
 
 const C = colors.dark;
@@ -17,6 +18,7 @@ export default function RideDetail() {
   const { rideId } = useLocalSearchParams<{ rideId: string }>();
   const st = useRedline();
   const { remove } = useWrite();
+  const { setNotice } = useUsage();
   const { toggle, busy } = useCheer();
   const [deleting, setDeleting] = useState(false);
   const ride = st.rides.find((r) => r.id === rideId);
@@ -33,7 +35,7 @@ export default function RideDetail() {
   const photos = ride.photos ?? [];
   const del = async () => {
     setDeleting(true);
-    try { await remove('Ride', ride.id); router.navigate('/feed'); } catch { warn(); setDeleting(false); }
+    try { await remove('Ride', ride.id); setNotice('Ride deleted. Free ride credit refunded.'); router.navigate('/feed'); } catch { warn(); setDeleting(false); }
   };
   return (
     <View style={s.screen}>

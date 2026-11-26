@@ -25,8 +25,60 @@ export interface EntityRecord {
      * @maxLength 128
      */
   idempotency_key?: string;
+  /** Classified by the server using unrounded distance. */
+  readonly counts_toward_limit?: boolean;
+  /** Ride deletion is soft; normal readers never receive deleted rides. */
+  readonly is_deleted?: boolean;
   [key: string]: unknown;
  }
+
+export interface DiscardedRide {
+  discarded: true;
+  message: string;
+}
+
+export type RideUsageTimezone = typeof RideUsageTimezone[keyof typeof RideUsageTimezone];
+
+
+export const RideUsageTimezone = {
+  UTC: 'UTC',
+} as const;
+
+export interface RideUsage {
+  user_id: string;
+  /** YYYY-MM, UTC calendar month */
+  month: string;
+  timezone: RideUsageTimezone;
+  /** @minimum 0 */
+  used: number;
+  /** 5 + bonus; is_pro overrides this numeric allowance. */
+  allowed: number;
+  /** @minimum 0 */
+  bonus: number;
+  is_pro: boolean;
+  can_start: boolean;
+  /** @nullable */
+  pro_expires_at: string | null;
+  server_time: string;
+  next_reset_at: string;
+}
+
+export interface RideRewardCompletion {
+  /**
+     * @minLength 1
+     * @maxLength 128
+     */
+  idempotency_key: string;
+  simulation_completed: true;
+}
+
+export interface RideRewardResult {
+  granted: boolean;
+  /** Original UTC completion month; old retries cannot grant a new month's bonus. */
+  completed_month: string;
+  message: string;
+  usage: RideUsage;
+}
 
 export interface EntityPage {
   items: EntityRecord[];

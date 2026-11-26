@@ -4,7 +4,7 @@
 
 The two attachments contain a rebuild request and a detailed export specification, but not the original source tree. This project reconstructs the described app rather than copying unavailable source files. The detailed specification takes precedence; the current requested output is Expo mobile.
 
-The original reproduction spec excluded payments, RevenueCat, a five-ride quota, GPX import, manual ride entry, road/event editing, event detail pages, background GPS, real map tiles, push notifications, and AI. These must not be claimed as restored original features. Subsequent user requests explicitly add ride privacy, monthly allowances/placeholder ads, and road exploration; only privacy and connection work is part of this change.
+The original reproduction spec excluded payments, RevenueCat, a five-ride quota, GPX import, manual ride entry, road/event editing, event detail pages, background GPS, real map tiles, push notifications, and AI. These must not be claimed as restored original features. Subsequent user requests explicitly add ride privacy, monthly allowances/placeholder ads, and road exploration. Privacy and monthly allowance systems are now added; road exploration remains separately planned.
 
 ## Project areas
 
@@ -75,3 +75,33 @@ Before store release, complete real-device sign-in, permission, photo, camera, a
 - Browser checks confirmed the public Expo-host feed loads without “Signal lost.” Programmatic Clerk sign-in established its session on the main development hostname, so the signed-in journey used that hostname serving the same app: Start/Finish, failed-save form/track retention, successful retry with one saved ride, owner Public/Private updates, persisted feed filter, guest public access and guest denial after switching to Private. Test rides were cleaned up.
 - The browser's forwarded fault-injection request received 401 and therefore did not simulate a committed save whose response was lost. Retry safety for an already committed recording is covered by the concurrent HTTP idempotency regression; this exact browser fault case is not claimed as verified.
 - Physical/native runtime behavior remains unverified; native JavaScript bundle exports are not device tests. No deployment or authentication-provider settings were changed.
+
+## Monthly allowance and placeholder ads
+
+### Rules and storage
+
+- Existing users receive Free/None subscription defaults, nullable Pro expiry, zero bonus and a reset-month marker. Existing ride rows receive `counts_toward_limit=true` and `is_deleted=false` without changing their history or visibility. No users or existing rides are deleted by the schema change.
+- Use the existing `distance_mi` and `created_date`; do not add duplicate distance/creation fields. Usage counts `distance_mi >= 0.5`, counted, non-deleted records within **[first day 00:00 UTC, next first day 00:00 UTC)**. Recorded ride dates and ride types have no influence.
+- A new completion ledger is necessary for durable simulated reward idempotency. Its owner/key uniqueness survives monthly bonus resets, so replaying an old completed reward cannot grant a new month's bonus. No generic entity endpoint exposes this ledger or subscription mutations.
+- One user-row transaction lock covers usage/reset checks, saves, qualifying metric edits, deletions and rewards. Starts check authoritatively but reserve no credit; abandoned recordings spend nothing. Saves recheck capacity. Concurrent last-slot saves cannot exceed the limit; a blocked save retains its route for a bonus-and-retry. Already committed save retries return their original ride even at capacity; deleted recordings cannot be replayed into view.
+- Bonus resets on app-open/bootstrap and authoritative usage/reward checks. Base usage resets only by the calendar filter, never by deleting rides. The server samples time after obtaining the lock and timestamps new rides consistently with that quota snapshot.
+- Active Pro means `subscription_status=pro` **and** non-null future `pro_expires_at`. Null/expired Pro behaves as Free. No normal profile mutation or Pro placeholder can assign entitlements.
+- On Finish, the client discards only when distance <0.5 mi **and** duration <60 seconds **and** fewer than 10 points. The server enforces the same rule if reached directly. Otherwise short rides save without counting. Raw distance and `seconds / 60` preserve exact threshold classification.
+- Delete Ride sets `is_deleted=true`; every normal ride/related reaction read and aggregate excludes deleted records. Repeated deletion cannot grant another credit. Usage drops only for a qualifying ride in the current UTC month, and no deletion changes earned bonuses. Protected ride photos cease being publicly readable after deletion; upload owners retain draft-media access under the existing privacy policy.
+
+### User experience and placeholders
+
+- My rides retains its existing content and gains a server usage counter with a UTC month label. Cards below 0.5 miles get the requested non-counting badge.
+- Shared state refreshes on account changes/foreground, every 15 seconds in foreground, and at server-clock month/expiry boundaries. Unknown usage hides ads and fails start checks closed with retry feedback rather than silently granting a ride.
+- Home and Feed have at most one bottom banner each for confirmed Free riders; no banner is added to Record. All ad placeholders, including rewarded presentations and interstitials, are suppressed while recording or paused.
+- `/upgrade` is additive. The annual Pro button explicitly states that payments are not live, nothing was charged and no access was granted. The requested “forever” promise conflicts with annual expiration; the truthful copy is **“No ads while Pro is active.”**
+- Rewarded ads are explicitly simulated: Watch opens a placeholder, Cancel grants nothing, Complete atomically grants one bonus with one key per presentation. Double taps and uncertain-response retries cannot grant twice. This is not real AdMob verification; replace the simulation boundary with trusted provider verification before enabling real ads.
+- A Free rider's first successful save in a running app session may show the single interstitial placeholder. Failed saves, discarded rides, Start, active Pro, recording and paused states cannot show it. A failed ad eligibility refresh never turns a committed save into an apparent save failure.
+
+### Verification
+
+- `pnpm --filter @workspace/scripts run test:rides`: 25 passing privacy/allowance tests. The allowance suite covers additive defaults, every counting predicate, 5/5 blocking, 0.3-mile non-counting saves outside the discard combination, exact thresholds, soft-delete 5/5→4/5, retained rows, related read/media denial, active/expired/null-expiry Pro, concurrent last-slot saves, committed save replay, concurrent rewarded completion, blocked-save reward/retry, UTC boundaries, bonus reset, old reward replay, and untrusted entitlement/flag changes.
+- Full workspace TypeScript checks pass. API workflow restarted cleanly after the server changes. A fresh guest upgrade screenshot confirms the provider and new route render without live-reload errors.
+- One signed-in browser journey on the main development hostname passed at 402×874: 5/5 blocking, non-purchasing Pro CTA, cancelled reward granting nothing, one completed simulation granting +1, 0.69-mile save, once-session interstitial, soft-delete refund, 0.28-mile/11-point non-counting save, quick-recording discard, no ads while paused on other tabs, live Pro activation and expiry without reloading. Long CTA labels fit the viewport. Existing other riders' three rides were untouched. A rapid second completion tap targeted an already-closed modal; the duplicate-key server behavior is separately covered by the concurrent HTTP test.
+- An earlier-month reward replay now explicitly reports its original completion month; it cannot claim a new current-month bonus in the UI. This narrow boundary case was confirmed with the HTTP regression and typecheck, not a second browser run.
+- Native export verification did not finish: a parallel iOS/Android export interrupted the development servers, which were restored; a bounded single-worker retry then exceeded the 120-second check budget without an error diagnostic or finished bundles. Native exports are **not** claimed to pass for this change. Browser checks recovered on the same session and passed. Real-device GPS, camera, and native runtime behavior remain unverified and are part of the separate release audit.

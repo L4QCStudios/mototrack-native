@@ -48,6 +48,7 @@ export function RideCard({ ride }: { ride: Ride }) {
           <Text style={s.hint}>{shortDate(ride.ride_date)}</Text>
         </View>
         {isDemo(ride) ? <Chip small label="Demo" /> : null}
+        {(ride.distance_mi ?? 0) < 0.5 ? <Chip small label="Didn't Count - Under 0.5 mi" testID={'nocount-' + ride.id} /> : null}
         {ride.ride_type ? <Chip small label={ride.ride_type} /> : null}
       </View>
       <Display size={22}>{ride.title}</Display>

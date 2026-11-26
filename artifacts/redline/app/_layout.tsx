@@ -15,7 +15,9 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ActivityIndicator, Platform, View } from 'react-native';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import colors from '@/constants/colors';
+import { InterstitialHost } from '@/components/usage';
 import { SettingsProvider } from '@/lib/theme';
+import { UsageProvider } from '@/lib/usage';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -75,6 +77,7 @@ function RootLayoutNav() {
       <Stack.Screen name="forgot-password" />
       <Stack.Screen name="reset-password" />
       <Stack.Screen name="mfa" />
+      <Stack.Screen name="upgrade" />
     </Stack>
   );
 }
@@ -97,6 +100,7 @@ export default function RootLayout() {
           <QueryClientProvider client={queryClient}>
             <SettingsProvider>
               <AuthBridge>
+              <UsageProvider>
               <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.dark.background }}>
                 <KeyboardProvider>
                   <StatusBar style="light" />
@@ -104,7 +108,9 @@ export default function RootLayout() {
                     <RootLayoutNav />
                   </ThemeProvider>
                 </KeyboardProvider>
+                <InterstitialHost />
               </GestureHandlerRootView>
+              </UsageProvider>
               </AuthBridge>
             </SettingsProvider>
           </QueryClientProvider>

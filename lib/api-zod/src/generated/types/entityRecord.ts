@@ -15,5 +15,9 @@ export interface EntityRecord {
      * @maxLength 128
      */
   idempotency_key?: string;
+  /** Classified by the server using unrounded distance. */
+  readonly counts_toward_limit?: boolean;
+  /** Ride deletion is soft; normal readers never receive deleted rides. */
+  readonly is_deleted?: boolean;
   [key: string]: unknown;
  }
