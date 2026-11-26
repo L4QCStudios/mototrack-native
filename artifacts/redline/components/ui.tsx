@@ -1,17 +1,18 @@
 import { Feather } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator, Animated, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextInput,
-  TextInputProps, TextStyle, View, ViewStyle,
+  TextInputProps, TextStyle, View, ViewStyle, type AccessibilityRole, type AccessibilityState,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Line, Path, Polyline, Rect, Text as SvgText } from 'react-native-svg';
 import colors, { FONTS } from '@/constants/colors';
 import { useColors } from '@/hooks/useColors';
-import { initials, mediaUrl } from '@/lib/geo';
+import { MediaImage } from '@/components/media';
+import { errKind, type ErrKind } from '@/lib/data';
+import { initials } from '@/lib/geo';
 import type { Pt } from '@/lib/types';
 import { useSettings, type IconKey } from '@/lib/theme';
 
@@ -29,10 +30,11 @@ function cutPath(w: number, h: number, c: number, flat?: boolean) {
   return `M${a},${a} H${w - c} L${w - a},${c} V${h - a} H${c} L${a},${h - c} Z`;
 }
 export function CutBox({
-  children, style, fill = C.card, stroke = C.border, cut = 14, flat, onPress, testID, strokeWidth = 1,
+  children, style, fill = C.card, stroke = C.border, cut = 14, flat, onPress, testID, strokeWidth = 1, accessibilityRole, accessibilityState,
 }: {
   children?: React.ReactNode; style?: StyleProp<ViewStyle>; fill?: string; stroke?: string; cut?: number;
   flat?: boolean; onPress?: () => void; testID?: string; strokeWidth?: number;
+  accessibilityRole?: AccessibilityRole; accessibilityState?: AccessibilityState;
 }) {
   const [s, setS] = useState({ w: 0, h: 0 });
   const inner = (pressed: boolean) => (
@@ -51,12 +53,12 @@ export function CutBox({
   };
   if (onPress)
     return (
-      <Pressable testID={testID} onLayout={onLayout} onPress={() => { tap(); onPress(); }}
+      <Pressable testID={testID} accessibilityRole={accessibilityRole} accessibilityState={accessibilityState} onLayout={onLayout} onPress={() => { tap(); onPress(); }}
         style={({ pressed }) => [style, pressed && { transform: [{ scale: 0.985 }] }]}>
         {({ pressed }) => inner(pressed)}
       </Pressable>
     );
-  return <View testID={testID} onLayout={onLayout} style={style}>{inner(false)}</View>;
+  return <View testID={testID} accessibilityRole={accessibilityRole} accessibilityState={accessibilityState} onLayout={onLayout} style={style}>{inner(false)}</View>;
 }
 
 export function Panel({ children, style, glow, flat, onPress, padded = true, testID }: {
@@ -115,6 +117,7 @@ export function Button({
   return (
     <View style={[full && { alignSelf: 'stretch' }, style, off && { opacity: 0.45 }]}>
       <CutBox testID={testID} cut={size === 'sm' ? 7 : 10} fill={fill} stroke={stroke}
+        accessibilityRole="button" accessibilityState={{ disabled: !!off, busy: !!loading }}
         onPress={off ? undefined : () => { if (variant === 'primary') thud(); onPress?.(); }}
         style={{ height: h, paddingHorizontal: size === 'sm' ? 12 : 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
         {loading ? <ActivityIndicator size="small" color={fg} /> : icon ? <Feather name={icon} size={size === 'sm' ? 14 : 17} color={fg} /> : null}
@@ -191,7 +194,7 @@ export function Message({ text, tone = 'error' }: { text?: string | null; tone?:
 /* ---------- avatar / misc ---------- */
 export function Avatar({ name, url, size = 36 }: { name?: string; url?: string; size?: number }) {
   const t = useColors();
-  if (url) return <Image source={{ uri: mediaUrl(url) }} style={{ width: size, height: size, borderRadius: 3, backgroundColor: C.secondary }} contentFit="cover" />;
+  if (url) return <MediaImage uri={url} style={{ width: size, height: size, borderRadius: 3, backgroundColor: C.secondary }} contentFit="cover" />;
   return (
     <View style={{ width: size, height: size, borderRadius: 3, backgroundColor: C.secondary, borderWidth: 1, borderColor: t.primary + '44', alignItems: 'center', justifyContent: 'center' }}>
       <Text style={{ fontFamily: FONTS.display, color: t.primary, fontSize: size * 0.42 }}>{initials(name)}</Text>
@@ -253,8 +256,21 @@ export function EmptyState({ icon, title, description, action }: { icon: keyof t
   );
 }
 
-export function ErrorState({ onRetry }: { onRetry: () => void }) {
-  return <EmptyState icon="wifi-off" title="Signal lost" description="We couldn't reach the server. Check your connection and try again." action={<Button label="Try again" icon="refresh-cw" variant="outline" onPress={onRetry} />} />;
+const ERR_COPY: Record<ErrKind, { icon: React.ComponentProps<typeof Feather>['name']; title: string; desc: string }> = {
+  offline: { icon: 'wifi-off', title: 'Signal lost', desc: "We couldn't reach the server. Check your connection and try again." },
+  session: { icon: 'log-in', title: 'Session expired', desc: 'Your sign-in has lapsed. Sign in again to see your crew and rides.' },
+  permission: { icon: 'lock', title: 'Not available to you', desc: "This content is limited to its rider's chosen audience." },
+  server: { icon: 'alert-triangle', title: 'Server trouble', desc: 'The server hit a problem on its side. Give it a moment and try again.' },
+  config: { icon: 'settings', title: 'Unexpected response', desc: 'The app reached something that is not the Redline server. Try again shortly.' },
+  unknown: { icon: 'alert-circle', title: 'Something went wrong', desc: "That didn't load. Try again in a moment." },
+};
+
+export function ErrorState({ onRetry, error }: { onRetry: () => void; error?: unknown }) {
+  const k = error === undefined ? 'offline' : errKind(error);
+  const c = ERR_COPY[k];
+  return <EmptyState icon={c.icon as keyof typeof Feather.glyphMap} title={c.title} description={c.desc} action={k === 'session'
+    ? <Button label="Sign in" icon="log-in" variant="outline" onPress={() => router.push('/login')} />
+    : <Button label="Try again" icon="refresh-cw" variant="outline" onPress={onRetry} />} />;
 }
 
 export function SignInCTA({ text = 'Sign in to log your rides' }: { text?: string }) {

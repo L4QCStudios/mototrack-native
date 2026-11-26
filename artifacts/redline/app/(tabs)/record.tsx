@@ -1,8 +1,9 @@
 import { Feather } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
+import { VisibilityPicker } from '@/components/rides';
 import { PhotoField } from '@/components/Sheet';
 import {
   Body, Button, Caps, Chip, Field, Message, Mono, NeonTrace, Panel, ScreenTop, SignInCTA, StatBlock, TelemetryDial, s, success, tick, warn,
@@ -12,7 +13,9 @@ import { useColors } from '@/hooks/useColors';
 import { useRideRecorder } from '@/hooks/useRideRecorder';
 import { errMsg, useRedline, useWrite } from '@/lib/data';
 import { clock, fmtNum, normalizeTrace, todayISO } from '@/lib/geo';
-import { RIDE_TYPES } from '@/lib/types';
+import { RIDE_TYPES, type Visibility } from '@/lib/types';
+
+const newKey = () => 'rec-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
 
 const C = colors.dark;
 
@@ -32,6 +35,10 @@ export default function Record() {
   const [photos, setPhotos] = useState<string[]>([]);
   const [err, setErr] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [visibility, setVisibility] = useState<Visibility>('crew');
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const savingRef = useRef(false);
+  const keyRef = useRef<string>(newKey());
 
   const primary = st.myBikes.find((b) => b.is_primary) ?? st.myBikes[0];
   const bikeId = bikeSel ?? primary?.id ?? '';
@@ -53,8 +60,16 @@ export default function Record() {
     );
   }
 
+  const finished = rec.status === 'finished';
+  const discard = () => {
+    if (savingRef.current) return;
+    if (!confirmDiscard) { setConfirmDiscard(true); warn(); return; }
+    setConfirmDiscard(false); rec.reset(); keyRef.current = newKey();
+  };
   const save = async () => {
-    setSaving(true); setErr(null);
+    if (savingRef.current || !finished) return;
+    savingRef.current = true;
+    setSaving(true); setErr(null); setConfirmDiscard(false);
     const bike = st.myBikes.find((b) => b.id === bikeId);
     const road = st.roads.find((r) => r.id === roadId);
     const hours = rec.seconds / 3600;
@@ -74,13 +89,14 @@ export default function Record() {
         road_id: road?.id ?? '',
         road_name: road?.name ?? params.roadName ?? '',
         weather, road_conditions: cond, notes: notes.trim(), photos,
+        visibility, idempotency_key: keyRef.current,
         trace: normalizeTrace(rec.points),
         route_points: rec.points,
       });
       success();
-      rec.reset(); setTitle(''); setNotes(''); setPhotos([]);
+      rec.reset(); keyRef.current = newKey(); setTitle(''); setNotes(''); setPhotos([]); setVisibility('crew');
       if (r?.id) router.push({ pathname: '/rides/[rideId]', params: { rideId: r.id } });
-    } catch (e) { setErr(errMsg(e, 'Could not save this ride.')); warn(); } finally { setSaving(false); }
+    } catch (e) { setErr(errMsg(e, 'Could not save this ride.') + ' Your GPS track and details are kept, so you can retry.'); warn(); } finally { savingRef.current = false; setSaving(false); }
   };
 
   return (
@@ -117,7 +133,12 @@ export default function Record() {
               <Button label="Finish" icon="flag" size="lg" onPress={rec.stop} style={{ flex: 1 }} />
             </View>
           )}
-          {rec.status === 'finished' && <Button label="Discard and reset" icon="trash-2" variant="danger" size="lg" onPress={rec.reset} testID="rec-reset" />}
+          {rec.status === 'finished' && (
+            <View style={{ gap: 8 }}>
+              <Button label={confirmDiscard ? 'Tap again to discard' : 'Discard and reset'} icon="trash-2" variant="danger" size="lg" disabled={saving} onPress={discard} testID="rec-reset" />
+              {confirmDiscard ? <Button label="Keep this ride" variant="outline" onPress={() => setConfirmDiscard(false)} /> : null}
+            </View>
+          )}
           <Text style={s.hint}>Keep the app open while you ride — recording uses foreground GPS only.</Text>
         </Panel>
 
@@ -152,8 +173,15 @@ export default function Record() {
           <PhotoField label="Photos" multiple value={photos} onChange={setPhotos} onError={setErr} />
         </Panel>
 
+        <Panel style={{ gap: 10 }}>
+          <Caps style={{ color: C.foreground, fontSize: 12 }}>Who can see this ride</Caps>
+          <VisibilityPicker value={visibility} onChange={setVisibility} disabled={saving} />
+          <Text style={s.hint}>You can change this later from the ride page.</Text>
+        </Panel>
+
         <Message text={err} />
-        <Button label={saving ? 'Saving…' : 'Save ride'} icon="save" size="lg" disabled={!started || saving} loading={saving} onPress={save} testID="save-ride" />
+        <Button label={saving ? 'Saving…' : err ? 'Retry save' : 'Save ride'} icon="save" size="lg" disabled={!finished || saving} loading={saving} onPress={save} testID="save-ride" />
+        {started && !finished ? <View style={[s.row, { justifyContent: 'center', gap: 6 }]}><Feather name="info" size={13} color={C.mutedForeground} /><Text style={s.hint}>Finish the ride to save it.</Text></View> : null}
         {!started ? <View style={[s.row, { justifyContent: 'center', gap: 6 }]}><Feather name="info" size={13} color={C.mutedForeground} /><Text style={s.hint}>Start a ride to log your stats.</Text></View> : null}
       </KeyboardAwareScrollViewCompat>
     </View>

@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import React, { useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import React, { useEffect, useState } from 'react';
 import { FlatList, RefreshControl, Text, View } from 'react-native';
 import { TopActions } from '@/components/chrome';
 import { RideCard } from '@/components/rides';
@@ -18,10 +19,22 @@ export default function Feed() {
   const t = useColors();
   const st = useRedline();
   const { update, remove } = useWrite();
-  const [scopeSel, setScope] = useState<Scope>('crew');
+  const [scopeSel, setScopeSel] = useState<Scope>('crew');
+  const scopeKey = st.uid ? 'redline.feedScope.' + st.uid : null;
+  useEffect(() => {
+    if (!scopeKey) return;
+    let live = true;
+    AsyncStorage.getItem(scopeKey).then((v) => { if (live && (v === 'crew' || v === 'all' || v === 'mine')) setScopeSel(v); }).catch(() => {});
+    return () => { live = false; };
+  }, [scopeKey]);
+  const setScope = (v: Scope) => { setScopeSel(v); if (scopeKey) AsyncStorage.setItem(scopeKey, v).catch(() => {}); };
   const scope: Scope = st.uid ? scopeSel : 'all';
   const ids = new Set([...st.crewIds, st.uid ?? '']);
-  const rides = (scope === 'crew' ? st.rides.filter((r) => ids.has(r.created_by_id)) : scope === 'mine' ? st.myRides : st.rides).slice(0, 20);
+  const vis = (r: { visibility?: string }) => r.visibility ?? 'public';
+  const scoped = scope === 'mine' ? st.myRides
+    : scope === 'crew' ? st.rides.filter((r) => r.created_by_id === st.uid || (ids.has(r.created_by_id) && vis(r) !== 'private'))
+    : st.rides.filter((r) => vis(r) === 'public');
+  const rides = st.isError ? [] : scoped.slice(0, 20);
   const week = daysAgoISO(6);
   const board = Array.from(
     st.rides.filter((r) => ids.has(r.created_by_id) && (r.ride_date || '') >= week)
@@ -53,12 +66,12 @@ export default function Feed() {
           ))}
         </Panel>
       ) : null}
-      {st.isError ? <ErrorState onRetry={() => st.refetch()} /> : null}
+      {st.isError ? <ErrorState onRetry={() => st.refetch()} error={st.error} /> : null}
       {st.isLoading ? <LoadingBlock label="Loading rides…" /> : null}
     </View>
   );
 
-  const footer = st.isLoading ? undefined : (
+  const footer = st.isLoading || st.isError ? undefined : (
     <View style={{ gap: 14, marginTop: 14 }}>
       <Panel style={{ gap: 10 }}>
         <Caps style={{ color: C.foreground }}>Miles this week</Caps>
@@ -96,9 +109,9 @@ export default function Feed() {
         refreshControl={<RefreshControl tintColor={t.primary} refreshing={st.isRefetching} onRefresh={() => st.refetch()} />}
         ItemSeparatorComponent={() => <View style={{ height: 14 }} />}
         renderItem={({ item }) => <RideCard ride={item} />}
-        ListEmptyComponent={st.isLoading ? undefined : (
+        ListEmptyComponent={st.isLoading || st.isError ? undefined : (
           <EmptyState icon="wind" title="No rides here yet"
-            description={scope === 'crew' ? 'Add a few riders to your crew, or log your own ride and start the feed.' : 'Log a ride and it will show up right here.'}
+            description={scope === 'crew' ? 'Add a few riders to your crew, or log your own ride and start the feed.' : scope === 'all' ? 'No public rides yet. Share one publicly and it lands here for every rider.' : 'Log a ride and it will show up right here.'}
             action={<Button label="Record a ride" icon="radio" onPress={() => router.navigate('/record')} />} />
         )}
       />

@@ -7,19 +7,50 @@ import {
   useUpdateRedlineEntity,
   useUploadRedlinePhoto,
 } from '@workspace/api-client-react';
-import { useMemo } from 'react';
+import { useAuth } from '@clerk/expo';
+import { getGetCrossedRidersQueryKey } from '@workspace/api-client-react';
+import { useEffect, useMemo, useRef } from 'react';
+import { AppState } from 'react-native';
 import type {
   EventRsvp, Friendship, Motorcycle, RedEvent, Ride, RideComment, RideKudos, Rider, Road, RoadRating, User,
 } from './types';
 
+const CROSSED = getGetCrossedRidersQueryKey('')[0];
 const byNewest = <T extends { created_date: string }>(a: T, b: T) => (b.created_date || '').localeCompare(a.created_date || '');
 
 export function useRedline() {
-  const q = useGetRedlineData({ query: { queryKey: getGetRedlineDataQueryKey(), staleTime: 15000 } });
+  const { isLoaded, userId } = useAuth();
+  const qc = useQueryClient();
+  const q = useGetRedlineData({ query: {
+    queryKey: getGetRedlineDataQueryKey(), staleTime: 15000, enabled: isLoaded,
+    refetchOnWindowFocus: true, refetchInterval: 90000, refetchIntervalInBackground: false,
+  } });
+  // Drop any cached private collections the moment the signed-in identity changes.
+  const lastUser = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (!isLoaded) return;
+    const id = userId ?? null;
+    if (lastUser.current !== undefined && lastUser.current !== id) {
+      qc.removeQueries({ queryKey: getGetRedlineDataQueryKey() });
+      qc.removeQueries({ predicate: (x) => String(x.queryKey[0] ?? '').startsWith(CROSSED) });
+    }
+    lastUser.current = id;
+  }, [isLoaded, userId, qc]);
+  // Foreground refresh: refetch when the app returns to the foreground.
+  const refetchRef = useRef(q.refetch);
+  refetchRef.current = q.refetch;
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') void refetchRef.current(); });
+    return () => sub.remove();
+  }, []);
+  // Never surface stale private data while auth is resolving or after an error.
+  const owner = (q.data?.user as { id?: string } | null | undefined)?.id ?? null;
+  const sameIdentity = (userId ?? null) === owner;
+  const safeData = !isLoaded || q.isError || !sameIdentity ? undefined : q.data;
   const derived = useMemo(() => {
-    const c = (q.data?.collections ?? {}) as Record<string, unknown[]>;
+    const c = (safeData?.collections ?? {}) as Record<string, unknown[]>;
     const get = <T,>(k: string) => ((c[k] ?? []) as T[]);
-    const user = (q.data?.user ?? null) as User | null;
+    const user = (safeData?.user ?? null) as User | null;
     const rides = [...get<Ride>('Ride')].sort(byNewest);
     const bikes = [...get<Motorcycle>('Motorcycle')].sort(byNewest);
     const roads = [...get<Road>('Road')].sort(byNewest);
@@ -55,16 +86,35 @@ export function useRedline() {
       user, uid, me, rides, bikes, roads, ratings, riders, friendships, kudos, comments, events, rsvps,
       riderByUser, crewIds, pendingIn, pendingOut, myRides, myBikes, kudosByRide, commentsByRide, relation,
     };
-  }, [q.data]);
-  return { ...derived, isLoading: q.isLoading, isError: q.isError, error: q.error, refetch: () => { void q.refetch(); }, isRefetching: q.isRefetching };
+  }, [safeData]);
+  return { ...derived, isLoading: !isLoaded || q.isLoading || (!!q.data && !sameIdentity && !q.isError), isError: q.isError, error: q.error, refetch: () => { void q.refetch(); }, isRefetching: q.isRefetching };
 }
 
 export type RedlineState = ReturnType<typeof useRedline>;
 
+export type ErrKind = 'session' | 'permission' | 'server' | 'config' | 'offline' | 'unknown';
+export function errKind(e: unknown): ErrKind {
+  const x = e as { status?: number; name?: string } | null;
+  if (!x) return 'unknown';
+  if (x.name === 'ResponseParseError' || x.name === 'ApiConfigurationError') return 'config';
+  if (x.status === 401) return 'session';
+  if (x.status === 403) return 'permission';
+  if (typeof x.status === 'number' && x.status >= 500) return 'server';
+  if (e instanceof TypeError) return 'offline';
+  return 'unknown';
+}
+
 export function errMsg(e: unknown, fallback: string) {
   const anyE = e as { data?: { error?: string }; message?: string } | null;
   const m = anyE?.data?.error;
-  return typeof m === 'string' && m ? m : fallback;
+  if (typeof m === 'string' && m && m.length <= 160) return m;
+  const k = errKind(e);
+  return k === 'session' ? 'Your sign-in has lapsed. Sign in again and retry.'
+    : k === 'permission' ? "You don't have access to do that."
+    : k === 'server' ? 'The server hit a problem. Try again in a moment.'
+    : k === 'config' ? 'The app reached an unexpected server response. Try again shortly.'
+    : k === 'offline' ? "Couldn't reach the server. Check your connection and retry."
+    : fallback;
 }
 
 export function useWrite() {
@@ -73,7 +123,10 @@ export function useWrite() {
   const u = useUpdateRedlineEntity();
   const d = useDeleteRedlineEntity();
   const up = useUploadRedlinePhoto();
-  const inval = () => qc.invalidateQueries({ queryKey: getGetRedlineDataQueryKey() });
+  const inval = () => Promise.all([
+    qc.invalidateQueries({ queryKey: getGetRedlineDataQueryKey() }),
+    qc.invalidateQueries({ predicate: (x) => String(x.queryKey[0] ?? '').startsWith(CROSSED) }),
+  ]);
   return {
     create: async <T,>(entity: string, data: Record<string, unknown>) => {
       const r = await c.mutateAsync({ entity, data });

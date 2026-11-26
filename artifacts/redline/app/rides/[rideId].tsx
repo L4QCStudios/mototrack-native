@@ -1,14 +1,14 @@
 import { Feather } from '@expo/vector-icons';
-import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
+import { MediaImage } from '@/components/media';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { PassedRiders, RideComments, useCheer } from '@/components/rides';
-import { Body, Button, Caps, Chip, Display, EmptyState, LoadingBlock, NeonTrace, Panel, ScreenTop, StatBlock, s, tap, warn } from '@/components/ui';
+import { PassedRiders, RideComments, RideVisibilityEditor, useCheer } from '@/components/rides';
+import { Body, Button, ErrorState, Caps, Chip, Display, EmptyState, LoadingBlock, NeonTrace, Panel, ScreenTop, StatBlock, s, tap, warn } from '@/components/ui';
 import colors from '@/constants/colors';
 import { useColors } from '@/hooks/useColors';
 import { useRedline, useWrite } from '@/lib/data';
-import { duration, fmtNum, isDemo, longDate, mediaUrl } from '@/lib/geo';
+import { duration, fmtNum, isDemo, longDate } from '@/lib/geo';
 
 const C = colors.dark;
 
@@ -21,9 +21,10 @@ export default function RideDetail() {
   const [deleting, setDeleting] = useState(false);
   const ride = st.rides.find((r) => r.id === rideId);
   if (st.isLoading) return <View style={s.screen}><ScreenTop back backLabel="Feed" /><View style={s.content}><LoadingBlock label="Loading ride…" /></View></View>;
+  if (st.isError) return <View style={s.screen}><ScreenTop back backLabel="Feed" /><View style={s.content}><ErrorState onRetry={() => st.refetch()} error={st.error} /></View></View>;
   if (!ride) return (
     <View style={s.screen}><ScreenTop back backLabel="Feed" />
-      <View style={s.content}><EmptyState icon="slash" title="Ride not found" description="It may have been deleted by its rider." action={<Button label="Back to the feed" onPress={() => router.navigate('/feed')} />} /></View>
+      <View style={s.content}><EmptyState icon="slash" title="Ride not found" description="It may have been deleted, or its rider limited who can see it." action={<Button label="Back to the feed" onPress={() => router.navigate('/feed')} />} /></View>
     </View>
   );
   const own = !!st.uid && ride.created_by_id === st.uid;
@@ -49,9 +50,9 @@ export default function RideDetail() {
         </View>
         {photos.length > 0 ? (
           <View style={{ gap: 8 }}>
-            {photos.length > 2 ? <Image source={{ uri: mediaUrl(photos[0]) }} style={{ height: 220 }} contentFit="cover" /> : null}
+            {photos.length > 2 ? <MediaImage uri={photos[0]} style={{ height: 220 }} contentFit="cover" /> : null}
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-              {(photos.length > 2 ? photos.slice(1) : photos).map((p) => <Image key={p} source={{ uri: mediaUrl(p) }} style={{ width: photos.length === 1 ? 340 : 220, height: 180 }} contentFit="cover" />)}
+              {(photos.length > 2 ? photos.slice(1) : photos).map((p) => <MediaImage key={p} uri={p} style={{ width: photos.length === 1 ? 340 : 220, height: 180 }} contentFit="cover" />)}
             </ScrollView>
           </View>
         ) : null}
@@ -69,6 +70,7 @@ export default function RideDetail() {
           <Text style={[s.btnLabel, { color: liked ? t.primary : C.foreground, fontSize: 18 }]}>{kudos.length} cheers</Text>
         </Pressable>
         {ride.notes ? <Panel style={{ gap: 6 }}><Caps>Notes</Caps><Body>{ride.notes}</Body></Panel> : null}
+        {own ? <RideVisibilityEditor ride={ride} /> : null}
         {own ? <PassedRiders ride={ride} /> : null}
         <View style={{ flexDirection: 'row', gap: 8 }}>
           {([['Type', ride.ride_type], ['Weather', ride.weather], ['Road', ride.road_conditions]] as const).map(([l, v]) => (

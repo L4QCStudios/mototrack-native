@@ -1,12 +1,11 @@
 import { Feather } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
-import { Image } from 'expo-image';
+import { MediaImage } from '@/components/media';
 import React, { useState } from 'react';
 import { Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
 import { Caps, Display, s, tick } from '@/components/ui';
-import { mediaUrl } from '@/lib/geo';
 import colors from '@/constants/colors';
 import { useColors } from '@/hooks/useColors';
 import { useWrite } from '@/lib/data';
@@ -73,7 +72,7 @@ export function PhotoField({ value, onChange, multiple, label = 'Photo', onError
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         {value.map((u) => (
           <View key={u}>
-            <Image source={{ uri: mediaUrl(u) }} style={{ width: 84, height: 84, borderRadius: 3, backgroundColor: C.secondary }} contentFit="cover" />
+            <MediaImage uri={u} style={{ width: 84, height: 84, borderRadius: 3, backgroundColor: C.secondary }} contentFit="cover" />
             <Pressable accessibilityLabel="Remove photo" onPress={() => { tick(); onChange(value.filter((x) => x !== u)); }} style={{ position: 'absolute', top: 4, right: 4, backgroundColor: C.scrim, padding: 4, borderRadius: 3 }}>
               <Feather name="x" size={12} color={C.foreground} />
             </Pressable>

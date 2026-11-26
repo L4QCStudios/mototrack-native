@@ -1,15 +1,15 @@
 import { Feather } from '@expo/vector-icons';
 import { getGetCrossedRidersQueryKey, useGetCrossedRiders } from '@workspace/api-client-react';
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
+import { MediaImage } from '@/components/media';
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Avatar, Body, Button, Caps, Chip, Display, Field, Mono, Panel, StatBlock, s, success, tap, warn } from '@/components/ui';
 import colors from '@/constants/colors';
 import { useColors } from '@/hooks/useColors';
 import { errMsg, useRedline, useWrite } from '@/lib/data';
-import { duration, fmtNum, isDemo, mediaUrl, shortDate } from '@/lib/geo';
-import type { Ride } from '@/lib/types';
+import { duration, fmtNum, isDemo, shortDate } from '@/lib/geo';
+import { VISIBILITY, type Ride, type Visibility } from '@/lib/types';
 
 const C = colors.dark;
 
@@ -51,7 +51,7 @@ export function RideCard({ ride }: { ride: Ride }) {
         {ride.ride_type ? <Chip small label={ride.ride_type} /> : null}
       </View>
       <Display size={22}>{ride.title}</Display>
-      {photo ? <Image source={{ uri: mediaUrl(photo) }} style={{ height: 170, borderRadius: 2, backgroundColor: C.secondary }} contentFit="cover" transition={200} /> : null}
+      {photo ? <MediaImage uri={photo} style={{ height: 170, borderRadius: 2, backgroundColor: C.secondary }} contentFit="cover" transition={200} /> : null}
       <View style={[s.row, { gap: 6 }]}>
         <Feather name="map-pin" size={12} color={C.mutedForeground} />
         <Text style={s.hint} numberOfLines={1}>{ride.road_name || 'Unmapped road'}</Text>
@@ -136,6 +136,52 @@ export function PassedRiders({ ride }: { ride: Ride }) {
           <Mono size={14} accent>{fmtNum(r.distance_mi ?? 0, 1)} MI</Mono>
         </Pressable>
       ))}
+    </Panel>
+  );
+}
+
+export function VisibilityPicker({ value, onChange, disabled }: { value: Visibility; onChange: (v: Visibility) => void; disabled?: boolean }) {
+  const t = useColors();
+  return (
+    <View style={{ gap: 8 }}>
+      {VISIBILITY.map((o) => {
+        const on = value === o.key;
+        return (
+          <Pressable key={o.key} testID={'vis-' + o.key} disabled={disabled} accessibilityRole="radio" accessibilityState={{ selected: on, disabled }}
+            onPress={() => { tap(); onChange(o.key); }}
+            style={({ pressed }) => [{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', padding: 12, borderWidth: 1, borderColor: on ? t.primary : C.border, backgroundColor: on ? t.primary + '18' : C.card, opacity: disabled ? 0.6 : 1 }, pressed && { transform: [{ scale: 0.99 }] }]}>
+            <Feather name={o.icon} size={16} color={on ? t.primary : C.mutedForeground} style={{ marginTop: 2 }} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Caps color={on ? t.primary : C.foreground}>{o.label}</Caps>
+              <Text style={s.hint}>{o.desc}</Text>
+            </View>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+export function RideVisibilityEditor({ ride }: { ride: Ride }) {
+  const { update } = useWrite();
+  const current: Visibility = ride.visibility ?? 'public';
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const set = async (v: Visibility) => {
+    if (busy || v === current) return;
+    setBusy(true); setErr(null);
+    try { await update('Ride', ride.id, { visibility: v }); success(); }
+    catch (e) { setErr(errMsg(e, 'Could not change who can see this ride.')); warn(); }
+    finally { setBusy(false); }
+  };
+  return (
+    <Panel style={{ gap: 10 }}>
+      <View style={[s.row, { justifyContent: 'space-between' }]}>
+        <Caps style={{ color: C.foreground }}>Who can see this ride</Caps>
+        {busy ? <Caps style={{ fontSize: 10 }}>Updating</Caps> : null}
+      </View>
+      <VisibilityPicker value={current} onChange={set} disabled={busy} />
+      {err ? <Body muted>{err}</Body> : null}
     </Panel>
   );
 }

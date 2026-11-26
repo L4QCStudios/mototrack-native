@@ -1,6 +1,6 @@
 import { Feather } from '@expo/vector-icons';
-import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
+import { MediaImage } from '@/components/media';
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
@@ -8,7 +8,7 @@ import { Body, Button, Caps, Chip, Display, Field, LoadingBlock, Message, NeonTr
 import colors from '@/constants/colors';
 import { useColors } from '@/hooks/useColors';
 import { errMsg, useRedline, useWrite } from '@/lib/data';
-import { fmtNum, isDemo, mediaUrl } from '@/lib/geo';
+import { fmtNum, isDemo } from '@/lib/geo';
 
 const C = colors.dark;
 
@@ -43,7 +43,7 @@ export default function RoadDetail() {
         <Display size={38}>{road.name.toUpperCase()}</Display>
         <View style={[s.row, { gap: 6 }]}><Feather name="map-pin" size={13} color={C.mutedForeground} /><Text style={s.hint}>{road.region}</Text>{isDemo(road) ? <Chip small label="Demo" /> : null}</View>
         <Button label="Ride this road" icon="navigation" size="lg" onPress={() => router.navigate({ pathname: '/record', params: { roadId: road.id, roadName: road.name } })} testID="ride-this-road" />
-        {road.photo_url ? <Image source={{ uri: mediaUrl(road.photo_url) }} style={{ height: 200 }} contentFit="cover" /> : null}
+        {road.photo_url ? <MediaImage uri={road.photo_url} style={{ height: 200 }} contentFit="cover" /> : null}
         <Panel style={{ gap: 14 }}>
           <NeonTrace points={road.trace} height={170} />
           <View style={{ flexDirection: 'row', gap: 8 }}>

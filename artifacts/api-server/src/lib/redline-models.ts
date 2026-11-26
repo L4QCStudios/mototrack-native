@@ -14,6 +14,8 @@ export const models = {
   Ride: {
     table: "rides", schema: z.object({
       title: required, rider_name: short.optional(), rider_avatar: url.optional(), ride_date: day,
+      visibility: z.enum(["public", "crew", "private"]).optional(),
+      idempotency_key: z.string().min(1).max(128).optional(),
       ride_type: z.enum(RIDE_TYPES).optional(), distance_mi: num.optional(), duration_min: num.optional(),
       avg_speed_mph: num.optional(), max_speed_mph: num.optional(), motorcycle_id: short.optional(), motorcycle_label: short.optional(),
       road_id: short.optional(), road_name: short.optional(), weather: short.optional(), road_conditions: short.optional(),

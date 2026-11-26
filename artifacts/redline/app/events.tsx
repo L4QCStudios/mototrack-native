@@ -40,7 +40,7 @@ export default function Events() {
         ListHeaderComponent={<View style={{ marginBottom: 14 }}>
           <PageHeader eyebrow="Ride calendar" title="Who's riding out?" description="All paces welcome. Post a meet-up and your crew — plus riders whose garage matches — can join in."
             actions={<Button label="Plan a ride" icon="plus" size="sm" onPress={plan} testID="plan-ride" />} />
-          {st.isError ? <ErrorState onRetry={() => st.refetch()} /> : null}
+          {st.isError ? <ErrorState onRetry={() => st.refetch()} error={st.error} /> : null}
           {st.isLoading ? <LoadingBlock label="Loading events…" /> : null}
         </View>}
         renderItem={({ item: e }) => {
@@ -64,7 +64,7 @@ export default function Events() {
             </Panel>
           );
         }}
-        ListEmptyComponent={st.isLoading ? undefined : <EmptyState icon="calendar" title="No group rides posted" description="Be the organiser — pick a coffee stop, a time, and a pace everyone can enjoy." action={<Button label="Plan a ride" icon="plus" onPress={plan} />} />}
+        ListEmptyComponent={st.isLoading || st.isError ? undefined : <EmptyState icon="calendar" title="No group rides posted" description="Be the organiser — pick a coffee stop, a time, and a pace everyone can enjoy." action={<Button label="Plan a ride" icon="plus" onPress={plan} />} />}
       />
       <EventForm open={open} onClose={() => setOpen(false)} />
     </View>

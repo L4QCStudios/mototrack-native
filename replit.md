@@ -25,7 +25,7 @@ Ride telemetry & crew for motorcyclists — an Expo mobile rebuild of the suppli
 ## Where things live
 
 - `artifacts/redline/` — mobile routes, shared UI, GPS recorder, account flows.
-- `artifacts/api-server/src/routes/redline.ts` — public reads, protected writes, aggregates, weather, crossed riders, photos.
+- `artifacts/api-server/src/routes/redline.ts` — audience-filtered reads, protected writes, aggregates, weather, crossed riders, photos.
 - `artifacts/api-server/src/lib/redline-models.ts` — input validation and entity allowlist.
 - `lib/db/src/schema/redline.ts` — entity tables and durable media storage.
 - `lib/api-spec/openapi.yaml` — API source of truth; regenerate shared clients after changes.
@@ -33,11 +33,11 @@ Ride telemetry & crew for motorcyclists — an Expo mobile rebuild of the suppli
 
 ## Architecture decisions
 
-- The detailed export specification wins over the older prompt: no subscriptions, payments, five-ride limit, or credit refunds.
+- The detailed export specification governed the original rebuild. The user later explicitly added ride privacy and requested monthly limits/placeholder ads and discovery badges; those latter two features are separate downstream work.
 - The latest requested output is native mobile, overriding the older web-stack request.
 - Use provider-managed authentication; never create a shared hardcoded test password.
 - Development examples are public sample content, never the signed-in rider's own history. Production is not automatically seeded.
-- Photos are public, as in the export. The first build stores small validated image bytes in Postgres to avoid ephemeral filesystem URLs.
+- Photos remain in the existing Postgres storage. Uploads are private drafts until referenced, then follow the most restrictive linked ride audience; public references cannot bypass a private ride.
 
 ## Product
 
@@ -49,7 +49,7 @@ Follow EXPORT_SPEC over conflicting older instructions. Preserve the dark instru
 
 ## Gotchas
 
-- Data reads are public except friendships. GPS route points remain public in the original model; only the crossed-riders computation is owner-protected.
+- Ride reads, coordinates, reactions, counts, aggregates and photos enforce Public/Crew/Private access on the server. Existing rides retain Public; new recordings default to Crew. Browser API calls stay same-origin for session cookies; native clients use session tokens.
 - Publish manages production schema updates; do not add startup DDL or deployment migration scripts.
 - Clerk is provisioned automatically. Mobile uses bearer tokens; all writes derive ownership from the verified session.
 - Keep the validation generator's `indexFiles: false`; wildcard model and operation exports have conflicting names.

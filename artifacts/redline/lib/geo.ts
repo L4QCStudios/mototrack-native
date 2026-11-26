@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import type { GeoPt, Pt } from './types';
 
 const R = 3958.8;
@@ -98,11 +99,33 @@ export const initials = (name?: string) =>
   (name || 'R').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('') || 'R';
 
 /** Uploads come back as relative /api/redline/media/{id}; prefix the API host for native rendering. */
+const MEDIA_PATH = /^\/?api\/redline\/media\/([A-Za-z0-9_-]{1,128})$/;
+const MEDIA_ABS = /^https?:\/\/[^/?#]+(\/api\/redline\/media\/[A-Za-z0-9_-]{1,128})$/i;
+/** Canonical internal media path, or null. Old absolute hosts are reduced to the path only. */
+export function internalMediaPath(u?: string | null): string | null {
+  if (!u) return null;
+  const rel = u.match(MEDIA_PATH);
+  if (rel) return '/api/redline/media/' + rel[1];
+  const abs = u.match(MEDIA_ABS);
+  return abs ? abs[1]! : null;
+}
 export function mediaUrl(u?: string | null) {
   if (!u) return undefined;
+  const internal = internalMediaPath(u);
+  if (internal) {
+    if (Platform.OS === 'web') return internal;
+    const host = process.env.EXPO_PUBLIC_DOMAIN;
+    return host ? 'https://' + host + internal : undefined;
+  }
   if (/^(https?:|data:|file:|blob:)/i.test(u)) return u;
+  // Web is served same-origin with the API proxy, so keep relative paths for cookie auth.
+  if (Platform.OS === 'web') return u.startsWith('/') ? u : '/' + u;
   const d = process.env.EXPO_PUBLIC_DOMAIN;
   return d ? 'https://' + d + (u.startsWith('/') ? u : '/' + u) : u;
+}
+/** True for uploads served by our protected media endpoint. */
+export function isInternalMedia(u?: string | null) {
+  return internalMediaPath(u) !== null;
 }
 export const isDemo = (r?: { id?: string; created_by_id?: string } | null) =>
   !!r && ((r.id ?? '').startsWith('demo-') || (r.created_by_id ?? '').startsWith('demo-'));

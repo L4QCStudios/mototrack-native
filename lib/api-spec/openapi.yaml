@@ -14,7 +14,7 @@ paths:
   /redline/data:
     get:
       operationId: getRedlineData
-      summary: Load Redline public collections and the caller's private crew
+      summary: Load only collections and ride audiences accessible to the caller
       responses:
         "200":
           description: App data
@@ -199,7 +199,7 @@ paths:
                 mime: { type: string }
       responses:
         "201":
-          description: Permanent public photo URL
+          description: Stable photo URL whose access follows its ride audience
           content:
             application/json:
               schema:
@@ -225,6 +225,18 @@ components:
     EntityRecord:
       type: object
       additionalProperties: true
+      properties:
+        visibility:
+          $ref: "#/components/schemas/RideVisibility"
+        idempotency_key:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Optional owner-scoped recording key; retries return the original saved ride.
+    RideVisibility:
+      type: string
+      enum: [public, crew, private]
+      description: Existing rides remain public; newly created rides default to crew.
     EntityPage:
       type: object
       required: [items, next_cursor, has_more]

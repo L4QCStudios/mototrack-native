@@ -12,8 +12,14 @@ export type Ride = Base & {
   distance_mi?: number; duration_min?: number; avg_speed_mph?: number; max_speed_mph?: number;
   motorcycle_id?: string; motorcycle_label?: string; road_id?: string; road_name?: string;
   weather?: string; road_conditions?: string; notes?: string; photos?: string[];
-  trace?: Pt[]; route_points?: GeoPt[];
+  trace?: Pt[]; route_points?: GeoPt[]; visibility?: Visibility; idempotency_key?: string;
 };
+export type Visibility = 'public' | 'crew' | 'private';
+export const VISIBILITY: { key: Visibility; label: string; icon: 'globe' | 'users' | 'lock'; desc: string }[] = [
+  { key: 'public', label: 'Public', icon: 'globe', desc: 'Any rider can see it in All riders, including your trace and photos.' },
+  { key: 'crew', label: 'Crew', icon: 'users', desc: 'Only accepted crew members and you. Pending requests do not count.' },
+  { key: 'private', label: 'Private', icon: 'lock', desc: 'Only you. Hidden from feeds, counts and crossings.' },
+];
 export type Motorcycle = Base & {
   nickname: string; make: string; model: string; year?: number; engine_cc?: number; bike_type?: string;
   photo_url?: string; oil_change_mi?: number; tire_change_mi?: number; is_primary?: boolean; notes?: string;

@@ -9,11 +9,18 @@ import * as zod from 'zod';
 
 
 /**
- * @summary Load Redline public collections and the caller's private crew
+ * @summary Load only collections and ride audiences accessible to the caller
  */
+export const getRedlineDataResponseCollectionsItemIdempotencyKeyMax = 128;
+
+
+
 export const GetRedlineDataResponse = zod.object({
   "user": zod.record(zod.string(), zod.unknown()).nullable(),
-  "collections": zod.record(zod.string(), zod.array(zod.record(zod.string(), zod.unknown())))
+  "collections": zod.record(zod.string(), zod.array(zod.object({
+  "visibility": zod.enum(['public', 'crew', 'private']).optional().describe('Existing rides remain public; newly created rides default to crew.'),
+  "idempotency_key": zod.string().min(1).max(getRedlineDataResponseCollectionsItemIdempotencyKeyMax).optional().describe('Optional owner-scoped recording key; retries return the original saved ride.')
+})))
 })
 
 
@@ -28,8 +35,15 @@ export const ListRedlineEntitiesQueryParams = zod.object({
   "cursor": zod.coerce.string().optional()
 })
 
+export const listRedlineEntitiesResponseItemsItemIdempotencyKeyMax = 128;
+
+
+
 export const ListRedlineEntitiesResponse = zod.object({
-  "items": zod.array(zod.record(zod.string(), zod.unknown())),
+  "items": zod.array(zod.object({
+  "visibility": zod.enum(['public', 'crew', 'private']).optional().describe('Existing rides remain public; newly created rides default to crew.'),
+  "idempotency_key": zod.string().min(1).max(listRedlineEntitiesResponseItemsItemIdempotencyKeyMax).optional().describe('Optional owner-scoped recording key; retries return the original saved ride.')
+})),
   "next_cursor": zod.string().nullable(),
   "has_more": zod.boolean()
 })
@@ -39,9 +53,23 @@ export const CreateRedlineEntityParams = zod.object({
   "entity": zod.coerce.string()
 })
 
-export const CreateRedlineEntityBody = zod.record(zod.string(), zod.unknown())
+export const createRedlineEntityBodyIdempotencyKeyMax = 128;
 
-export const CreateRedlineEntityResponse = zod.record(zod.string(), zod.unknown())
+
+
+export const CreateRedlineEntityBody = zod.object({
+  "visibility": zod.enum(['public', 'crew', 'private']).optional().describe('Existing rides remain public; newly created rides default to crew.'),
+  "idempotency_key": zod.string().min(1).max(createRedlineEntityBodyIdempotencyKeyMax).optional().describe('Optional owner-scoped recording key; retries return the original saved ride.')
+})
+
+export const createRedlineEntityResponseIdempotencyKeyMax = 128;
+
+
+
+export const CreateRedlineEntityResponse = zod.object({
+  "visibility": zod.enum(['public', 'crew', 'private']).optional().describe('Existing rides remain public; newly created rides default to crew.'),
+  "idempotency_key": zod.string().min(1).max(createRedlineEntityResponseIdempotencyKeyMax).optional().describe('Optional owner-scoped recording key; retries return the original saved ride.')
+})
 
 
 export const GetRedlineEntityParams = zod.object({
@@ -49,7 +77,14 @@ export const GetRedlineEntityParams = zod.object({
   "id": zod.coerce.string()
 })
 
-export const GetRedlineEntityResponse = zod.record(zod.string(), zod.unknown())
+export const getRedlineEntityResponseIdempotencyKeyMax = 128;
+
+
+
+export const GetRedlineEntityResponse = zod.object({
+  "visibility": zod.enum(['public', 'crew', 'private']).optional().describe('Existing rides remain public; newly created rides default to crew.'),
+  "idempotency_key": zod.string().min(1).max(getRedlineEntityResponseIdempotencyKeyMax).optional().describe('Optional owner-scoped recording key; retries return the original saved ride.')
+})
 
 
 export const UpdateRedlineEntityParams = zod.object({
@@ -57,9 +92,23 @@ export const UpdateRedlineEntityParams = zod.object({
   "id": zod.coerce.string()
 })
 
-export const UpdateRedlineEntityBody = zod.record(zod.string(), zod.unknown())
+export const updateRedlineEntityBodyIdempotencyKeyMax = 128;
 
-export const UpdateRedlineEntityResponse = zod.record(zod.string(), zod.unknown())
+
+
+export const UpdateRedlineEntityBody = zod.object({
+  "visibility": zod.enum(['public', 'crew', 'private']).optional().describe('Existing rides remain public; newly created rides default to crew.'),
+  "idempotency_key": zod.string().min(1).max(updateRedlineEntityBodyIdempotencyKeyMax).optional().describe('Optional owner-scoped recording key; retries return the original saved ride.')
+})
+
+export const updateRedlineEntityResponseIdempotencyKeyMax = 128;
+
+
+
+export const UpdateRedlineEntityResponse = zod.object({
+  "visibility": zod.enum(['public', 'crew', 'private']).optional().describe('Existing rides remain public; newly created rides default to crew.'),
+  "idempotency_key": zod.string().min(1).max(updateRedlineEntityResponseIdempotencyKeyMax).optional().describe('Optional owner-scoped recording key; retries return the original saved ride.')
+})
 
 
 export const DeleteRedlineEntityParams = zod.object({
@@ -85,10 +134,24 @@ export const AggregateRedlineEntitiesParams = zod.object({
   "entity": zod.coerce.string()
 })
 
-export const AggregateRedlineEntitiesBody = zod.record(zod.string(), zod.unknown())
+export const aggregateRedlineEntitiesBodyIdempotencyKeyMax = 128;
+
+
+
+export const AggregateRedlineEntitiesBody = zod.object({
+  "visibility": zod.enum(['public', 'crew', 'private']).optional().describe('Existing rides remain public; newly created rides default to crew.'),
+  "idempotency_key": zod.string().min(1).max(aggregateRedlineEntitiesBodyIdempotencyKeyMax).optional().describe('Optional owner-scoped recording key; retries return the original saved ride.')
+})
+
+export const aggregateRedlineEntitiesResponseRowsItemIdempotencyKeyMax = 128;
+
+
 
 export const AggregateRedlineEntitiesResponse = zod.object({
-  "rows": zod.array(zod.record(zod.string(), zod.unknown()))
+  "rows": zod.array(zod.object({
+  "visibility": zod.enum(['public', 'crew', 'private']).optional().describe('Existing rides remain public; newly created rides default to crew.'),
+  "idempotency_key": zod.string().min(1).max(aggregateRedlineEntitiesResponseRowsItemIdempotencyKeyMax).optional().describe('Optional owner-scoped recording key; retries return the original saved ride.')
+}))
 })
 
 
@@ -111,7 +174,14 @@ export const GetCrossedRidersParams = zod.object({
   "id": zod.coerce.string()
 })
 
-export const GetCrossedRidersResponseItem = zod.record(zod.string(), zod.unknown())
+export const getCrossedRidersResponseIdempotencyKeyMax = 128;
+
+
+
+export const GetCrossedRidersResponseItem = zod.object({
+  "visibility": zod.enum(['public', 'crew', 'private']).optional().describe('Existing rides remain public; newly created rides default to crew.'),
+  "idempotency_key": zod.string().min(1).max(getCrossedRidersResponseIdempotencyKeyMax).optional().describe('Optional owner-scoped recording key; retries return the original saved ride.')
+})
 export const GetCrossedRidersResponse = zod.array(GetCrossedRidersResponseItem)
 
 

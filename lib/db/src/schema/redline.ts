@@ -34,6 +34,9 @@ export const roads = pgTable("roads", {
 });
 export const rides = pgTable("rides", {
   ...base(), title: text("title").notNull(), rider_name: text("rider_name"), rider_avatar: text("rider_avatar"),
+  // Public is the migration/legacy default. The API explicitly defaults new rides to crew.
+  visibility: text("visibility", { enum: ["public", "crew", "private"] }).default("public").notNull(),
+  idempotency_key: text("idempotency_key"),
   ride_date: date("ride_date", { mode: "string" }).notNull(), ride_type: text("ride_type"),
   distance_mi: doublePrecision("distance_mi"), duration_min: doublePrecision("duration_min"),
   avg_speed_mph: doublePrecision("avg_speed_mph"), max_speed_mph: doublePrecision("max_speed_mph"),
@@ -41,7 +44,7 @@ export const rides = pgTable("rides", {
   road_name: text("road_name"), weather: text("weather"), road_conditions: text("road_conditions"), notes: text("notes"),
   photos: text("photos").array().default([]).notNull(), trace: jsonb("trace").default([]).notNull(),
   route_points: jsonb("route_points").default([]).notNull(), start_label: text("start_label"), end_label: text("end_label"),
-});
+}, t => [uniqueIndex("rides_recording_once").on(t.created_by_id, t.idempotency_key)]);
 export const roadRatings = pgTable("road_ratings", {
   ...base(), road_id: text("road_id").notNull(), stars: integer("stars").notNull(),
   comment: text("comment"), rider_name: text("rider_name"),

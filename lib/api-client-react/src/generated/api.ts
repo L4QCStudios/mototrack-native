@@ -74,7 +74,7 @@ export const getGetRedlineDataUrl = () => {
 }
 
 /**
- * @summary Load Redline public collections and the caller's private crew
+ * @summary Load only collections and ride audiences accessible to the caller
  */
 export const getRedlineData = async ( options?: Parameters<typeof customFetch>[1]): Promise<RedlineData> => {
 
@@ -145,7 +145,7 @@ export function useGetRedlineData<TData = Awaited<ReturnType<typeof getRedlineDa
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Load Redline public collections and the caller's private crew
+ * @summary Load only collections and ride audiences accessible to the caller
  */
 
 export function useGetRedlineData<TData = Awaited<ReturnType<typeof getRedlineData>>, TError = ErrorType<unknown>>(

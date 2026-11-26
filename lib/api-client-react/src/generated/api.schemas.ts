@@ -5,7 +5,28 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-export interface EntityRecord { [key: string]: unknown }
+/**
+ * Existing rides remain public; newly created rides default to crew.
+ */
+export type RideVisibility = typeof RideVisibility[keyof typeof RideVisibility];
+
+
+export const RideVisibility = {
+  public: 'public',
+  crew: 'crew',
+  private: 'private',
+} as const;
+
+export interface EntityRecord {
+  visibility?: RideVisibility;
+  /**
+     * Optional owner-scoped recording key; retries return the original saved ride.
+     * @minLength 1
+     * @maxLength 128
+     */
+  idempotency_key?: string;
+  [key: string]: unknown;
+ }
 
 export interface EntityPage {
   items: EntityRecord[];

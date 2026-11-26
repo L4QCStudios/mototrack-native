@@ -1,5 +1,5 @@
 import { Feather } from '@expo/vector-icons';
-import { Image } from 'expo-image';
+import { MediaImage } from '@/components/media';
 import React, { useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { TopActions } from '@/components/chrome';
@@ -10,7 +10,7 @@ import {
 import colors from '@/constants/colors';
 import { useColors } from '@/hooks/useColors';
 import { useRedline, useWrite } from '@/lib/data';
-import { fmtNum, mediaUrl } from '@/lib/geo';
+import { fmtNum } from '@/lib/geo';
 import type { Motorcycle } from '@/lib/types';
 
 const C = colors.dark;
@@ -75,7 +75,7 @@ export default function Garage() {
       <ScrollView style={{ flex: 1 }} contentContainerStyle={s.content} refreshControl={<RefreshControl tintColor={t.primary} refreshing={st.isRefetching} onRefresh={() => st.refetch()} />}>
         <PageHeader eyebrow="My garage" title="The machines" description="Your bikes show on your rider profile, so event hosts know what kind of rides to invite you on."
           actions={st.uid ? <Button label="Add motorcycle" icon="plus" size="sm" onPress={() => setForm({ open: true, bike: null })} testID="add-bike" /> : undefined} />
-        {st.isError ? <ErrorState onRetry={() => st.refetch()} /> : st.isLoading ? <LoadingBlock label="Opening the garage…" /> : !st.uid ? <SignInCTA text="Sign in to build your garage" /> : st.myBikes.length === 0 ? (
+        {st.isError ? <ErrorState onRetry={() => st.refetch()} error={st.error} /> : st.isLoading ? <LoadingBlock label="Opening the garage…" /> : !st.uid ? <SignInCTA text="Sign in to build your garage" /> : st.myBikes.length === 0 ? (
           <EmptyState icon="tool" title="Your garage is empty" description="Add your bike so other riders know what you ride — and what events to invite you to."
             action={<Button label="Add your first motorcycle" icon="plus" onPress={() => setForm({ open: true, bike: null })} />} />
         ) : (
@@ -83,7 +83,7 @@ export default function Garage() {
             <ServiceAlerts bikes={st.myBikes} miles={miles} />
             {st.myBikes.map((b) => (
               <Panel key={b.id} padded={false} glow={b.is_primary}>
-                {b.photo_url ? <Image source={{ uri: mediaUrl(b.photo_url) }} style={{ height: 170, margin: 1 }} contentFit="cover" /> : (
+                {b.photo_url ? <MediaImage uri={b.photo_url} style={{ height: 170, margin: 1 }} contentFit="cover" /> : (
                   <View style={{ height: 110, margin: 1, backgroundColor: C.background, alignItems: 'center', justifyContent: 'center' }}>
                     <Feather name="tool" size={30} color={t.primary + '88'} />
                   </View>

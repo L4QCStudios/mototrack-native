@@ -1,6 +1,6 @@
 import { Feather } from '@expo/vector-icons';
-import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
+import { MediaImage } from '@/components/media';
 import React, { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { RideCard } from '@/components/rides';
@@ -9,7 +9,7 @@ import colors from '@/constants/colors';
 import { useColors } from '@/hooks/useColors';
 import { sendCrewRequest } from '@/lib/crew';
 import { errMsg, useRedline, useWrite } from '@/lib/data';
-import { isDemo, mediaUrl } from '@/lib/geo';
+import { isDemo } from '@/lib/geo';
 
 const C = colors.dark;
 
@@ -65,7 +65,7 @@ export default function RiderProfile() {
           <SectionTitle title="Garage" />
           {bikes.length === 0 ? <Panel><Body muted>No bikes listed yet.</Body></Panel> : bikes.map((b) => (
             <Panel key={b.id} style={{ flexDirection: 'row', gap: 12, alignItems: 'center', marginBottom: 10 }}>
-              {b.photo_url ? <Image source={{ uri: mediaUrl(b.photo_url) }} style={{ width: 64, height: 64 }} contentFit="cover" /> : <View style={{ width: 64, height: 64, backgroundColor: C.background, alignItems: 'center', justifyContent: 'center' }}><Feather name="tool" size={20} color={t.primary} /></View>}
+              {b.photo_url ? <MediaImage uri={b.photo_url} style={{ width: 64, height: 64 }} contentFit="cover" /> : <View style={{ width: 64, height: 64, backgroundColor: C.background, alignItems: 'center', justifyContent: 'center' }}><Feather name="tool" size={20} color={t.primary} /></View>}
               <View style={{ flex: 1 }}>
                 <Display size={18}>{b.nickname}</Display>
                 <Text style={s.hint}>{[b.year, b.make, b.model].filter(Boolean).join(' ')}</Text>

@@ -1,6 +1,6 @@
 import { Feather } from '@expo/vector-icons';
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
+import { MediaImage } from '@/components/media';
 import React, { useState } from 'react';
 import { FlatList, RefreshControl, Text, TextInput, View } from 'react-native';
 import { TopActions } from '@/components/chrome';
@@ -9,7 +9,7 @@ import { Button, Caps, Chip, Display, EmptyState, ErrorState, LoadingBlock, Mono
 import colors, { FONTS } from '@/constants/colors';
 import { useColors } from '@/hooks/useColors';
 import { useRedline } from '@/lib/data';
-import { fmtNum, isDemo, mediaUrl } from '@/lib/geo';
+import { fmtNum, isDemo } from '@/lib/geo';
 import { DIFFICULTIES, type Road } from '@/lib/types';
 
 const C = colors.dark;
@@ -22,7 +22,7 @@ function RoadCard({ road }: { road: Road }) {
   return (
     <Panel padded={false} onPress={() => router.push({ pathname: '/roads/[roadId]', params: { roadId: road.id } })} testID={'road-' + road.id}>
       <View style={{ height: 150, margin: 1, overflow: 'hidden' }}>
-        {road.photo_url ? <Image source={{ uri: mediaUrl(road.photo_url) }} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0.55 }} contentFit="cover" /> : null}
+        {road.photo_url ? <MediaImage uri={road.photo_url} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0.55 }} contentFit="cover" /> : null}
         <View style={{ opacity: road.photo_url ? 0.9 : 1 }}><NeonTrace points={road.trace} height={150} /></View>
         <View style={{ position: 'absolute', top: 10, left: 10, flexDirection: 'row', gap: 6 }}>
           <View style={{ borderWidth: 1, borderColor: diffColor(road.difficulty), backgroundColor: C.scrim, paddingHorizontal: 8, paddingVertical: 3 }}>
@@ -81,12 +81,12 @@ export default function Roads() {
               {['All', ...DIFFICULTIES].map((d) => <Chip key={d} label={d} active={diff === d} onPress={() => setDiff(d)} />)}
             </View>
             <Caps>{list.length} roads</Caps>
-            {st.isError ? <ErrorState onRetry={() => st.refetch()} /> : null}
+            {st.isError ? <ErrorState onRetry={() => st.refetch()} error={st.error} /> : null}
             {st.isLoading ? <LoadingBlock label="Loading roads…" /> : null}
           </View>
         }
         renderItem={({ item }) => <RoadCard road={item} />}
-        ListEmptyComponent={st.isLoading ? undefined : (
+        ListEmptyComponent={st.isLoading || st.isError ? undefined : (
           <EmptyState icon="map" title={needle || diff !== 'All' ? 'No roads match' : 'No roads shared yet'}
             description={needle || diff !== 'All' ? 'Try a different search or difficulty.' : 'Know a road worth the detour? Share it with the crew.'}
             action={<Button label="Share a road" icon="plus" onPress={() => (st.uid ? setOpen(true) : router.push('/login'))} />} />

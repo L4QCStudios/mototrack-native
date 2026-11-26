@@ -1,8 +1,8 @@
 import { Feather } from '@expo/vector-icons';
 import { getGetRedlineConditionsQueryKey, useGetRedlineConditions } from '@workspace/api-client-react';
 import * as Location from 'expo-location';
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
+import { MediaImage } from '@/components/media';
 import React, { useEffect, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { TopActions } from '@/components/chrome';
@@ -14,7 +14,7 @@ import {
 import colors from '@/constants/colors';
 import { useColors } from '@/hooks/useColors';
 import { useRedline } from '@/lib/data';
-import { daysAgoISO, duration, fmtNum, isDemo, mediaUrl, shortDate } from '@/lib/geo';
+import { daysAgoISO, duration, fmtNum, isDemo, shortDate } from '@/lib/geo';
 
 const C = colors.dark;
 const DENVER = { lat: 39.7392, lng: -104.9903 };
@@ -100,7 +100,7 @@ export default function Home() {
           <Body muted>Log the miles, hunt the twisties, and cheer on your crew. Every ride counts, whatever the pace.</Body>
         </View>
 
-        {st.isError ? <ErrorState onRetry={() => st.refetch()} /> : null}
+        {st.isError ? <ErrorState onRetry={() => st.refetch()} error={st.error} /> : null}
 
         <View style={{ flexDirection: 'row', gap: 12 }}>
           <Panel style={{ flex: 1 }} onPress={() => router.push('/stats')}>
@@ -165,7 +165,7 @@ export default function Home() {
           <Panel onPress={() => router.navigate('/garage')} style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
             {bike ? (
               <>
-                {bike.photo_url ? <Image source={{ uri: mediaUrl(bike.photo_url) }} style={{ width: 84, height: 84, borderRadius: 2 }} contentFit="cover" />
+                {bike.photo_url ? <MediaImage uri={bike.photo_url} style={{ width: 84, height: 84, borderRadius: 2 }} contentFit="cover" />
                   : <View style={{ width: 84, height: 84, backgroundColor: C.secondary, alignItems: 'center', justifyContent: 'center' }}><Feather name="tool" size={24} color={t.primary} /></View>}
                 <View style={{ flex: 1, gap: 2 }}>
                   <Caps color={t.primary}>{bike.is_primary ? 'Primary bike' : 'In the garage'}</Caps>

@@ -12,6 +12,7 @@ import React, { useEffect, useRef } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { ActivityIndicator, Platform, View } from 'react-native';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import colors from '@/constants/colors';
 import { SettingsProvider } from '@/lib/theme';
@@ -19,7 +20,11 @@ import { SettingsProvider } from '@/lib/theme';
 SplashScreen.preventAutoHideAsync();
 
 const domain = process.env.EXPO_PUBLIC_DOMAIN;
-if (domain) setBaseUrl('https://' + domain);
+// API paths are already routed ahead of Metro on the Expo hostname. Browser calls
+// must stay same-origin so Clerk's session cookie is sent, rather than reaching
+// the separate native API hostname without the browser's session cookie.
+if (Platform.OS === 'web') setBaseUrl(null);
+else if (domain) setBaseUrl(/^https?:\/\//.test(domain) ? domain : 'https://' + domain);
 const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY ?? '';
 const proxyUrl = process.env.EXPO_PUBLIC_CLERK_PROXY_URL || undefined;
 
@@ -28,28 +33,37 @@ const navTheme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: colo
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30000, refetchOnWindowFocus: false, retry: 1 } } });
 
 /** Attaches the Clerk session token to every generated API call and refreshes data when auth flips. */
-function AuthBridge() {
+function AuthBridge({ children }: { children: React.ReactNode }) {
   const { isLoaded, userId, getToken } = useAuth();
   const previousUserId = useRef<string | null | undefined>(undefined);
+  const [readyFor, setReadyFor] = React.useState<string | null | undefined>(undefined);
   const getTokenRef = useRef(getToken);
   getTokenRef.current = getToken;
   useEffect(() => {
-    setAuthTokenGetter(async () => {
-      try { return (await getTokenRef.current()) ?? null; } catch { return null; }
-    });
-    return () => setAuthTokenGetter(null);
-  }, []);
-  useEffect(() => {
     if (!isLoaded) return;
-    if (previousUserId.current !== undefined && previousUserId.current !== userId) {
-      // Do not retain the previous account's private crew or profile state.
-      void queryClient.resetQueries({ queryKey: getGetRedlineDataQueryKey() });
-    } else {
+    const identity = userId ?? null;
+    setAuthTokenGetter(Platform.OS === 'web' ? null : async () => {
+      if (!domain) throw Object.assign(new Error('The API address is missing from this build.'), { name: 'ApiConfigurationError' });
+      if (!identity) return null;
+      const token = await getTokenRef.current();
+      if (!token) throw Object.assign(new Error('Please sign in again to reconnect.'), { status: 401 });
+      return token;
+    });
+    if (previousUserId.current !== undefined && previousUserId.current !== identity) {
+      // Cancel first: a late old-account response must not repopulate the cache.
+      void queryClient.cancelQueries();
+      queryClient.clear();
+    } else if (previousUserId.current === undefined) {
       void queryClient.invalidateQueries({ queryKey: getGetRedlineDataQueryKey() });
     }
-    previousUserId.current = userId;
+    previousUserId.current = identity;
+    setReadyFor(identity);
+    return () => setAuthTokenGetter(null);
   }, [isLoaded, userId]);
-  return null;
+  if (!isLoaded || readyFor !== (userId ?? null)) {
+    return <View style={{ flex: 1, backgroundColor: colors.dark.background, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color={colors.dark.primary} /></View>;
+  }
+  return children;
 }
 
 function RootLayoutNav() {
@@ -82,7 +96,7 @@ export default function RootLayout() {
         <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache} proxyUrl={proxyUrl}>
           <QueryClientProvider client={queryClient}>
             <SettingsProvider>
-              <AuthBridge />
+              <AuthBridge>
               <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.dark.background }}>
                 <KeyboardProvider>
                   <StatusBar style="light" />
@@ -91,6 +105,7 @@ export default function RootLayout() {
                   </ThemeProvider>
                 </KeyboardProvider>
               </GestureHandlerRootView>
+              </AuthBridge>
             </SettingsProvider>
           </QueryClientProvider>
         </ClerkProvider>

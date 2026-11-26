@@ -5,5 +5,15 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { RideVisibility } from './rideVisibility';
 
-export interface EntityRecord { [key: string]: unknown }
+export interface EntityRecord {
+  visibility?: RideVisibility;
+  /**
+     * Optional owner-scoped recording key; retries return the original saved ride.
+     * @minLength 1
+     * @maxLength 128
+     */
+  idempotency_key?: string;
+  [key: string]: unknown;
+ }

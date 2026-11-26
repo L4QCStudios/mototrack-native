@@ -5,8 +5,15 @@ import { pool } from "@workspace/db";
 import type { PoolClient } from "pg";
 import { z } from "zod/v4";
 import { models, entities, getModel, haversine, type Entity, type Row } from "../lib/redline-models";
+import { entityAccessSql, rideAccessSql, mediaAccessSql } from "../lib/ride-access";
+import { prepareMedia } from "../lib/ride-media";
 
 const router = Router();
+// Privacy must be re-evaluated on every request, including media and former crew members.
+router.use((_req, res, next) => {
+  res.set({ "Cache-Control": "private, no-store, max-age=0", Vary: "Authorization, Cookie, Origin" });
+  next();
+});
 type User = { id: string; email: string; full_name: string; role: string };
 const fail = (status: number, message: string): never => { throw Object.assign(new Error(message), { status }); };
 const asyncRoute = (fn: (req: Request, res: Response) => Promise<unknown>) =>
@@ -46,9 +53,6 @@ async function ensureRider(user: User) {
   }
 }
 function isAdmin(user: User) { return user.role === "admin"; }
-function canRead(entity: string, record: Row, user: User | null) {
-  return entity !== "Friendship" || !!user && (isAdmin(user) || record.created_by_id === user.id || record.recipient_id === user.id);
-}
 function canWrite(entity: string, record: Row, user: User) {
   return isAdmin(user) || record.created_by_id === user.id || entity === "Friendship" && record.recipient_id === user.id;
 }
@@ -68,6 +72,7 @@ async function insert(client: PoolClient, table: string, input: Row, userId: str
   return result.rows[0];
 }
 function normalizeRead(row: Row) {
+  delete row.idempotency_key;
   // pg's DATE parser can depend on the process timezone; expose calendar days as ISO dates.
   for (const key of ["ride_date", "event_date"]) {
     if (row[key] instanceof Date) row[key] = row[key].toISOString().slice(0, 10);
@@ -86,10 +91,8 @@ function filterSql(entity: Entity, filter: Row, user: User | null) {
   const parts: string[] = [];
   const values: unknown[] = [];
   const bind = (v: unknown) => { values.push(v); return "$" + values.length; };
-  if (entity === "Friendship") {
-    if (!user) parts.push("FALSE");
-    else if (!isAdmin(user)) { const ref = bind(user.id); parts.push(`(created_by_id=${ref} OR recipient_id=${ref})`); }
-  }
+  const access = entityAccessSql(entity, user, bind);
+  if (access) parts.push(access);
   for (const [key, v] of Object.entries(filter)) {
     if (!allowed.has(key) || jsonFields.has(key)) fail(400, "Unknown filter field");
     const column = `"${key}"`;
@@ -125,7 +128,7 @@ router.get("/data", asyncRoute(async (req, res) => {
 
 router.get("/entities/:entity", asyncRoute(async (req, res) => {
   const entity = String(req.params.entity) as Entity, model = getModel(entity);
-  const user = entity === "Friendship" ? await identity(req) : null;
+  const user = await identity(req);
   const filter = filterSql(entity, parseFilter(req), user);
   const sort = typeof req.query.sort === "string" ? req.query.sort : "-created_date";
   const field = sort.replace(/^-/, "");
@@ -140,7 +143,7 @@ router.get("/entities/:entity", asyncRoute(async (req, res) => {
 
 router.get("/entities/:entity/count", asyncRoute(async (req, res) => {
   const entity = String(req.params.entity) as Entity, model = getModel(entity);
-  const user = entity === "Friendship" ? await identity(req) : null;
+  const user = await identity(req);
   const { where, values } = filterSql(entity, parseFilter(req), user);
   const result = await pool.query(`SELECT count(*)::int AS count FROM "${model.table}"${where}`, values);
   res.json(result.rows[0].count);
@@ -148,7 +151,7 @@ router.get("/entities/:entity/count", asyncRoute(async (req, res) => {
 
 router.post("/entities/:entity/aggregate", asyncRoute(async (req, res) => {
   const entity = String(req.params.entity) as Entity, model = getModel(entity);
-  const user = entity === "Friendship" ? await identity(req) : null;
+  const user = await identity(req);
   const body = z.object({
     query: z.record(z.string(), z.unknown()).optional(),
     groupBy: z.string().optional(),
@@ -165,10 +168,11 @@ router.post("/entities/:entity/aggregate", asyncRoute(async (req, res) => {
 }));
 
 router.get("/entities/:entity/:id", asyncRoute(async (req, res) => {
-  const entity = String(req.params.entity), model = getModel(entity);
-  const found = await pool.query(`SELECT * FROM "${model.table}" WHERE id=$1`, [req.params.id]);
+  const entity = String(req.params.entity) as Entity, model = getModel(entity);
+  const { where, values } = filterSql(entity, { id: String(req.params.id) }, await identity(req));
+  const found = await pool.query(`SELECT * FROM "${model.table}"${where}`, values);
   const record = found.rows[0];
-  if (!record || !canRead(entity, record, entity === "Friendship" ? await identity(req) : null)) fail(404, "Record not found");
+  if (!record) fail(404, "Record not found");
   res.json(normalizeRead(record));
 }));
 
@@ -181,6 +185,13 @@ router.post("/entities/:entity", asyncRoute(async (req, res) => {
   const created = await transaction(async client => {
     if (entity === "Rider") fail(409, "Your rider profile already exists. Edit your profile instead.");
     if (entity === "Ride") {
+      if (data.idempotency_key) {
+        // Serialize retries even if the first successful HTTP response was lost.
+        await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [`recording:${user.id}:${data.idempotency_key}`]);
+        const replay = await client.query("SELECT * FROM rides WHERE created_by_id=$1 AND idempotency_key=$2", [user.id, data.idempotency_key]);
+        if (replay.rows[0]) return replay.rows[0];
+      }
+      data.visibility ??= "crew";
       data.rider_name = rider.display_name;
       data.rider_avatar = rider.avatar_url || "";
       if (data.motorcycle_id) {
@@ -217,7 +228,9 @@ router.post("/entities/:entity", asyncRoute(async (req, res) => {
       await client.query("UPDATE motorcycles SET is_primary=false, updated_date=now() WHERE created_by_id=$1", [user.id]);
     }
     if (entity === "RideKudos" || entity === "RideComment") {
-      const exists = await client.query("SELECT id FROM rides WHERE id=$1", [data.ride_id]);
+      const values: unknown[] = [data.ride_id];
+      const access = rideAccessSql(user, v => { values.push(v); return "$" + values.length; });
+      const exists = await client.query(`SELECT id FROM rides WHERE id=$1 AND ${access} FOR SHARE`, values);
       if (!exists.rows.length) fail(404, "Ride not found");
       if (entity === "RideKudos") data.giver_name = rider.display_name;
       else { data.author_name = rider.display_name; data.author_avatar = rider.avatar_url || ""; }
@@ -233,6 +246,7 @@ router.post("/entities/:entity", asyncRoute(async (req, res) => {
       if (!event.rows.length) fail(404, "Event not found");
       data.rider_name = rider.display_name; data.rider_avatar = rider.avatar_url || "";
     }
+    await prepareMedia(client, data, user.id);
     return insert(client, model.table, data, user.id);
   });
   res.status(201).json(normalizeRead(created));
@@ -255,8 +269,18 @@ router.patch("/entities/:entity/:id", asyncRoute(async (req, res) => {
       data = { status: "accepted" };
     }
     if (entity === "Rider") delete data.friend_code;
+    if (entity === "Ride") delete data.idempotency_key;
     if (entity === "Road") { delete data.rating_sum; delete data.rating_count; }
     if (entity === "RideKudos" || entity === "EventRsvp" || entity === "RoadRating") fail(400, "Remove this response and add a new one instead.");
+    if (entity === "RideComment") {
+      // A comment cannot be moved onto an inaccessible ride or used to reveal its id.
+      delete data.ride_id;
+      const values: unknown[] = [record.ride_id];
+      const access = rideAccessSql(user, v => { values.push(v); return "$" + values.length; });
+      const parent = await client.query(`SELECT id FROM rides WHERE id=$1 AND ${access} FOR SHARE`, values);
+      if (!parent.rowCount) fail(404, "Ride not found");
+    }
+    await prepareMedia(client, data, user.id, record);
     if (entity === "Motorcycle" && data.is_primary) await client.query("UPDATE motorcycles SET is_primary=false,updated_date=now() WHERE created_by_id=$1 AND id<>$2", [record.created_by_id, record.id]);
     const keys = Object.keys(data);
     if (!keys.length) return record;
@@ -291,7 +315,9 @@ router.get("/crossed/:id", asyncRoute(async (req, res) => {
   };
   const mine = sample(ride.route_points);
   if (mine.length < 2) { res.json([]); return; }
-  const other = await pool.query("SELECT * FROM rides WHERE ride_date=$1 AND created_by_id<>$2 ORDER BY created_date DESC LIMIT 40", [ride.ride_date, user.id]);
+  const values: unknown[] = [ride.ride_date, user.id];
+  const access = rideAccessSql(user, v => { values.push(v); return "$" + values.length; });
+  const other = await pool.query(`SELECT * FROM rides WHERE ride_date=$1 AND created_by_id<>$2 AND ${access} ORDER BY created_date DESC LIMIT 40`, values);
   const crossed = other.rows.filter(row => sample(row.route_points).some(their => mine.some(point => Math.abs(point.t - their.t) <= 900000 && haversine(point, their) <= .06)));
   res.json(crossed.map(({ route_points: _private, ...rest }) => normalizeRead(rest)));
 }));
@@ -321,13 +347,15 @@ router.post("/upload", asyncRoute(async (req, res) => {
   if (!valid) fail(400, "This file isn't a supported image.");
   const id = randomUUID();
   await pool.query("INSERT INTO redline_media(id,created_by_id,mime,base64) VALUES($1,$2,$3,$4)", [id, user.id, data.mime, bytes.toString("base64")]);
-  // Relative permanent URLs work on the API domain in both preview and production.
+  // Stable URLs remain audience-protected; uploads are owner-only until attached.
   res.status(201).json({ file_url: `/api/redline/media/${id}` });
 }));
 router.get("/media/:id", asyncRoute(async (req, res) => {
-  const media = (await pool.query("SELECT mime,base64 FROM redline_media WHERE id=$1", [req.params.id])).rows[0];
+  const values: unknown[] = [String(req.params.id)];
+  const access = mediaAccessSql(await identity(req), v => { values.push(v); return "$" + values.length; });
+  const media = (await pool.query(`SELECT m.mime,m.base64 FROM redline_media m WHERE m.id=$1 AND ${access}`, values)).rows[0];
   if (!media) fail(404, "Photo not found");
-  res.set({ "Content-Type": media.mime, "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" });
+  res.set({ "Content-Type": media.mime, "X-Content-Type-Options": "nosniff" });
   res.send(Buffer.from(media.base64, "base64"));
 }));
 
