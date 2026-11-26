@@ -11,6 +11,71 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /redline/discovery:
+    get:
+      operationId: getDiscoveryState
+      summary: Owner-only progress, processing status and last real GPS location
+      responses:
+        "200":
+          description: Personal exploration
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DiscoveryState" }
+  /redline/discovery/nearby:
+    get:
+      operationId: getNearbyDiscoveryRoads
+      summary: Bounded real road geometry with only the caller's discoveries
+      parameters:
+        - { in: query, name: lat, required: true, schema: { type: number, minimum: -85, maximum: 85 } }
+        - { in: query, name: lng, required: true, schema: { type: number, minimum: -180, maximum: 180 } }
+      responses:
+        "200":
+          description: Geographic road map
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DiscoveryMap" }
+        "503":
+          description: Road provider unavailable; saved discoveries remain intact
+  /redline/discovery/process:
+    post:
+      operationId: processDiscovery
+      summary: Retry one own saved ride or continue queued work after a provider outage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ride_id: { type: string }
+      responses:
+        "202":
+          description: Work queued without blocking or resaving the ride
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DiscoveryAction" }
+  /redline/discovery/backfill:
+    post:
+      operationId: backfillDiscovery
+      summary: Queue only caller's own non-demo real GPS history, idempotently
+      responses:
+        "202":
+          description: Existing ride processing queued
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DiscoveryAction" }
+  /redline/discovery/riders/{riderId}:
+    get:
+      operationId: getRiderAchievements
+      summary: Public earned badges and aggregate points only, never route geometry
+      parameters:
+        - { in: path, name: riderId, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Public achievements
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DiscoverySummary" }
   /redline/usage:
     get:
       operationId: getRideUsage
@@ -263,6 +328,93 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    DiscoveryPoint:
+      type: object
+      required: [lat, lng]
+      properties:
+        lat: { type: number }
+        lng: { type: number }
+    DiscoveryBadge:
+      type: object
+      required: [id, title, miles, earned]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        miles: { type: number }
+        earned: { type: boolean }
+        earned_at: { type: [string, "null"] }
+    DiscoverySummary:
+      type: object
+      required: [meters, miles, points, points_per_mile, badges, next_badge_miles, progress]
+      properties:
+        meters: { type: number }
+        miles: { type: number }
+        points: { type: number }
+        points_per_mile: { type: number }
+        badges:
+          type: array
+          items: { $ref: "#/components/schemas/DiscoveryBadge" }
+        next_badge_miles: { type: [number, "null"] }
+        progress: { type: number }
+    DiscoveryJob:
+      type: object
+      required: [ride_id, status, message, new_meters]
+      properties:
+        ride_id: { type: string }
+        status: { type: string, enum: [pending, processing, complete, no_route] }
+        message: { type: string }
+        new_meters: { type: number }
+    DiscoveryState:
+      type: object
+      required: [summary, jobs, pending_count, backfill_count, center]
+      properties:
+        summary: { $ref: "#/components/schemas/DiscoverySummary" }
+        jobs:
+          type: array
+          items: { $ref: "#/components/schemas/DiscoveryJob" }
+        pending_count: { type: integer }
+        backfill_count: { type: integer }
+        center:
+          oneOf:
+            - { $ref: "#/components/schemas/DiscoveryPoint" }
+            - { type: "null" }
+    DiscoveryRoadSegment:
+      type: object
+      required: [id, edge_id, name, length_m, a, b, discovered]
+      properties:
+        id: { type: string }
+        edge_id: { type: string }
+        name: { type: string }
+        length_m: { type: number }
+        a: { $ref: "#/components/schemas/DiscoveryPoint" }
+        b: { $ref: "#/components/schemas/DiscoveryPoint" }
+        discovered: { type: boolean }
+    DiscoveryMap:
+      type: object
+      required: [bounds, segments, source, attribution_url, fetched_at, stale, notice]
+      properties:
+        bounds:
+          type: object
+          required: [south, west, north, east]
+          properties:
+            south: { type: number }
+            west: { type: number }
+            north: { type: number }
+            east: { type: number }
+        segments:
+          type: array
+          items: { $ref: "#/components/schemas/DiscoveryRoadSegment" }
+        source: { type: string }
+        attribution_url: { type: string }
+        fetched_at: { type: string }
+        stale: { type: boolean }
+        notice: { type: string }
+    DiscoveryAction:
+      type: object
+      required: [queued, message]
+      properties:
+        queued: { type: integer }
+        message: { type: string }
     EntityRecord:
       type: object
       additionalProperties: true

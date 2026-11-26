@@ -33,7 +33,7 @@ Ride telemetry & crew for motorcyclists — an Expo mobile rebuild of the suppli
 
 ## Architecture decisions
 
-- The detailed export specification governed the original rebuild. Later requests add ride privacy and monthly limits/placeholder ads; road discovery and badges remain downstream work. Never wire real payments or ad networks without the user's request.
+- The detailed export specification governed the original rebuild. Later requests add ride privacy, monthly limits/placeholder ads, and road discovery with badges. Never wire real payments or ad networks without the user's request.
 - The latest requested output is native mobile, overriding the older web-stack request.
 - Use provider-managed authentication; never create a shared hardcoded test password.
 - Development examples are public sample content, never the signed-in rider's own history. Production is not automatically seeded.
@@ -41,7 +41,7 @@ Ride telemetry & crew for motorcyclists — an Expo mobile rebuild of the suppli
 
 ## Product
 
-Foreground ride telemetry; shared roads and ratings; garage and service watch; crew, cheers, comments, group rides, monthly statistics, profile and accent settings.
+Foreground ride telemetry; shared roads and ratings; personal geographic road discovery and badges; garage and service watch; crew, cheers, comments, group rides, monthly statistics, profile and accent settings.
 
 ## User preferences
 
@@ -55,7 +55,11 @@ Follow EXPORT_SPEC over conflicting older instructions. Preserve the dark instru
 - Active Pro requires a future expiry, not just a Pro label. Entitlements are server-owned; the upgrade button is non-purchasing. Rewarded ads are explicitly simulated; real ad verification is not implemented.
 - Recordings retain raw distance and seconds/60 for threshold decisions. Auto-discard requires all three: under 0.5 mi, under 60 seconds, and under 10 points. Ride deletion is soft; never change the bonus counter to implement a refund.
 - Shared allowance state suppresses all ads while recording or paused. It refreshes on identity/foreground, at month/expiry boundaries, and every 15 seconds in foreground; post-save interstitials are limited to one per app session.
-- `pnpm --filter @workspace/scripts run test:rides` covers privacy plus monthly allowance HTTP regressions using isolated fixture-owned records.
+- Discovery is an additive `/discovery` section, not a replacement tab or redesign of Roads. Its SVG street renderer projects real OSM coordinates, never decorative traces. Foreground location has an explicit manual-coordinate fallback.
+- Discovery matching is post-commit, with durable owner-only pending/retry jobs. Public profiles get aggregate achievements only. Earned discoveries survive ride deletion; badges never grant allowance credits.
+- Unique discovery lengths are unrounded meters; defaults are 100 points/mile and badges at 1/10/25/50/100 unique miles, centralized in `discovery-geometry.ts`. Stable undirected OSM node-pair microsegments plus narrow geometric-overlap checks prevent repeat awards through way/node edits.
+- Road data uses permitted public Overpass services with bounded cached requests; these have no availability guarantee. Do not substitute fake geometry on failure. See `docs/ROAD_DISCOVERY.md` for source policies, conservative matching limits and verification.
+- `pnpm --filter @workspace/scripts run test:rides` covers discovery, privacy and monthly allowance regressions using isolated fixture-owned records.
 - Publish manages production schema updates; do not add startup DDL or deployment migration scripts.
 - Clerk is provisioned automatically. Mobile uses bearer tokens; all writes derive ownership from the verified session.
 - Keep the validation generator's `indexFiles: false`; wildcard model and operation exports have conflicting names.

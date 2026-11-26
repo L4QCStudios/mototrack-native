@@ -190,6 +190,11 @@ export default function Home() {
           </Panel>
         </View>
 
+        <Panel onPress={() => router.push('/discovery')} testID="home-discovery" style={[s.row, { gap: 10 }]}>
+          <Feather name="map" size={16} color={t.primary} />
+          <View style={{ flex: 1 }}><Caps style={{ color: C.foreground }}>Road discovery</Caps><Text style={s.hint}>Light up new streets in your neighborhood.</Text></View>
+          <Feather name="chevron-right" size={16} color={C.mutedForeground} />
+        </Panel>
         <View style={{ flexDirection: 'row', gap: 10 }}>
           {([['calendar', 'Events', '/events'], ['bar-chart-2', 'Stats', '/stats'], ['users', 'Crew', '/friends']] as const).map(([ic, l, h]) => (
             <Panel key={l} style={{ flex: 1, alignItems: 'center', gap: 6, paddingVertical: 14 }} onPress={() => router.push(h)}>

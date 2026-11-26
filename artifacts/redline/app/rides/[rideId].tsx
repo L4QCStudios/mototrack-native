@@ -1,6 +1,7 @@
 import { Feather } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { MediaImage } from '@/components/media';
+import { RideDiscoveryStatus } from '@/components/discovery';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { PassedRiders, RideComments, RideVisibilityEditor, useCheer } from '@/components/rides';
@@ -35,7 +36,7 @@ export default function RideDetail() {
   const photos = ride.photos ?? [];
   const del = async () => {
     setDeleting(true);
-    try { await remove('Ride', ride.id); setNotice('Ride deleted. Free ride credit refunded.'); router.navigate('/feed'); } catch { warn(); setDeleting(false); }
+    try { await remove('Ride', ride.id); setNotice('Ride deleted. Allowance updated where applicable. Roads you discovered stay discovered.'); router.navigate('/feed'); } catch { warn(); setDeleting(false); }
   };
   return (
     <View style={s.screen}>
@@ -72,6 +73,7 @@ export default function RideDetail() {
           <Text style={[s.btnLabel, { color: liked ? t.primary : C.foreground, fontSize: 18 }]}>{kudos.length} cheers</Text>
         </Pressable>
         {ride.notes ? <Panel style={{ gap: 6 }}><Caps>Notes</Caps><Body>{ride.notes}</Body></Panel> : null}
+        {own ? <RideDiscoveryStatus rideId={ride.id} /> : null}
         {own ? <RideVisibilityEditor ride={ride} /> : null}
         {own ? <PassedRiders ride={ride} /> : null}
         <View style={{ flexDirection: 'row', gap: 8 }}>

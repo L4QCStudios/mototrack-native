@@ -152,6 +152,7 @@ test("ride audiences protect every HTTP read and linked media", async t => {
       assert.equal(count.rows[0].count, 1);
     });
   } finally {
+    await pool.query("DELETE FROM discovery_jobs WHERE user_id=ANY($1::text[])", [people]);
     for (const table of ["ride_comments", "ride_kudos", "rides", "friendships", "riders", "roads", "redline_media"]) {
       await pool.query(`DELETE FROM "${table}" WHERE created_by_id=ANY($1::text[])`, [people]);
     }

@@ -1,6 +1,6 @@
 export type Base = { id: string; created_by_id: string; created_date: string; updated_date?: string };
 export type Pt = { x: number; y: number };
-export type GeoPt = { lat: number; lng: number; t: number };
+export type GeoPt = { lat: number; lng: number; t: number; accuracy?: number };
 export const RIDE_TYPES = ['Commute', 'Twisties', 'Touring', 'Track day', 'Off-road', 'City cruise'] as const;
 export const BIKE_TYPES = ['Sport', 'Naked', 'Cruiser', 'Touring', 'Adventure', 'Dual-sport', 'Classic', 'Electric'] as const;
 export const DIFFICULTIES = ['Easy', 'Moderate', 'Challenging', 'Expert'] as const;

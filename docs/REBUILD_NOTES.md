@@ -105,3 +105,17 @@ Before store release, complete real-device sign-in, permission, photo, camera, a
 - One signed-in browser journey on the main development hostname passed at 402×874: 5/5 blocking, non-purchasing Pro CTA, cancelled reward granting nothing, one completed simulation granting +1, 0.69-mile save, once-session interstitial, soft-delete refund, 0.28-mile/11-point non-counting save, quick-recording discard, no ads while paused on other tabs, live Pro activation and expiry without reloading. Long CTA labels fit the viewport. Existing other riders' three rides were untouched. A rapid second completion tap targeted an already-closed modal; the duplicate-key server behavior is separately covered by the concurrent HTTP test.
 - An earlier-month reward replay now explicitly reports its original completion month; it cannot claim a new current-month bonus in the UI. This narrow boundary case was confirmed with the HTTP regression and typecheck, not a second browser run.
 - Native export verification did not finish: a parallel iOS/Android export interrupted the development servers, which were restored; a bounded single-worker retry then exceeded the 120-second check budget without an error diagnostic or finished bundles. Native exports are **not** claimed to pass for this change. Browser checks recovered on the same session and passed. Real-device GPS, camera, and native runtime behavior remain unverified and are part of the separate release audit.
+
+## Added road discovery and achievements
+
+Road discovery is now an additive map section accessible from Home and Roads, with
+real OSM geographic street geometry, foreground location/manual fallback, private
+post-save processing, idempotent own-history backfill, progress and profile badges.
+Existing tabs and Roads browsing were not replaced. Defaults are 100 points per
+unique mile and badges at 1/10/25/50/100 miles; earned discoveries survive ride
+deletion but never grant ride credits. Matching outages leave the ride committed
+with pending/retry status. No live billing or ad SDK was added.
+
+See [ROAD_DISCOVERY.md](ROAD_DISCOVERY.md) for data sources, ODbL attribution,
+conservative GPS matching, uniqueness through OSM node edits, processing limits,
+privacy rules, passing checks and native/signed-in verification boundaries.

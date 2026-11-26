@@ -5,6 +5,88 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface DiscoveryPoint {
+  lat: number;
+  lng: number;
+}
+
+export interface DiscoveryBadge {
+  id: string;
+  title: string;
+  miles: number;
+  earned: boolean;
+  /** @nullable */
+  earned_at?: string | null;
+}
+
+export interface DiscoverySummary {
+  meters: number;
+  miles: number;
+  points: number;
+  points_per_mile: number;
+  badges: DiscoveryBadge[];
+  /** @nullable */
+  next_badge_miles: number | null;
+  progress: number;
+}
+
+export type DiscoveryJobStatus = typeof DiscoveryJobStatus[keyof typeof DiscoveryJobStatus];
+
+
+export const DiscoveryJobStatus = {
+  pending: 'pending',
+  processing: 'processing',
+  complete: 'complete',
+  no_route: 'no_route',
+} as const;
+
+export interface DiscoveryJob {
+  ride_id: string;
+  status: DiscoveryJobStatus;
+  message: string;
+  new_meters: number;
+}
+
+export interface DiscoveryState {
+  summary: DiscoverySummary;
+  jobs: DiscoveryJob[];
+  pending_count: number;
+  backfill_count: number;
+  center: DiscoveryPoint | null;
+}
+
+export interface DiscoveryRoadSegment {
+  id: string;
+  edge_id: string;
+  name: string;
+  length_m: number;
+  a: DiscoveryPoint;
+  b: DiscoveryPoint;
+  discovered: boolean;
+}
+
+export type DiscoveryMapBounds = {
+  south: number;
+  west: number;
+  north: number;
+  east: number;
+};
+
+export interface DiscoveryMap {
+  bounds: DiscoveryMapBounds;
+  segments: DiscoveryRoadSegment[];
+  source: string;
+  attribution_url: string;
+  fetched_at: string;
+  stale: boolean;
+  notice: string;
+}
+
+export interface DiscoveryAction {
+  queued: number;
+  message: string;
+}
+
 /**
  * Existing rides remain public; newly created rides default to crew.
  */
@@ -112,6 +194,23 @@ export interface Conditions {
 export interface HealthStatus {
   status: string;
 }
+
+export type GetNearbyDiscoveryRoadsParams = {
+/**
+ * @minimum -85
+ * @maximum 85
+ */
+lat: number;
+/**
+ * @minimum -180
+ * @maximum 180
+ */
+lng: number;
+};
+
+export type ProcessDiscoveryBody = {
+  ride_id?: string;
+};
 
 export type ListRedlineEntitiesParams = {
 query?: string;

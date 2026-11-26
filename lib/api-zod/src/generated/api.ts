@@ -9,6 +9,132 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Owner-only progress, processing status and last real GPS location
+ */
+export const GetDiscoveryStateResponse = zod.object({
+  "summary": zod.object({
+  "meters": zod.number(),
+  "miles": zod.number(),
+  "points": zod.number(),
+  "points_per_mile": zod.number(),
+  "badges": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "miles": zod.number(),
+  "earned": zod.boolean(),
+  "earned_at": zod.string().nullish()
+})),
+  "next_badge_miles": zod.number().nullable(),
+  "progress": zod.number()
+}),
+  "jobs": zod.array(zod.object({
+  "ride_id": zod.string(),
+  "status": zod.enum(['pending', 'processing', 'complete', 'no_route']),
+  "message": zod.string(),
+  "new_meters": zod.number()
+})),
+  "pending_count": zod.int(),
+  "backfill_count": zod.int(),
+  "center": zod.union([zod.object({
+  "lat": zod.number(),
+  "lng": zod.number()
+}),zod.null()])
+})
+
+
+/**
+ * @summary Bounded real road geometry with only the caller's discoveries
+ */
+export const getNearbyDiscoveryRoadsQueryLatMin = -85;
+export const getNearbyDiscoveryRoadsQueryLatMax = 85;
+
+export const getNearbyDiscoveryRoadsQueryLngMin = -180;
+export const getNearbyDiscoveryRoadsQueryLngMax = 180;
+
+
+
+export const GetNearbyDiscoveryRoadsQueryParams = zod.object({
+  "lat": zod.coerce.number().min(getNearbyDiscoveryRoadsQueryLatMin).max(getNearbyDiscoveryRoadsQueryLatMax),
+  "lng": zod.coerce.number().min(getNearbyDiscoveryRoadsQueryLngMin).max(getNearbyDiscoveryRoadsQueryLngMax)
+})
+
+export const GetNearbyDiscoveryRoadsResponse = zod.object({
+  "bounds": zod.object({
+  "south": zod.number(),
+  "west": zod.number(),
+  "north": zod.number(),
+  "east": zod.number()
+}),
+  "segments": zod.array(zod.object({
+  "id": zod.string(),
+  "edge_id": zod.string(),
+  "name": zod.string(),
+  "length_m": zod.number(),
+  "a": zod.object({
+  "lat": zod.number(),
+  "lng": zod.number()
+}),
+  "b": zod.object({
+  "lat": zod.number(),
+  "lng": zod.number()
+}),
+  "discovered": zod.boolean()
+})),
+  "source": zod.string(),
+  "attribution_url": zod.string(),
+  "fetched_at": zod.string(),
+  "stale": zod.boolean(),
+  "notice": zod.string()
+})
+
+
+/**
+ * @summary Retry one own saved ride or continue queued work after a provider outage
+ */
+export const ProcessDiscoveryBody = zod.object({
+  "ride_id": zod.string().optional()
+})
+
+export const ProcessDiscoveryResponse = zod.object({
+  "queued": zod.int(),
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Queue only caller's own non-demo real GPS history, idempotently
+ */
+export const BackfillDiscoveryResponse = zod.object({
+  "queued": zod.int(),
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Public earned badges and aggregate points only, never route geometry
+ */
+export const GetRiderAchievementsParams = zod.object({
+  "riderId": zod.coerce.string()
+})
+
+export const GetRiderAchievementsResponse = zod.object({
+  "meters": zod.number(),
+  "miles": zod.number(),
+  "points": zod.number(),
+  "points_per_mile": zod.number(),
+  "badges": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "miles": zod.number(),
+  "earned": zod.boolean(),
+  "earned_at": zod.string().nullish()
+})),
+  "next_badge_miles": zod.number().nullable(),
+  "progress": zod.number()
+})
+
+
+/**
  * @summary Current caller allowance using UTC calendar months
  */
 export const getRideUsageResponseUsedMin = 0;

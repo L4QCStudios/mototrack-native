@@ -34,7 +34,8 @@ export function useRideRecorder() {
   useEffect(() => clearWatch, []);
 
   const onPosition = useCallback((loc: Location.LocationObject) => {
-    const point: GeoPt = { lat: loc.coords.latitude, lng: loc.coords.longitude, t: Date.now() };
+    const acc = loc.coords.accuracy;
+    const point: GeoPt = { lat: loc.coords.latitude, lng: loc.coords.longitude, t: Date.now(), ...(typeof acc === 'number' && Number.isFinite(acc) && acc >= 0 ? { accuracy: acc } : {}) };
     if (prev.current) {
       const delta = haversineMiles(prev.current, point);
       if (delta > 0.002) {

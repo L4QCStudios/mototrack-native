@@ -1,5 +1,4 @@
 import { Router, type Request, type Response, type NextFunction } from "express";
-import { getAuth, clerkClient } from "@clerk/express";
 import { randomInt, randomUUID } from "node:crypto";
 import { pool } from "@workspace/db";
 import type { PoolClient } from "pg";
@@ -9,6 +8,9 @@ import { entityAccessSql, rideAccessSql, mediaAccessSql } from "../lib/ride-acce
 import { prepareMedia } from "../lib/ride-media";
 import { CompleteSimulatedRideRewardBody, CompleteSimulatedRideRewardResponse } from "@workspace/api-zod";
 import { readUsage, requireRideCredit, discardRecording, completeReward, SHORT_RIDE_MESSAGE } from "../lib/ride-allowance";
+import { identity, type User } from "../lib/redline-identity";
+import discoveryRouter from "./discovery";
+import { enqueueRide, kickDiscovery } from "../lib/discovery-jobs";
 
 const router = Router();
 // Privacy must be re-evaluated on every request, including media and former crew members.
@@ -16,25 +18,11 @@ router.use((_req, res, next) => {
   res.set({ "Cache-Control": "private, no-store, max-age=0", Vary: "Authorization, Cookie, Origin" });
   next();
 });
-type User = { id: string; email: string; full_name: string; role: string };
+router.use("/discovery", discoveryRouter);
 const fail = (status: number, message: string): never => { throw Object.assign(new Error(message), { status }); };
 const asyncRoute = (fn: (req: Request, res: Response) => Promise<unknown>) =>
   (req: Request, res: Response, next: NextFunction) => { Promise.resolve(fn(req, res)).catch(next); };
 
-async function identity(req: Request, required = false): Promise<User | null> {
-  const id = getAuth(req).userId;
-  if (!id) {
-    if (required) fail(401, "Sign in to continue.");
-    return null;
-  }
-  const found = await pool.query("SELECT * FROM redline_users WHERE id=$1", [id]);
-  if (found.rows[0]) return found.rows[0];
-  const account = await clerkClient.users.getUser(id);
-  const email = account.emailAddresses.find(e => e.id === account.primaryEmailAddressId)?.emailAddress ?? "";
-  const name = [account.firstName, account.lastName].filter(Boolean).join(" ") || email.split("@")[0] || "Rider";
-  const saved = await pool.query("INSERT INTO redline_users(id,email,full_name) VALUES($1,$2,$3) ON CONFLICT(id) DO UPDATE SET email=EXCLUDED.email RETURNING *", [id, email, name]);
-  return saved.rows[0];
-}
 function friendCode() {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   return "RDL-" + Array.from({ length: 4 }, () => alphabet[randomInt(alphabet.length)]).join("");
@@ -285,9 +273,13 @@ router.post("/entities/:entity", asyncRoute(async (req, res) => {
       data.rider_name = rider.display_name; data.rider_avatar = rider.avatar_url || "";
     }
     await prepareMedia(client, data, user.id);
-    return insert(client, model.table, data, user.id);
+    const record = await insert(client, model.table, data, user.id);
+    if (entity === "Ride") await enqueueRide(client, record);
+    return record;
   });
   res.status(created.discarded ? 200 : 201).json(normalizeRead(created));
+  // Only after COMMIT and response: road-provider failures cannot undo the ride or quota decision.
+  if (entity === "Ride" && !created.discarded) kickDiscovery(user.id);
 }));
 
 router.patch("/entities/:entity/:id", asyncRoute(async (req, res) => {

@@ -250,6 +250,7 @@ test("monthly allowances, rewards and soft deletion are authoritative", async t 
       assert.equal((await request(`/entities/Ride/${short.body.id}`, uid)).body.distance_mi, .3);
     });
   } finally {
+    await pool.query("DELETE FROM discovery_jobs WHERE user_id=ANY($1::text[])", [owners]);
     for (const table of ["ride_comments", "ride_kudos", "rides", "riders", "redline_media"]) await pool.query(`DELETE FROM ${table} WHERE created_by_id=ANY($1::text[])`, [owners]);
     await pool.query("DELETE FROM ride_reward_completions WHERE user_id=ANY($1::text[])", [owners]);
     await pool.query("DELETE FROM redline_users WHERE id=ANY($1::text[])", [owners]);

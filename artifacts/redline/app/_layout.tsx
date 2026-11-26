@@ -78,6 +78,7 @@ function RootLayoutNav() {
       <Stack.Screen name="reset-password" />
       <Stack.Screen name="mfa" />
       <Stack.Screen name="upgrade" />
+      <Stack.Screen name="discovery" />
     </Stack>
   );
 }

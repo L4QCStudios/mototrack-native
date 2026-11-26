@@ -1,3 +1,4 @@
 - [Redline product scope](redline-scope.md) — the detailed export spec governs conflicts; keep the rider-first product free of monetisation unless requested.
 - [Generated validation exports](validation-exports.md) — automatic barrels can collide between operation schemas and TypeScript model names.
 - [Shared ride photos](ride-privacy.md) — reused uploads intentionally inherit the most restrictive linked ride audience, even through public references.
+- [Road data provider policy](road-data-policy.md) — OSM licensing, endpoint usage permission and actual road coverage require separate checks.

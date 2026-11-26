@@ -29,11 +29,17 @@ import type {
   Conditions,
   CountRedlineEntitiesParams,
   DiscardedRide,
+  DiscoveryAction,
+  DiscoveryMap,
+  DiscoveryState,
+  DiscoverySummary,
   EntityPage,
   EntityRecord,
+  GetNearbyDiscoveryRoadsParams,
   GetRedlineConditionsParams,
   HealthStatus,
   ListRedlineEntitiesParams,
+  ProcessDiscoveryBody,
   RedlineData,
   RideRewardCompletion,
   RideRewardResult,
@@ -95,6 +101,478 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetDiscoveryStateUrl = () => {
+
+
+
+
+  return `/api/redline/discovery`
+}
+
+/**
+ * @summary Owner-only progress, processing status and last real GPS location
+ */
+export const getDiscoveryState = async ( options?: Parameters<typeof customFetch>[1]): Promise<DiscoveryState> => {
+
+  return customFetch<DiscoveryState>(getGetDiscoveryStateUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetDiscoveryStateQueryKey = () => {
+    return [
+    `/api/redline/discovery`
+    ] as const;
+    }
+
+
+export const getGetDiscoveryStateQueryOptions = <TData = Awaited<ReturnType<typeof getDiscoveryState>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDiscoveryState>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetDiscoveryStateQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getDiscoveryState>>> = ({ signal }) => getDiscoveryState({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDiscoveryState>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetDiscoveryStateQueryResult = NonNullable<Awaited<ReturnType<typeof getDiscoveryState>>>
+export type GetDiscoveryStateQueryError = ErrorType<unknown>
+
+
+export function useGetDiscoveryState<TData = Awaited<ReturnType<typeof getDiscoveryState>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDiscoveryState>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getDiscoveryState>>,
+          TError,
+          Awaited<ReturnType<typeof getDiscoveryState>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetDiscoveryState<TData = Awaited<ReturnType<typeof getDiscoveryState>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDiscoveryState>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getDiscoveryState>>,
+          TError,
+          Awaited<ReturnType<typeof getDiscoveryState>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetDiscoveryState<TData = Awaited<ReturnType<typeof getDiscoveryState>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDiscoveryState>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Owner-only progress, processing status and last real GPS location
+ */
+
+export function useGetDiscoveryState<TData = Awaited<ReturnType<typeof getDiscoveryState>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDiscoveryState>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetDiscoveryStateQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetNearbyDiscoveryRoadsUrl = (params: GetNearbyDiscoveryRoadsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/redline/discovery/nearby?${stringifiedParams}` : `/api/redline/discovery/nearby`
+}
+
+/**
+ * @summary Bounded real road geometry with only the caller's discoveries
+ */
+export const getNearbyDiscoveryRoads = async (params: GetNearbyDiscoveryRoadsParams, options?: Parameters<typeof customFetch>[1]): Promise<DiscoveryMap> => {
+
+  return customFetch<DiscoveryMap>(getGetNearbyDiscoveryRoadsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetNearbyDiscoveryRoadsQueryKey = (params?: GetNearbyDiscoveryRoadsParams,) => {
+    return [
+    `/api/redline/discovery/nearby`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetNearbyDiscoveryRoadsQueryOptions = <TData = Awaited<ReturnType<typeof getNearbyDiscoveryRoads>>, TError = ErrorType<void>>(params: GetNearbyDiscoveryRoadsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNearbyDiscoveryRoads>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetNearbyDiscoveryRoadsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNearbyDiscoveryRoads>>> = ({ signal }) => getNearbyDiscoveryRoads(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNearbyDiscoveryRoads>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetNearbyDiscoveryRoadsQueryResult = NonNullable<Awaited<ReturnType<typeof getNearbyDiscoveryRoads>>>
+export type GetNearbyDiscoveryRoadsQueryError = ErrorType<void>
+
+
+export function useGetNearbyDiscoveryRoads<TData = Awaited<ReturnType<typeof getNearbyDiscoveryRoads>>, TError = ErrorType<void>>(
+ params: GetNearbyDiscoveryRoadsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNearbyDiscoveryRoads>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getNearbyDiscoveryRoads>>,
+          TError,
+          Awaited<ReturnType<typeof getNearbyDiscoveryRoads>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetNearbyDiscoveryRoads<TData = Awaited<ReturnType<typeof getNearbyDiscoveryRoads>>, TError = ErrorType<void>>(
+ params: GetNearbyDiscoveryRoadsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNearbyDiscoveryRoads>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getNearbyDiscoveryRoads>>,
+          TError,
+          Awaited<ReturnType<typeof getNearbyDiscoveryRoads>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetNearbyDiscoveryRoads<TData = Awaited<ReturnType<typeof getNearbyDiscoveryRoads>>, TError = ErrorType<void>>(
+ params: GetNearbyDiscoveryRoadsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNearbyDiscoveryRoads>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Bounded real road geometry with only the caller's discoveries
+ */
+
+export function useGetNearbyDiscoveryRoads<TData = Awaited<ReturnType<typeof getNearbyDiscoveryRoads>>, TError = ErrorType<void>>(
+ params: GetNearbyDiscoveryRoadsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNearbyDiscoveryRoads>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetNearbyDiscoveryRoadsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getProcessDiscoveryUrl = () => {
+
+
+
+
+  return `/api/redline/discovery/process`
+}
+
+/**
+ * @summary Retry one own saved ride or continue queued work after a provider outage
+ */
+export const processDiscovery = async (processDiscoveryBody: ProcessDiscoveryBody, options?: Parameters<typeof customFetch>[1]): Promise<DiscoveryAction> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<DiscoveryAction>(getProcessDiscoveryUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(processDiscoveryBody)
+  }
+);}
+
+
+
+
+
+export const getProcessDiscoveryMutationKey = () => ['processDiscovery'] as const;
+
+export const getProcessDiscoveryMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof processDiscovery>>, TError,ProcessDiscoveryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof processDiscovery>>, TError,ProcessDiscoveryMutationVariables, TContext> => {
+
+const mutationKey = getProcessDiscoveryMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof processDiscovery>>, ProcessDiscoveryMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  processDiscovery(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ProcessDiscoveryMutationResult = NonNullable<Awaited<ReturnType<typeof processDiscovery>>>
+    export type ProcessDiscoveryMutationBody = BodyType<ProcessDiscoveryBody>
+    export type ProcessDiscoveryMutationError = ErrorType<unknown>
+    export type ProcessDiscoveryMutationVariables = {data: BodyType<ProcessDiscoveryBody>}
+
+    /**
+ * @summary Retry one own saved ride or continue queued work after a provider outage
+ */
+export const useProcessDiscovery = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof processDiscovery>>, TError,ProcessDiscoveryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof processDiscovery>>,
+        TError,
+        ProcessDiscoveryMutationVariables,
+        TContext
+      > => {
+      return useMutation(getProcessDiscoveryMutationOptions(options), queryClient);
+    }
+
+export const getBackfillDiscoveryUrl = () => {
+
+
+
+
+  return `/api/redline/discovery/backfill`
+}
+
+/**
+ * @summary Queue only caller's own non-demo real GPS history, idempotently
+ */
+export const backfillDiscovery = async ( options?: Parameters<typeof customFetch>[1]): Promise<DiscoveryAction> => {
+
+  return customFetch<DiscoveryAction>(getBackfillDiscoveryUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getBackfillDiscoveryMutationKey = () => ['backfillDiscovery'] as const;
+
+export const getBackfillDiscoveryMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof backfillDiscovery>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof backfillDiscovery>>, TError,void, TContext> => {
+
+const mutationKey = getBackfillDiscoveryMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof backfillDiscovery>>, void> = () => {
+
+
+          return  backfillDiscovery(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type BackfillDiscoveryMutationResult = NonNullable<Awaited<ReturnType<typeof backfillDiscovery>>>
+
+    export type BackfillDiscoveryMutationError = ErrorType<unknown>
+
+
+    /**
+ * @summary Queue only caller's own non-demo real GPS history, idempotently
+ */
+export const useBackfillDiscovery = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof backfillDiscovery>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof backfillDiscovery>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getBackfillDiscoveryMutationOptions(options), queryClient);
+    }
+
+export const getGetRiderAchievementsUrl = (riderId: string,) => {
+
+
+
+
+  return `/api/redline/discovery/riders/${riderId}`
+}
+
+/**
+ * @summary Public earned badges and aggregate points only, never route geometry
+ */
+export const getRiderAchievements = async (riderId: string, options?: Parameters<typeof customFetch>[1]): Promise<DiscoverySummary> => {
+
+  return customFetch<DiscoverySummary>(getGetRiderAchievementsUrl(riderId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetRiderAchievementsQueryKey = (riderId: string,) => {
+    return [
+    `/api/redline/discovery/riders/${riderId}`
+    ] as const;
+    }
+
+
+export const getGetRiderAchievementsQueryOptions = <TData = Awaited<ReturnType<typeof getRiderAchievements>>, TError = ErrorType<unknown>>(riderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRiderAchievements>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRiderAchievementsQueryKey(riderId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRiderAchievements>>> = ({ signal }) => getRiderAchievements(riderId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: riderId !== null && riderId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRiderAchievements>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetRiderAchievementsQueryResult = NonNullable<Awaited<ReturnType<typeof getRiderAchievements>>>
+export type GetRiderAchievementsQueryError = ErrorType<unknown>
+
+
+export function useGetRiderAchievements<TData = Awaited<ReturnType<typeof getRiderAchievements>>, TError = ErrorType<unknown>>(
+ riderId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRiderAchievements>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRiderAchievements>>,
+          TError,
+          Awaited<ReturnType<typeof getRiderAchievements>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetRiderAchievements<TData = Awaited<ReturnType<typeof getRiderAchievements>>, TError = ErrorType<unknown>>(
+ riderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRiderAchievements>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRiderAchievements>>,
+          TError,
+          Awaited<ReturnType<typeof getRiderAchievements>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetRiderAchievements<TData = Awaited<ReturnType<typeof getRiderAchievements>>, TError = ErrorType<unknown>>(
+ riderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRiderAchievements>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Public earned badges and aggregate points only, never route geometry
+ */
+
+export function useGetRiderAchievements<TData = Awaited<ReturnType<typeof getRiderAchievements>>, TError = ErrorType<unknown>>(
+ riderId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRiderAchievements>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetRiderAchievementsQueryOptions(riderId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetRideUsageUrl = () => {
 

@@ -1,5 +1,6 @@
 import { useAuth } from '@clerk/expo';
 import { router } from 'expo-router';
+import { OwnerAchievements } from '@/components/discovery';
 import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
@@ -65,6 +66,7 @@ export default function Profile() {
               <Panel style={{ flex: 1 }}><StatBlock label="Rides logged" value={st.myRides.length} size={26} /></Panel>
               <Panel style={{ flex: 1 }}><StatBlock label="Total miles" value={fmtNum(total, 0)} accent size={26} /></Panel>
             </View>
+            <OwnerAchievements />
             <Button label="Monthly stats" icon="bar-chart-2" variant="outline" onPress={() => router.push('/stats')} />
             {st.me ? <ProfileForm key={st.me.id} me={st.me} /> : <Panel><Caps>Your rider profile is still loading.</Caps></Panel>}
           </>

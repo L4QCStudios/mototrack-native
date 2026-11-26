@@ -71,6 +71,11 @@ export default function Roads() {
           <View style={{ gap: 12, marginBottom: 14 }}>
             <PageHeader eyebrow="Road library" title="Great roads, shared" description="Twisties, sweepers and coffee-stop loops your fellow riders swear by."
               actions={<Button label="Share a road" icon="plus" size="sm" onPress={() => (st.uid ? setOpen(true) : router.push('/login'))} testID="share-road" />} />
+            <Panel onPress={() => router.push('/discovery')} testID="open-discovery" style={[s.row, { gap: 10 }]}>
+              <Feather name="map" size={16} color={t.primary} />
+              <View style={{ flex: 1 }}><Caps style={{ color: C.foreground }}>Road discovery</Caps><Text style={s.hint}>See which streets near you you've ridden.</Text></View>
+              <Feather name="chevron-right" size={16} color={C.mutedForeground} />
+            </Panel>
             <View style={[s.row, s.input, { gap: 8 }]}>
               <Feather name="search" size={16} color={C.mutedForeground} />
               <TextInput testID="road-search" value={q} onChangeText={setQ} placeholder="Search roads, regions or tags" placeholderTextColor={C.mutedForeground} selectionColor={t.primary}
