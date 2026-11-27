@@ -42,7 +42,8 @@
           "cameraPermission": "Redline lets you take photos of rides and bikes."
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      "expo-notifications"
     ],
     "experiments": {
       "typedRoutes": true,

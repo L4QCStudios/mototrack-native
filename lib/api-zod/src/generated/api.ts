@@ -8,6 +8,85 @@
 import * as zod from 'zod';
 
 
+export const GetRideRemindersResponse = zod.object({
+  "enabled": zod.boolean(),
+  "registered_devices": zod.int(),
+  "calendar_timezone": zod.string(),
+  "inactivity_hours": zod.int(),
+  "excluded_months": zod.array(zod.int()),
+  "summer_kickoff": zod.string()
+})
+
+
+export const UpdateRideRemindersBody = zod.object({
+  "enabled": zod.boolean()
+})
+
+export const UpdateRideRemindersResponse = zod.object({
+  "enabled": zod.boolean(),
+  "registered_devices": zod.int(),
+  "calendar_timezone": zod.string(),
+  "inactivity_hours": zod.int(),
+  "excluded_months": zod.array(zod.int()),
+  "summer_kickoff": zod.string()
+})
+
+
+export const registerRideReminderInstallationBodyOneInstallationSecretMin = 64;
+export const registerRideReminderInstallationBodyOneInstallationSecretMax = 128;
+
+export const registerRideReminderInstallationBodyTwoTokenMax = 256;
+
+
+
+export const RegisterRideReminderInstallationBody = zod.object({
+  "installation_id": zod.uuid(),
+  "installation_secret": zod.string().min(registerRideReminderInstallationBodyOneInstallationSecretMin).max(registerRideReminderInstallationBodyOneInstallationSecretMax)
+}).and(zod.object({
+  "platform": zod.enum(['ios', 'android', 'web']),
+  "token": zod.string().max(registerRideReminderInstallationBodyTwoTokenMax).nullable()
+}))
+
+export const RegisterRideReminderInstallationResponse = zod.object({
+  "ok": zod.boolean()
+})
+
+
+/**
+ * @summary Revocation only; installation proof permits cleanup after session expiry
+ */
+export const detachRideReminderInstallationBodyInstallationSecretMin = 64;
+export const detachRideReminderInstallationBodyInstallationSecretMax = 128;
+
+
+
+export const DetachRideReminderInstallationBody = zod.object({
+  "installation_id": zod.uuid(),
+  "installation_secret": zod.string().min(detachRideReminderInstallationBodyInstallationSecretMin).max(detachRideReminderInstallationBodyInstallationSecretMax)
+})
+
+export const DetachRideReminderInstallationResponse = zod.object({
+  "ok": zod.boolean()
+})
+
+
+export const updateRideReminderPresenceBodyOneInstallationSecretMin = 64;
+export const updateRideReminderPresenceBodyOneInstallationSecretMax = 128;
+
+
+
+export const UpdateRideReminderPresenceBody = zod.object({
+  "installation_id": zod.uuid(),
+  "installation_secret": zod.string().min(updateRideReminderPresenceBodyOneInstallationSecretMin).max(updateRideReminderPresenceBodyOneInstallationSecretMax)
+}).and(zod.object({
+  "phase": zod.enum(['recording', 'paused', 'idle'])
+}))
+
+export const UpdateRideReminderPresenceResponse = zod.object({
+  "ok": zod.boolean()
+})
+
+
 /**
  * @summary Owner-only progress, processing status and last real GPS location
  */

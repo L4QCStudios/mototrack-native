@@ -41,6 +41,12 @@ import type {
   ListRedlineEntitiesParams,
   ProcessDiscoveryBody,
   RedlineData,
+  RideReminderAck,
+  RideReminderInstallationInput,
+  RideReminderInstallationProof,
+  RideReminderPreferenceInput,
+  RideReminderPresenceInput,
+  RideReminderSettings,
   RideRewardCompletion,
   RideRewardResult,
   RideUsage,
@@ -101,6 +107,435 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetRideRemindersUrl = () => {
+
+
+
+
+  return `/api/redline/reminders`
+}
+
+export const getRideReminders = async ( options?: Parameters<typeof customFetch>[1]): Promise<RideReminderSettings> => {
+
+  return customFetch<RideReminderSettings>(getGetRideRemindersUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetRideRemindersQueryKey = () => {
+    return [
+    `/api/redline/reminders`
+    ] as const;
+    }
+
+
+export const getGetRideRemindersQueryOptions = <TData = Awaited<ReturnType<typeof getRideReminders>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRideReminders>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRideRemindersQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRideReminders>>> = ({ signal }) => getRideReminders({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRideReminders>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetRideRemindersQueryResult = NonNullable<Awaited<ReturnType<typeof getRideReminders>>>
+export type GetRideRemindersQueryError = ErrorType<unknown>
+
+
+export function useGetRideReminders<TData = Awaited<ReturnType<typeof getRideReminders>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRideReminders>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRideReminders>>,
+          TError,
+          Awaited<ReturnType<typeof getRideReminders>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetRideReminders<TData = Awaited<ReturnType<typeof getRideReminders>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRideReminders>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRideReminders>>,
+          TError,
+          Awaited<ReturnType<typeof getRideReminders>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetRideReminders<TData = Awaited<ReturnType<typeof getRideReminders>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRideReminders>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetRideReminders<TData = Awaited<ReturnType<typeof getRideReminders>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRideReminders>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetRideRemindersQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateRideRemindersUrl = () => {
+
+
+
+
+  return `/api/redline/reminders`
+}
+
+export const updateRideReminders = async (rideReminderPreferenceInput: RideReminderPreferenceInput, options?: Parameters<typeof customFetch>[1]): Promise<RideReminderSettings> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<RideReminderSettings>(getUpdateRideRemindersUrl(),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(rideReminderPreferenceInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateRideRemindersMutationKey = () => ['updateRideReminders'] as const;
+
+export const getUpdateRideRemindersMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRideReminders>>, TError,UpdateRideRemindersMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateRideReminders>>, TError,UpdateRideRemindersMutationVariables, TContext> => {
+
+const mutationKey = getUpdateRideRemindersMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateRideReminders>>, UpdateRideRemindersMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateRideReminders(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateRideRemindersMutationResult = NonNullable<Awaited<ReturnType<typeof updateRideReminders>>>
+    export type UpdateRideRemindersMutationBody = BodyType<RideReminderPreferenceInput>
+    export type UpdateRideRemindersMutationError = ErrorType<unknown>
+    export type UpdateRideRemindersMutationVariables = {data: BodyType<RideReminderPreferenceInput>}
+
+    export const useUpdateRideReminders = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRideReminders>>, TError,UpdateRideRemindersMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateRideReminders>>,
+        TError,
+        UpdateRideRemindersMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateRideRemindersMutationOptions(options), queryClient);
+    }
+
+export const getRegisterRideReminderInstallationUrl = () => {
+
+
+
+
+  return `/api/redline/reminders/installation`
+}
+
+export const registerRideReminderInstallation = async (rideReminderInstallationInput: RideReminderInstallationInput, options?: Parameters<typeof customFetch>[1]): Promise<RideReminderAck> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<RideReminderAck>(getRegisterRideReminderInstallationUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(rideReminderInstallationInput)
+  }
+);}
+
+
+
+
+
+export const getRegisterRideReminderInstallationMutationKey = () => ['registerRideReminderInstallation'] as const;
+
+export const getRegisterRideReminderInstallationMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerRideReminderInstallation>>, TError,RegisterRideReminderInstallationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof registerRideReminderInstallation>>, TError,RegisterRideReminderInstallationMutationVariables, TContext> => {
+
+const mutationKey = getRegisterRideReminderInstallationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof registerRideReminderInstallation>>, RegisterRideReminderInstallationMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  registerRideReminderInstallation(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RegisterRideReminderInstallationMutationResult = NonNullable<Awaited<ReturnType<typeof registerRideReminderInstallation>>>
+    export type RegisterRideReminderInstallationMutationBody = BodyType<RideReminderInstallationInput>
+    export type RegisterRideReminderInstallationMutationError = ErrorType<unknown>
+    export type RegisterRideReminderInstallationMutationVariables = {data: BodyType<RideReminderInstallationInput>}
+
+    export const useRegisterRideReminderInstallation = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerRideReminderInstallation>>, TError,RegisterRideReminderInstallationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof registerRideReminderInstallation>>,
+        TError,
+        RegisterRideReminderInstallationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRegisterRideReminderInstallationMutationOptions(options), queryClient);
+    }
+
+export const getDetachRideReminderInstallationUrl = () => {
+
+
+
+
+  return `/api/redline/reminders/detach`
+}
+
+/**
+ * @summary Revocation only; installation proof permits cleanup after session expiry
+ */
+export const detachRideReminderInstallation = async (rideReminderInstallationProof: RideReminderInstallationProof, options?: Parameters<typeof customFetch>[1]): Promise<RideReminderAck> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<RideReminderAck>(getDetachRideReminderInstallationUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(rideReminderInstallationProof)
+  }
+);}
+
+
+
+
+
+export const getDetachRideReminderInstallationMutationKey = () => ['detachRideReminderInstallation'] as const;
+
+export const getDetachRideReminderInstallationMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof detachRideReminderInstallation>>, TError,DetachRideReminderInstallationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof detachRideReminderInstallation>>, TError,DetachRideReminderInstallationMutationVariables, TContext> => {
+
+const mutationKey = getDetachRideReminderInstallationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof detachRideReminderInstallation>>, DetachRideReminderInstallationMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  detachRideReminderInstallation(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DetachRideReminderInstallationMutationResult = NonNullable<Awaited<ReturnType<typeof detachRideReminderInstallation>>>
+    export type DetachRideReminderInstallationMutationBody = BodyType<RideReminderInstallationProof>
+    export type DetachRideReminderInstallationMutationError = ErrorType<unknown>
+    export type DetachRideReminderInstallationMutationVariables = {data: BodyType<RideReminderInstallationProof>}
+
+    /**
+ * @summary Revocation only; installation proof permits cleanup after session expiry
+ */
+export const useDetachRideReminderInstallation = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof detachRideReminderInstallation>>, TError,DetachRideReminderInstallationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof detachRideReminderInstallation>>,
+        TError,
+        DetachRideReminderInstallationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDetachRideReminderInstallationMutationOptions(options), queryClient);
+    }
+
+export const getUpdateRideReminderPresenceUrl = () => {
+
+
+
+
+  return `/api/redline/reminders/presence`
+}
+
+export const updateRideReminderPresence = async (rideReminderPresenceInput: RideReminderPresenceInput, options?: Parameters<typeof customFetch>[1]): Promise<RideReminderAck> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<RideReminderAck>(getUpdateRideReminderPresenceUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(rideReminderPresenceInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateRideReminderPresenceMutationKey = () => ['updateRideReminderPresence'] as const;
+
+export const getUpdateRideReminderPresenceMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRideReminderPresence>>, TError,UpdateRideReminderPresenceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateRideReminderPresence>>, TError,UpdateRideReminderPresenceMutationVariables, TContext> => {
+
+const mutationKey = getUpdateRideReminderPresenceMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateRideReminderPresence>>, UpdateRideReminderPresenceMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateRideReminderPresence(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateRideReminderPresenceMutationResult = NonNullable<Awaited<ReturnType<typeof updateRideReminderPresence>>>
+    export type UpdateRideReminderPresenceMutationBody = BodyType<RideReminderPresenceInput>
+    export type UpdateRideReminderPresenceMutationError = ErrorType<unknown>
+    export type UpdateRideReminderPresenceMutationVariables = {data: BodyType<RideReminderPresenceInput>}
+
+    export const useUpdateRideReminderPresence = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRideReminderPresence>>, TError,UpdateRideReminderPresenceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateRideReminderPresence>>,
+        TError,
+        UpdateRideReminderPresenceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateRideReminderPresenceMutationOptions(options), queryClient);
+    }
 
 export const getGetDiscoveryStateUrl = () => {
 

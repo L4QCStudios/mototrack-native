@@ -53,3 +53,16 @@ and the June 1 kickoff date.
 
 **How to apply:** Keep these rules account-wide across signed-in devices. Do not
 replace the shared schedule with rider-selected months or inferred seasons.
+
+## MotoTrack visual brief
+
+The user's newer visual brief names the product MotoTrack and requests a
+design-only rebrand, preserving existing functionality, routes, data, and API.
+It requires an inventory of hardcoded visual values before rebranding edits.
+
+**Why:** The user supplied a dedicated visual-system brief rather than
+authorizing a replacement app or a change in product behavior.
+
+**How to apply:** Follow the attached MotoTrack brief for the rebrand itself;
+keep unrelated functional changes separate. Do not treat existing Redline
+styling as authority to override that newer visual brief.

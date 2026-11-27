@@ -13,6 +13,8 @@ import { fmtNum } from '@/lib/geo';
 import { ICONS, useSettings } from '@/lib/theme';
 import { EXPERIENCES, type Rider } from '@/lib/types';
 import { stopRecordingForSignOut } from '@/lib/recording/runtime';
+import { RideReminderSettings } from '@/components/RideReminderSettings';
+import { useRideReminders } from '@/lib/reminders/provider';
 
 const C = colors.dark;
 
@@ -53,6 +55,7 @@ export default function Profile() {
   const t = useColors();
   const st = useRedline();
   const { signOut } = useAuth();
+  const reminders = useRideReminders();
   const [signOutError, setSignOutError] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
   const settings = useSettings();
@@ -61,8 +64,8 @@ export default function Profile() {
     <View style={s.screen}>
       <ScreenTop back backLabel="Home" right={st.uid ? <Button size="sm" variant="outline" icon="log-out" label="Sign out" disabled={signingOut} onPress={async () => {
         setSigningOut(true); setSignOutError(null);
-        try { await stopRecordingForSignOut(); await signOut(); router.replace('/'); }
-        catch { setSignOutError('Could not safely finish signing out. Check location settings and retry; your draft is kept.'); }
+        try { await stopRecordingForSignOut(); await reminders.detach(); await signOut(); router.replace('/'); }
+        catch { setSignOutError('Could not safely finish signing out. Check your connection and location settings, then retry so this phone can be detached. Your draft is kept.'); }
         finally { setSigningOut(false); }
       }} testID="sign-out" /> : undefined} />
       <KeyboardAwareScrollViewCompat contentContainerStyle={s.content} bottomOffset={30}>
@@ -75,6 +78,7 @@ export default function Profile() {
               <Panel style={{ flex: 1 }}><StatBlock label="Total miles" value={fmtNum(total, 0)} accent size={26} /></Panel>
             </View>
             <Button label="Monthly stats" icon="bar-chart-2" variant="outline" onPress={() => router.push('/stats')} />
+            <RideReminderSettings />
             {st.me ? <ProfileForm key={st.me.id} me={st.me} /> : <Panel><Caps>Your rider profile is still loading.</Caps></Panel>}
           </>
         )}

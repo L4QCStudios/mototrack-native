@@ -11,6 +11,71 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /redline/reminders:
+    get:
+      operationId: getRideReminders
+      responses:
+        "200":
+          description: Authenticated account reminder preferences
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RideReminderSettings" }
+    patch:
+      operationId: updateRideReminders
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RideReminderPreferenceInput" }
+      responses:
+        "200":
+          description: Saved across the account
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RideReminderSettings" }
+  /redline/reminders/installation:
+    put:
+      operationId: registerRideReminderInstallation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RideReminderInstallationInput" }
+      responses:
+        "200":
+          description: Installation registered
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RideReminderAck" }
+  /redline/reminders/detach:
+    post:
+      operationId: detachRideReminderInstallation
+      summary: Revocation only; installation proof permits cleanup after session expiry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RideReminderInstallationProof" }
+      responses:
+        "200":
+          description: Detached without revealing ownership
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RideReminderAck" }
+  /redline/reminders/presence:
+    post:
+      operationId: updateRideReminderPresence
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RideReminderPresenceInput" }
+      responses:
+        "200":
+          description: Recording suppression updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RideReminderAck" }
   /redline/discovery:
     get:
       operationId: getDiscoveryState
@@ -328,6 +393,49 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    RideReminderPreferenceInput:
+      type: object
+      required: [enabled]
+      properties:
+        enabled: { type: boolean }
+    RideReminderSettings:
+      type: object
+      required: [enabled, registered_devices, calendar_timezone, inactivity_hours, excluded_months, summer_kickoff]
+      properties:
+        enabled: { type: boolean }
+        registered_devices: { type: integer }
+        calendar_timezone: { type: string }
+        inactivity_hours: { type: integer }
+        excluded_months:
+          type: array
+          items: { type: integer }
+        summer_kickoff: { type: string }
+    RideReminderInstallationProof:
+      type: object
+      required: [installation_id, installation_secret]
+      properties:
+        installation_id: { type: string, format: uuid }
+        installation_secret: { type: string, minLength: 64, maxLength: 128 }
+    RideReminderInstallationInput:
+      allOf:
+        - { $ref: "#/components/schemas/RideReminderInstallationProof" }
+        - type: object
+          required: [platform, token]
+          properties:
+            platform: { type: string, enum: [ios, android, web] }
+            token: { type: [string, "null"], maxLength: 256 }
+    RideReminderPresenceInput:
+      allOf:
+        - { $ref: "#/components/schemas/RideReminderInstallationProof" }
+        - type: object
+          required: [phase]
+          properties:
+            phase: { type: string, enum: [recording, paused, idle] }
+    RideReminderAck:
+      type: object
+      required: [ok]
+      properties:
+        ok: { type: boolean }
     DiscoveryPoint:
       type: object
       required: [lat, lng]

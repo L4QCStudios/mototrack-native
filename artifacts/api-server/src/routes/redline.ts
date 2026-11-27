@@ -9,6 +9,8 @@ import { prepareMedia } from "../lib/ride-media";
 import { CompleteSimulatedRideRewardBody, CompleteSimulatedRideRewardResponse } from "@workspace/api-zod";
 import { readUsage, requireRideCredit, discardRecording, completeReward, SHORT_RIDE_MESSAGE } from "../lib/ride-allowance";
 import { identity, type User } from "../lib/redline-identity";
+import rideReminders from "./ride-reminders";
+import { recordSuccessfulRide } from "../lib/ride-reminders/store";
 
 const router = Router();
 // Privacy must be re-evaluated on every request, including media and former crew members.
@@ -16,6 +18,7 @@ router.use((_req, res, next) => {
   res.set({ "Cache-Control": "private, no-store, max-age=0", Vary: "Authorization, Cookie, Origin" });
   next();
 });
+router.use("/reminders", rideReminders);
 // Road discovery is a later phase. Retain its data without exposing it or starting provider work.
 router.use("/discovery", (_req, res) => {
   res.status(404).json({ error: "Road discovery is not available in this phase." });
@@ -275,6 +278,7 @@ router.post("/entities/:entity", asyncRoute(async (req, res) => {
     }
     await prepareMedia(client, data, user.id);
     const record = await insert(client, model.table, data, user.id);
+    if (entity === "Ride") await recordSuccessfulRide(client, user.id);
     return record;
   });
   res.status(created.discarded ? 200 : 201).json(normalizeRead(created));

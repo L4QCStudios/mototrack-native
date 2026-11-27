@@ -5,6 +5,63 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface RideReminderPreferenceInput {
+  enabled: boolean;
+}
+
+export interface RideReminderSettings {
+  enabled: boolean;
+  registered_devices: number;
+  calendar_timezone: string;
+  inactivity_hours: number;
+  excluded_months: number[];
+  summer_kickoff: string;
+}
+
+export interface RideReminderInstallationProof {
+  installation_id: string;
+  /**
+     * @minLength 64
+     * @maxLength 128
+     */
+  installation_secret: string;
+}
+
+export type RideReminderInstallationInputPlatform = typeof RideReminderInstallationInputPlatform[keyof typeof RideReminderInstallationInputPlatform];
+
+
+export const RideReminderInstallationInputPlatform = {
+  ios: 'ios',
+  android: 'android',
+  web: 'web',
+} as const;
+
+export type RideReminderInstallationInput = RideReminderInstallationProof & ({
+  platform: RideReminderInstallationInputPlatform;
+  /**
+     * @maxLength 256
+     * @nullable
+     */
+  token: string | null;
+});
+
+export type RideReminderPresenceInputPhase = typeof RideReminderPresenceInputPhase[keyof typeof RideReminderPresenceInputPhase];
+
+
+export const RideReminderPresenceInputPhase = {
+  recording: 'recording',
+  paused: 'paused',
+  idle: 'idle',
+} as const;
+
+export type RideReminderPresenceInput = RideReminderInstallationProof & {
+  phase: RideReminderPresenceInputPhase;
+};
+
+export interface RideReminderAck {
+  ok: boolean;
+}
+
 export interface DiscoveryPoint {
   lat: number;
   lng: number;

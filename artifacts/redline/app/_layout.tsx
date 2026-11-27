@@ -20,6 +20,7 @@ import { SettingsProvider } from '@/lib/theme';
 import { UsageProvider } from '@/lib/usage';
 import { RecordingProvider } from '@/lib/recording/provider';
 import { setRecordingOwner } from '@/lib/recording/runtime';
+import { RideRemindersProvider } from '@/lib/reminders/provider';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -106,6 +107,7 @@ export default function RootLayout() {
             <SettingsProvider>
               <AuthBridge>
                <RecordingProvider>
+               <RideRemindersProvider>
               <UsageProvider>
               <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.dark.background }}>
                 <KeyboardProvider>
@@ -117,6 +119,7 @@ export default function RootLayout() {
                 <InterstitialHost />
               </GestureHandlerRootView>
               </UsageProvider>
+               </RideRemindersProvider>
                </RecordingProvider>
               </AuthBridge>
             </SettingsProvider>
