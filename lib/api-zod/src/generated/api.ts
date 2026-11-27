@@ -600,7 +600,8 @@ export const RegisterRideReminderInstallationBody = zod.object({
   "installation_secret": zod.string().min(registerRideReminderInstallationBodyOneInstallationSecretMin).max(registerRideReminderInstallationBodyOneInstallationSecretMax)
 }).and(zod.object({
   "platform": zod.enum(['ios', 'android', 'web']),
-  "token": zod.string().max(registerRideReminderInstallationBodyTwoTokenMax).nullable()
+  "token": zod.string().max(registerRideReminderInstallationBodyTwoTokenMax).nullable(),
+  "notification_channel": zod.union([zod.literal('mototrack-silent-v1'),zod.literal(null)]).nullish().describe('Android channel created successfully by this installation. Omit for legacy clients.')
 }))
 
 export const RegisterRideReminderInstallationResponse = zod.object({

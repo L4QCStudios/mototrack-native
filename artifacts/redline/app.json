@@ -15,7 +15,9 @@
     "ios": {
       "supportsTablet": false
     },
-    "android": {},
+    "android": {
+      "blockedPermissions": ["android.permission.RECORD_AUDIO"]
+    },
     "web": {
       "favicon": "./public/favicon.svg",
       "output": "static"
@@ -27,7 +29,9 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "MotoTrack uses the camera to scan a rider QR code and photograph your bike."
+          "cameraPermission": "MotoTrack uses the camera to scan a rider QR code and photograph your bike.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
         }
       ],
       [
@@ -44,12 +48,16 @@
         "expo-image-picker",
         {
           "photosPermission": "MotoTrack lets you attach photos to rides and bikes.",
-          "cameraPermission": "MotoTrack lets you take photos of rides and bikes."
+          "cameraPermission": "MotoTrack lets you take photos of rides and bikes.",
+          "microphonePermission": false
         }
       ],
       "expo-sqlite",
       "./plugins/with-mototrack-maps.cjs",
-      "expo-notifications"
+      [
+        "expo-notifications",
+        { "defaultChannel": "mototrack-silent-v1" }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

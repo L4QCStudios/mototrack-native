@@ -661,6 +661,10 @@ components:
           properties:
             platform: { type: string, enum: [ios, android, web] }
             token: { type: [string, "null"], maxLength: 256 }
+            notification_channel:
+              type: [string, "null"]
+              enum: [mototrack-silent-v1, null]
+              description: Android channel created successfully by this installation. Omit for legacy clients.
     RideReminderPresenceInput:
       allOf:
         - { $ref: "#/components/schemas/RideReminderInstallationProof" }

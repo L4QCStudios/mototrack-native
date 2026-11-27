@@ -9,4 +9,4 @@
 - [Metro context validation](metro-context-validation.md) — check context errors in a fresh session; a serving endpoint does not prove the managed workflow owns Metro.
 - [Expo web document](expo-html-document.md) — SDK58 custom HTML must preserve injected server nodes/attributes or valid pages load without bootstrap scripts.
 - [Expo native verification](expo-native-verification.md) — compile native platforms sequentially, outside browser testing, to avoid terminating Metro under load.
-- [Reminder delivery policy](reminder-delivery-policy.md) — use UTC seasonal dates; favor duplicate avoidance over retrying ambiguous provider acceptance.
+- [Reminder delivery policy](reminder-delivery-policy.md) — UTC seasons, ambiguous-send dedupe and per-installation silent-channel migration preserve delivery.

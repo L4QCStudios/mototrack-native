@@ -24,3 +24,17 @@ That also prevents a sign-out flow that correctly waits for device cleanup.
 **How to apply:** Keep revocation narrowly capability-only, exclude stale session
 credentials, retain a timeout, and exercise the actual client transport with a
 rejecting token source when changing sign-out or notification cleanup.
+
+Do not globally switch Android push channel IDs when silencing notifications.
+Only use a new channel after that installation has acknowledged creating it;
+retain legacy delivery until then.
+
+**Why:** Android preserves a channel's original sound policy. Reusing the old ID
+does not reliably silence it, while sending a new ID to an older or not-yet-opened
+installation risks losing visible alerts. The compatibility tradeoff is that
+legacy Android notifications may remain audible until that device reconnects
+with the updated app.
+
+**How to apply:** Treat channel changes as per-installation capability migrations,
+not an account-wide toggle. Preserve installation identity, consent and campaign
+deduplication. State legacy/in-flight and physical-device limits explicitly.

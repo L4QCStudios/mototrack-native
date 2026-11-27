@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { RideReminderInstallationInputNotificationChannel } from './rideReminderInstallationInputNotificationChannel';
 import type { RideReminderInstallationInputPlatform } from './rideReminderInstallationInputPlatform';
 import type { RideReminderInstallationProof } from './rideReminderInstallationProof';
 
@@ -15,4 +16,9 @@ export type RideReminderInstallationInput = RideReminderInstallationProof & ({
      * @nullable
      */
   token: string | null;
+  /**
+     * Android channel created successfully by this installation. Omit for legacy clients.
+     * @nullable
+     */
+  notification_channel?: RideReminderInstallationInputNotificationChannel;
 });

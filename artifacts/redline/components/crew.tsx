@@ -82,7 +82,7 @@ export function ScanSheet({ open, onClose, onCode }: { open: boolean; onClose: (
         </Panel>
       ) : open ? (
         <View style={{ height: M.mapHeight * 2, overflow: 'hidden', borderWidth: M.border, borderColor: C.orange }}>
-          <CameraView style={{ flex: 1 }} facing="back" barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={(r) => done(r.data)} />
+          <CameraView style={{ flex: 1 }} facing="back" mode="picture" mute barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={(r) => done(r.data)} />
           <View pointerEvents="none" style={{ position: 'absolute', left: '18%', right: '18%', top: '15%', bottom: '15%', borderWidth: M.focus, borderColor: C.orange }} />
           <Text style={[s.caps, { position: 'absolute', bottom: space['2'], alignSelf: 'center', color: C.orange }]}>Scanning…</Text>
         </View>

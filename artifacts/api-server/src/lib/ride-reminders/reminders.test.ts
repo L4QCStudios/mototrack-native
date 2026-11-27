@@ -9,6 +9,7 @@ import router from "../../routes/redline";
 import { calendar, chooseMessage, due, INACTIVITY_MS, inactivityMessages, summerMessages } from "./policy";
 import { inAccount, recordSuccessfulRide } from "./store";
 import { runReminders, type PushMessage, type PushTransport, type Ticket } from "./dispatcher";
+import { SILENT_PUSH_CHANNEL } from "./push-policy";
 
 test("seasonal policy uses UTC and elapsed hours", () => {
   for (const date of ["2027-12-01", "2028-01-31", "2028-02-29", "2027-02-28"]) assert.equal(calendar(new Date(date)).winter, true);
@@ -60,9 +61,9 @@ test("durable account reminders, authenticated ownership and provider failures",
     });
     return uid;
   };
-  const device = async (uid: string) => {
+  const device = async (uid: string, options: { platform?: "ios" | "android"; notification_channel?: typeof SILENT_PUSH_CHANNEL | null } = {}) => {
     const proof = { installation_id: randomUUID(), installation_secret: randomUUID().replace(/-/g, "") + randomUUID().replace(/-/g, "") };
-    const input = { ...proof, platform: "ios", token: `ExponentPushToken[fixture_${randomUUID().replace(/-/g, "")}]` };
+    const input = { ...proof, platform: "ios", token: `ExponentPushToken[fixture_${randomUUID().replace(/-/g, "")}]`, ...options };
     assert.equal((await request("/reminders/installation", uid, "PUT", input)).status, 200);
     return input;
   };
@@ -100,6 +101,32 @@ test("durable account reminders, authenticated ownership and provider failures",
       assert.equal((await request("/reminders", a)).body.registered_devices, 0);
       assert.equal((await request("/reminders/installation", b, "PUT", phone)).status, 200);
       await run([a, b]); assert.equal(messages.length, 0);
+    });
+    await t.test("silent channel upgrades preserve installations and legacy delivery", async () => {
+      resetProvider();
+      const uid = await owner();
+      const upgraded = await device(uid, { platform: "android" });
+      const legacy = await device(uid, { platform: "android" });
+      const ios = await device(uid);
+      const input = { ...upgraded, notification_channel: SILENT_PUSH_CHANNEL };
+      assert.equal((await request("/reminders/installation", uid, "PUT", input)).status, 200);
+      assert.equal((await request("/reminders", uid)).body.registered_devices, 3);
+      assert.equal((await request("/reminders/installation", uid, "PUT", { ...input, notification_channel: "audible" })).status, 400);
+      assert.equal((await request("/reminders/installation", uid, "PUT", { ...ios, notification_channel: SILENT_PUSH_CHANNEL })).status, 400);
+      assert.equal((await request("/reminders/installation", uid, "PUT", { ...input, installation_secret: "0".repeat(64) })).status, 403);
+      await run([uid]);
+      assert.equal(messages.length, 3);
+      for (const message of messages) {
+        assert.equal(message.sound, null);
+        assert.ok(message.title && message.body, "Silencing does not remove the visible alert");
+        assert.equal(message.channelId, message.to === upgraded.token ? SILENT_PUSH_CHANNEL : "ride-reminders");
+      }
+      assert.ok(messages.some(m => m.to === legacy.token));
+      // An older client can register without new fields; no token/installation is duplicated.
+      assert.equal((await request("/reminders/installation", uid, "PUT", upgraded)).status, 200);
+      const stored = (await pool.query("SELECT notification_channel FROM ride_reminder_installations WHERE id=$1", [upgraded.installation_id])).rows[0];
+      assert.equal(stored.notification_channel, null);
+      resetProvider();
     });
     await t.test("no-ride accounts start at first opt-in, not account creation or re-enable", async () => {
       const uid = await owner(false);

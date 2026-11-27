@@ -2,18 +2,26 @@ import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
+import { SILENT_PUSH_CHANNEL, silentPresentation } from './notification-policy';
 
 export const nativePushAvailable = Device.isDevice && Constants.executionEnvironment !== 'storeClient';
+export const notificationChannel = Platform.OS === 'android' ? SILENT_PUSH_CHANNEL : null;
 export async function pushToken(requestPermission: boolean) {
   if (!nativePushAvailable) {
     if (requestPermission) throw new Error('Push reminders need an installed native build on a physical phone, not Expo Go or a simulator.');
     return null;
   }
-  if (Platform.OS === 'android') await Notifications.setNotificationChannelAsync('ride-reminders', {
-    name: 'Ride reminders', importance: Notifications.AndroidImportance.DEFAULT,
-  });
+  if (Platform.OS === 'android') {
+    const channel = await Notifications.setNotificationChannelAsync(SILENT_PUSH_CHANNEL, {
+      name: 'MotoTrack notifications', importance: Notifications.AndroidImportance.DEFAULT,
+      sound: null, enableVibrate: false, showBadge: false,
+    });
+    if (!channel) throw new Error('Could not prepare silent MotoTrack notifications. Please retry.');
+  }
   let permission = await Notifications.getPermissionsAsync();
-  if (!permission.granted && requestPermission && permission.canAskAgain) permission = await Notifications.requestPermissionsAsync();
+  if (!permission.granted && requestPermission && permission.canAskAgain) permission = await Notifications.requestPermissionsAsync({
+    ios: { allowAlert: true, allowBadge: false, allowSound: false },
+  });
   if (!permission.granted && permission.ios?.status !== Notifications.IosAuthorizationStatus.PROVISIONAL) {
     if (requestPermission) throw new Error('Notifications are not allowed. You can allow them in your phone settings, then connect this phone again.');
     return null;
@@ -30,7 +38,7 @@ export function listenForReminder(owner: () => string | null, show: () => boolea
     handleNotification: async notification => {
       const data = notification.request.content.data;
       const allowed = data?.owner_id === owner() && (data.kind === 'ride-reminder' ? show() : data.kind === 'group' || data.kind === 'follow');
-      return { shouldShowBanner: allowed, shouldShowList: allowed, shouldPlaySound: allowed, shouldSetBadge: false };
+      return silentPresentation(allowed);
     },
   });
   const handle = (response: Notifications.NotificationResponse | null) => {

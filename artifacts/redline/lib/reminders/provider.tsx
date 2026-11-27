@@ -8,7 +8,7 @@ import {
 } from '@workspace/api-client-react';
 import { useRecording } from '@/lib/recording/provider';
 import { withInstallation, detachInstallation, persistInstallation } from './installation';
-import { listenForReminder, nativePushAvailable, pushToken } from './platform';
+import { listenForReminder, nativePushAvailable, notificationChannel, pushToken } from './platform';
 
 type Reminders = {
   settings: RideReminderSettings | null; busy: boolean; error: string | null; deviceConnected: boolean;
@@ -46,7 +46,8 @@ function SessionReminders({ owner, children }: { owner: string | null; children:
       if (ask && token) installation.pushOwner = owner;
       installation.owner = owner;
       await persistInstallation(installation);
-      await registerRideReminderInstallation({ ...installation, platform: Platform.OS as 'ios' | 'android' | 'web', token }, request());
+      await registerRideReminderInstallation({ ...installation, platform: Platform.OS as 'ios' | 'android' | 'web', token,
+        notification_channel: token ? notificationChannel : null }, request());
       await updateRideReminderPresence({ ...installation, phase: current.current.phase as 'idle' | 'recording' | 'paused' }, request());
       if (!current.current.closed) setConnected(!!token);
     });

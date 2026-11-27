@@ -2,10 +2,11 @@ import { randomUUID } from "node:crypto";
 import { pool } from "@workspace/db";
 import { calendar, chooseMessage, due } from "./policy";
 import { inAccount } from "./store";
+import { silentPushOptions } from "./push-policy";
 
 export type Ticket = { status: "ok"; id: string } | { status: "error"; details?: { error?: string } };
 export type PushMessage = {
-  to: string; title: string; body: string; sound: "default"; channelId: string; expiration: number;
+  to: string; title: string; body: string; sound: null; channelId: string; expiration: number;
   data: { kind: string; owner_id: string; route: string }; collapseId: string;
 };
 export interface PushTransport {
@@ -109,7 +110,7 @@ async function dispatch(id: string, owner: string, options: Required<Pick<Dispat
       // Same user lock serializes opt-out, save, presence, detach and this bounded request.
       const ticket = await options.transport.send({
         to: row.token, title: row.kind === "summer" ? "Hello, riding season" : "Ready when you are",
-        body: row.message, sound: "default", channelId: "ride-reminders",
+        body: row.message, ...silentPushOptions(device),
         expiration: Math.floor(Math.min(date.dayEnd, now.getTime() + 3600000) / 1000),
         collapseId: row.campaign_id,
         data: { kind: "ride-reminder", owner_id: owner, route: "/record" },

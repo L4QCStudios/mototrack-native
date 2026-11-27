@@ -3,6 +3,7 @@ import { clerkClient } from "@clerk/express";
 import { pool } from "@workspace/db";
 import { logger } from "../logger";
 import { expoTransport } from "../ride-reminders/dispatcher";
+import { silentPushOptions } from "../ride-reminders/push-policy";
 import { inTransaction, lockPeople, privacy, isBlocked, zones, rawPoints, indexRide, notify, rider } from "./store";
 import { compareRides, safeMatchingPoints, LATE_MS, RETENTION_MS } from "./geometry";
 import { coarsePlace } from "./places";
@@ -124,12 +125,12 @@ async function deliverNotifications() {
       if (!live || await isBlocked(c, row.owner_id, row.actor_id) || row.kind === "group" && group?.my_status !== "suggested") {
         await c.query("UPDATE social_notifications SET push_state='cancelled' WHERE id=$1", [row.id]);
       } else {
-        const targets = (await c.query("SELECT DISTINCT token FROM ride_reminder_installations WHERE owner_id=$1 AND token IS NOT NULL", [row.owner_id])).rows;
+        const targets = (await c.query("SELECT DISTINCT token,platform,notification_channel FROM ride_reminder_installations WHERE owner_id=$1 AND token IS NOT NULL", [row.owner_id])).rows;
         let uncertain = false;
-        for (const { token } of targets) {
+        for (const target of targets) {
           try {
-            const ticket = await expoTransport.send({ to: token, title: "MotoTrack", body: row.message, sound: "default",
-              channelId: "ride-reminders", expiration: Math.floor(Date.now() / 1000) + 3600, collapseId: row.id,
+            const ticket = await expoTransport.send({ to: target.token, title: "MotoTrack", body: row.message, ...silentPushOptions(target),
+              expiration: Math.floor(Date.now() / 1000) + 3600, collapseId: row.id,
               data: { kind: row.kind, owner_id: row.owner_id, route: row.kind === "group" ? `/groups/${row.target_id}` : `/riders/${row.actor_id}` } });
             if (ticket.status !== "ok") uncertain = true;
           } catch { uncertain = true; }

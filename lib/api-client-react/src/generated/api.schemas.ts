@@ -295,6 +295,17 @@ export const RideReminderInstallationInputPlatform = {
   web: 'web',
 } as const;
 
+/**
+ * Android channel created successfully by this installation. Omit for legacy clients.
+ * @nullable
+ */
+export type RideReminderInstallationInputNotificationChannel = typeof RideReminderInstallationInputNotificationChannel[keyof typeof RideReminderInstallationInputNotificationChannel] | null;
+
+
+export const RideReminderInstallationInputNotificationChannel = {
+  'mototrack-silent-v1': 'mototrack-silent-v1',
+} as const;
+
 export type RideReminderInstallationInput = RideReminderInstallationProof & ({
   platform: RideReminderInstallationInputPlatform;
   /**
@@ -302,6 +313,11 @@ export type RideReminderInstallationInput = RideReminderInstallationProof & ({
      * @nullable
      */
   token: string | null;
+  /**
+     * Android channel created successfully by this installation. Omit for legacy clients.
+     * @nullable
+     */
+  notification_channel?: RideReminderInstallationInputNotificationChannel;
 });
 
 export type RideReminderPresenceInputPhase = typeof RideReminderPresenceInputPhase[keyof typeof RideReminderPresenceInputPhase];

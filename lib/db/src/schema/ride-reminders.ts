@@ -19,6 +19,7 @@ export const rideReminderInstallations = pgTable("ride_reminder_installations", 
   ownerId: text("owner_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
   token: text("token"),
   platform: text("platform").notNull(),
+  notificationChannel: text("notification_channel"),
   phase: text("phase").notNull().default("idle"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 }, t => [uniqueIndex("ride_reminder_token_unique").on(t.token), index("ride_reminder_installation_owner").on(t.ownerId)]);
