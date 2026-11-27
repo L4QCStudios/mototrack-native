@@ -41,3 +41,15 @@ both behaviors.
 **How to apply:** Treat pocket/locked-screen recording as a core use case, not an
 optional screen-on workaround. Do not promise tracking after a user force-quits
 the app; respect device permissions and platform limits.
+
+## Shared seasonal notification rules
+
+Use the same exclusion months for everyone: December, January, and February.
+Send a summer-opening encouragement on June 1. Pull notification wording
+randomly from a message bank instead of repeating the same phrasing.
+
+**Why:** The user explicitly chose a shared schedule and confirmed these months
+and the June 1 kickoff date.
+
+**How to apply:** Keep these rules account-wide across signed-in devices. Do not
+replace the shared schedule with rider-selected months or inferred seasons.
