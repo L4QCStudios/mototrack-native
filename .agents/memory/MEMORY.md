@@ -10,3 +10,4 @@
 - [Expo web document](expo-html-document.md) — SDK58 custom HTML must preserve injected server nodes/attributes or valid pages load without bootstrap scripts.
 - [Expo native verification](expo-native-verification.md) — compile native platforms sequentially, outside browser testing, to avoid terminating Metro under load.
 - [Reminder delivery policy](reminder-delivery-policy.md) — UTC seasons, ambiguous-send dedupe and per-installation silent-channel migration preserve delivery.
+- [Authentication navigation](auth-navigation.md) — account transitions can remount navigation; use destination-aware completion and remove completed auth history.

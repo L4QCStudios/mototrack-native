@@ -21,6 +21,7 @@ export function clerkMsg(e: unknown, fallback: string) {
 }
 const BOOTSTRAP_PARAMS = ['access_token', 'clear_access_token', 'app_id', 'app_base_url', 'functions_version', 'from_url', 'returnTo'];
 let pendingReturnTo = '/';
+let completedSessionId: string | undefined;
 export function safeReturnTo(value: unknown) {
   if (typeof value !== 'string' || value.includes('\\')) return '/';
   try {
@@ -34,15 +35,19 @@ export function safeReturnTo(value: unknown) {
 }
 export const goHome = () => {
   const destination = pendingReturnTo;
+  // One destination-aware action: pop to it when present, otherwise replace.
+  // canDismiss() + dismissAll() races the navigator remount when auth changes.
+  router.dismissTo(destination as Href);
   pendingReturnTo = '/';
-  if (router.canDismiss()) router.dismissAll();
-  router.replace(destination as Href);
 };
-export function finalizeNav({ session, decorateUrl }: { session?: { currentTask?: unknown } | null; decorateUrl: (u: string) => string }) {
+export function finalizeNav({ session, decorateUrl }: { session?: { id?: string; currentTask?: unknown } | null; decorateUrl: (u: string) => string }) {
   if (session?.currentTask) return;
+  if (session?.id && session.id === completedSessionId) return;
   const url = decorateUrl(pendingReturnTo);
-  if (url.startsWith('http') && Platform.OS === 'web') { pendingReturnTo = '/'; window.location.href = url; }
+  if (url.startsWith('http') && Platform.OS === 'web') { window.location.replace(url); pendingReturnTo = '/'; }
   else goHome();
+  // Only consume a completion after navigation was successfully queued.
+  if (session?.id) completedSessionId = session.id;
 }
 
 export function AuthShell({ eyebrow, title, sub, children }: { eyebrow: string; title: string; sub?: string; children: React.ReactNode }) {
@@ -95,7 +100,7 @@ export function GoogleButton() {
     try {
       const { createdSessionId, setActive } = await startSSOFlow({ strategy: 'oauth_google', redirectUrl: AuthSession.makeRedirectUri({ scheme: 'redline', path: 'sso-callback' }) });
       if (createdSessionId && setActive) {
-        await setActive({ session: createdSessionId, navigate: async ({ session }) => { if (session?.currentTask) return; goHome(); } });
+        await setActive({ session: createdSessionId, navigate: finalizeNav });
       } else {
         router.push('/mfa');
       }

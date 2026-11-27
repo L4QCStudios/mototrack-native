@@ -1,4 +1,4 @@
-import { ClerkProvider, useAuth } from '@clerk/expo';
+import { ClerkProvider, useAuth, useSession } from '@clerk/expo';
 import { tokenCache } from '@clerk/expo/token-cache';
 import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { getGetRedlineDataQueryKey, setAuthTokenGetter, setBaseUrl } from '@workspace/api-client-react';
@@ -76,13 +76,20 @@ function AuthBridge({ children }: { children: React.ReactNode }) {
 }
 
 function RootLayoutNav() {
+  const { isSignedIn } = useAuth();
+  const { session } = useSession();
+  // Remove completed auth screens from history even for reset/MFA/deep-link
+  // chains whose return destination was never in the stack. Keep pending tasks.
+  const completingAuth = !isSignedIn || !session || !!session.currentTask;
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.asphalt }, animation: 'slide_from_right' }}>
       <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="login" options={{ animation: 'fade_from_bottom' }} />
-      <Stack.Screen name="register" />
-      <Stack.Screen name="forgot-password" />
-      <Stack.Screen name="reset-password" />
+      <Stack.Protected guard={completingAuth}>
+        <Stack.Screen name="login" options={{ animation: 'fade_from_bottom' }} />
+        <Stack.Screen name="register" />
+        <Stack.Screen name="forgot-password" />
+        <Stack.Screen name="reset-password" />
+      </Stack.Protected>
       <Stack.Screen name="mfa" />
       <Stack.Screen name="upgrade" />
       <Stack.Screen name="discovery" />

@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:auth-navigation": "node --test ../artifacts/redline/components/auth-navigation.test.cjs",
     "test:music": "node --test ../artifacts/redline/lib/reminders/music-compatibility.test.cjs",
     "test:reminders": "tsx --test --test-concurrency=1 ../artifacts/api-server/src/lib/ride-reminders/reminders.test.ts ../artifacts/redline/lib/reminders/revocation.test.ts",
     "test:recorder": "tsx --test ../artifacts/redline/lib/recording/engine.test.ts",

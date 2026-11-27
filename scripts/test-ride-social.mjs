@@ -22,6 +22,7 @@ function tests(dir) { return readdirSync(dir, { withFileTypes: true }).flatMap(e
 // DB suites assert preservation of pre-existing rows: never race their fixtures.
 run(process.execPath, ['--test', '--test-concurrency=1', ...tests(out),
   path.resolve('artifacts/redline/plugins/with-mototrack-maps.test.cjs'),
-  path.resolve('artifacts/redline/lib/reminders/music-compatibility.test.cjs')], {
+  path.resolve('artifacts/redline/lib/reminders/music-compatibility.test.cjs'),
+  path.resolve('artifacts/redline/components/auth-navigation.test.cjs')], {
   ...process.env, NODE_ENV: 'test', NODE_PATH: path.resolve('artifacts/api-server/node_modules'),
 });
