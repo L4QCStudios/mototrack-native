@@ -169,6 +169,11 @@ additions before publishing.
 
 ## Map provider configuration
 
+- The connected Replit Google Maps integration provides proxied server API
+  access. Its credentials stay behind that proxy; it does **not** supply the
+  native Android SDK's manifest key. Do not extract or embed the connector's
+  server credential, or replace native map rendering with proxied tile scraping.
+  Connecting it alone does not configure the Android map.
 - Apple/default maps need no Google key on iOS.
 - An installed Android build needs `GOOGLE_MAPS_ANDROID_API_KEY` in the native
   build environment. The config plugin places it in Android manifest metadata,
@@ -178,6 +183,11 @@ additions before publishing.
   application ID and its signing certificate SHA-1. Restrict its API scope.
   Do not reuse a server Geocoding/Directions key or put a server credential
   behind an `EXPO_PUBLIC_` variable.
+- Provide the separate Android SDK key through the workspace's secure Secrets
+  form, never chat or source. Keep it available in the native build environment;
+  a server connection is not a replacement for this build-time configuration.
+  Google's setup and restriction instructions:
+  https://developers.google.com/maps/documentation/android-sdk/get-api-key
 - Final Android package and iOS bundle identifiers, signing and store
   provisioning still need to be chosen/configured before release. The existing
   `redline` deep-link scheme is preserved; it was not silently renamed.
