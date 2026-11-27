@@ -94,3 +94,15 @@ they record.
 
 **How to apply:** Keep battery use a priority in recording work while preserving
 the already-required pocket/locked-screen recording use case.
+
+## Music playback compatibility
+
+The user requires music from Spotify, Apple Music and other apps to keep playing
+while MotoTrack is in use, including background ride recording.
+
+**Why:** The user said riders will not want to use an app that prevents them
+from listening to music.
+
+**How to apply:** Treat app-caused music interruptions as regressions when
+changing recording, startup, camera or notifications. Distinguish inspecting
+audio configuration from verifying actual playback on a physical phone.
