@@ -32,6 +32,8 @@ Roads tab.
 Riders start recording and put the phone in their pocket, so recording must
 support background operation and a locked screen. The user also wants a
 notification when someone has not recorded a ride for a week and a half.
+The user chose account-wide reminders across all signed-in devices: saving a
+ride on one device must reset the inactivity timer for the account.
 
 **Why:** The user described the normal riding workflow and explicitly requested
 both behaviors.
