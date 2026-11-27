@@ -3,11 +3,13 @@ import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { AuthShell, Divider, GoogleButton, clerkMsg, finalizeNav } from '@/components/auth';
-import { Button, Field, Message, s, success, warn } from '@/components/ui';
-import { useColors } from '@/hooks/useColors';
+import { Message } from '@workspace/mototrack-ui/components/native/alert';
+import { Button } from '@workspace/mototrack-ui/components/native/button';
+import { success, warn } from '@workspace/mototrack-ui/components/native/haptics';
+import { Field } from '@workspace/mototrack-ui/components/native/input';
+import { C, FONTS, M, s, space, T } from '@workspace/mototrack-ui/components/native/theme';
 
 export default function Register() {
-  const t = useColors();
   const { signUp, fetchStatus } = useSignUp();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -47,7 +49,7 @@ export default function Register() {
   if (step === 'code') {
     return (
       <AuthShell eyebrow="Verify email" title="Check your inbox" sub={'We sent a 6-digit code to ' + email + '.'}>
-        <Field label="Code" value={code} onChangeText={(v) => setCode(v.replace(/\D/g, '').slice(0, 6))} keyboardType="number-pad" autoComplete="one-time-code" placeholder="000000" testID="otp" style={{ fontFamily: 'SpaceMono_700Bold', fontSize: 24, letterSpacing: 8, textAlign: 'center' }} />
+        <Field label="Code" value={code} onChangeText={(v) => setCode(v.replace(/\D/g, '').slice(0, 6))} keyboardType="number-pad" autoComplete="one-time-code" placeholder="000000" testID="otp" style={{ fontFamily: FONTS.mono, fontSize: T.h2.size, textAlign: 'center' }} />
         <Message text={err} />
         <Message tone="ok" text={info} />
         <Button label={busy ? 'Verifying...' : 'Verify'} icon="check" size="lg" disabled={code.length !== 6} loading={busy} onPress={verify} testID="otp-verify" />
@@ -66,9 +68,9 @@ export default function Register() {
       <Field label="Confirm password" value={confirm} onChangeText={setConfirm} secureTextEntry autoComplete="new-password" testID="reg-confirm" />
       <Message text={err} />
       <Button label="Create account" icon="user-plus" size="lg" disabled={!email || !password || !confirm} loading={busy} onPress={submit} testID="reg-submit" />
-      <View style={[s.row, { justifyContent: 'center', gap: 6 }]}>
+      <View style={[s.row, { justifyContent: 'center', gap: space['2'] }]}>
         <Text style={s.hint}>Already riding with us?</Text>
-        <Pressable onPress={() => router.replace('/login')} hitSlop={6}><Text style={[s.caps, { color: t.primary }]}>Log in</Text></Pressable>
+        <Pressable accessibilityRole="link" onPress={() => router.replace('/login')} style={{ minHeight: M.touch, minWidth: M.touch, justifyContent: 'center' }}><Text style={[s.label, { color: C.orange }]}>Log in</Text></Pressable>
       </View>
       <View nativeID="clerk-captcha" />
     </AuthShell>

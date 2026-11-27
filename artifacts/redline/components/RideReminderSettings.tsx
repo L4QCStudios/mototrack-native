@@ -1,11 +1,15 @@
 import React from 'react';
 import { Linking, Platform } from 'react-native';
-import { Body, Button, Caps, Message, Panel } from '@/components/ui';
+import { Message } from '@workspace/mototrack-ui/components/native/alert';
+import { Button } from '@workspace/mototrack-ui/components/native/button';
+import { Panel } from '@workspace/mototrack-ui/components/native/card';
+import { Body, Caps } from '@workspace/mototrack-ui/components/native/typography';
 import { useRideReminders } from '@/lib/reminders/provider';
+import { space } from '@workspace/mototrack-ui/components/native/theme';
 
 export function RideReminderSettings() {
   const reminders = useRideReminders();
-  return <Panel style={{ gap: 14 }}>
+  return <Panel style={{ gap: space['4'] }}>
     <Caps>Ride reminders</Caps>
     <Body muted>A friendly nudge after 10½ days without a saved ride. One ride on any device resets your account's timer.</Body>
     <Body muted>Quiet in December, January and February. A fresh summer welcome on June 1. Calendar dates use UTC for everyone.</Body>

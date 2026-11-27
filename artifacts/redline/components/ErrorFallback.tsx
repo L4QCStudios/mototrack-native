@@ -1,17 +1,11 @@
 import React, { useState } from 'react';
-import {
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Modal, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useColors } from '@/hooks/useColors';
-import { Feather } from '@expo/vector-icons';
 import { reloadAppAsync } from 'expo';
+import { Button, IconButton } from '@workspace/mototrack-ui/components/native/button';
+import { Logo } from '@workspace/mototrack-ui/components/native/logo';
+import { C, M, radii, s, space } from '@workspace/mototrack-ui/components/native/theme';
+import { Body, Heading } from '@workspace/mototrack-ui/components/native/typography';
 
 export type ErrorFallbackProps = {
   error: Error;
@@ -19,9 +13,7 @@ export type ErrorFallbackProps = {
 };
 
 export function ErrorFallback({ error, resetError }: ErrorFallbackProps) {
-  const colors = useColors();
   const insets = useSafeAreaInsets();
-
   const [isModalVisible, setIsModalVisible] = useState(false);
 
   const handleRestart = async () => {
@@ -35,128 +27,36 @@ export function ErrorFallback({ error, resetError }: ErrorFallbackProps) {
 
   const formatErrorDetails = (): string => {
     let details = `Error: ${error.message}\n\n`;
-    if (error.stack) {
-      details += `Stack Trace:\n${error.stack}`;
-    }
+    if (error.stack) details += `Stack Trace:\n${error.stack}`;
     return details;
   };
 
-  const monoFont = Platform.select({
-    ios: 'Menlo',
-    android: 'monospace',
-    default: 'monospace',
-  });
-
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <View style={{ flex: 1, backgroundColor: C.asphalt, alignItems: 'center', justifyContent: 'center', padding: space['6'] }}>
       {__DEV__ ? (
-        <Pressable
-          onPress={() => setIsModalVisible(true)}
-          accessibilityLabel="View error details"
-          accessibilityRole="button"
-          style={({ pressed }) => [
-            styles.topButton,
-            {
-              top: insets.top + 16,
-              backgroundColor: colors.card,
-              opacity: pressed ? 0.8 : 1,
-            },
-          ]}
-        >
-          <Feather name="alert-circle" size={20} color={colors.foreground} />
-        </Pressable>
+        <View style={{ position: 'absolute', top: insets.top + space['4'], right: space['4'] }}>
+          <IconButton icon="alert-circle" label="View error details" onPress={() => setIsModalVisible(true)} />
+        </View>
       ) : null}
 
-      <View style={styles.content}>
-        <Text style={[styles.title, { color: colors.foreground }]}>
-          Something went wrong
-        </Text>
-
-        <Text style={[styles.message, { color: colors.mutedForeground }]}>
-          Please reload the app to continue.
-        </Text>
-
-        <Pressable
-          onPress={handleRestart}
-          style={({ pressed }) => [
-            styles.button,
-            {
-              backgroundColor: colors.primary,
-              opacity: pressed ? 0.9 : 1,
-              transform: [{ scale: pressed ? 0.98 : 1 }],
-            },
-          ]}
-        >
-          <Text
-            style={[styles.buttonText, { color: colors.primaryForeground }]}
-          >
-            Try Again
-          </Text>
-        </Pressable>
+      <View style={{ alignItems: 'center', gap: space['4'], width: '100%' }}>
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Logo wordmark={false} size={M.emptyMark} label="" tone="muted" /></View>
+        <Heading level={2} style={{ textAlign: 'center' }}>Something went wrong</Heading>
+        <Body muted style={{ textAlign: 'center' }}>Reload the app to continue.</Body>
+        <Button label="Try again" onPress={handleRestart} />
       </View>
 
       {__DEV__ ? (
-        <Modal
-          visible={isModalVisible}
-          animationType="slide"
-          transparent={true}
-          onRequestClose={() => setIsModalVisible(false)}
-        >
-          <View style={styles.modalOverlay}>
-            <View
-              style={[
-                styles.modalContainer,
-                { backgroundColor: colors.background },
-              ]}
-            >
-              <View
-                style={[
-                  styles.modalHeader,
-                  { borderBottomColor: colors.border },
-                ]}
-              >
-                <Text style={[styles.modalTitle, { color: colors.foreground }]}>
-                  Error Details
-                </Text>
-                <Pressable
-                  onPress={() => setIsModalVisible(false)}
-                  accessibilityLabel="Close error details"
-                  accessibilityRole="button"
-                  style={({ pressed }) => [
-                    styles.closeButton,
-                    { opacity: pressed ? 0.6 : 1 },
-                  ]}
-                >
-                  <Feather name="x" size={24} color={colors.foreground} />
-                </Pressable>
+        <Modal visible={isModalVisible} animationType="slide" transparent onRequestClose={() => setIsModalVisible(false)}>
+          <View style={{ flex: 1, backgroundColor: C.scrim, justifyContent: 'flex-end' }}>
+            <View style={{ width: '100%', height: '90%', backgroundColor: C.garage, borderTopLeftRadius: radii.card, borderTopRightRadius: radii.card, borderWidth: M.border, borderColor: C.border }}>
+              <View style={[s.row, { justifyContent: 'space-between', paddingHorizontal: space['4'], paddingTop: space['4'], paddingBottom: space['3'], borderBottomWidth: M.border, borderBottomColor: C.border }]}>
+                <Heading level={3}>Error details</Heading>
+                <IconButton icon="x" label="Close error details" onPress={() => setIsModalVisible(false)} />
               </View>
-
-              <ScrollView
-                style={styles.modalScrollView}
-                contentContainerStyle={[
-                  styles.modalScrollContent,
-                  { paddingBottom: insets.bottom + 16 },
-                ]}
-                showsVerticalScrollIndicator
-              >
-                <View
-                  style={[
-                    styles.errorContainer,
-                    { backgroundColor: colors.card },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.errorText,
-                      {
-                        color: colors.foreground,
-                        fontFamily: monoFont,
-                      },
-                    ]}
-                    selectable
-                  >
-                    {formatErrorDetails()}
-                  </Text>
+              <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: space['4'], paddingBottom: insets.bottom + space['4'] }} showsVerticalScrollIndicator>
+                <View style={{ backgroundColor: C.asphalt, borderRadius: radii.control, padding: space['4'] }}>
+                  <Text style={[s.hint, s.mono]} selectable>{formatErrorDetails()}</Text>
                 </View>
               </ScrollView>
             </View>
@@ -166,109 +66,3 @@ export function ErrorFallback({ error, resetError }: ErrorFallbackProps) {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    width: '100%',
-    height: '100%',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 24,
-  },
-  content: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 16,
-    width: '100%',
-    maxWidth: 600,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: '700',
-    textAlign: 'center',
-    lineHeight: 40,
-  },
-  message: {
-    fontSize: 16,
-    textAlign: 'center',
-    lineHeight: 24,
-  },
-  topButton: {
-    position: 'absolute',
-    right: 16,
-    width: 44,
-    height: 44,
-    borderRadius: 8,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 10,
-  },
-  button: {
-    paddingVertical: 16,
-    borderRadius: 8,
-    paddingHorizontal: 24,
-    minWidth: 200,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  buttonText: {
-    fontWeight: '600',
-    textAlign: 'center',
-    fontSize: 16,
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'flex-end',
-  },
-  modalContainer: {
-    width: '100%',
-    height: '90%',
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-  },
-  modalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-  },
-  modalTitle: {
-    fontSize: 20,
-    fontWeight: '600',
-  },
-  closeButton: {
-    width: 44,
-    height: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  modalScrollView: {
-    flex: 1,
-  },
-  modalScrollContent: {
-    padding: 16,
-  },
-  errorContainer: {
-    width: '100%',
-    borderRadius: 8,
-    overflow: 'hidden',
-    padding: 16,
-  },
-  errorText: {
-    fontSize: 12,
-    lineHeight: 18,
-    width: '100%',
-  },
-});

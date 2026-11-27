@@ -7,6 +7,7 @@ import { router } from 'expo-router';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, type AppStateStatus } from 'react-native';
 import { useRecording } from './recording/provider';
+import { allowancePollInterval } from './power-policy';
 
 export type RecPhase = 'idle' | 'live' | 'finished';
 export type StartResult = 'ok' | 'blocked' | 'error';
@@ -39,12 +40,13 @@ const proActive = (u: RideUsage | null, skewMs: number) =>
 
 export function UsageProvider({ children }: { children: React.ReactNode }) {
   const { isLoaded, userId } = useAuth();
+  const recording = useRecording();
   const qc = useQueryClient();
   const [active, setActive] = useState(AppState.currentState === 'active');
   const enabled = isLoaded && !!userId;
   const q = useGetRideUsage({ query: {
     queryKey: getGetRideUsageQueryKey(), enabled, staleTime: 5000,
-    refetchInterval: enabled && active ? 15000 : false, refetchIntervalInBackground: false, refetchOnWindowFocus: true,
+    refetchInterval: allowancePollInterval(enabled, active, recording.status), refetchIntervalInBackground: false, refetchOnWindowFocus: true,
   } });
   const raw = q.data ?? null;
   // Identity-safe: never show another account's numbers.
@@ -57,10 +59,9 @@ export function UsageProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const sub = AppState.addEventListener('change', (s: AppStateStatus) => {
       setActive(s === 'active');
-      if (s === 'active' && enabled) void refetchRef.current();
     });
     return () => sub.remove();
-  }, [enabled]);
+  }, []);
 
   // Refresh exactly at month rollover or Pro expiry, measured on the server clock.
   useEffect(() => {
@@ -74,7 +75,6 @@ export function UsageProvider({ children }: { children: React.ReactNode }) {
     return () => clearTimeout(id);
   }, [usage, skew]);
 
-  const recording = useRecording();
   const recPhase: RecPhase = recording.status === 'recording' || recording.status === 'paused' ? 'live' : recording.status === 'finished' ? 'finished' : 'idle';
   const [notice, setNotice] = useState<string | null>(null);
   const [interstitialOpen, setInterstitialOpen] = useState(false);

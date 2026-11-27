@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import React from 'react';
-import { IconButton } from '@/components/ui';
+import { IconButton } from '@workspace/mototrack-ui/components/native/button';
 import { useRedline } from '@/lib/data';
 
 export function TopActions() {

@@ -1,7 +1,9 @@
 import { useAuth } from '@clerk/expo';
 import React, { createContext, useContext, useEffect, useState, useSyncExternalStore } from 'react';
+import { AppState } from 'react-native';
 import type { GeoPt } from '../types';
 import { defaultDetails, elapsedSeconds, type RecStatus } from './model';
+import { startRecordingClock } from '../power-policy';
 import {
   clearRecording, getRecordingSnapshot, haltRecording, prepareRecordingSave,
   resumeRecording, setRecordingOwner, startRecording, subscribeRecording, updateRecordingDetails,
@@ -12,14 +14,13 @@ function useRecorderValue() {
   const snapshot = useSyncExternalStore(subscribeRecording, getRecordingSnapshot, getRecordingSnapshot);
   const [now, setNow] = useState(Date.now());
   useEffect(() => { if (isLoaded) void setRecordingOwner(userId ?? null); }, [isLoaded, userId]);
-  // Rendering ticks are cosmetic; the durable clock is based on active intervals.
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
   const safe = isLoaded && !!userId && snapshot.owner === userId;
   const draft = safe ? snapshot.draft : null;
   const points: GeoPt[] = safe ? snapshot.points : [];
+  // No global once-per-second rerenders while idle, paused, finished or pocketed.
+  // Native GPS and the timestamp-based duration continue independently.
+  useEffect(() => startRecordingClock(AppState, draft?.status ?? 'idle', () => setNow(Date.now())),
+    [draft?.id, draft?.status, userId]);
   const action = (fn: (owner: string, id: string) => Promise<boolean>) => () =>
     userId && draft ? fn(userId, draft.id) : Promise.resolve(false);
   return {

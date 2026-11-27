@@ -1,9 +1,6 @@
 import { ClerkProvider, useAuth } from '@clerk/expo';
 import { tokenCache } from '@clerk/expo/token-cache';
-import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, useFonts } from '@expo-google-fonts/inter';
-import { Rajdhani_500Medium, Rajdhani_600SemiBold, Rajdhani_700Bold } from '@expo-google-fonts/rajdhani';
-import { SpaceMono_400Regular, SpaceMono_700Bold } from '@expo-google-fonts/space-mono';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { getGetRedlineDataQueryKey, setAuthTokenGetter, setBaseUrl } from '@workspace/api-client-react';
 import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -12,15 +9,18 @@ import React, { useEffect, useRef } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { ActivityIndicator, Platform, View } from 'react-native';
+import { AppState, Platform, View } from 'react-native';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
-import colors from '@/constants/colors';
 import { InterstitialHost } from '@/components/usage';
 import { SettingsProvider } from '@/lib/theme';
 import { UsageProvider } from '@/lib/usage';
 import { RecordingProvider } from '@/lib/recording/provider';
 import { setRecordingOwner } from '@/lib/recording/runtime';
 import { RideRemindersProvider } from '@/lib/reminders/provider';
+import { C } from '@workspace/mototrack-ui/components/native/theme';
+import { Spinner } from '@workspace/mototrack-ui/components/native/loading';
+import { useDesignSystemFonts } from '@workspace/mototrack-ui/hooks/use-fonts';
+import { bindNativeQueryFocus } from '@/lib/power-policy';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -33,7 +33,7 @@ else if (domain) setBaseUrl(/^https?:\/\//.test(domain) ? domain : 'https://' + 
 const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY ?? '';
 const proxyUrl = process.env.EXPO_PUBLIC_CLERK_PROXY_URL || undefined;
 
-const navTheme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: colors.dark.background, card: colors.dark.background, text: colors.dark.foreground, border: colors.dark.border } };
+const navTheme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: C.asphalt, card: C.asphalt, text: C.chalk, border: C.border } };
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30000, refetchOnWindowFocus: false, retry: 1 } } });
 
@@ -68,14 +68,14 @@ function AuthBridge({ children }: { children: React.ReactNode }) {
     return () => setAuthTokenGetter(null);
   }, [isLoaded, userId]);
   if (!isLoaded || readyFor !== (userId ?? null)) {
-    return <View style={{ flex: 1, backgroundColor: colors.dark.background, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color={colors.dark.primary} /></View>;
+    return <View style={{ flex: 1, backgroundColor: C.asphalt, alignItems: 'center', justifyContent: 'center' }}><Spinner label="Signing you in" /></View>;
   }
   return children;
 }
 
 function RootLayoutNav() {
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.dark.background }, animation: 'slide_from_right' }}>
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.asphalt }, animation: 'slide_from_right' }}>
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="login" options={{ animation: 'fade_from_bottom' }} />
       <Stack.Screen name="register" />
@@ -89,11 +89,10 @@ function RootLayoutNav() {
 }
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts({
-    Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold,
-    Rajdhani_500Medium, Rajdhani_600SemiBold, Rajdhani_700Bold,
-    SpaceMono_400Regular, SpaceMono_700Bold,
-  });
+  const { fontsLoaded, fontError } = useDesignSystemFonts();
+  useEffect(() => {
+    if (Platform.OS !== 'web') return bindNativeQueryFocus(AppState, focused => focusManager.setFocused(focused));
+  }, []);
   useEffect(() => {
     if (fontsLoaded || fontError) SplashScreen.hideAsync();
   }, [fontsLoaded, fontError]);
@@ -109,7 +108,7 @@ export default function RootLayout() {
                <RecordingProvider>
                <RideRemindersProvider>
               <UsageProvider>
-              <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.dark.background }}>
+              <GestureHandlerRootView style={{ flex: 1, backgroundColor: C.asphalt }}>
                 <KeyboardProvider>
                   <StatusBar style="light" />
                   <ThemeProvider value={navTheme}>

@@ -2,7 +2,10 @@ import { useSignIn } from '@clerk/expo';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { AuthShell, clerkMsg, finalizeNav } from '@/components/auth';
-import { Button, Field, Message, success, warn } from '@/components/ui';
+import { Message } from '@workspace/mototrack-ui/components/native/alert';
+import { Button } from '@workspace/mototrack-ui/components/native/button';
+import { success, warn } from '@workspace/mototrack-ui/components/native/haptics';
+import { Field } from '@workspace/mototrack-ui/components/native/input';
 
 export default function Reset() {
   const { email } = useLocalSearchParams<{ email?: string }>();

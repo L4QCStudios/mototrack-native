@@ -1,7 +1,16 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
-import { Avatar, Button, Chip, Display, EmptyState, LoadingBlock, Message, Mono, Panel, ScreenTop, SignInCTA, s, success, warn } from '@/components/ui';
+import { Message } from '@workspace/mototrack-ui/components/native/alert';
+import { Button } from '@workspace/mototrack-ui/components/native/button';
+import { Panel } from '@workspace/mototrack-ui/components/native/card';
+import { Chip } from '@workspace/mototrack-ui/components/native/chip';
+import { EmptyState } from '@workspace/mototrack-ui/components/native/empty-state';
+import { success, warn } from '@workspace/mototrack-ui/components/native/haptics';
+import { LoadingBlock } from '@workspace/mototrack-ui/components/native/loading';
+import { M, s, space, T } from '@workspace/mototrack-ui/components/native/theme';
+import { Mono, Heading } from '@workspace/mototrack-ui/components/native/typography';
+import { Avatar, ScreenTop, SignInCTA, content } from '@/components/ui';
 import { findByCode, sendCrewRequest } from '@/lib/crew';
 import { errMsg, useRedline, useWrite } from '@/lib/data';
 import { extractCode } from '@/lib/geo';
@@ -24,17 +33,17 @@ export default function AddRider() {
   return (
     <View style={s.screen}>
       <ScreenTop back backLabel="Crew" />
-      <ScrollView contentContainerStyle={s.content}>
+      <ScrollView contentContainerStyle={content}>
         {st.isLoading ? <LoadingBlock label="Looking up that code…" /> : !target ? (
           <EmptyState icon="help-circle" title="Code not found" description="Ask your friend for a fresh code, or search for them by name."
             action={<Button label="Search riders" icon="search" onPress={() => router.replace('/friends')} />} />
         ) : (
-          <Panel glow style={{ alignItems: 'center', gap: 12, paddingVertical: 28 }}>
-            <Avatar name={target.display_name} url={target.avatar_url} size={88} />
-            <Display size={30}>{target.display_name}</Display>
+          <Panel glow style={{ alignItems: 'center', gap: space['3'], paddingVertical: space['8'] }}>
+            <Avatar name={target.display_name} url={target.avatar_url} size={M.avatarLarge} />
+            <Heading level={1}>{target.display_name}</Heading>
             <Text style={s.hint}>{[target.handle ? '@' + target.handle : null, target.region].filter(Boolean).join(' · ')}</Text>
             {target.experience ? <Chip small label={target.experience} /> : null}
-            <Mono size={16} accent>{target.friend_code}</Mono>
+            <Mono size={T.h3.size} accent>{target.friend_code}</Mono>
             {!st.uid ? <SignInCTA text="Sign in to add riders" /> : msg?.ok ? <Button label="Request sent" icon="check" variant="soft" disabled /> : (
               <Button label="Send request" icon="user-plus" onPress={send} loading={busy} testID="send-request" />
             )}

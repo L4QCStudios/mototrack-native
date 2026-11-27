@@ -6,6 +6,7 @@ import { RecordingEngine } from './engine';
 import { repository } from './repository';
 import { defaultDetails, type Draft, type Fix, type RideDetails } from './model';
 import type { GeoPt } from '../types';
+import { RECORDING_POWER, shouldRefreshRecordingUI } from '../power-policy';
 
 export const RECORDING_TASK = 'redline-ride-location-v1';
 export const recordingEngine = new RecordingEngine(repository);
@@ -52,7 +53,9 @@ function refresh() {
   return pending;
 }
 recordingEngine.subscribe(() => {
-  void refresh().catch(() => {});
+  // Headless/background capture still commits every fix. Avoid reading and
+  // copying the growing route just to render a screen nobody can see.
+  if (shouldRefreshRecordingUI(AppState.currentState, listeners.size)) void refresh().catch(() => {});
 });
 async function serviceRunning() {
   return Platform.OS !== 'web' && await TaskManager.isAvailableAsync() && await Location.hasStartedLocationUpdatesAsync(RECORDING_TASK);
@@ -139,19 +142,21 @@ async function beginCapture(who: string, token: number, mode: Draft['mode']) {
   revoked = false;
   if (mode === 'background') {
     await Location.startLocationUpdatesAsync(RECORDING_TASK, {
-      accuracy: Location.Accuracy.BestForNavigation, timeInterval: 1000, distanceInterval: 3,
+      accuracy: Location.Accuracy.Highest, timeInterval: RECORDING_POWER.androidIntervalMs,
+      distanceInterval: RECORDING_POWER.movementMeters,
       activityType: Location.ActivityType.AutomotiveNavigation, pausesUpdatesAutomatically: false,
-      showsBackgroundLocationIndicator: true, deferredUpdatesInterval: 1000,
+      showsBackgroundLocationIndicator: true, deferredUpdatesInterval: RECORDING_POWER.backgroundDeliveryMs,
       foregroundService: {
-        notificationTitle: 'Redline is recording your ride',
-        notificationBody: 'Location is being recorded. Open Redline to pause or finish.',
+        notificationTitle: 'MotoTrack is recording your ride',
+        notificationBody: 'Location is being recorded. Open MotoTrack to pause or finish.',
         killServiceOnDestroy: true,
       },
     });
   } else {
     if (AppState.currentState !== 'active') throw new Error('Return to the app before starting foreground recording.');
     foreground = await Location.watchPositionAsync({
-      accuracy: Location.Accuracy.BestForNavigation, timeInterval: 1000, distanceInterval: 3,
+      accuracy: Location.Accuracy.Highest, timeInterval: RECORDING_POWER.androidIntervalMs,
+      distanceInterval: RECORDING_POWER.movementMeters,
     }, fix => {
       if (alive(who, token) && !revoked) void recordingEngine.accept([fix]).catch(captureFailure);
     });

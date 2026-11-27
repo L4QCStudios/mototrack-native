@@ -3,17 +3,22 @@ import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { FlatList, Text, View } from 'react-native';
 import { EventForm } from '@/components/forms';
-import { Body, Button, Caps, Chip, Display, EmptyState, ErrorState, LoadingBlock, Mono, PageHeader, Panel, ScreenTop, s, success, tap, warn } from '@/components/ui';
-import colors from '@/constants/colors';
-import { useColors } from '@/hooks/useColors';
+import { Button } from '@workspace/mototrack-ui/components/native/button';
+import { Panel } from '@workspace/mototrack-ui/components/native/card';
+import { Chip } from '@workspace/mototrack-ui/components/native/chip';
+import { EmptyState } from '@workspace/mototrack-ui/components/native/empty-state';
+import { success, tap, warn } from '@workspace/mototrack-ui/components/native/haptics';
+import { PageHeader } from '@workspace/mototrack-ui/components/native/layout';
+import { LoadingBlock } from '@workspace/mototrack-ui/components/native/loading';
+import { C, M, T, s, space } from '@workspace/mototrack-ui/components/native/theme';
+import { Body, Caps, Mono, Heading } from '@workspace/mototrack-ui/components/native/typography';
+import { ErrorState, ScreenTop, content } from '@/components/ui';
 import { useRedline, useWrite } from '@/lib/data';
 import { eventDate, isDemo } from '@/lib/geo';
 import type { RedEvent } from '@/lib/types';
 
-const C = colors.dark;
 
 export default function Events() {
-  const t = useColors();
   const st = useRedline();
   const { create, remove } = useWrite();
   const [open, setOpen] = useState(false);
@@ -35,9 +40,9 @@ export default function Events() {
       <FlatList
         data={st.isLoading ? [] : events}
         keyExtractor={(e) => e.id}
-        contentContainerStyle={s.content}
-        ItemSeparatorComponent={() => <View style={{ height: 14 }} />}
-        ListHeaderComponent={<View style={{ marginBottom: 14 }}>
+        contentContainerStyle={content}
+        ItemSeparatorComponent={() => <View style={{ height: space['3'] }} />}
+        ListHeaderComponent={<View style={{ marginBottom: space['4'] }}>
           <PageHeader eyebrow="Ride calendar" title="Who's riding out?" description="All paces welcome. Post a meet-up and your crew — plus riders whose garage matches — can join in."
             actions={<Button label="Plan a ride" icon="plus" size="sm" onPress={plan} testID="plan-ride" />} />
           {st.isError ? <ErrorState onRetry={() => st.refetch()} error={st.error} /> : null}
@@ -47,17 +52,17 @@ export default function Events() {
           const going = st.rsvps.filter((r) => r.event_id === e.id);
           const me = !!st.uid && going.some((r) => r.created_by_id === st.uid);
           return (
-            <Panel glow={me} style={{ gap: 10 }}>
+            <Panel glow={me} style={{ gap: space['3'] }}>
               <View style={[s.row, { justifyContent: 'space-between' }]}>
-                <Mono size={14} accent>{eventDate(e.event_date).toUpperCase()}{e.meet_time ? ' · ' + e.meet_time : ''}</Mono>
-                <View style={{ flexDirection: 'row', gap: 6 }}>{isDemo(e) ? <Chip small label="Demo" /> : null}{e.pace ? <Chip small label={e.pace} /> : null}</View>
+                <Mono size={T.h3.size} accent>{eventDate(e.event_date).toUpperCase()}{e.meet_time ? ' · ' + e.meet_time : ''}</Mono>
+                <View style={{ flexDirection: 'row', gap: space['2'] }}>{isDemo(e) ? <Chip small label="Demo" /> : null}{e.pace ? <Chip small label={e.pace} /> : null}</View>
               </View>
-              <Display size={24}>{e.title}</Display>
-              {e.description ? <Body muted style={{ fontSize: 14 }}>{e.description}</Body> : null}
-              <View style={[s.row, { gap: 6 }]}><Feather name="map-pin" size={13} color={C.mutedForeground} /><Text style={s.hint}>{e.meet_location || e.region || 'Location TBC'}</Text></View>
+              <Heading level={3}>{e.title}</Heading>
+              {e.description ? <Body muted>{e.description}</Body> : null}
+              <View style={[s.row, { gap: space['2'] }]}><Feather name="map-pin" size={M.icon} color={C.muted} /><Text style={s.hint}>{e.meet_location || e.region || 'Location TBC'}</Text></View>
               <Text style={s.hint}>{e.ride_type ?? 'Ride'} · hosted by {e.organizer_name ?? 'a rider'}</Text>
-              {e.invite_types?.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{e.invite_types.map((b) => <Chip small key={b} label={b} />)}</View> : null}
-              <View style={[s.row, { justifyContent: 'space-between', marginTop: 4 }]}>
+              {e.invite_types?.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space['2'] }}>{e.invite_types.map((b) => <Chip small key={b} label={b} />)}</View> : null}
+              <View style={[s.row, { justifyContent: 'space-between', marginTop: space['1'] }]}>
                 <Button size="sm" label={me ? "You're going" : "I'm in"} icon={me ? 'check' : 'plus'} variant={me ? 'soft' : 'primary'} loading={busy === e.id} onPress={() => toggle(e)} testID={'rsvp-' + e.id} />
                 <Caps>{going.length} going</Caps>
               </View>

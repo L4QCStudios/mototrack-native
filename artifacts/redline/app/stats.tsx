@@ -1,16 +1,20 @@
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
-import { Body, Button, Caps, Chip, Display, EmptyState, LoadingBlock, Mono, PageHeader, Panel, ScreenTop, SignInCTA, StatBlock, s } from '@/components/ui';
-import colors from '@/constants/colors';
-import { useColors } from '@/hooks/useColors';
+import { Button } from '@workspace/mototrack-ui/components/native/button';
+import { Panel } from '@workspace/mototrack-ui/components/native/card';
+import { Chip } from '@workspace/mototrack-ui/components/native/chip';
+import { EmptyState } from '@workspace/mototrack-ui/components/native/empty-state';
+import { PageHeader } from '@workspace/mototrack-ui/components/native/layout';
+import { LoadingBlock } from '@workspace/mototrack-ui/components/native/loading';
+import { C, M, radii, s, space, T } from '@workspace/mototrack-ui/components/native/theme';
+import { Body, Caps, Mono, StatBlock, Heading } from '@workspace/mototrack-ui/components/native/typography';
+import { ScreenTop, SignInCTA, content } from '@/components/ui';
 import { useRedline } from '@/lib/data';
 import { duration, fmtNum, lastMonths, monthLabel, monthShort } from '@/lib/geo';
 
-const C = colors.dark;
 
 export default function Stats() {
-  const t = useColors();
   const st = useRedline();
   const months = lastMonths(6);
   const [sel, setSel] = useState(months[0]);
@@ -28,43 +32,43 @@ export default function Stats() {
   return (
     <View style={s.screen}>
       <ScreenTop back backLabel="Home" />
-      <ScrollView contentContainerStyle={s.content}>
+      <ScrollView contentContainerStyle={content}>
         <PageHeader eyebrow="Personal stats" title="Your season" description="Month-by-month miles, time and pace from the rides you log. Only you can see this page." />
         {st.isLoading ? <LoadingBlock label="Reading your season…" /> : !st.uid ? <SignInCTA /> : rides.length === 0 ? (
           <EmptyState icon="bar-chart-2" title="No miles yet" description="Record your first ride and your monthly stats will start building here." action={<Button label="Record a ride" icon="radio" onPress={() => router.navigate('/record')} />} />
         ) : (
           <>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{months.map((m) => <Chip key={m} label={monthShort(m)} active={m === sel} onPress={() => setSel(m)} />)}</View>
-            <Panel glow style={{ gap: 14 }}>
-              <View style={[s.row, { justifyContent: 'space-between' }]}><Display size={24}>{monthLabel(sel).toUpperCase()}</Display><Caps>{inMonth.length} rides</Caps></View>
-              <View style={{ flexDirection: 'row', gap: 8 }}>
-                <StatBlock label="Miles" value={fmtNum(miles, 0)} accent size={24} />
-                <StatBlock label="Time" value={duration(minutes)} size={18} />
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space['2'] }}>{months.map((m) => <Chip key={m} label={monthShort(m)} active={m === sel} onPress={() => setSel(m)} />)}</View>
+            <Panel glow style={{ gap: space['4'] }}>
+              <View style={[s.row, { justifyContent: 'space-between' }]}><Heading level={3}>{monthLabel(sel)}</Heading><Caps>{inMonth.length} rides</Caps></View>
+              <View style={{ flexDirection: 'row', gap: space['2'] }}>
+                <StatBlock label="Miles" value={fmtNum(miles, 0)} accent size={M.rideStat} />
+                <StatBlock label="Time" value={duration(minutes)} size={M.rideStat} />
               </View>
-              <View style={{ flexDirection: 'row', gap: 8 }}>
-                <StatBlock label="Avg" value={Math.round(avg)} unit="MPH" size={20} />
-                <StatBlock label="Longest" value={fmtNum(longest?.distance_mi ?? 0, 1)} unit="MI" size={20} />
+              <View style={{ flexDirection: 'row', gap: space['2'] }}>
+                <StatBlock label="Avg" value={Math.round(avg)} unit="mph" size={M.rideStat} />
+                <StatBlock label="Longest" value={fmtNum(longest?.distance_mi ?? 0, 1)} unit="mi" size={M.rideStat} />
               </View>
               {longest ? <Text style={s.hint}>Biggest day: {longest.title}</Text> : null}
             </Panel>
-            <Panel style={{ gap: 12 }}>
-              <View style={[s.row, { justifyContent: 'space-between' }]}><Caps style={{ color: C.foreground }}>Last 6 months</Caps><Mono size={13} accent>{fmtNum(allMiles, 0)} mi all time</Mono></View>
-              <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: 150, gap: 10 }}>
+            <Panel style={{ gap: space['3'] }}>
+              <View style={[s.row, { justifyContent: 'space-between' }]}><Caps style={{ color: C.chalk }}>Last 6 months</Caps><Text><Mono size={T.h3.size} accent>{fmtNum(allMiles, 0)}</Mono><Text style={s.unit}> mi all time</Text></Text></View>
+              <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: M.mapHeight, gap: space['3'] }}>
                 {chart.map((c) => (
-                  <View key={c.m} style={{ flex: 1, alignItems: 'center', gap: 6, justifyContent: 'flex-end', height: '100%' }}>
-                    <Text style={[s.unit, { fontSize: 10 }]}>{c.miles}</Text>
-                    <View style={{ width: '100%', height: Math.max(3, (c.miles / maxChart) * 110), backgroundColor: c.m === sel ? t.primary : t.primary + '44' }} />
-                    <Text style={[s.caps, { fontSize: 10, color: c.m === sel ? t.primary : C.mutedForeground }]}>{monthShort(c.m)}</Text>
+                  <View key={c.m} style={{ flex: 1, alignItems: 'center', gap: space['2'], justifyContent: 'flex-end', height: '100%' }}>
+                    <Text style={[s.hint, s.mono]}>{c.miles}</Text>
+                    <View style={{ width: '100%', height: Math.max(3, (c.miles / maxChart) * (M.mapHeight - M.touch)), borderRadius: radii.control, backgroundColor: c.m === sel ? C.teal : C.border }} />
+                    <Text style={[s.caps, { color: c.m === sel ? C.chalk : C.muted }]}>{monthShort(c.m)}</Text>
                   </View>
                 ))}
               </View>
             </Panel>
-            <Panel style={{ gap: 12 }}>
-              <Caps style={{ color: C.foreground }}>By ride type</Caps>
+            <Panel style={{ gap: space['3'] }}>
+              <Caps style={{ color: C.chalk }}>By ride type</Caps>
               {types.length === 0 ? <Body muted>No rides logged in {monthLabel(sel)}.</Body> : types.map(([ty, mi]) => (
-                <View key={ty} style={{ gap: 4 }}>
-                  <View style={[s.row, { justifyContent: 'space-between' }]}><Text style={s.body}>{ty}</Text><Mono size={13}>{fmtNum(mi, 1)} MI</Mono></View>
-                  <View style={{ height: 5, backgroundColor: C.secondary }}><View style={{ height: 5, width: Math.max(4, miles ? (mi / miles) * 100 : 0) + '%', backgroundColor: t.primary }} /></View>
+                <View key={ty} style={{ gap: space['1'] }}>
+                  <View style={[s.row, { justifyContent: 'space-between' }]}><Text style={s.body}>{ty}</Text><Text><Mono size={T.h3.size}>{fmtNum(mi, 1)}</Mono><Text style={s.unit}> mi</Text></Text></View>
+                  <View style={{ height: space['1'], backgroundColor: C.border, borderRadius: radii.pill, overflow: 'hidden' }}><View style={{ height: space['1'], width: Math.max(4, miles ? (mi / miles) * 100 : 0) + '%', backgroundColor: C.teal, borderRadius: radii.pill }} /></View>
                 </View>
               ))}
             </Panel>

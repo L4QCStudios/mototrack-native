@@ -4,4 +4,5 @@
 - [Road data provider policy](road-data-policy.md) — OSM licensing, endpoint usage permission and actual road coverage require separate checks.
 - [Workspace peer links](workspace-installs.md) — after a scoped Expo install, restore stale workspace dependency links with a root frozen install before changing versions.
 - [Metro context validation](metro-context-validation.md) — reproduce missing-provider errors in a fresh session after context edits before restructuring providers.
+- [Expo web document](expo-html-document.md) — SDK58 custom HTML must preserve injected server nodes/attributes or valid pages load without bootstrap scripts.
 - [Reminder delivery policy](reminder-delivery-policy.md) — use UTC seasonal dates; favor duplicate avoidance over retrying ambiguous provider acceptance.

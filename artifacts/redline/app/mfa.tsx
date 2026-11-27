@@ -5,8 +5,13 @@ import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { AuthShell, clerkMsg, finalizeNav } from '@/components/auth';
-import { Body, Button, Caps, Chip, Field, Message, Mono, s, success, warn } from '@/components/ui';
-import { useColors } from '@/hooks/useColors';
+import { Message } from '@workspace/mototrack-ui/components/native/alert';
+import { Button } from '@workspace/mototrack-ui/components/native/button';
+import { Chip } from '@workspace/mototrack-ui/components/native/chip';
+import { success, warn } from '@workspace/mototrack-ui/components/native/haptics';
+import { Field } from '@workspace/mototrack-ui/components/native/input';
+import { C, M, T, s, space } from '@workspace/mototrack-ui/components/native/theme';
+import { Body, Caps, Mono } from '@workspace/mototrack-ui/components/native/typography';
 import { qrUrl } from '@/lib/geo';
 
 type Method = 'totp' | 'email_code' | 'phone_code' | 'backup_code';
@@ -42,7 +47,7 @@ function Challenge() {
   }
   return (
     <AuthShell eyebrow="Two-step verification" title="Confirm it's you" sub="Your account asks for a second factor before the cluster lights up.">
-      {methods.length > 1 ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{methods.map((m) => <Chip key={m} label={LABEL[m]} active={m === method} onPress={() => { setMethod(m); setCode(''); setInfo(null); }} />)}</View> : null}
+      {methods.length > 1 ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space['2'] }}>{methods.map((m) => <Chip key={m} label={LABEL[m]} active={m === method} onPress={() => { setMethod(m); setCode(''); setInfo(null); }} />)}</View> : null}
       {method === 'phone_code' ? <Message tone="warn" text="SMS codes depend on your auth provider's plan and may be unavailable. Use an authenticator or backup code if it doesn't arrive." /> : null}
       {(method === 'email_code' || method === 'phone_code') ? <Button label="Send code" variant="outline" icon="send" onPress={() => send(method)} /> : null}
       <Field label={LABEL[method]} value={code} onChangeText={setCode} keyboardType={method === 'backup_code' ? 'default' : 'number-pad'} autoCapitalize="none" placeholder={method === 'backup_code' ? 'xxxxxxxx' : '000000'} testID="mfa-code" />
@@ -55,7 +60,6 @@ function Challenge() {
 }
 
 function Manage() {
-  const t = useColors();
   const { user } = useUser();
   const [totp, setTotp] = useState<{ secret?: string; uri?: string } | null>(null);
   const [code, setCode] = useState('');
@@ -68,7 +72,7 @@ function Manage() {
     <AuthShell eyebrow="Security" title="Two-step sign-in" sub="Add an authenticator app so a stolen password isn't enough.">
       <View style={[s.row, { justifyContent: 'space-between' }]}>
         <Caps>Authenticator</Caps>
-        <Text style={[s.caps, { color: user.totpEnabled ? t.primary : undefined }]}>{user.totpEnabled ? 'On' : 'Off'}</Text>
+        <Text style={[s.caps, { color: user.totpEnabled ? C.orange : undefined }]}>{user.totpEnabled ? 'On' : 'Off'}</Text>
       </View>
       {user.totpEnabled ? (
         <>
@@ -77,9 +81,9 @@ function Manage() {
         </>
       ) : totp ? (
         <>
-          {totp.uri ? <View style={{ alignItems: 'center' }}><Image source={{ uri: qrUrl(totp.uri, 300, t.primary) }} style={{ width: 200, height: 200 }} /></View> : null}
+          {totp.uri ? <View style={{ alignItems: 'center' }}><Image source={{ uri: qrUrl(totp.uri, 300, C.orange) }} style={{ width: M.mapHeight, height: M.mapHeight }} /></View> : null}
           <Body muted>Scan with your authenticator, or enter this key:</Body>
-          <Mono size={14} accent>{totp.secret}</Mono>
+          <Mono size={T.h3.size} accent>{totp.secret}</Mono>
           <Button label="Copy key" variant="ghost" icon="copy" onPress={() => Clipboard.setStringAsync(totp.secret ?? '')} />
           <Field label="6-digit code" value={code} onChangeText={setCode} keyboardType="number-pad" testID="totp-code" />
           <Button label="Confirm" icon="check" loading={busy} disabled={code.length < 6} onPress={() => run(async () => { await user.verifyTOTP({ code }); await user.reload(); setTotp(null); setCode(''); success(); })} />
@@ -87,9 +91,9 @@ function Manage() {
       ) : (
         <Button label="Set up authenticator" icon="shield" loading={busy} onPress={() => run(async () => { const r = await user.createTOTP(); setTotp({ secret: r.secret, uri: r.uri }); })} testID="totp-setup" />
       )}
-      {backup ? <View style={{ gap: 4 }}><Caps>Store these somewhere safe</Caps>{backup.map((c) => <Mono key={c} size={14}>{c}</Mono>)}</View> : null}
+      {backup ? <View style={{ gap: space['1'] }}><Caps>Store these somewhere safe</Caps>{backup.map((c) => <Mono key={c} size={T.h3.size}>{c}</Mono>)}</View> : null}
       <Message text={err} />
-      <Body muted style={{ fontSize: 12 }}>SMS codes aren't offered: phone sign-in isn't supported by this app's auth provider.</Body>
+      <Body muted>SMS codes aren't offered: phone sign-in isn't supported by this app's auth provider.</Body>
     </AuthShell>
   );
 }

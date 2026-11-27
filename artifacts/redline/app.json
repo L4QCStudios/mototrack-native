@@ -1,18 +1,23 @@
 {
   "expo": {
-    "name": "Redline",
+    "name": "MotoTrack",
     "slug": "redline",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "redline",
     "userInterfaceStyle": "dark",
+    "splash": {
+      "image": "./assets/images/splash-logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#14161A"
+    },
     "ios": {
       "supportsTablet": false
     },
     "android": {},
     "web": {
-      "favicon": "./assets/images/icon.png",
+      "favicon": "./public/favicon.svg",
       "output": "static"
     },
     "plugins": [
@@ -22,14 +27,14 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Redline uses the camera to scan a rider QR code and photograph your bike."
+          "cameraPermission": "MotoTrack uses the camera to scan a rider QR code and photograph your bike."
         }
       ],
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Redline uses your location to record a ride you start and show local riding conditions.",
-          "locationAlwaysAndWhenInUsePermission": "Redline records rides you start while your phone is locked or another app is open. Pause or finish the ride to stop tracking.",
+          "locationWhenInUsePermission": "MotoTrack uses your location to record a ride you start and show local riding conditions.",
+          "locationAlwaysAndWhenInUsePermission": "MotoTrack records rides you start while your phone is locked or another app is open. Pause or finish the ride to stop tracking.",
           "isIosBackgroundLocationEnabled": true,
           "isAndroidBackgroundLocationEnabled": true,
           "isAndroidForegroundServiceEnabled": true
@@ -38,8 +43,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Redline lets you attach photos to rides, bikes and roads.",
-          "cameraPermission": "Redline lets you take photos of rides and bikes."
+          "photosPermission": "MotoTrack lets you attach photos to rides and bikes.",
+          "cameraPermission": "MotoTrack lets you take photos of rides and bikes."
         }
       ],
       "expo-sqlite",

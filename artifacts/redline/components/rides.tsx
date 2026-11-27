@@ -4,14 +4,19 @@ import { router } from 'expo-router';
 import { MediaImage } from '@/components/media';
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Avatar, Body, Button, Caps, Chip, Display, Field, Mono, Panel, StatBlock, s, success, tap, warn } from '@/components/ui';
-import colors from '@/constants/colors';
-import { useColors } from '@/hooks/useColors';
+import { RideCardFrame, RideRoute, RideStats, RideTitle } from '@workspace/mototrack-ui/components/native/ride-card';
+import { Button } from '@workspace/mototrack-ui/components/native/button';
+import { Panel } from '@workspace/mototrack-ui/components/native/card';
+import { Chip } from '@workspace/mototrack-ui/components/native/chip';
+import { success, tap, warn } from '@workspace/mototrack-ui/components/native/haptics';
+import { Field } from '@workspace/mototrack-ui/components/native/input';
+import { C, M, T, radii, s, space } from '@workspace/mototrack-ui/components/native/theme';
+import { Body, Caps, Mono } from '@workspace/mototrack-ui/components/native/typography';
+import { Avatar } from '@/components/ui';
 import { errMsg, useRedline, useWrite } from '@/lib/data';
 import { duration, fmtNum, isDemo, shortDate } from '@/lib/geo';
 import { VISIBILITY, type Ride, type Visibility } from '@/lib/types';
 
-const C = colors.dark;
 
 export function useCheer() {
   const st = useRedline();
@@ -32,47 +37,48 @@ export function useCheer() {
 
 export function RideCard({ ride }: { ride: Ride }) {
   const st = useRedline();
-  const t = useColors();
   const { toggle } = useCheer();
   const kudos = st.kudosByRide.get(ride.id) ?? [];
   const liked = !!st.uid && kudos.some((k) => k.created_by_id === st.uid);
   const comments = st.commentsByRide.get(ride.id)?.length ?? 0;
   const rider = st.riderByUser.get(ride.created_by_id);
   const photo = ride.photos?.[0];
+  const open = () => router.push({ pathname: '/rides/[rideId]', params: { rideId: ride.id } });
   return (
-    <Panel testID={'ride-' + ride.id} onPress={() => router.push({ pathname: '/rides/[rideId]', params: { rideId: ride.id } })} style={{ gap: 12 }}>
+    <RideCardFrame testID={'ride-' + ride.id} onPress={open} accessibilityLabel={'Open ride ' + ride.title}>
       <View style={s.row}>
         <Avatar name={ride.rider_name ?? rider?.display_name} url={ride.rider_avatar || rider?.avatar_url} />
         <View style={{ flex: 1 }}>
-          <Text style={[s.body, { fontFamily: 'Inter_600SemiBold' }]} numberOfLines={1}>{ride.rider_name ?? rider?.display_name ?? 'Rider'}</Text>
-          <Text style={s.hint}>{shortDate(ride.ride_date)}</Text>
+          <Text style={s.label} numberOfLines={1}>{ride.rider_name ?? rider?.display_name ?? 'Rider'}</Text>
         </View>
         {isDemo(ride) ? <Chip small label="Demo" /> : null}
-        {(ride.distance_mi ?? 0) < 0.5 ? <Chip small label="Didn't Count - Under 0.5 mi" testID={'nocount-' + ride.id} /> : null}
+        {(ride.distance_mi ?? 0) < 0.5 ? <Chip small variant="warning" label="Didn't count: under 0.5 mi" testID={'nocount-' + ride.id} /> : null}
         {ride.ride_type ? <Chip small label={ride.ride_type} /> : null}
       </View>
-      <Display size={22}>{ride.title}</Display>
-      {photo ? <MediaImage uri={photo} style={{ height: 170, borderRadius: 2, backgroundColor: C.secondary }} contentFit="cover" transition={200} /> : null}
-      <View style={[s.row, { gap: 6 }]}>
-        <Feather name="map-pin" size={12} color={C.mutedForeground} />
+      <RideTitle title={ride.title} date={shortDate(ride.ride_date)} />
+      {photo ? <MediaImage uri={photo} style={{ height: M.mapHeight * 0.7, borderRadius: radii.control, backgroundColor: C.border }} contentFit="cover" transition={200} /> : null}
+      <RideRoute points={ride.trace} />
+      <View style={[s.row, { gap: space['2'] }]}>
+        <Feather name="map-pin" size={M.icon} color={C.muted} />
         <Text style={s.hint} numberOfLines={1}>{ride.road_name || ride.ride_type || 'Ride'}</Text>
       </View>
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        <StatBlock label="Distance" value={fmtNum(ride.distance_mi ?? 0, 1)} unit="MI" accent size={20} />
-        <StatBlock label="Time" value={duration(ride.duration_min)} size={20} />
-        <StatBlock label="Top speed" value={Math.round(ride.max_speed_mph ?? 0)} unit="MPH" size={20} />
-      </View>
-      <View style={{ flexDirection: 'row', gap: 10, borderTopWidth: 1, borderTopColor: C.border, paddingTop: 10 }}>
-        <Pressable testID={'cheer-' + ride.id} hitSlop={6} onPress={() => toggle(ride)} style={[s.row, { gap: 6, paddingVertical: 4, paddingHorizontal: 8, borderWidth: 1, borderColor: liked ? t.primary : C.border, backgroundColor: liked ? t.primary + '1A' : 'transparent' }]}>
-          <Feather name="zap" size={14} color={liked ? t.primary : C.mutedForeground} />
-          <Text style={[s.caps, { color: liked ? t.primary : C.foreground }]}>{kudos.length} cheers</Text>
+      <RideStats stats={[
+        { label: 'Distance', value: fmtNum(ride.distance_mi ?? 0, 1), unit: 'mi' },
+        { label: 'Time', value: duration(ride.duration_min) },
+        { label: 'Top speed', value: Math.round(ride.max_speed_mph ?? 0), unit: 'mph' },
+      ]} />
+      <View style={{ flexDirection: 'row', gap: space['3'], borderTopWidth: M.border, borderTopColor: C.border, paddingTop: space['3'] }}>
+        <Pressable testID={'cheer-' + ride.id} accessibilityRole="button" accessibilityState={{ selected: liked }} accessibilityLabel={kudos.length + ' cheers'} onPress={() => toggle(ride)}
+          style={[s.row, { gap: space['2'], minHeight: M.touch, paddingHorizontal: space['4'], borderRadius: radii.pill, borderWidth: M.border, borderColor: liked ? C.orange : C.border }]}>
+          <Feather name="zap" size={M.icon} color={liked ? C.orange : C.muted} />
+          <Text style={[s.label, { color: liked ? C.orange : C.chalk }]}><Text style={s.mono}>{kudos.length}</Text> cheers</Text>
         </Pressable>
-        <View style={[s.row, { gap: 6, paddingVertical: 4, paddingHorizontal: 8 }]}>
-          <Feather name="message-square" size={14} color={C.mutedForeground} />
-          <Text style={s.caps}>{comments}</Text>
+        <View style={[s.row, { gap: space['2'], minHeight: M.touch }]} accessibilityLabel={comments + ' comments'}>
+          <Feather name="message-square" size={M.icon} color={C.muted} />
+          <Text style={[s.label, s.mono]}>{comments}</Text>
         </View>
       </View>
-    </Panel>
+    </RideCardFrame>
   );
 }
 
@@ -92,11 +98,11 @@ export function RideComments({ rideId }: { rideId: string }) {
     } catch (e) { setErr(errMsg(e, 'Could not post that comment.')); warn(); } finally { setBusy(false); }
   };
   return (
-    <Panel style={{ gap: 12 }}>
-      <Caps style={{ color: C.foreground }}>Words of support ({list.length})</Caps>
+    <Panel style={{ gap: space['3'] }}>
+      <Caps style={{ color: C.chalk }}>Words of support ({list.length})</Caps>
       {list.length === 0 ? <Body muted>No comments yet — be the first to cheer them on.</Body> : list.map((c) => (
-        <View key={c.id} style={{ flexDirection: 'row', gap: 10 }}>
-          <Avatar name={c.author_name} url={c.author_avatar} size={30} />
+        <View key={c.id} style={{ flexDirection: 'row', gap: space['3'] }}>
+          <Avatar name={c.author_name} url={c.author_avatar} size={M.avatarSmall} />
           <View style={{ flex: 1 }}>
             <Text style={s.caps}>{c.author_name ?? 'Rider'} · {shortDate(c.created_date)}</Text>
             <Body>{c.body}</Body>
@@ -114,27 +120,26 @@ export function RideComments({ rideId }: { rideId: string }) {
 }
 
 export function PassedRiders({ ride }: { ride: Ride }) {
-  const t = useColors();
   const enabled = !!ride.route_points && ride.route_points.length >= 2;
   const q = useGetCrossedRiders(ride.id, { query: { enabled, queryKey: getGetCrossedRidersQueryKey(ride.id) } });
   if (!enabled) return null;
   const rides = (q.data ?? []) as unknown as Ride[];
   return (
-    <Panel style={{ gap: 10 }}>
+    <Panel style={{ gap: space['3'] }}>
       <View style={[s.row, { justifyContent: 'space-between' }]}>
-        <Caps style={{ color: C.foreground }}>Riders you crossed</Caps>
-        <View style={[s.row, { gap: 4 }]}><Feather name="eye-off" size={12} color={t.primary} /><Caps color={t.primary} style={{ fontSize: 10 }}>Only you</Caps></View>
+        <Caps style={{ color: C.chalk }}>Riders you crossed</Caps>
+        <View style={[s.row, { gap: space['1'] }]}><Feather name="eye-off" size={M.icon} color={C.muted} /><Caps>Only you</Caps></View>
       </View>
       {q.isLoading ? <Body muted>Scanning the day…</Body> : q.isError ? <Body muted>Could not check crossings right now.</Body> : rides.length === 0 ? (
         <Body muted>No riders crossed your path on this one.</Body>
       ) : rides.map((r) => (
-        <Pressable key={r.id} onPress={() => { tap(); router.push({ pathname: '/rides/[rideId]', params: { rideId: r.id } }); }} style={[s.row, { paddingVertical: 6 }]}>
-          <Avatar name={r.rider_name} url={r.rider_avatar} size={32} />
+        <Pressable key={r.id} onPress={() => { tap(); router.push({ pathname: '/rides/[rideId]', params: { rideId: r.id } }); }} accessibilityRole="button" style={[s.row, { paddingVertical: space['2'], minHeight: M.touch }]}>
+          <Avatar name={r.rider_name} url={r.rider_avatar} size={M.avatarSmall} />
           <View style={{ flex: 1 }}>
-            <Text style={[s.body, { fontFamily: 'Inter_600SemiBold' }]}>{r.rider_name ?? 'Rider'}</Text>
+            <Text style={s.label}>{r.rider_name ?? 'Rider'}</Text>
             <Text style={s.hint} numberOfLines={1}>{r.title}</Text>
           </View>
-          <Mono size={14} accent>{fmtNum(r.distance_mi ?? 0, 1)} MI</Mono>
+          <Text><Mono size={T.h3.size} accent>{fmtNum(r.distance_mi ?? 0, 1)}</Mono><Text style={s.unit}> mi</Text></Text>
         </Pressable>
       ))}
     </Panel>
@@ -142,18 +147,17 @@ export function PassedRiders({ ride }: { ride: Ride }) {
 }
 
 export function VisibilityPicker({ value, onChange, disabled }: { value: Visibility; onChange: (v: Visibility) => void; disabled?: boolean }) {
-  const t = useColors();
   return (
-    <View style={{ gap: 8 }}>
+    <View style={{ gap: space['2'] }}>
       {VISIBILITY.map((o) => {
         const on = value === o.key;
         return (
           <Pressable key={o.key} testID={'vis-' + o.key} disabled={disabled} accessibilityRole="radio" accessibilityState={{ selected: on, disabled }}
             onPress={() => { tap(); onChange(o.key); }}
-            style={({ pressed }) => [{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', padding: 12, borderWidth: 1, borderColor: on ? t.primary : C.border, backgroundColor: on ? t.primary + '18' : C.card, opacity: disabled ? 0.6 : 1 }, pressed && { transform: [{ scale: 0.99 }] }]}>
-            <Feather name={o.icon} size={16} color={on ? t.primary : C.mutedForeground} style={{ marginTop: 2 }} />
-            <View style={{ flex: 1, gap: 2 }}>
-              <Caps color={on ? t.primary : C.foreground}>{o.label}</Caps>
+            style={({ pressed }) => [{ flexDirection: 'row', gap: space['3'], alignItems: 'flex-start', padding: space['3'], borderWidth: M.border, borderColor: on ? C.orange : C.border, backgroundColor: C.garage, borderRadius: radii.control, minHeight: M.touch, opacity: disabled ? 0.6 : 1 }, pressed && { transform: [{ scale: 0.99 }] }]}>
+            <Feather name={o.icon} size={M.icon} color={on ? C.orange : C.muted} style={{ marginTop: space['1'] }} />
+            <View style={{ flex: 1, gap: space['1'] }}>
+              <Caps color={on ? C.orange : C.chalk}>{o.label}</Caps>
               <Text style={s.hint}>{o.desc}</Text>
             </View>
           </Pressable>
@@ -176,10 +180,10 @@ export function RideVisibilityEditor({ ride }: { ride: Ride }) {
     finally { setBusy(false); }
   };
   return (
-    <Panel style={{ gap: 10 }}>
+    <Panel style={{ gap: space['3'] }}>
       <View style={[s.row, { justifyContent: 'space-between' }]}>
-        <Caps style={{ color: C.foreground }}>Who can see this ride</Caps>
-        {busy ? <Caps style={{ fontSize: 10 }}>Updating</Caps> : null}
+        <Caps style={{ color: C.chalk }}>Who can see this ride</Caps>
+        {busy ? <Caps>Updating</Caps> : null}
       </View>
       <VisibilityPicker value={current} onChange={set} disabled={busy} />
       {err ? <Body muted>{err}</Body> : null}

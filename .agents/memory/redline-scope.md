@@ -66,3 +66,31 @@ authorizing a replacement app or a change in product behavior.
 **How to apply:** Follow the attached MotoTrack brief for the rebrand itself;
 keep unrelated functional changes separate. Do not treat existing Redline
 styling as authority to override that newer visual brief.
+
+The user confirmed fixed MotoTrack branding should replace the existing
+appearance controls, and that component-specific spacing takes priority over
+the generic scale where the brief conflicts.
+
+**Why:** The user explicitly selected those resolutions.
+
+**How to apply:** Remove the old accent/header-icon choices from the visible
+settings without deleting saved appearance data. Preserve explicitly specified
+exceptions such as 28-pixel button padding as named component tokens.
+
+The user explicitly approved the first MotoTrack component set: the exact
+M-route logo, buttons, chips, cards and inputs.
+
+**Why:** They selected “Approve this first set” after reviewing the rendered pilot.
+
+**How to apply:** Keep that established appearance when completing the remaining
+families and migrating the app; do not restart visual exploration.
+
+## Recording battery use
+
+The user wants low battery consumption whenever riders record a ride.
+
+**Why:** Riders should not have to worry about battery consumption every time
+they record.
+
+**How to apply:** Keep battery use a priority in recording work while preserving
+the already-required pocket/locked-screen recording use case.

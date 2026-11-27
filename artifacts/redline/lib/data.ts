@@ -10,7 +10,6 @@ import {
 import { useAuth } from '@clerk/expo';
 import { getGetCrossedRidersQueryKey, getGetRideUsageQueryKey } from '@workspace/api-client-react';
 import { useEffect, useMemo, useRef } from 'react';
-import { AppState } from 'react-native';
 import type {
   EventRsvp, Friendship, Motorcycle, RedEvent, Ride, RideComment, RideKudos, Rider, Road, RoadRating, User,
 } from './types';
@@ -36,13 +35,8 @@ export function useRedline() {
     }
     lastUser.current = id;
   }, [isLoaded, userId, qc]);
-  // Foreground refresh: refetch when the app returns to the foreground.
-  const refetchRef = useRef(q.refetch);
-  refetchRef.current = q.refetch;
-  useEffect(() => {
-    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') void refetchRef.current(); });
-    return () => sub.remove();
-  }, []);
+  // The single root focus bridge refreshes stale queries on resume. Do not
+  // register a refetch listener per screen (all share this same query key).
   // Never surface stale private data while auth is resolving or after an error.
   const owner = (q.data?.user as { id?: string } | null | undefined)?.id ?? null;
   const sameIdentity = (userId ?? null) === owner;

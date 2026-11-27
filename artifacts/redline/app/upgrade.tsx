@@ -4,17 +4,20 @@ import { useCompleteSimulatedRideReward } from '@workspace/api-client-react';
 import { router } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import { Modal, ScrollView, Text, View } from 'react-native';
-import { Body, Button, Caps, Display, LoadingBlock, Message, Mono, Panel, ScreenTop, SignInCTA, s, success, warn } from '@/components/ui';
-import colors from '@/constants/colors';
-import { useColors } from '@/hooks/useColors';
+import { Message } from '@workspace/mototrack-ui/components/native/alert';
+import { Button } from '@workspace/mototrack-ui/components/native/button';
+import { Panel } from '@workspace/mototrack-ui/components/native/card';
+import { success, warn } from '@workspace/mototrack-ui/components/native/haptics';
+import { LoadingBlock } from '@workspace/mototrack-ui/components/native/loading';
+import { C, M, s, space, T } from '@workspace/mototrack-ui/components/native/theme';
+import { Body, Caps, Mono, Heading } from '@workspace/mototrack-ui/components/native/typography';
+import { ScreenTop, SignInCTA, content } from '@/components/ui';
 import { errMsg } from '@/lib/data';
 import { monthLabel, useUsage } from '@/lib/usage';
 
-const C = colors.dark;
 const newKey = () => 'reward-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
 
 export default function Upgrade() {
-  const t = useColors();
   const { userId } = useAuth();
   const u = useUsage();
   const reward = useCompleteSimulatedRideReward();
@@ -68,50 +71,50 @@ export default function Upgrade() {
   return (
     <View style={s.screen}>
       <ScreenTop back backLabel="Back" />
-      <ScrollView contentContainerStyle={s.content}>
+      <ScrollView contentContainerStyle={content}>
         {!userId ? <SignInCTA text="Sign in to track your monthly rides" /> : !u.usage ? (
-          u.usageError ? <Panel style={{ gap: 10 }}><Body muted>Couldn't load your ride allowance.</Body><Button label="Retry" icon="refresh-cw" variant="outline" onPress={() => { void u.refetchUsage(); }} /></Panel>
+          u.usageError ? <Panel style={{ gap: space['3'] }}><Body muted>Couldn't load your ride allowance.</Body><Button label="Retry" icon="refresh-cw" variant="outline" onPress={() => { void u.refetchUsage(); }} /></Panel>
             : <LoadingBlock label="Checking your rides…" />
         ) : u.isPro ? (
-          <Panel glow style={{ gap: 12 }} testID="pro-active">
-            <Caps color={t.primary}>Pro active</Caps>
-            <Display size={28}>Unlimited rides</Display>
+          <Panel glow style={{ gap: space['3'] }} testID="pro-active">
+            <Caps>Pro active</Caps>
+            <Heading level={1}>Unlimited rides</Heading>
             <Body muted>No ads while Pro is active.{u.usage.pro_expires_at ? ' Active until ' + new Date(u.usage.pro_expires_at).toUTCString() + '.' : ''}</Body>
             <Button label="Back to riding" icon="arrow-left" onPress={back} />
           </Panel>
         ) : (
           <>
-            <Caps color={t.primary}>{monthLabel(u.usage.month)}</Caps>
-            <Display size={32}>{u.usage.can_start ? 'Rides this month' : "You've used your 5 free rides this month."}</Display>
-            <Mono size={16}>{'Rides Used: ' + u.usage.used + ' / ' + u.usage.allowed + ' this month'}</Mono>
+            <Caps>{monthLabel(u.usage.month)}</Caps>
+            <Heading level={1}>{u.usage.can_start ? 'Rides this month' : "You've used your 5 free rides this month."}</Heading>
+            <Mono size={T.h3.size}>{'Rides Used: ' + u.usage.used + ' / ' + u.usage.allowed + ' this month'}</Mono>
             <Body muted>Resets {new Date(u.usage.next_reset_at).toUTCString()}. Short rides under 0.5 miles never use a free ride, and your saved rides always stay yours.</Body>
 
-            <Panel glow style={{ gap: 10 }}>
+            <Panel glow style={{ gap: space['3'] }}>
               <Button label="Go Pro - $34.99/year - Unlimited Rides + No Ads" icon="zap" size="lg" onPress={() => setProNote(true)} testID="go-pro" />
               <Text style={s.hint}>No ads while Pro is active.</Text>
               {proNote ? (
-                <View style={[s.row, { gap: 8, alignItems: 'flex-start' }]} testID="pro-placeholder">
-                  <Feather name="info" size={14} color={t.primary} style={{ marginTop: 3 }} />
+                <View style={[s.row, { gap: space['2'], alignItems: 'flex-start' }]} testID="pro-placeholder">
+                  <Feather name="info" size={M.icon} color={C.orange} style={{ marginTop: space['1'] }} />
                   <Body muted style={{ flex: 1 }}>Payments aren't live yet. This is a placeholder: nothing was charged and Pro access was not granted.</Body>
                 </View>
               ) : null}
             </Panel>
 
             {u.recPhase === 'live' ? (
-              <Panel style={{ gap: 6 }} testID="reward-live-note">
+              <Panel style={{ gap: space['2'] }} testID="reward-live-note">
                 <Body muted>A ride is in progress. Finish or discard it first to unlock an extra ride.</Body>
               </Panel>
-            ) : <Panel style={{ gap: 10 }}>
+            ) : <Panel style={{ gap: space['3'] }}>
               <Button label="Watch Ad to Unlock 1 Extra Ride" icon="play-circle" variant="outline" size="lg" disabled={sim === 'presenting' || busy} onPress={present} testID="watch-ad" />
               <Text style={s.hint}>Simulated ad: no real video plays. Completing it adds one ride to this month.</Text>
-              {ok ? <View style={[s.row, { gap: 8 }]}><Feather name="check-circle" size={16} color={t.primary} /><Text style={[s.body, { color: t.primary, flex: 1 }]} testID="reward-ok">{ok}</Text></View> : null}
+              {ok ? <View style={[s.row, { gap: space['2'] }]}><Feather name="check-circle" size={M.icon} color={C.orange} /><Text style={[s.body, { color: C.orange, flex: 1 }]} testID="reward-ok">{ok}</Text></View> : null}
               {sim !== 'presenting' && sim !== 'completing' ? <Message text={err} /> : null}
             </Panel>}
             <Modal visible={(sim === 'presenting' || sim === 'completing') && u.recPhase !== 'live'} transparent animationType="fade" onRequestClose={cancel}>
-              <View style={{ flex: 1, backgroundColor: C.scrim, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-                <Panel glow style={{ gap: 14, width: '100%', maxWidth: 380, alignItems: 'center', paddingVertical: 28 }} testID="sim-ad">
-                  <Caps color={C.mutedForeground}>Simulated ad</Caps>
-                  <Display size={22} style={{ textAlign: 'center' }}>Placeholder rewarded ad</Display>
+              <View style={{ flex: 1, backgroundColor: C.scrim, alignItems: 'center', justifyContent: 'center', padding: space['6'] }}>
+                <Panel glow style={{ gap: space['4'], width: '100%', maxWidth: 380, alignItems: 'center', paddingVertical: space['8'] }} testID="sim-ad">
+                  <Caps color={C.muted}>Simulated ad</Caps>
+                  <Heading level={3} style={{ textAlign: 'center' }}>Placeholder rewarded ad</Heading>
                   <Body muted style={{ textAlign: 'center' }}>No real ad plays. Tap complete to finish the simulation, or cancel and nothing is unlocked.</Body>
                   <Message text={err} />
                   <Button label={busy ? 'Completing…' : err ? 'Retry completion' : 'Complete simulated ad'} icon="check" loading={busy} disabled={busy} onPress={complete} testID="sim-ad-complete" full />
@@ -120,7 +123,7 @@ export default function Upgrade() {
               </View>
             </Modal>
             {u.usage.can_start ? <Button label="Back" variant="outline" icon="arrow-left" onPress={back} /> : null}
-            <Text style={[s.hint, { color: C.mutedForeground }]}>Any ride already on the recorder is kept while you're here.</Text>
+            <Text style={[s.hint, { color: C.muted }]}>Any ride already on the recorder is kept while you're here.</Text>
           </>
         )}
       </ScrollView>

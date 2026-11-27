@@ -1,33 +1,30 @@
 import { Feather } from '@expo/vector-icons';
+import { IconButton } from '@workspace/mototrack-ui/components/native/button';
 import * as ImagePicker from 'expo-image-picker';
 import { MediaImage } from '@/components/media';
 import React, { useState } from 'react';
 import { Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
-import { Caps, Display, s, tick } from '@/components/ui';
-import colors from '@/constants/colors';
-import { useColors } from '@/hooks/useColors';
+import { tick } from '@workspace/mototrack-ui/components/native/haptics';
+import { C, M, T, radii, s, space } from '@workspace/mototrack-ui/components/native/theme';
+import { Caps, Heading } from '@workspace/mototrack-ui/components/native/typography';
 import { useWrite } from '@/lib/data';
 
-const C = colors.dark;
 
 export function Sheet({ open, onClose, title, eyebrow, children }: { open: boolean; onClose: () => void; title: string; eyebrow?: string; children: React.ReactNode }) {
   const insets = useSafeAreaInsets();
-  const t = useColors();
   return (
     <Modal visible={open} animationType="slide" presentationStyle={Platform.OS === 'ios' ? 'pageSheet' : 'fullScreen'} onRequestClose={onClose} transparent={false}>
-      <View style={{ flex: 1, backgroundColor: C.popover }}>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: Platform.OS === 'ios' ? 20 : insets.top + 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: C.border }}>
-          <View style={{ flex: 1, gap: 4 }}>
-            {eyebrow ? <Caps color={t.primary}>{eyebrow}</Caps> : null}
-            <Display size={26}>{title.toUpperCase()}</Display>
+      <View style={{ flex: 1, backgroundColor: C.garage }}>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', paddingHorizontal: space['6'], paddingTop: Platform.OS === 'ios' ? space['6'] : insets.top + space['4'], paddingBottom: space['3'], borderBottomWidth: M.border, borderBottomColor: C.border }}>
+          <View style={{ flex: 1, gap: space['1'] }}>
+            {eyebrow ? <Caps>{eyebrow}</Caps> : null}
+            <Heading level={2}>{title}</Heading>
           </View>
-          <Pressable testID="sheet-close" accessibilityLabel="Close" hitSlop={10} onPress={() => { tick(); onClose(); }} style={s.iconBtn}>
-            <Feather name="x" size={18} color={C.foreground} />
-          </Pressable>
+          <IconButton testID="sheet-close" icon="x" label="Close" onPress={() => { tick(); onClose(); }} />
         </View>
-        <KeyboardAwareScrollViewCompat bottomOffset={24} contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: insets.bottom + 40 }}>
+        <KeyboardAwareScrollViewCompat bottomOffset={space['6']} contentContainerStyle={{ padding: space['6'], gap: space['4'], paddingBottom: insets.bottom + space['8'] }}>
           {children}
         </KeyboardAwareScrollViewCompat>
       </View>
@@ -38,7 +35,6 @@ export function Sheet({ open, onClose, title, eyebrow, children }: { open: boole
 /** Pick from library (or camera) and upload each image as base64 JSON. */
 export function PhotoField({ value, onChange, multiple, label = 'Photo', onError }: { value: string[]; onChange: (urls: string[]) => void; multiple?: boolean; label?: string; onError?: (m: string | null) => void }) {
   const { upload } = useWrite();
-  const t = useColors();
   const [busy, setBusy] = useState(false);
   const run = async (camera: boolean) => {
     tick();
@@ -67,27 +63,27 @@ export function PhotoField({ value, onChange, multiple, label = 'Photo', onError
     } finally { setBusy(false); }
   };
   return (
-    <View style={{ gap: 8 }}>
+    <View style={{ gap: space['2'] }}>
       <Caps>{label}</Caps>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space['2'] }}>
         {value.map((u) => (
           <View key={u}>
-            <MediaImage uri={u} style={{ width: 84, height: 84, borderRadius: 3, backgroundColor: C.secondary }} contentFit="cover" />
-            <Pressable accessibilityLabel="Remove photo" onPress={() => { tick(); onChange(value.filter((x) => x !== u)); }} style={{ position: 'absolute', top: 4, right: 4, backgroundColor: C.scrim, padding: 4, borderRadius: 3 }}>
-              <Feather name="x" size={12} color={C.foreground} />
+            <MediaImage uri={u} style={{ width: M.emptyMark, height: M.emptyMark, borderRadius: radii.control, backgroundColor: C.border }} contentFit="cover" />
+            <Pressable accessibilityLabel="Remove photo" onPress={() => { tick(); onChange(value.filter((x) => x !== u)); }} hitSlop={0} style={{ position: 'absolute', top: 0, right: 0, width: M.touch, height: M.touch, alignItems: 'center', justifyContent: 'center', backgroundColor: C.scrim, borderRadius: radii.control }}>
+              <Feather name="x" size={M.icon} color={C.chalk} />
             </Pressable>
           </View>
         ))}
         {(multiple || value.length === 0) && (
           <>
-            <Pressable testID="photo-library" onPress={() => run(false)} disabled={busy} style={{ width: 84, height: 84, borderWidth: 1, borderStyle: 'dashed', borderColor: t.primary + '66', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
-              <Feather name="image" size={18} color={t.primary} />
-              <Text style={[s.caps, { fontSize: 9 }]}>{busy ? 'Uploading…' : 'Library'}</Text>
+            <Pressable testID="photo-library" onPress={() => run(false)} disabled={busy} style={{ minWidth: M.touch, minHeight: M.touch, padding: space['3'], borderWidth: M.border, borderStyle: 'dashed', borderColor: C.border, borderRadius: radii.control, alignItems: 'center', justifyContent: 'center', gap: space['1'] }}>
+              <Feather name="image" size={M.icon} color={C.orange} />
+              <Text style={[s.caps]}>{busy ? 'Uploading…' : 'Library'}</Text>
             </Pressable>
             {Platform.OS !== 'web' && (
-              <Pressable testID="photo-camera" onPress={() => run(true)} disabled={busy} style={{ width: 84, height: 84, borderWidth: 1, borderStyle: 'dashed', borderColor: C.border, alignItems: 'center', justifyContent: 'center', gap: 4 }}>
-                <Feather name="camera" size={18} color={C.foreground} />
-                <Text style={[s.caps, { fontSize: 9 }]}>Camera</Text>
+              <Pressable testID="photo-camera" onPress={() => run(true)} disabled={busy} style={{ minWidth: M.touch, minHeight: M.touch, padding: space['3'], borderWidth: M.border, borderStyle: 'dashed', borderColor: C.border, borderRadius: radii.control, alignItems: 'center', justifyContent: 'center', gap: space['1'] }}>
+                <Feather name="camera" size={M.icon} color={C.chalk} />
+                <Text style={[s.caps]}>Camera</Text>
               </Pressable>
             )}
           </>

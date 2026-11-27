@@ -4,17 +4,22 @@ import { MediaImage } from '@/components/media';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { PassedRiders, RideComments, RideVisibilityEditor, useCheer } from '@/components/rides';
-import { Body, Button, ErrorState, Caps, Chip, Display, EmptyState, LoadingBlock, NeonTrace, Panel, ScreenTop, StatBlock, s, tap, warn } from '@/components/ui';
-import colors from '@/constants/colors';
-import { useColors } from '@/hooks/useColors';
+import { Button } from '@workspace/mototrack-ui/components/native/button';
+import { Panel } from '@workspace/mototrack-ui/components/native/card';
+import { Chip } from '@workspace/mototrack-ui/components/native/chip';
+import { EmptyState } from '@workspace/mototrack-ui/components/native/empty-state';
+import { tap, warn } from '@workspace/mototrack-ui/components/native/haptics';
+import { LoadingBlock } from '@workspace/mototrack-ui/components/native/loading';
+import { RoutePreview } from '@workspace/mototrack-ui/components/native/route-preview';
+import { C, M, T, s, space } from '@workspace/mototrack-ui/components/native/theme';
+import { Body, Caps, Heading, StatBlock } from '@workspace/mototrack-ui/components/native/typography';
+import { ErrorState, ScreenTop, content } from '@/components/ui';
 import { useRedline, useWrite } from '@/lib/data';
 import { useUsage } from '@/lib/usage';
 import { duration, fmtNum, isDemo, longDate } from '@/lib/geo';
 
-const C = colors.dark;
 
 export default function RideDetail() {
-  const t = useColors();
   const { rideId } = useLocalSearchParams<{ rideId: string }>();
   const st = useRedline();
   const { remove } = useWrite();
@@ -22,11 +27,11 @@ export default function RideDetail() {
   const { toggle, busy } = useCheer();
   const [deleting, setDeleting] = useState(false);
   const ride = st.rides.find((r) => r.id === rideId);
-  if (st.isLoading) return <View style={s.screen}><ScreenTop back backLabel="Feed" /><View style={s.content}><LoadingBlock label="Loading ride…" /></View></View>;
-  if (st.isError) return <View style={s.screen}><ScreenTop back backLabel="Feed" /><View style={s.content}><ErrorState onRetry={() => st.refetch()} error={st.error} /></View></View>;
+  if (st.isLoading) return <View style={s.screen}><ScreenTop back backLabel="Feed" /><View style={content}><LoadingBlock label="Loading ride…" /></View></View>;
+  if (st.isError) return <View style={s.screen}><ScreenTop back backLabel="Feed" /><View style={content}><ErrorState onRetry={() => st.refetch()} error={st.error} /></View></View>;
   if (!ride) return (
     <View style={s.screen}><ScreenTop back backLabel="Feed" />
-      <View style={s.content}><EmptyState icon="slash" title="Ride not found" description="It may have been deleted, or its rider limited who can see it." action={<Button label="Back to the feed" onPress={() => router.navigate('/feed')} />} /></View>
+      <View style={content}><EmptyState icon="slash" title="Ride not found" description="It may have been deleted, or its rider limited who can see it." action={<Button label="Back to the feed" onPress={() => router.navigate('/feed')} />} /></View>
     </View>
   );
   const own = !!st.uid && ride.created_by_id === st.uid;
@@ -40,43 +45,40 @@ export default function RideDetail() {
   return (
     <View style={s.screen}>
       <ScreenTop back backLabel="Feed" right={own ? <Button size="sm" variant="danger" icon="trash-2" label="Delete" loading={deleting} onPress={del} testID="delete-ride" /> : undefined} />
-      <ScrollView contentContainerStyle={s.content}>
-        <Pressable onPress={() => { tap(); router.push({ pathname: '/riders/[riderId]', params: { riderId: ride.created_by_id } }); }}>
-          <Caps color={t.primary}>{ride.rider_name ?? 'Rider'} · {longDate(ride.ride_date)}</Caps>
+      <ScrollView contentContainerStyle={content}>
+        <Pressable accessibilityRole="link" onPress={() => { tap(); router.push({ pathname: '/riders/[riderId]', params: { riderId: ride.created_by_id } }); }} style={{ minHeight: M.touch, justifyContent: 'center', alignSelf: 'flex-start' }}>
+          <Caps>{ride.rider_name ?? 'Rider'} · {longDate(ride.ride_date)}</Caps>
         </Pressable>
-        <Display size={38}>{ride.title.toUpperCase()}</Display>
-        <View style={[s.row, { gap: 6, flexWrap: 'wrap' }]}>
-          <Feather name="map-pin" size={13} color={C.mutedForeground} />
+        <Heading level={1}>{ride.title}</Heading>
+        <View style={[s.row, { gap: space['2'], flexWrap: 'wrap' }]}>
+          <Feather name="map-pin" size={M.icon} color={C.muted} />
           <Text style={s.hint}>{ride.road_name || ride.ride_type || 'Ride'}{ride.motorcycle_label ? ' · ' + ride.motorcycle_label : ''}</Text>
           {isDemo(ride) ? <Chip small label="Demo ride" /> : null}
         </View>
         {photos.length > 0 ? (
-          <View style={{ gap: 8 }}>
-            {photos.length > 2 ? <MediaImage uri={photos[0]} style={{ height: 220 }} contentFit="cover" /> : null}
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-              {(photos.length > 2 ? photos.slice(1) : photos).map((p) => <MediaImage key={p} uri={p} style={{ width: photos.length === 1 ? 340 : 220, height: 180 }} contentFit="cover" />)}
+          <View style={{ gap: space['2'] }}>
+            {photos.length > 2 ? <MediaImage uri={photos[0]} style={{ height: M.mapHeight }} contentFit="cover" /> : null}
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space['2'] }}>
+              {(photos.length > 2 ? photos.slice(1) : photos).map((p) => <MediaImage key={p} uri={p} style={{ width: photos.length === 1 ? 340 : 220, height: M.mapHeight }} contentFit="cover" />)}
             </ScrollView>
           </View>
         ) : null}
-        <Panel style={{ gap: 14 }}>
-          <NeonTrace points={ride.trace} height={190} />
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <StatBlock label="Distance" value={fmtNum(ride.distance_mi ?? 0, 1)} unit="MI" accent size={20} />
-            <StatBlock label="Time" value={duration(ride.duration_min)} size={20} />
-            <StatBlock label="Avg" value={Math.round(ride.avg_speed_mph ?? 0)} unit="MPH" size={20} />
-            <StatBlock label="Top" value={Math.round(ride.max_speed_mph ?? 0)} unit="MPH" size={20} />
+        <Panel style={{ gap: space['4'] }}>
+          <RoutePreview points={ride.trace} />
+          <View style={{ flexDirection: 'row', gap: space['2'] }}>
+            <StatBlock label="Distance" value={fmtNum(ride.distance_mi ?? 0, 1)} unit="mi" accent size={M.rideStat} />
+            <StatBlock label="Time" value={duration(ride.duration_min)} size={M.rideStat} />
+            <StatBlock label="Avg" value={Math.round(ride.avg_speed_mph ?? 0)} unit="mph" size={M.rideStat} />
+            <StatBlock label="Top" value={Math.round(ride.max_speed_mph ?? 0)} unit="mph" size={M.rideStat} />
           </View>
         </Panel>
-        <Pressable testID="ride-cheer" disabled={!!busy} onPress={() => toggle(ride)} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, height: 56, borderWidth: 1, borderColor: liked ? t.primary : C.border, backgroundColor: liked ? t.primary + '22' : C.card }, pressed && { transform: [{ scale: 0.98 }] }]}>
-          <Feather name="zap" size={20} color={liked ? t.primary : C.foreground} />
-          <Text style={[s.btnLabel, { color: liked ? t.primary : C.foreground, fontSize: 18 }]}>{kudos.length} cheers</Text>
-        </Pressable>
-        {ride.notes ? <Panel style={{ gap: 6 }}><Caps>Notes</Caps><Body>{ride.notes}</Body></Panel> : null}
+        <Button testID="ride-cheer" label={kudos.length + ' cheers'} icon="zap" variant={liked ? 'primary' : 'neutral'} disabled={!!busy} onPress={() => toggle(ride)} />
+        {ride.notes ? <Panel style={{ gap: space['2'] }}><Caps>Notes</Caps><Body>{ride.notes}</Body></Panel> : null}
         {own ? <RideVisibilityEditor ride={ride} /> : null}
         {own ? <PassedRiders ride={ride} /> : null}
-        <View style={{ flexDirection: 'row', gap: 8 }}>
+        <View style={{ flexDirection: 'row', gap: space['2'] }}>
           {([['Type', ride.ride_type], ['Weather', ride.weather], ['Road', ride.road_conditions]] as const).map(([l, v]) => (
-            <Panel key={l} style={{ flex: 1, gap: 4, padding: 12 }}><Caps style={{ fontSize: 10 }}>{l}</Caps><Text style={[s.body, { fontSize: 14 }]}>{v || '—'}</Text></Panel>
+            <Panel key={l} style={{ flex: 1, gap: space['1'], padding: space['3'] }}><Caps>{l}</Caps><Text style={[s.body, { fontSize: T.label.size }]}>{v || '—'}</Text></Panel>
           ))}
         </View>
         <RideComments rideId={ride.id} />

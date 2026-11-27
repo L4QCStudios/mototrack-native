@@ -2,10 +2,16 @@ import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { PhotoField, Sheet } from '@/components/Sheet';
-import { Button, ChipSelect, Field, Message, Caps, Chip, success, warn } from '@/components/ui';
+import { Message } from '@workspace/mototrack-ui/components/native/alert';
+import { Button } from '@workspace/mototrack-ui/components/native/button';
+import { Chip, ChipSelect } from '@workspace/mototrack-ui/components/native/chip';
+import { success, warn } from '@workspace/mototrack-ui/components/native/haptics';
+import { Field } from '@workspace/mototrack-ui/components/native/input';
+import { Caps } from '@workspace/mototrack-ui/components/native/typography';
 import { errMsg, useRedline, useWrite } from '@/lib/data';
 import { traceFromName } from '@/lib/geo';
 import { BIKE_TYPES, DIFFICULTIES, PACES, RIDE_TYPES, type Motorcycle } from '@/lib/types';
+import { space } from '@workspace/mototrack-ui/components/native/theme';
 
 export function BikeForm({ open, onClose, bike }: { open: boolean; onClose: () => void; bike: Motorcycle | null }) {
   const st = useRedline();
@@ -39,11 +45,11 @@ export function BikeForm({ open, onClose, bike }: { open: boolean; onClose: () =
   return (
     <Sheet open={open} onClose={onClose} title={bike ? 'Edit motorcycle' : 'Add motorcycle'} eyebrow="Garage">
       <Field label="Nickname" value={f.nickname} onChangeText={set('nickname')} placeholder="Night Owl" testID="bike-nickname" />
-      <View style={{ flexDirection: 'row', gap: 10 }}>
+      <View style={{ flexDirection: 'row', gap: space['3'] }}>
         <View style={{ flex: 1 }}><Field label="Make" value={f.make} onChangeText={set('make')} placeholder="Triumph" testID="bike-make" /></View>
         <View style={{ flex: 1 }}><Field label="Model" value={f.model} onChangeText={set('model')} placeholder="Street Triple" testID="bike-model" /></View>
       </View>
-      <View style={{ flexDirection: 'row', gap: 10 }}>
+      <View style={{ flexDirection: 'row', gap: space['3'] }}>
         <View style={{ flex: 1 }}><Field label="Year" value={f.year} onChangeText={set('year')} keyboardType="number-pad" placeholder="2021" /></View>
         <View style={{ flex: 1 }}><Field label="Engine (cc)" value={f.engine_cc} onChangeText={set('engine_cc')} keyboardType="number-pad" placeholder="765" /></View>
       </View>
@@ -119,7 +125,7 @@ export function EventForm({ open, onClose }: { open: boolean; onClose: () => voi
     <Sheet open={open} onClose={onClose} title="Plan a group ride" eyebrow="Ride calendar">
       <Field label="Title" value={f.title} onChangeText={set('title')} placeholder="Sunrise coffee loop" testID="event-title" />
       <Field label="Date" value={f.date} onChangeText={set('date')} placeholder="YYYY-MM-DD" keyboardType="numbers-and-punctuation" testID="event-date" />
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space['2'] }}>
         {quick.map((d) => <Chip key={d} small label={d.slice(5)} active={f.date === d} onPress={() => set('date')(d)} />)}
       </View>
       <Field label="Meet time" value={f.time} onChangeText={set('time')} placeholder="8:30 AM" />
@@ -127,9 +133,9 @@ export function EventForm({ open, onClose }: { open: boolean; onClose: () => voi
       <Field label="Region" value={f.region} onChangeText={set('region')} placeholder="Front Range, CO" />
       <ChipSelect label="Ride type" options={RIDE_TYPES} value={f.ride_type as (typeof RIDE_TYPES)[number]} onChange={set('ride_type')} />
       <ChipSelect label="Pace" options={PACES} value={f.pace as (typeof PACES)[number]} onChange={set('pace')} />
-      <View style={{ gap: 8 }}>
+      <View style={{ gap: space['2'] }}>
         <Caps>Bike types invited</Caps>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space['2'] }}>
           {BIKE_TYPES.map((b) => <Chip key={b} label={b} active={f.invite.includes(b)} onPress={() => setF((p) => ({ ...p, invite: p.invite.includes(b) ? p.invite.filter((x) => x !== b) : [...p.invite, b] }))} />)}
         </View>
       </View>

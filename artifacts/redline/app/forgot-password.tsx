@@ -2,7 +2,9 @@ import { useSignIn } from '@clerk/expo';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { AuthShell } from '@/components/auth';
-import { Button, Field, Message } from '@/components/ui';
+import { Message } from '@workspace/mototrack-ui/components/native/alert';
+import { Button } from '@workspace/mototrack-ui/components/native/button';
+import { Field } from '@workspace/mototrack-ui/components/native/input';
 
 export default function Forgot() {
   const params = useLocalSearchParams<{ email?: string }>();

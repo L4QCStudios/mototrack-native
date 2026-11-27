@@ -5,12 +5,15 @@ import { router, useLocalSearchParams, type Href } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
-import { BrandMark, Button, Caps, Display, Grid, Message, Panel, ScreenTop, s } from '@/components/ui';
-import colors from '@/constants/colors';
-import { useColors } from '@/hooks/useColors';
+import { Message } from '@workspace/mototrack-ui/components/native/alert';
+import { Button } from '@workspace/mototrack-ui/components/native/button';
+import { Panel } from '@workspace/mototrack-ui/components/native/card';
+import { Logo } from '@workspace/mototrack-ui/components/native/logo';
+import { C, M, s, space } from '@workspace/mototrack-ui/components/native/theme';
+import { Caps, Heading } from '@workspace/mototrack-ui/components/native/typography';
+import { ScreenTop } from '@/components/ui';
 
 WebBrowser.maybeCompleteAuthSession();
-const C = colors.dark;
 
 export function clerkMsg(e: unknown, fallback: string) {
   const x = e as { longMessage?: string; message?: string; errors?: { longMessage?: string; message?: string }[] } | null;
@@ -43,7 +46,6 @@ export function finalizeNav({ session, decorateUrl }: { session?: { currentTask?
 }
 
 export function AuthShell({ eyebrow, title, sub, children }: { eyebrow: string; title: string; sub?: string; children: React.ReactNode }) {
-  const t = useColors();
   const params = useLocalSearchParams<{ returnTo?: string; from_url?: string }>();
   useEffect(() => {
     const target = params.returnTo ?? params.from_url;
@@ -51,18 +53,16 @@ export function AuthShell({ eyebrow, title, sub, children }: { eyebrow: string; 
   }, [params.returnTo, params.from_url]);
   return (
     <View style={s.screen}>
-      <Grid />
       <ScreenTop back backLabel="Back" />
-      <KeyboardAwareScrollViewCompat contentContainerStyle={{ padding: 20, gap: 18, paddingBottom: 60 }} bottomOffset={30}>
-        <View style={{ alignItems: 'center', gap: 10, marginTop: 8 }}>
-          <BrandMark size={56} />
-          <Text style={[s.display, { fontSize: 18, letterSpacing: 6, color: t.primary }]}>REDLINE</Text>
+      <KeyboardAwareScrollViewCompat contentContainerStyle={{ padding: space['6'], gap: space['4'], paddingBottom: space['8'] }} bottomOffset={space['8']}>
+        <View style={{ alignItems: 'center', gap: space['3'], marginTop: space['2'] }}>
+          <Logo size={M.emptyMark} />
         </View>
-        <Panel glow style={{ gap: 16, padding: 20 }}>
-          <View style={{ gap: 6 }}>
-            <Caps color={t.primary}>{eyebrow}</Caps>
-            <Display size={32}>{title.toUpperCase()}</Display>
-            {sub ? <Text style={[s.body, { color: C.mutedForeground }]}>{sub}</Text> : null}
+        <Panel glow style={{ gap: space['4'], padding: space['6'] }}>
+          <View style={{ gap: space['2'] }}>
+            <Caps>{eyebrow}</Caps>
+            <Heading level={1}>{title}</Heading>
+            {sub ? <Text style={[s.body, { color: C.muted }]}>{sub}</Text> : null}
           </View>
           {children}
         </Panel>
@@ -73,10 +73,10 @@ export function AuthShell({ eyebrow, title, sub, children }: { eyebrow: string; 
 
 export function Divider() {
   return (
-    <View style={[s.row, { gap: 10 }]}>
-      <View style={{ flex: 1, height: 1, backgroundColor: C.border }} />
+    <View style={[s.row, { gap: space['3'] }]}>
+      <View style={{ flex: 1, height: M.border, backgroundColor: C.border }} />
       <Caps>or</Caps>
-      <View style={{ flex: 1, height: 1, backgroundColor: C.border }} />
+      <View style={{ flex: 1, height: M.border, backgroundColor: C.border }} />
     </View>
   );
 }
@@ -102,8 +102,8 @@ export function GoogleButton() {
     } catch (e) { setErr(clerkMsg(e, 'Unable to sign in with Google')); } finally { setBusy(false); }
   };
   return (
-    <View style={{ gap: 8 }}>
-      <Button label="Continue with Google" icon="chrome" variant="outline" onPress={go} loading={busy} testID="google" />
+    <View style={{ gap: space['2'] }}>
+      <Button label="Continue with Google" icon="chrome" variant="neutral" onPress={go} loading={busy} testID="google" />
       <Message text={err} />
     </View>
   );

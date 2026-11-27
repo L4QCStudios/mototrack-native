@@ -1,39 +1,41 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { ACCENTS, AccentKey } from '@/constants/colors';
 
+/**
+ * Legacy appearance preferences. MotoTrack branding is fixed: these values are
+ * still parsed and preserved in `redline.settings` so stored data is never lost,
+ * but they no longer influence colors or the logo.
+ */
+export type AccentKey = 'lime' | 'ember' | 'ice' | 'magenta' | 'violet';
 export type IconKey = 'apex' | 'helmet' | 'bolt' | 'wheel';
-export const ICONS: { key: IconKey; label: string }[] = [
-  { key: 'apex', label: 'Apex' },
-  { key: 'helmet', label: 'Helmet' },
-  { key: 'bolt', label: 'Bolt' },
-  { key: 'wheel', label: 'Wheel' },
-];
+const ACCENT_KEYS: AccentKey[] = ['lime', 'ember', 'ice', 'magenta', 'violet'];
+const ICON_KEYS: IconKey[] = ['apex', 'helmet', 'bolt', 'wheel'];
 type Settings = { accent: AccentKey; icon: IconKey };
 const KEY = 'redline.settings';
 const DEFAULTS: Settings = { accent: 'lime', icon: 'apex' };
 
-type Ctx = Settings & { accentHex: string; setSettings: (s: Partial<Settings>) => void };
-const SettingsContext = createContext<Ctx>({ ...DEFAULTS, accentHex: ACCENTS.lime.hex, setSettings: () => {} });
+export function parseSettings(raw: string | null): Settings {
+  if (!raw) return DEFAULTS;
+  try {
+    const parsed = JSON.parse(raw) as Partial<Settings>;
+    return {
+      accent: parsed.accent && ACCENT_KEYS.includes(parsed.accent) ? parsed.accent : DEFAULTS.accent,
+      icon: parsed.icon && ICON_KEYS.includes(parsed.icon) ? parsed.icon : DEFAULTS.icon,
+    };
+  } catch { return DEFAULTS; }
+}
+
+type Ctx = Settings & { setSettings: (s: Partial<Settings>) => void };
+const SettingsContext = createContext<Ctx>({ ...DEFAULTS, setSettings: () => {} });
 
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const [settings, setState] = useState<Settings>(DEFAULTS);
   useEffect(() => {
-    AsyncStorage.getItem(KEY)
-      .then((raw) => {
-        if (!raw) return;
-        const parsed = JSON.parse(raw) as Partial<Settings>;
-        setState({
-          accent: parsed.accent && parsed.accent in ACCENTS ? parsed.accent : 'lime',
-          icon: parsed.icon ?? 'apex',
-        });
-      })
-      .catch(() => {});
+    AsyncStorage.getItem(KEY).then((raw) => setState(parseSettings(raw))).catch(() => {});
   }, []);
   const value = useMemo<Ctx>(
     () => ({
       ...settings,
-      accentHex: ACCENTS[settings.accent].hex,
       setSettings: (s) => {
         setState((prev) => {
           const next = { ...prev, ...s };

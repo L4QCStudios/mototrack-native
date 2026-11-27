@@ -1,22 +1,28 @@
 import { useAuth } from '@clerk/expo';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
 import { FriendQrCard } from '@/components/crew';
 import { PhotoField } from '@/components/Sheet';
-import { Avatar, BrandMark, Button, Caps, ChipSelect, Field, LoadingBlock, Message, PageHeader, Panel, ScreenTop, SignInCTA, StatBlock, s, success, tick, warn } from '@/components/ui';
-import colors, { ACCENTS, type AccentKey } from '@/constants/colors';
-import { useColors } from '@/hooks/useColors';
+import { Message } from '@workspace/mototrack-ui/components/native/alert';
+import { Button } from '@workspace/mototrack-ui/components/native/button';
+import { Panel } from '@workspace/mototrack-ui/components/native/card';
+import { ChipSelect } from '@workspace/mototrack-ui/components/native/chip';
+import { success, warn } from '@workspace/mototrack-ui/components/native/haptics';
+import { Field } from '@workspace/mototrack-ui/components/native/input';
+import { PageHeader } from '@workspace/mototrack-ui/components/native/layout';
+import { LoadingBlock } from '@workspace/mototrack-ui/components/native/loading';
+import { C, M, s, space } from '@workspace/mototrack-ui/components/native/theme';
+import { Body, Caps, StatBlock } from '@workspace/mototrack-ui/components/native/typography';
+import { Avatar, ScreenTop, SignInCTA, content } from '@/components/ui';
 import { errMsg, useRedline, useWrite } from '@/lib/data';
 import { fmtNum } from '@/lib/geo';
-import { ICONS, useSettings } from '@/lib/theme';
 import { EXPERIENCES, type Rider } from '@/lib/types';
 import { stopRecordingForSignOut } from '@/lib/recording/runtime';
 import { RideReminderSettings } from '@/components/RideReminderSettings';
 import { useRideReminders } from '@/lib/reminders/provider';
 
-const C = colors.dark;
 
 function ProfileForm({ me }: { me: Rider }) {
   const { update } = useWrite();
@@ -33,10 +39,10 @@ function ProfileForm({ me }: { me: Rider }) {
     } catch (e) { warn(); setErr(errMsg(e, 'Could not save your profile.')); } finally { setBusy(false); }
   };
   return (
-    <Panel style={{ gap: 14 }}>
-      <Caps style={{ color: C.foreground }}>Rider details</Caps>
-      <View style={[s.row, { gap: 14 }]}>
-        <Avatar name={f.display_name} url={f.avatar[0]} size={64} />
+    <Panel style={{ gap: space['4'] }}>
+      <Caps style={{ color: C.chalk }}>Rider details</Caps>
+      <View style={[s.row, { gap: space['4'] }]}>
+        <Avatar name={f.display_name} url={f.avatar[0]} size={M.avatarLarge} />
         <View style={{ flex: 1 }}><PhotoField label="Profile picture" value={f.avatar} onChange={(u) => setF((p) => ({ ...p, avatar: u }))} onError={setErr} /></View>
       </View>
       <Field label="Display name" value={f.display_name} onChangeText={set('display_name')} testID="profile-name" />
@@ -52,13 +58,11 @@ function ProfileForm({ me }: { me: Rider }) {
 }
 
 export default function Profile() {
-  const t = useColors();
   const st = useRedline();
   const { signOut } = useAuth();
   const reminders = useRideReminders();
   const [signOutError, setSignOutError] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
-  const settings = useSettings();
   const total = st.myRides.reduce((a, r) => a + (r.distance_mi ?? 0), 0);
   return (
     <View style={s.screen}>
@@ -68,41 +72,24 @@ export default function Profile() {
         catch { setSignOutError('Could not safely finish signing out. Check your connection and location settings, then retry so this phone can be detached. Your draft is kept.'); }
         finally { setSigningOut(false); }
       }} testID="sign-out" /> : undefined} />
-      <KeyboardAwareScrollViewCompat contentContainerStyle={s.content} bottomOffset={30}>
+      <KeyboardAwareScrollViewCompat contentContainerStyle={content} bottomOffset={space['8']}>
         <Message text={signOutError} />
         <PageHeader eyebrow="My profile" title={st.me?.display_name ?? 'Rider'} description="What other riders see when they look you up — your garage shows separately under My Garage." />
         {st.isLoading ? <LoadingBlock label="Loading profile…" /> : !st.uid ? <SignInCTA /> : (
           <>
-            <View style={{ flexDirection: 'row', gap: 12 }}>
-              <Panel style={{ flex: 1 }}><StatBlock label="Rides logged" value={st.myRides.length} size={26} /></Panel>
-              <Panel style={{ flex: 1 }}><StatBlock label="Total miles" value={fmtNum(total, 0)} accent size={26} /></Panel>
+            <View style={{ flexDirection: 'row', gap: space['3'] }}>
+              <Panel style={{ flex: 1 }}><StatBlock label="Rides logged" value={st.myRides.length} size={M.rideStat} /></Panel>
+              <Panel style={{ flex: 1 }}><StatBlock label="Total miles" value={fmtNum(total, 0)} accent size={M.rideStat} /></Panel>
             </View>
             <Button label="Monthly stats" icon="bar-chart-2" variant="outline" onPress={() => router.push('/stats')} />
             <RideReminderSettings />
             {st.me ? <ProfileForm key={st.me.id} me={st.me} /> : <Panel><Caps>Your rider profile is still loading.</Caps></Panel>}
           </>
         )}
-        <Panel style={{ gap: 14 }}>
-          <Caps style={{ color: C.foreground }}>App settings</Caps>
-          <Caps>Accent</Caps>
-          <View style={{ flexDirection: 'row', gap: 12 }}>
-            {(Object.keys(ACCENTS) as AccentKey[]).map((k) => (
-              <Pressable key={k} accessibilityLabel={ACCENTS[k].label} onPress={() => { tick(); settings.setSettings({ accent: k }); }} testID={'accent-' + k}
-                style={{ width: 40, height: 40, borderWidth: 2, borderColor: settings.accent === k ? C.foreground : 'transparent', padding: 3 }}>
-                <View style={{ flex: 1, backgroundColor: ACCENTS[k].hex }} />
-              </Pressable>
-            ))}
-          </View>
-          <Caps>Icon</Caps>
-          <View style={{ flexDirection: 'row', gap: 12 }}>
-            {ICONS.map((i) => (
-              <Pressable key={i.key} onPress={() => { tick(); settings.setSettings({ icon: i.key }); }} testID={'icon-' + i.key} style={{ alignItems: 'center', gap: 4, opacity: settings.icon === i.key ? 1 : 0.5 }}>
-                <BrandMark icon={i.key} size={48} />
-                <Caps style={{ fontSize: 10, color: settings.icon === i.key ? t.primary : C.mutedForeground }}>{i.label}</Caps>
-              </Pressable>
-            ))}
-          </View>
-          <Caps style={{ textTransform: 'none', letterSpacing: 0 }}>The icon brands the app header. Home-screen icons are fixed by the installed build.</Caps>
+        <Panel style={{ gap: space['3'] }}>
+          <Caps style={{ color: C.chalk }}>App settings</Caps>
+          <Body muted>MotoTrack uses one fixed look so every screen reads the same on the road.</Body>
+          <Button label="View design system" icon="layers" variant="neutral" onPress={() => router.push('/styleguide')} testID="open-styleguide" />
         </Panel>
         {st.uid ? <Button label="Security & two-step" icon="shield" variant="outline" onPress={() => router.push('/mfa')} /> : null}
         {st.me ? <FriendQrCard rider={st.me} /> : null}

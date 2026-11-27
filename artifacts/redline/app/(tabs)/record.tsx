@@ -5,11 +5,17 @@ import { Linking, Text, View } from 'react-native';
 import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
 import { VisibilityPicker } from '@/components/rides';
 import { PhotoField } from '@/components/Sheet';
-import {
-  Body, Button, Caps, Chip, Field, Message, Mono, NeonTrace, Panel, ScreenTop, SignInCTA, StatBlock, TelemetryDial, s, success, tick, warn,
-} from '@/components/ui';
-import colors from '@/constants/colors';
-import { useColors } from '@/hooks/useColors';
+import { Message } from '@workspace/mototrack-ui/components/native/alert';
+import { Button } from '@workspace/mototrack-ui/components/native/button';
+import { Panel } from '@workspace/mototrack-ui/components/native/card';
+import { Chip } from '@workspace/mototrack-ui/components/native/chip';
+import { success, tick, warn } from '@workspace/mototrack-ui/components/native/haptics';
+import { Field } from '@workspace/mototrack-ui/components/native/input';
+import { NeonTrace } from '@workspace/mototrack-ui/components/native/route-preview';
+import { TelemetryDial } from '@workspace/mototrack-ui/components/native/telemetry-chart';
+import { C, M, T, radii, s, space } from '@workspace/mototrack-ui/components/native/theme';
+import { Body, Caps, Mono, StatBlock } from '@workspace/mototrack-ui/components/native/typography';
+import { ScreenTop, SignInCTA, content } from '@/components/ui';
 import { useRideRecorder } from '@/hooks/useRideRecorder';
 import { errMsg, useRedline, useWrite } from '@/lib/data';
 import { rideLimitUsage, useUsage } from '@/lib/usage';
@@ -18,11 +24,9 @@ import { RIDE_TYPES, type Visibility } from '@/lib/types';
 import { defaultDetails, elapsedSeconds, type RideDetails } from '@/lib/recording/model';
 import { getRecordingSnapshot } from '@/lib/recording/runtime';
 
-const C = colors.dark;
 const SHORT_MSG = "Ride too short - not counted. Rides under 0.5 miles don't use a free ride.";
 
 export default function Record() {
-  const t = useColors();
   const st = useRedline();
   const rec = useRideRecorder();
   const { create } = useWrite();
@@ -49,14 +53,14 @@ export default function Record() {
   const bikeId = bikeSel ?? primary?.id ?? '';
   const label = rec.status === 'recording' ? 'Recording' : rec.status === 'paused' ? 'Paused' : rec.status === 'finished' ? 'Finished' : 'Standby';
   const started = rec.status !== 'idle' || rec.points.length > 0;
-  const statusCol = rec.status === 'recording' ? C.destructive : rec.status === 'paused' ? C.warning : t.primary;
+  const statusCol = rec.status === 'recording' ? C.danger : rec.status === 'paused' ? C.warning : C.orange;
   const detailsLocked = saving || !!rec.draft?.savePayload || !rec.ready || rec.busy;
 
   if (!st.isLoading && !st.uid) {
     return (
       <View style={s.screen}>
         <ScreenTop brand />
-        <View style={[s.content, { gap: 16 }]}>
+        <View style={[content, { gap: space['4'] }]}>
           <View style={{ alignItems: 'center', opacity: 0.6 }}><TelemetryDial speed={0} /></View>
           <SignInCTA />
         </View>
@@ -131,44 +135,44 @@ export default function Record() {
 
   return (
     <View style={s.screen}>
-      <ScreenTop brand right={<View style={[s.row, { gap: 6, borderWidth: 1, borderColor: statusCol, paddingHorizontal: 10, paddingVertical: 6 }]}>
-        <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: statusCol }} />
+      <ScreenTop brand right={<View style={[s.row, { gap: space['2'], borderWidth: M.border, borderColor: statusCol, paddingHorizontal: space['3'], paddingVertical: space['2'] }]}>
+        <View style={{ width: space['2'], height: space['2'], borderRadius: radii.control, backgroundColor: statusCol }} />
         <Text style={[s.caps, { color: statusCol }]}>{label}</Text>
       </View>} />
-      <KeyboardAwareScrollViewCompat contentContainerStyle={s.content} bottomOffset={30}>
-        <Panel glow={rec.status === 'recording'} style={{ gap: 14 }}>
+      <KeyboardAwareScrollViewCompat contentContainerStyle={content} bottomOffset={space['8']}>
+        <Panel glow={rec.status === 'recording'} style={{ gap: space['4'] }}>
           <View style={[s.row, { justifyContent: 'space-between' }]}>
             <Caps color={statusCol}>{label}</Caps>
-            <Mono size={26}>{clock(rec.seconds)}</Mono>
+            <Mono size={M.rideStat}>{clock(rec.seconds)}</Mono>
           </View>
-          <View style={{ alignItems: 'center' }}><TelemetryDial speed={rec.speed} live={rec.status === 'recording'} size={250} /></View>
-          <NeonTrace points={normalizeTrace(rec.points)} height={160} live={rec.status === 'recording'} />
+          <View style={{ alignItems: 'center' }}><TelemetryDial speed={rec.speed} live={rec.status === 'recording'} /></View>
+          <NeonTrace points={normalizeTrace(rec.points)} height={M.mapHeight} live={rec.status === 'recording'} />
           <Text style={s.hint}>{rec.points.length} GPS points</Text>
-          <View style={{ flexDirection: 'row', gap: 10 }}>
-            <StatBlock label="Distance" value={fmtNum(rec.distance, 2)} unit="MI" accent />
-            <StatBlock label="Top" value={Math.round(rec.maxSpeed)} unit="MPH" />
+          <View style={{ flexDirection: 'row', gap: space['3'] }}>
+            <StatBlock label="Distance" value={fmtNum(rec.distance, 2)} unit="mi" accent />
+            <StatBlock label="Top" value={Math.round(rec.maxSpeed)} unit="mph" />
             <StatBlock label="Points" value={rec.points.length} />
           </View>
           <Message text={rec.error} />
           <Message text={rec.draft?.interruption} />
-          {rec.settingsAvailable ? <Button label="Open location settings" icon="settings" variant="outline" onPress={() => { void Linking.openSettings().catch(() => setErr('Could not open system Settings. Open your phone settings and allow location for Redline.')); }} testID="rec-settings" /> : null}
+          {rec.settingsAvailable ? <Button label="Open location settings" icon="settings" variant="outline" onPress={() => { void Linking.openSettings().catch(() => setErr('Could not open system Settings. Open your phone settings and allow location for MotoTrack.')); }} testID="rec-settings" /> : null}
           {rec.status === 'idle' && <Button label={!rec.ready ? 'Loading recording…' : usage.checking ? 'Checking rides…' : 'Start ride'} icon="play" size="lg" loading={usage.checking || rec.busy} disabled={usage.checking || rec.busy || !rec.ready} onPress={startRide} testID="rec-start" />}
-          {rec.status === 'idle' && startErr ? <View style={{ gap: 8 }}><Message text={startErr} /><Button label="Retry" icon="refresh-cw" variant="outline" onPress={startRide} testID="rec-start-retry" /></View> : null}
-          {shortMsg ? <Text style={[s.body, { color: t.primary }]} testID="rec-short">{shortMsg}</Text> : null}
+          {rec.status === 'idle' && startErr ? <View style={{ gap: space['2'] }}><Message text={startErr} /><Button label="Retry" icon="refresh-cw" variant="outline" onPress={startRide} testID="rec-start-retry" /></View> : null}
+          {shortMsg ? <Text style={[s.body, { color: C.orange }]} testID="rec-short">{shortMsg}</Text> : null}
           {rec.status === 'recording' && (
-            <View style={{ flexDirection: 'row', gap: 10 }}>
+            <View style={{ flexDirection: 'row', gap: space['3'] }}>
               <Button label="Pause" icon="pause" variant="outline" size="lg" disabled={rec.busy} onPress={() => { tick(); void rec.pause(); }} style={{ flex: 1 }} testID="rec-pause" />
               <Button label="Finish" icon="flag" size="lg" disabled={rec.busy} onPress={finish} style={{ flex: 1 }} testID="rec-finish" />
             </View>
           )}
           {rec.status === 'paused' && (
-            <View style={{ flexDirection: 'row', gap: 10 }}>
+            <View style={{ flexDirection: 'row', gap: space['3'] }}>
               <Button label="Resume" icon="play" variant="soft" size="lg" disabled={rec.busy} onPress={rec.resume} style={{ flex: 1 }} testID="rec-resume" />
               <Button label="Finish" icon="flag" size="lg" disabled={rec.busy} onPress={finish} style={{ flex: 1 }} testID="rec-finish-paused" />
             </View>
           )}
           {rec.status === 'finished' && (
-            <View style={{ gap: 8 }}>
+            <View style={{ gap: space['2'] }}>
               <Button label={confirmDiscard ? 'Tap again to discard' : 'Discard and reset'} icon="trash-2" variant="danger" size="lg" disabled={saving || rec.busy} onPress={discard} testID="rec-reset" />
               {confirmDiscard ? <Button label="Keep this ride" variant="outline" onPress={() => setConfirmDiscard(false)} /> : null}
             </View>
@@ -178,33 +182,33 @@ export default function Record() {
         </Panel>
 
         {rec.draft?.savePayload ? <Message text="This save is preserved for safe retries. Retry the original save, then edit the ride from its page." /> : null}
-        <View pointerEvents={detailsLocked ? 'none' : 'auto'} style={{ gap: 16 }}>
-        <Panel style={{ gap: 16 }}>
-          <Caps style={{ color: C.foreground, fontSize: 12 }}>Ride details</Caps>
+        <View pointerEvents={detailsLocked ? 'none' : 'auto'} style={{ gap: space['4'] }}>
+        <Panel style={{ gap: space['4'] }}>
+          <Caps style={{ color: C.chalk }}>Ride details</Caps>
           <Field label="Title" value={title} editable={!detailsLocked} onChangeText={setTitle} placeholder="Sunday canyon cruise" testID="ride-title" />
-          <View style={{ gap: 8 }}>
+          <View style={{ gap: space['2'] }}>
             <Caps>Ride type</Caps>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{RIDE_TYPES.map((r) => <Chip key={r} label={r} active={type === r} onPress={() => setType(r)} />)}</View>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space['2'] }}>{RIDE_TYPES.map((r) => <Chip key={r} label={r} active={type === r} onPress={() => setType(r)} />)}</View>
           </View>
-          <View style={{ gap: 8 }}>
+          <View style={{ gap: space['2'] }}>
             <Caps>Motorcycle</Caps>
             {st.myBikes.length === 0 ? (
               <View style={[s.row, { justifyContent: 'space-between' }]}><Body muted>No bikes in garage</Body><Button size="sm" variant="outline" label="Add bike" onPress={() => router.navigate('/garage')} /></View>
-            ) : <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{st.myBikes.map((b) => <Chip key={b.id} label={b.nickname} active={bikeId === b.id} onPress={() => setBike(b.id)} />)}</View>}
+            ) : <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space['2'] }}>{st.myBikes.map((b) => <Chip key={b.id} label={b.nickname} active={bikeId === b.id} onPress={() => setBike(b.id)} />)}</View>}
           </View>
-          <View style={{ flexDirection: 'row', gap: 10 }}>
+          <View style={{ flexDirection: 'row', gap: space['3'] }}>
             <View style={{ flex: 1 }}><Field label="Weather" value={weather} editable={!detailsLocked} onChangeText={setWeather} /></View>
             <View style={{ flex: 1 }}><Field label="Road conditions" value={cond} editable={!detailsLocked} onChangeText={setCond} /></View>
           </View>
           <Field label="Notes" value={notes} editable={!detailsLocked} onChangeText={setNotes} multiline placeholder="Traffic, tyres, how it felt…" />
         </Panel>
 
-        <Panel style={{ gap: 10 }}>
+        <Panel style={{ gap: space['3'] }}>
           <PhotoField label="Photos" multiple value={photos} onChange={setPhotos} onError={setErr} />
         </Panel>
 
-        <Panel style={{ gap: 10 }}>
-          <Caps style={{ color: C.foreground, fontSize: 12 }}>Who can see this ride</Caps>
+        <Panel style={{ gap: space['3'] }}>
+          <Caps style={{ color: C.chalk }}>Who can see this ride</Caps>
           <VisibilityPicker value={visibility as Visibility} onChange={setVisibility} disabled={detailsLocked} />
           <Text style={s.hint}>You can change this later from the ride page.</Text>
         </Panel>
@@ -213,8 +217,8 @@ export default function Record() {
         <Message text={err} />
         {limitHit ? <Button label="See ride options" icon="zap" variant="outline" onPress={() => router.push('/upgrade')} testID="save-upgrade" /> : null}
         <Button label={saving ? 'Saving…' : err || rec.draft?.savePayload ? 'Retry save' : 'Save ride'} icon="save" size="lg" disabled={!finished || saving || rec.busy || !rec.ready} loading={saving} onPress={save} testID="save-ride" />
-        {started && !finished ? <View style={[s.row, { justifyContent: 'center', gap: 6 }]}><Feather name="info" size={13} color={C.mutedForeground} /><Text style={s.hint}>Finish the ride to save it.</Text></View> : null}
-        {!started ? <View style={[s.row, { justifyContent: 'center', gap: 6 }]}><Feather name="info" size={13} color={C.mutedForeground} /><Text style={s.hint}>Start a ride to log your stats.</Text></View> : null}
+        {started && !finished ? <View style={[s.row, { justifyContent: 'center', gap: space['2'] }]}><Feather name="info" size={M.icon} color={C.muted} /><Text style={s.hint}>Finish the ride to save it.</Text></View> : null}
+        {!started ? <View style={[s.row, { justifyContent: 'center', gap: space['2'] }]}><Feather name="info" size={M.icon} color={C.muted} /><Text style={s.hint}>Start a ride to log your stats.</Text></View> : null}
       </KeyboardAwareScrollViewCompat>
     </View>
   );

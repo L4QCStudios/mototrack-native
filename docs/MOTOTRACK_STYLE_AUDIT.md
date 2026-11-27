@@ -15,8 +15,8 @@ Canvas sandbox is not a product screen and must not be restyled as part of the
 mobile app. Existing retired Roads/Discovery sources appear in this audit but
 must remain unavailable in the current product phase.
 
-No MotoTrack styling, branding or appearance controls have been changed yet.
 The completed ride-reminder feature is included in the inventory.
+The initial inventory was taken before rebrand changes.
 
 ## Files with hardcoded visual values
 
@@ -98,7 +98,7 @@ palette. Preserve application behavior while restyling.
 Do not migrate the app onto an incomplete shared component catalog. The preview
 must distinguish implemented components from those still awaiting their turn.
 
-## Decisions needed before rebranding edits
+## Confirmed decisions
 
 ### Existing appearance customization versus a fixed brand
 
@@ -106,15 +106,17 @@ Profile currently lets riders select an accent color and a header icon. The
 brief simultaneously requires one fixed palette/logo and no functionality
 changes. Removing the choices would remove an existing appearance feature;
 retaining the current choices would be an exception to the fixed-brand rules.
-Do not silently make that choice.
+The user chose **fixed MotoTrack branding**. Replace the appearance controls;
+preserve unrelated profile settings and do not delete stored appearance data.
 
 ### Spacing conflict within the supplied brief
 
 The allowed spacing scale is **4, 8, 12, 16, 24, 32**, but the primary-button
 specification requests **28-pixel horizontal padding**. Either use the nearest
 permitted token (24) or explicitly authorize the component-specific exception.
-The ride-card's stated 26-pixel statistic can be retained as its own documented
-type token because that size is explicitly included in the component brief.
+The user chose **component-specific spacing exceptions**. Retain 28-pixel button
+padding as a named component token. The ride-card's stated 26-pixel statistic is
+also a named component type token, not an inline magic number.
 
 ### Dark-first and contrast
 

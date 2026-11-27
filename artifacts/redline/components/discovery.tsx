@@ -1,21 +1,19 @@
 import { Feather } from '@expo/vector-icons';
 import { useAuth } from '@clerk/expo';
 import { useQueryClient } from '@tanstack/react-query';
-import {
-  getGetDiscoveryStateQueryKey, getGetRiderAchievementsQueryKey, useGetDiscoveryState, useGetRiderAchievements, useProcessDiscovery,
-  type DiscoveryMap, type DiscoverySummary,
-} from '@workspace/api-client-react';
+import { getGetDiscoveryStateQueryKey, getGetRiderAchievementsQueryKey, useGetDiscoveryState, useGetRiderAchievements, useProcessDiscovery, type DiscoveryMap, type DiscoverySummary } from '@workspace/api-client-react';
 import { router } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Linking, Pressable, Text, View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Circle, G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
-import { Body, Button, Caps, Mono, Panel, s, tap, warn } from '@/components/ui';
-import colors from '@/constants/colors';
-import { useColors } from '@/hooks/useColors';
+import { Button } from '@workspace/mototrack-ui/components/native/button';
+import { Panel } from '@workspace/mototrack-ui/components/native/card';
+import { tap, warn } from '@workspace/mototrack-ui/components/native/haptics';
+import { C, FONTS, M, radii, s, space, T } from '@workspace/mototrack-ui/components/native/theme';
+import { Body, Caps, Mono } from '@workspace/mototrack-ui/components/native/typography';
 import { errMsg } from '@/lib/data';
 import { fmtNum } from '@/lib/geo';
 
-const C = colors.dark;
 
 /** Discovery prefix shared by state, nearby and achievements query keys. */
 export const DISCOVERY_PREFIX = getGetDiscoveryStateQueryKey()[0];
@@ -54,30 +52,29 @@ export function useDiscoveryState() {
 /* ---------------- Achievements ---------------- */
 
 export function AchievementsCard({ summary, title = 'Road discovery', owner }: { summary: DiscoverySummary; title?: string; owner?: boolean }) {
-  const t = useColors();
   const earned = summary.badges.filter((b) => b.earned);
   const pct = Math.max(0, Math.min(1, summary.progress));
   return (
-    <Panel style={{ gap: 12 }} testID={owner ? 'achievements-owner' : 'achievements-public'} onPress={owner ? () => router.push('/discovery') : undefined}>
+    <Panel style={{ gap: space['3'] }} testID={owner ? 'achievements-owner' : 'achievements-public'} onPress={owner ? () => router.push('/discovery') : undefined}>
       <View style={[s.row, { justifyContent: 'space-between' }]}>
-        <Caps style={{ color: C.foreground }}>{title}</Caps>
-        {owner ? <Caps color={t.primary} style={{ fontSize: 10 }}>Open map</Caps> : null}
+        <Caps style={{ color: C.chalk }}>{title}</Caps>
+        {owner ? <Caps color={C.orange}>Open map</Caps> : null}
       </View>
-      <View style={{ flexDirection: 'row', gap: 16 }}>
-        <View><Mono size={22} accent>{fmtNum(summary.miles, 1)}</Mono><Caps style={{ fontSize: 10 }}>Unique miles</Caps></View>
-        <View><Mono size={22}>{fmtNum(summary.points, 0)}</Mono><Caps style={{ fontSize: 10 }}>Points</Caps></View>
+      <View style={{ flexDirection: 'row', gap: space['4'] }}>
+        <View><Mono size={T.h3.size} accent>{fmtNum(summary.miles, 1)}</Mono><Caps>Unique miles</Caps></View>
+        <View><Mono size={T.h3.size}>{fmtNum(summary.points, 0)}</Mono><Caps>Points</Caps></View>
       </View>
       {summary.next_badge_miles != null ? (
-        <View style={{ gap: 4 }}>
+        <View style={{ gap: space['1'] }}>
           <Text style={s.hint}>Next badge at {summary.next_badge_miles} unique {summary.next_badge_miles === 1 ? 'mile' : 'miles'}</Text>
-          <View style={{ height: 4, backgroundColor: C.secondary }}><View style={{ height: 4, width: Math.max(2, pct * 100) + '%', backgroundColor: t.primary }} /></View>
+          <View style={{ height: space['1'], backgroundColor: C.border, borderRadius: radii.pill, overflow: 'hidden' }}><View style={{ height: space['1'], width: Math.max(2, pct * 100) + '%', backgroundColor: C.teal, borderRadius: radii.pill }} /></View>
         </View>
       ) : <Text style={s.hint}>Every badge earned. Keep exploring.</Text>}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space['2'] }}>
         {summary.badges.map((b) => (
-          <View key={b.id} testID={'badge-' + b.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 8, paddingVertical: 5, borderWidth: 1, borderColor: b.earned ? t.primary : C.border, backgroundColor: b.earned ? t.primary + '1f' : 'transparent', opacity: b.earned ? 1 : 0.55 }}>
-            <Feather name={b.earned ? 'award' : 'lock'} size={11} color={b.earned ? t.primary : C.mutedForeground} />
-            <Text style={[s.caps, { fontSize: 10, color: b.earned ? t.primary : C.mutedForeground }]}>{b.title}</Text>
+          <View key={b.id} testID={'badge-' + b.id} style={{ flexDirection: 'row', alignItems: 'center', gap: space['1'], paddingHorizontal: space['2'], paddingVertical: space['1'], borderWidth: M.border, borderColor: b.earned ? C.orange : C.border, backgroundColor: b.earned ? C.orange : 'transparent', opacity: b.earned ? 1 : 0.55 }}>
+            <Feather name={b.earned ? 'award' : 'lock'} size={M.icon} color={b.earned ? C.orange : C.muted} />
+            <Text style={[s.caps, { color: b.earned ? C.orange : C.muted }]}>{b.title}</Text>
           </View>
         ))}
       </View>
@@ -104,7 +101,6 @@ export function PublicAchievements({ riderId }: { riderId: string }) {
 const STATUS_COPY = { pending: 'Queued for discovery', processing: 'Matching roads now', complete: 'Discovery complete', no_route: 'No route to match' } as const;
 
 export function RideDiscoveryStatus({ rideId }: { rideId: string }) {
-  const t = useColors();
   const q = useDiscoveryState();
   const proc = useProcessDiscovery();
   const qc = useQueryClient();
@@ -123,11 +119,11 @@ export function RideDiscoveryStatus({ rideId }: { rideId: string }) {
   };
   if (!job) {
     return (
-      <Panel style={{ gap: 8 }} testID="ride-discovery-status">
-        <Caps style={{ color: C.foreground }}>Road discovery</Caps>
+      <Panel style={{ gap: space['2'] }} testID="ride-discovery-status">
+        <Caps style={{ color: C.chalk }}>Road discovery</Caps>
         <Body muted>This ride isn't in your recent matching list. You can queue its GPS route for road matching.</Body>
         {msg ? <Text style={s.hint}>{msg}</Text> : null}
-        <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+        <View style={{ flexDirection: 'row', gap: space['2'], flexWrap: 'wrap' }}>
           <Button size="sm" variant="outline" icon="map" label="Open discovery" onPress={() => router.push('/discovery')} testID="ride-open-discovery" />
           <Button size="sm" variant="outline" icon="git-commit" label="Match GPS route" loading={busy} disabled={busy} onPress={retry} testID="ride-discovery-match" />
         </View>
@@ -136,14 +132,14 @@ export function RideDiscoveryStatus({ rideId }: { rideId: string }) {
   }
   const waiting = job.status === 'pending' || job.status === 'processing';
   return (
-    <Panel style={{ gap: 8 }} testID="ride-discovery-status">
+    <Panel style={{ gap: space['2'] }} testID="ride-discovery-status">
       <View style={[s.row, { justifyContent: 'space-between' }]}>
-        <Caps style={{ color: C.foreground }}>Road discovery</Caps>
-        <Caps color={waiting ? C.warning : job.status === 'complete' ? t.primary : C.mutedForeground} style={{ fontSize: 10 }}>{STATUS_COPY[job.status]}</Caps>
+        <Caps style={{ color: C.chalk }}>Road discovery</Caps>
+        <Caps color={waiting ? C.warning : job.status === 'complete' ? C.orange : C.muted}>{STATUS_COPY[job.status]}</Caps>
       </View>
       <Body muted>{job.status === 'complete' ? (job.new_meters > 0 ? fmtNum(job.new_meters / 1609.344, 2) + ' new unique miles from this ride.' : 'No new roads on this one. Familiar streets count too.') : job.message}</Body>
       {msg ? <Text style={s.hint}>{msg}</Text> : null}
-      <View style={{ flexDirection: 'row', gap: 8 }}>
+      <View style={{ flexDirection: 'row', gap: space['2'] }}>
         <Button size="sm" variant="outline" icon="map" label="Open discovery" onPress={() => router.push('/discovery')} testID="ride-open-discovery" />
         {job.status === 'pending' ? <Button size="sm" variant="outline" icon="refresh-cw" label="Retry" loading={busy} disabled={busy} onPress={retry} testID="ride-discovery-retry" /> : null}
       </View>
@@ -178,7 +174,6 @@ function projector(bounds: DiscoveryMap['bounds'], w: number, h: number, zoom: n
 }
 
 export function StreetMap({ map, height = 360, here }: { map: DiscoveryMap; height?: number; here?: { lat: number; lng: number } | null }) {
-  const t = useColors();
   const [w, setW] = useState(0);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -214,56 +209,56 @@ export function StreetMap({ map, height = 360, here }: { map: DiscoveryMap; heig
   const discoveredCount = map.segments.filter((x) => x.discovered).length;
 
   return (
-    <View style={{ gap: 8 }}>
-      <View onLayout={onLayout} style={{ height, borderWidth: 1, borderColor: C.border, backgroundColor: C.background, overflow: 'hidden' }}
+    <View style={{ gap: space['2'] }}>
+      <View onLayout={onLayout} style={{ height, borderWidth: M.border, borderColor: C.border, backgroundColor: C.asphalt, overflow: 'hidden' }}
         accessible accessibilityLabel={'Street map with ' + map.segments.length + ' road segments, ' + discoveredCount + ' discovered by you'} testID="street-map">
         {view ? (
           <Svg width={w} height={height}>
-            <Path d={view.fresh} stroke={C.mutedForeground} strokeOpacity={0.45} strokeWidth={1.4} strokeLinecap="round" fill="none" />
-            <Path d={view.known} stroke={t.primary} strokeWidth={3} strokeLinecap="round" fill="none" />
+            <Path d={view.fresh} stroke={C.muted} strokeOpacity={0.45} strokeWidth={M.border} strokeLinecap="round" fill="none" />
+            <Path d={view.known} stroke={C.teal} strokeWidth={M.routeWidth} strokeLinecap="round" fill="none" />
             {view.labels.map((l) => (
               <G key={l.name} transform={'translate(' + l.x.toFixed(1) + ' ' + l.y.toFixed(1) + ') rotate(' + l.ang.toFixed(1) + ')'}>
-                <SvgText x={0} y={-3} fontSize={10} fill={C.foreground} fillOpacity={0.85} stroke={C.background} strokeWidth={3} strokeOpacity={0.9} textAnchor="middle" fontFamily="Inter_500Medium">{l.name}</SvgText>
-                <SvgText x={0} y={-3} fontSize={10} fill={C.foreground} fillOpacity={0.85} textAnchor="middle" fontFamily="Inter_500Medium">{l.name}</SvgText>
+                <SvgText x={0} y={-3} fontSize={T.caption.size} fill={C.chalk} fillOpacity={0.85} stroke={C.asphalt} strokeWidth={M.focus} strokeOpacity={0.9} textAnchor="middle" fontFamily={FONTS.bodySemi}>{l.name}</SvgText>
+                <SvgText x={0} y={-3} fontSize={T.caption.size} fill={C.chalk} fillOpacity={0.85} textAnchor="middle" fontFamily={FONTS.bodySemi}>{l.name}</SvgText>
               </G>
             ))}
-            {view.me ? <G><Circle cx={view.me.x} cy={view.me.y} r={9} fill={t.primary} fillOpacity={0.2} /><Circle cx={view.me.x} cy={view.me.y} r={4} fill={t.primary} stroke={C.background} strokeWidth={1.5} /></G> : null}
+            {view.me ? <G><Circle cx={view.me.x} cy={view.me.y} r={M.routeDot} fill={C.teal} fillOpacity={0.2} /><Circle cx={view.me.x} cy={view.me.y} r={M.routeDot / 2} fill={C.teal} stroke={C.asphalt} strokeWidth={M.focus} /></G> : null}
             {/* compass */}
             <G transform={'translate(' + (w - 26) + ' 30)'}>
-              <Circle r={16} fill={C.card} stroke={C.border} />
-              <Path d="M0 -11 L5 4 L0 1 L-5 4 Z" fill={t.primary} />
-              <SvgText x={0} y={13} fontSize={8} fill={C.foreground} textAnchor="middle" fontFamily="Inter_600SemiBold">N</SvgText>
+              <Circle r={space['4']} fill={C.garage} stroke={C.border} />
+              <Path d="M0 -11 L5 4 L0 1 L-5 4 Z" fill={C.orange} />
+              <SvgText x={0} y={13} fontSize={T.caption.size} fill={C.chalk} textAnchor="middle" fontFamily={FONTS.bodySemi}>N</SvgText>
             </G>
             {/* scale bar */}
             <G transform={'translate(12 ' + (height - 18) + ')'}>
-              <Rect x={-4} y={-14} width={view.bar.px + 8} height={22} fill={C.card} fillOpacity={0.8} />
-              <Line x1={0} y1={0} x2={view.bar.px} y2={0} stroke={C.foreground} strokeWidth={2} />
-              <Line x1={0} y1={-4} x2={0} y2={4} stroke={C.foreground} strokeWidth={2} />
-              <Line x1={view.bar.px} y1={-4} x2={view.bar.px} y2={4} stroke={C.foreground} strokeWidth={2} />
-              <SvgText x={view.bar.px / 2} y={-4} fontSize={9} fill={C.foreground} textAnchor="middle" fontFamily="Inter_500Medium">{view.bar.m >= 1000 ? view.bar.m / 1000 + ' km' : view.bar.m + ' m'}</SvgText>
+              <Rect x={-4} y={-14} width={view.bar.px + 8} height={M.touch} fill={C.garage} fillOpacity={0.8} />
+              <Line x1={0} y1={0} x2={view.bar.px} y2={0} stroke={C.chalk} strokeWidth={M.focus} />
+              <Line x1={0} y1={-4} x2={0} y2={4} stroke={C.chalk} strokeWidth={M.focus} />
+              <Line x1={view.bar.px} y1={-4} x2={view.bar.px} y2={4} stroke={C.chalk} strokeWidth={M.focus} />
+              <SvgText x={view.bar.px / 2} y={-4} fontSize={T.caption.size} fill={C.chalk} textAnchor="middle" fontFamily={FONTS.mono}>{view.bar.m >= 1000 ? view.bar.m / 1000 + ' km' : view.bar.m + ' m'}</SvgText>
             </G>
           </Svg>
         ) : null}
       </View>
-      <View style={[s.row, { justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }]}>
-        <View style={{ flexDirection: 'row', gap: 6 }}>
+      <View style={[s.row, { justifyContent: 'space-between', flexWrap: 'wrap', gap: space['2'] }]}>
+        <View style={{ flexDirection: 'row', gap: space['2'] }}>
           <MapBtn icon="zoom-in" label="Zoom in" onPress={() => { tap(); setZoom((z) => Math.min(6, z * 1.5)); }} />
           <MapBtn icon="zoom-out" label="Zoom out" onPress={() => { tap(); setZoom((z) => Math.max(1, z / 1.5)); }} />
           <MapBtn icon="crosshair" label="Reset view" onPress={() => { tap(); setZoom(1); setPan({ x: 0, y: 0 }); }} />
         </View>
-        <View style={{ flexDirection: 'row', gap: 6 }}>
+        <View style={{ flexDirection: 'row', gap: space['2'] }}>
           <MapBtn icon="arrow-left" label="Look west" onPress={() => nudge(step, 0)} />
           <MapBtn icon="arrow-up" label="Look north" onPress={() => nudge(0, step)} />
           <MapBtn icon="arrow-down" label="Look south" onPress={() => nudge(0, -step)} />
           <MapBtn icon="arrow-right" label="Look east" onPress={() => nudge(-step, 0)} />
         </View>
       </View>
-      <View style={[s.row, { gap: 14, flexWrap: 'wrap' }]}>
-        <View style={[s.row, { gap: 6 }]}><View style={{ width: 18, height: 3, backgroundColor: t.primary }} /><Text style={s.hint}>Discovered by you</Text></View>
-        <View style={[s.row, { gap: 6 }]}><View style={{ width: 18, height: 1.5, backgroundColor: C.mutedForeground }} /><Text style={s.hint}>Not ridden yet</Text></View>
+      <View style={[s.row, { gap: space['4'], flexWrap: 'wrap' }]}>
+        <View style={[s.row, { gap: space['2'] }]}><View style={{ width: M.touch, height: space['1'], backgroundColor: C.teal }} /><Text style={s.hint}>Discovered by you</Text></View>
+        <View style={[s.row, { gap: space['2'] }]}><View style={{ width: M.touch, height: M.border, backgroundColor: C.muted }} /><Text style={s.hint}>Not ridden yet</Text></View>
       </View>
-      <Pressable accessibilityRole="link" onPress={() => { void Linking.openURL(map.attribution_url || 'https://www.openstreetmap.org/copyright'); }} testID="map-attribution">
-        <Text style={s.hint}>Map data: {map.source || 'OpenStreetMap'} · <Text style={{ color: t.primary, textDecorationLine: 'underline' }}>© OpenStreetMap contributors</Text></Text>
+      <Pressable accessibilityRole="link" onPress={() => { void Linking.openURL(map.attribution_url || 'https://www.openstreetmap.org/copyright'); }} testID="map-attribution" style={{ minHeight: M.touch, justifyContent: 'center' }}>
+        <Text style={s.hint}>Map data: {map.source || 'OpenStreetMap'} · <Text style={{ color: C.orange, textDecorationLine: 'underline' }}>© OpenStreetMap contributors</Text></Text>
       </Pressable>
     </View>
   );
@@ -272,8 +267,8 @@ export function StreetMap({ map, height = 360, here }: { map: DiscoveryMap; heig
 function MapBtn({ icon, label, onPress }: { icon: keyof typeof Feather.glyphMap; label: string; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} testID={'map-' + icon}
-      style={({ pressed }) => [{ width: 38, height: 38, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: C.border, backgroundColor: C.card }, pressed && { opacity: 0.7 }]}>
-      <Feather name={icon} size={16} color={C.foreground} />
+      style={({ pressed }) => [{ width: M.touch, height: M.touch, alignItems: 'center', justifyContent: 'center', borderWidth: M.border, borderColor: C.border, backgroundColor: C.garage, borderRadius: radii.control }, pressed && { opacity: 0.7 }]}>
+      <Feather name={icon} size={M.icon} color={C.chalk} />
     </Pressable>
   );
 }

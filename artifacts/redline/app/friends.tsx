@@ -4,18 +4,23 @@ import React, { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
 import { FriendQrCard, ScanSheet } from '@/components/crew';
-import { Avatar, Body, Button, Caps, Field, LoadingBlock, Message, PageHeader, Panel, ScreenTop, SignInCTA, s, success, tap, warn } from '@/components/ui';
-import colors, { FONTS } from '@/constants/colors';
-import { useColors } from '@/hooks/useColors';
+import { Message } from '@workspace/mototrack-ui/components/native/alert';
+import { Button } from '@workspace/mototrack-ui/components/native/button';
+import { Panel } from '@workspace/mototrack-ui/components/native/card';
+import { success, tap, warn } from '@workspace/mototrack-ui/components/native/haptics';
+import { Field } from '@workspace/mototrack-ui/components/native/input';
+import { PageHeader } from '@workspace/mototrack-ui/components/native/layout';
+import { LoadingBlock } from '@workspace/mototrack-ui/components/native/loading';
+import { C, FONTS, M, T, s, space } from '@workspace/mototrack-ui/components/native/theme';
+import { Body, Caps } from '@workspace/mototrack-ui/components/native/typography';
+import { Avatar, ScreenTop, SignInCTA, content } from '@/components/ui';
 import { findByCode, sendCrewRequest } from '@/lib/crew';
 import { errMsg, useRedline, useWrite } from '@/lib/data';
 import { extractCode, isDemo } from '@/lib/geo';
 import type { Rider } from '@/lib/types';
 
-const C = colors.dark;
 
 export default function Friends() {
-  const t = useColors();
   const st = useRedline();
   const { create, update, remove } = useWrite();
   const [code, setCode] = useState('');
@@ -39,39 +44,39 @@ export default function Friends() {
     .filter((r) => !needle || [r.display_name, r.handle, r.region].join(' ').toLowerCase().includes(needle)).slice(0, 12);
 
   const Row = ({ r, right }: { r: Rider; right?: React.ReactNode }) => (
-    <Pressable onPress={() => { tap(); router.push({ pathname: '/riders/[riderId]', params: { riderId: r.id } }); }} style={({ pressed }) => [s.row, { paddingVertical: 8 }, pressed && { opacity: 0.7 }]}>
+    <Pressable onPress={() => { tap(); router.push({ pathname: '/riders/[riderId]', params: { riderId: r.id } }); }} style={({ pressed }) => [s.row, { paddingVertical: space['2'], minHeight: M.touch }, pressed && { opacity: 0.7 }]}>
       <Avatar name={r.display_name} url={r.avatar_url} />
       <View style={{ flex: 1 }}>
-        <Text style={[s.body, { fontFamily: 'Inter_600SemiBold' }]} numberOfLines={1}>{r.display_name}{isDemo(r) ? '  · demo' : ''}</Text>
+        <Text style={s.label} numberOfLines={1}>{r.display_name}{isDemo(r) ? '  · demo' : ''}</Text>
         <Text style={s.hint} numberOfLines={1}>{[r.handle ? '@' + r.handle : null, r.region].filter(Boolean).join(' · ')}</Text>
       </View>
-      {right ?? <Feather name="chevron-right" size={16} color={C.mutedForeground} />}
+      {right ?? <Feather name="chevron-right" size={M.icon} color={C.muted} />}
     </Pressable>
   );
 
   return (
     <View style={s.screen}>
       <ScreenTop back backLabel="Home" />
-      <KeyboardAwareScrollViewCompat contentContainerStyle={s.content} bottomOffset={30}>
+      <KeyboardAwareScrollViewCompat contentContainerStyle={content} bottomOffset={space['8']}>
         <PageHeader eyebrow="Your crew" title="Ride with your people" description="Scan a code, share your link, or search by name. No follower counts — just riders you actually ride with."
           actions={st.uid ? <Button label="Scan a code" icon="maximize" size="sm" onPress={() => setScan(true)} testID="scan-code" /> : undefined} />
         {msg ? <Message tone={msg.ok ? 'ok' : 'error'} text={msg.text} /> : null}
         {st.isLoading ? <LoadingBlock label="Loading crew…" /> : !st.uid ? <SignInCTA text="Sign in to build your crew" /> : (
           <>
             {st.me ? <FriendQrCard rider={st.me} /> : <Panel><Body muted>Your rider profile is still loading.</Body></Panel>}
-            <Panel style={{ gap: 10 }}>
-              <Caps style={{ color: C.foreground }}>Add by code</Caps>
-              <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+            <Panel style={{ gap: space['3'] }}>
+              <Caps style={{ color: C.chalk }}>Add by code</Caps>
+              <View style={{ flexDirection: 'row', gap: space['3'], alignItems: 'flex-start' }}>
                 <View style={{ flex: 1 }}><Field value={code} onChangeText={setCode} placeholder="RDL-XXXX" autoCapitalize="characters" autoCorrect={false} testID="code-input" onSubmitEditing={() => code.trim() && byCode(code)} /></View>
                 <Button label="Add" icon="user-plus" disabled={!code.trim() || busy} loading={busy} onPress={() => byCode(code)} testID="code-add" />
               </View>
             </Panel>
             {st.pendingIn.length > 0 ? (
-              <Panel glow style={{ gap: 6 }}>
-                <Caps style={{ color: C.foreground }}>Crew requests</Caps>
+              <Panel glow style={{ gap: space['2'] }}>
+                <Caps style={{ color: C.chalk }}>Crew requests</Caps>
                 {st.pendingIn.map((f) => (
-                  <View key={f.id} style={[s.row, { paddingVertical: 6 }]}>
-                    <Avatar name={f.requester_name} url={f.requester_avatar} size={32} />
+                  <View key={f.id} style={[s.row, { paddingVertical: space['2'] }]}>
+                    <Avatar name={f.requester_name} url={f.requester_avatar} size={M.avatarSmall} />
                     <Text style={[s.body, { flex: 1 }]} numberOfLines={1}>{f.requester_name ?? 'Rider'}</Text>
                     <Button size="sm" label="Accept" onPress={async () => { try { await update('Friendship', f.id, { status: 'accepted' }); success(); } catch { warn(); } }} />
                     <Button size="sm" label="Decline" variant="outline" onPress={() => remove('Friendship', f.id).catch(warn)} />
@@ -79,17 +84,17 @@ export default function Friends() {
                 ))}
               </Panel>
             ) : null}
-            <Panel style={{ gap: 4 }}>
-              <Caps style={{ color: C.foreground }}>Your crew ({crew.length})</Caps>
+            <Panel style={{ gap: space['1'] }}>
+              <Caps style={{ color: C.chalk }}>Your crew ({crew.length})</Caps>
               {crew.length === 0 ? <Body muted>Nobody yet. Share your code at the next coffee stop.</Body> : crew.map((r) => <Row key={r.id} r={r} />)}
-              {st.pendingOut.length ? <Text style={[s.hint, { marginTop: 6 }]}>{st.pendingOut.length} request{st.pendingOut.length > 1 ? 's' : ''} waiting on the other rider.</Text> : null}
+              {st.pendingOut.length ? <Text style={[s.hint, { marginTop: space['2'] }]}>{st.pendingOut.length} request{st.pendingOut.length > 1 ? 's' : ''} waiting on the other rider.</Text> : null}
             </Panel>
-            <Panel style={{ gap: 8 }}>
-              <Caps style={{ color: C.foreground }}>Riders you may know</Caps>
-              <View style={[s.row, s.input, { gap: 8 }]}>
-                <Feather name="search" size={16} color={C.mutedForeground} />
-                <TextInput value={search} onChangeText={setSearch} placeholder="Search by name, handle or region" placeholderTextColor={C.mutedForeground} selectionColor={t.primary}
-                  style={{ flex: 1, color: C.foreground, fontFamily: FONTS.body, fontSize: 15, paddingVertical: 10 }} testID="rider-search" />
+            <Panel style={{ gap: space['2'] }}>
+              <Caps style={{ color: C.chalk }}>Riders you may know</Caps>
+              <View style={[s.row, s.input, { gap: space['2'] }]}>
+                <Feather name="search" size={M.icon} color={C.muted} />
+                <TextInput value={search} onChangeText={setSearch} placeholder="Search by name, handle or region" placeholderTextColor={C.muted} selectionColor={C.orange}
+                  style={{ flex: 1, color: C.chalk, fontFamily: FONTS.body, fontSize: T.body.size, paddingVertical: space['3'] }} testID="rider-search" />
               </View>
               {known.length === 0 ? <Body muted>No riders match that search.</Body> : known.map((r) => (
                 <Row key={r.id} r={r} right={<Button size="sm" label="Add" variant="soft" onPress={() => send(r)} />} />
