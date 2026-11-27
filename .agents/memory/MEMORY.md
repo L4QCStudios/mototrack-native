@@ -6,7 +6,7 @@
 - [Road data provider policy](road-data-policy.md) — OSM licensing, endpoint usage permission and actual road coverage require separate checks.
 - [Native map credentials](native-map-credentials.md) — the Google Maps server connection cannot replace Android's separate app-restricted SDK key.
 - [Workspace peer links](workspace-installs.md) — after a scoped Expo install, restore stale workspace dependency links with a root frozen install before changing versions.
-- [Metro context validation](metro-context-validation.md) — reproduce missing-provider errors in a fresh session after context edits before restructuring providers.
+- [Metro context validation](metro-context-validation.md) — check context errors in a fresh session; a serving endpoint does not prove the managed workflow owns Metro.
 - [Expo web document](expo-html-document.md) — SDK58 custom HTML must preserve injected server nodes/attributes or valid pages load without bootstrap scripts.
 - [Expo native verification](expo-native-verification.md) — compile native platforms sequentially, outside browser testing, to avoid terminating Metro under load.
 - [Reminder delivery policy](reminder-delivery-policy.md) — use UTC seasonal dates; favor duplicate avoidance over retrying ambiguous provider acceptance.

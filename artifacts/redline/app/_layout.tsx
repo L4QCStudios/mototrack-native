@@ -9,7 +9,7 @@ import React, { useEffect, useRef } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { AppState, Platform, View } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { InterstitialHost } from '@/components/usage';
 import { SettingsProvider } from '@/lib/theme';
@@ -20,7 +20,7 @@ import { RevokedAccountGuard } from '@/components/revoked-account';
 import { setRecordingOwner } from '@/lib/recording/runtime';
 import { RideRemindersProvider } from '@/lib/reminders/provider';
 import { C } from '@workspace/mototrack-ui/components/native/theme';
-import { Spinner } from '@workspace/mototrack-ui/components/native/loading';
+import { BrandedLoading, StartupOverlay } from '@/components/startup';
 import { useDesignSystemFonts } from '@workspace/mototrack-ui/hooks/use-fonts';
 import { bindNativeQueryFocus } from '@/lib/power-policy';
 
@@ -70,7 +70,7 @@ function AuthBridge({ children }: { children: React.ReactNode }) {
     return () => setAuthTokenGetter(null);
   }, [isLoaded, userId]);
   if (!isLoaded || readyFor !== (userId ?? null)) {
-    return <View style={{ flex: 1, backgroundColor: C.asphalt, alignItems: 'center', justifyContent: 'center' }}><Spinner label="Signing you in" /></View>;
+    return <BrandedLoading label="Opening MotoTrack" />;
   }
   return children;
 }
@@ -88,6 +88,11 @@ function RootLayoutNav() {
       <Stack.Screen name="discovery" />
     </Stack>
   );
+}
+
+/** Expo Router's inherited route-loading surface in supported runtime modes. */
+export function SuspenseFallback() {
+  return <BrandedLoading label="Opening MotoTrack" />;
 }
 
 export default function RootLayout() {
@@ -131,6 +136,7 @@ export default function RootLayout() {
           </QueryClientProvider>
         </ClerkProvider>
       </ErrorBoundary>
+      <StartupOverlay />
     </SafeAreaProvider>
   );
 }
