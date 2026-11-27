@@ -36,7 +36,8 @@ export function Button({ label, onPress, variant = "primary", icon, disabled, lo
           paddingHorizontal: iconOnly ? space["3"] : M.buttonPadX, borderRadius: radii.control,
           backgroundColor: v.bg, borderColor: v.border, borderWidth: v.bw, flexDirection: "row",
           alignItems: "center", justifyContent: "center", gap: space["2"], opacity: pressed ? 0.85 : 1,
-          transform: pressed ? [{ translateY: M.border }] : undefined, ...ring,
+          // Fabric processes explicit undefined as null on release; keep an identity transform.
+          transform: [{ translateY: pressed ? M.border : 0 }], ...ring,
         })}>
         {loading ? <ActivityIndicator size="small" color={v.fg} /> : icon ? <Feather name={icon} size={M.icon} color={v.fg} /> : null}
         {label ? <Text style={{ fontFamily: FONTS.bodySemi, fontSize: T.body.size, lineHeight: T.body.line, color: v.fg,

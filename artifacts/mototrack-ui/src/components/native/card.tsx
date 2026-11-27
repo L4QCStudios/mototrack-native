@@ -1,5 +1,5 @@
 import React from "react";
-import { Pressable, View, type AccessibilityRole, type AccessibilityState, type StyleProp, type ViewStyle } from "react-native";
+import { Pressable, StyleSheet, View, type AccessibilityRole, type AccessibilityState, type StyleProp, type ViewStyle } from "react-native";
 import { tap } from "./haptics";
 import { C, M, radii, space, useFocusRing } from "./theme";
 
@@ -11,9 +11,11 @@ type CardProps = {
 export function Card({ children, style, onPress, testID, accessibilityRole, accessibilityState, accessibilityLabel, borderColor = C.border, fill = C.garage, radius = radii.card }: CardProps & { borderColor?: string; fill?: string; radius?: number }) {
   const { focusProps, ring } = useFocusRing();
   const base: ViewStyle = { backgroundColor: fill, borderColor, borderWidth: M.border, borderRadius: radius, overflow: "hidden" };
+  // Preserve a caller's resting transform without removing the native transform attribute.
+  const restingTransform = StyleSheet.flatten(style)?.transform ?? [{ scale: 1 }];
   if (onPress) return (
     <Pressable testID={testID} accessibilityRole={accessibilityRole ?? "button"} accessibilityState={accessibilityState} accessibilityLabel={accessibilityLabel} {...focusProps}
-      onPress={() => { tap(); onPress(); }} style={({ pressed }) => [base, { minWidth: M.touch, minHeight: M.touch }, style, pressed && { transform: [{ scale: 0.985 }] }, ring]}>{children}</Pressable>
+      onPress={() => { tap(); onPress(); }} style={({ pressed }) => [base, { minWidth: M.touch, minHeight: M.touch }, style, { transform: pressed ? [{ scale: 0.985 }] : restingTransform }, ring]}>{children}</Pressable>
   );
   return <View testID={testID} accessibilityRole={accessibilityRole} accessibilityState={accessibilityState} accessibilityLabel={accessibilityLabel} style={[base, style]}>{children}</View>;
 }
