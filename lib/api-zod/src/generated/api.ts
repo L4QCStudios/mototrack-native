@@ -9,6 +9,34 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Read the authenticated account's general app tour state
+ */
+export const GetAppTourResponse = zod.object({
+  "owner_id": zod.string(),
+  "status": zod.enum(['not_offered', 'pending', 'completed', 'skipped']),
+  "version": zod.literal(1)
+})
+
+
+/**
+ * @summary Remember completion or skipping without changing any consent
+ */
+
+
+
+export const UpdateAppTourBody = zod.object({
+  "owner_id": zod.string().min(1),
+  "status": zod.enum(['completed', 'skipped'])
+})
+
+export const UpdateAppTourResponse = zod.object({
+  "owner_id": zod.string(),
+  "status": zod.enum(['not_offered', 'pending', 'completed', 'skipped']),
+  "version": zod.literal(1)
+})
+
+
+/**
  * @summary Check deletion using a device-scoped cleanup proof, even after sign-out
  */
 export const getDeviceDeletionStatusBodyProofMin = 100;

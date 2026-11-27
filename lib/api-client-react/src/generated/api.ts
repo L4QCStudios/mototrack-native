@@ -26,6 +26,8 @@ import type {
 
 import type {
   AggregateRedlineEntities200,
+  AppTourState,
+  AppTourUpdate,
   Conditions,
   CountRedlineEntitiesParams,
   DiscardedRide,
@@ -116,6 +118,195 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetAppTourUrl = () => {
+
+
+
+
+  return `/api/redline/app-tour`
+}
+
+/**
+ * @summary Read the authenticated account's general app tour state
+ */
+export const getAppTour = async ( options?: Parameters<typeof customFetch>[1]): Promise<AppTourState> => {
+
+  return customFetch<AppTourState>(getGetAppTourUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAppTourQueryKey = () => {
+    return [
+    `/api/redline/app-tour`
+    ] as const;
+    }
+
+
+export const getGetAppTourQueryOptions = <TData = Awaited<ReturnType<typeof getAppTour>>, TError = ErrorType<void>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppTour>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAppTourQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAppTour>>> = ({ signal }) => getAppTour({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAppTour>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAppTourQueryResult = NonNullable<Awaited<ReturnType<typeof getAppTour>>>
+export type GetAppTourQueryError = ErrorType<void>
+
+
+export function useGetAppTour<TData = Awaited<ReturnType<typeof getAppTour>>, TError = ErrorType<void>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppTour>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAppTour>>,
+          TError,
+          Awaited<ReturnType<typeof getAppTour>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAppTour<TData = Awaited<ReturnType<typeof getAppTour>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppTour>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAppTour>>,
+          TError,
+          Awaited<ReturnType<typeof getAppTour>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAppTour<TData = Awaited<ReturnType<typeof getAppTour>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppTour>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Read the authenticated account's general app tour state
+ */
+
+export function useGetAppTour<TData = Awaited<ReturnType<typeof getAppTour>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppTour>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAppTourQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateAppTourUrl = () => {
+
+
+
+
+  return `/api/redline/app-tour`
+}
+
+/**
+ * @summary Remember completion or skipping without changing any consent
+ */
+export const updateAppTour = async (appTourUpdate: AppTourUpdate, options?: Parameters<typeof customFetch>[1]): Promise<AppTourState> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AppTourState>(getUpdateAppTourUrl(),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(appTourUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateAppTourMutationKey = () => ['updateAppTour'] as const;
+
+export const getUpdateAppTourMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAppTour>>, TError,UpdateAppTourMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAppTour>>, TError,UpdateAppTourMutationVariables, TContext> => {
+
+const mutationKey = getUpdateAppTourMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAppTour>>, UpdateAppTourMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateAppTour(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAppTourMutationResult = NonNullable<Awaited<ReturnType<typeof updateAppTour>>>
+    export type UpdateAppTourMutationBody = BodyType<AppTourUpdate>
+    export type UpdateAppTourMutationError = ErrorType<void>
+    export type UpdateAppTourMutationVariables = {data: BodyType<AppTourUpdate>}
+
+    /**
+ * @summary Remember completion or skipping without changing any consent
+ */
+export const useUpdateAppTour = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAppTour>>, TError,UpdateAppTourMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateAppTour>>,
+        TError,
+        UpdateAppTourMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateAppTourMutationOptions(options), queryClient);
+    }
 
 export const getGetDeviceDeletionStatusUrl = () => {
 

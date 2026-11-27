@@ -11,6 +11,7 @@ run('pnpm', ['--filter', '@workspace/api-server', 'exec', 'esbuild',
   'src/lib/social/geometry.test.ts', 'src/routes/ride-social.test.ts',
   'src/routes/redline.test.ts', 'src/routes/ride-allowance.test.ts',
   'src/routes/ride-categories.test.ts',
+  'src/routes/app-tour.test.ts',
   '../redline/lib/recording/outbox-model.test.ts', '../redline/lib/recording/engine.test.ts',
   '../redline/lib/power-policy.test.ts', '../redline/lib/recording/quality.test.ts',
   '../redline/lib/social-client.test.ts',
@@ -26,6 +27,7 @@ run(process.execPath, ['--test', '--test-concurrency=1', ...tests(out),
   path.resolve('artifacts/redline/lib/reminders/music-compatibility.test.cjs'),
   path.resolve('artifacts/redline/components/auth-navigation.test.cjs'),
   path.resolve('artifacts/redline/components/event-form.test.cjs'),
-  path.resolve('artifacts/redline/components/ride-categories.test.cjs')], {
+  path.resolve('artifacts/redline/components/ride-categories.test.cjs'),
+  path.resolve('artifacts/redline/lib/app-tour.test.cjs')], {
   ...process.env, NODE_ENV: 'test', NODE_PATH: path.resolve('artifacts/api-server/node_modules'),
 });

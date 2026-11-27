@@ -5,6 +5,36 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export type AppTourStateStatus = typeof AppTourStateStatus[keyof typeof AppTourStateStatus];
+
+
+export const AppTourStateStatus = {
+  not_offered: 'not_offered',
+  pending: 'pending',
+  completed: 'completed',
+  skipped: 'skipped',
+} as const;
+
+export interface AppTourState {
+  owner_id: string;
+  status: AppTourStateStatus;
+  version: 1;
+}
+
+export type AppTourUpdateStatus = typeof AppTourUpdateStatus[keyof typeof AppTourUpdateStatus];
+
+
+export const AppTourUpdateStatus = {
+  completed: 'completed',
+  skipped: 'skipped',
+} as const;
+
+export interface AppTourUpdate {
+  /** @minLength 1 */
+  owner_id: string;
+  status: AppTourUpdateStatus;
+}
+
 export interface SocialDeviceProof {
   /**
      * @minLength 100

@@ -10,6 +10,7 @@ import { CompleteSimulatedRideRewardBody, CompleteSimulatedRideRewardResponse } 
 import { readUsage, requireRideCredit, discardRecording, completeReward, SHORT_RIDE_MESSAGE } from "../lib/ride-allowance";
 import { identity, type User } from "../lib/redline-identity";
 import rideReminders from "./ride-reminders";
+import appTourRouter from "./app-tour";
 import { recordSuccessfulRide } from "../lib/ride-reminders/store";
 import socialRouter from "./ride-social";
 import { serializeEntity, indexRide, isBlocked, invalidatePerson } from "../lib/social/store";
@@ -27,6 +28,7 @@ router.use((_req, res, next) => {
   next();
 });
 router.use("/reminders", rideReminders);
+router.use("/app-tour", appTourRouter);
 router.use("/social", socialRouter);
 // Road discovery is a later phase. Retain its data without exposing it or starting provider work.
 router.use("/discovery", (_req, res) => {

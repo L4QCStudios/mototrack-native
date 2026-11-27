@@ -11,6 +11,9 @@ const base = () => ({
 export const users = pgTable("redline_users", {
   id: text("id").primaryKey(), email: text("email").notNull(), full_name: text("full_name"),
   role: text("role").default("user").notNull(),
+  // Existing accounts keep not_offered. Only identity provisioning opts new
+  // app accounts in; an empty ride/garage list is never an eligibility signal.
+  app_tour_status: text("app_tour_status", { enum: ["not_offered", "pending", "completed", "skipped"] }).default("not_offered").notNull(),
   subscription_status: text("subscription_status", { enum: ["free", "pro"] }).default("free").notNull(),
   subscription_source: text("subscription_source", { enum: ["stripe", "apple", "none"] }).default("none").notNull(),
   pro_expires_at: timestamp("pro_expires_at", { withTimezone: true }),

@@ -10,12 +10,15 @@ import { tick } from '@workspace/mototrack-ui/components/native/haptics';
 import { C, M, T, radii, s, space } from '@workspace/mototrack-ui/components/native/theme';
 import { Caps, Heading } from '@workspace/mototrack-ui/components/native/typography';
 import { useWrite } from '@/lib/data';
+import { usePresentationBlocker } from '@/lib/presentation';
 
 
 export function Sheet({ open, onClose, title, eyebrow, children }: { open: boolean; onClose: () => void; title: string; eyebrow?: string; children: React.ReactNode }) {
   const insets = useSafeAreaInsets();
+  const [presented, setPresented] = useState(false);
+  usePresentationBlocker(open || (Platform.OS === 'ios' && presented));
   return (
-    <Modal visible={open} animationType="slide" presentationStyle={Platform.OS === 'ios' ? 'pageSheet' : 'fullScreen'} onRequestClose={onClose} transparent={false}>
+    <Modal visible={open} onShow={() => setPresented(true)} onDismiss={() => setPresented(false)} animationType="slide" presentationStyle={Platform.OS === 'ios' ? 'pageSheet' : 'fullScreen'} onRequestClose={onClose} transparent={false}>
       <View style={{ flex: 1, backgroundColor: C.garage }}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', paddingHorizontal: space['6'], paddingTop: Platform.OS === 'ios' ? space['6'] : insets.top + space['4'], paddingBottom: space['3'], borderBottomWidth: M.border, borderBottomColor: C.border }}>
           <View style={{ flex: 1, gap: space['1'] }}>

@@ -21,6 +21,7 @@ import { Sheet } from '@/components/Sheet';
 import { Avatar } from '@/components/ui';
 import { errMsg } from '@/lib/data';
 import type { Ride, RoutePoint } from '@/lib/types';
+import { useAppTour } from '@/lib/app-tour';
 
 /** Social state keyed by the signed-in uid; data for any other owner is never surfaced. */
 export function useSocial() {
@@ -123,13 +124,14 @@ export function useFollowToggle() {
  * whose settings.onboarding_done is false, and closes for the session after any choice.
  */
 export function DiscoveryConsent() {
+  const tour = useAppTour();
   const social = useSocial();
   const { act, busy } = useSocialAct();
   const [closedFor, setClosedFor] = useState<string | null>(null);
   const [birth, setBirth] = useState('');
   const [err, setErr] = useState<string | null>(null);
   const st = social.data?.settings;
-  const open = !!st && !st.onboarding_done && closedFor !== social.uid;
+  const open = !!st && !st.onboarding_done && closedFor !== social.uid && !tour.blockConsent;
   const choose = async (on: boolean) => {
     if (on && !st?.is_adult && !/^\d{4}-\d{2}-\d{2}$/.test(birth.trim())) { setErr('Add your birth date (YYYY-MM-DD) so we can confirm you are 18 or over.'); warn(); return; }
     setErr(null);

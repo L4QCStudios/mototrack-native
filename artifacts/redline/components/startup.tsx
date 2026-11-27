@@ -52,11 +52,12 @@ export function BrandedLoading({ label = 'Loading' }: { label?: string }) {
 }
 
 /** Providers and deep links mount underneath; intercept taps on obscured controls. */
-export function StartupOverlay() {
+export function StartupOverlay({ onFinished }: { onFinished?: () => void } = {}) {
   const [show, setShow] = useState(!played);
   const reduced = useReducedMotion();
   const v = useRef(new Animated.Value(0)).current;
   const out = useRef(new Animated.Value(1)).current;
+  useEffect(() => { if (!show) onFinished?.(); }, [show, onFinished]);
 
   useEffect(() => {
     if (!show) return;

@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:app-tour": "node --test ../artifacts/redline/lib/app-tour.test.cjs && tsx --test ../artifacts/api-server/src/routes/app-tour.test.ts",
     "test:ride-categories": "node --test ../artifacts/redline/components/ride-categories.test.cjs && tsx --test ../artifacts/api-server/src/routes/ride-categories.test.ts",
     "test:event-form": "node --test ../artifacts/redline/components/event-form.test.cjs",
     "test:auth-navigation": "node --test ../artifacts/redline/components/auth-navigation.test.cjs",

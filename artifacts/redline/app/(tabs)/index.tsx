@@ -4,7 +4,7 @@ import * as Location from 'expo-location';
 import { router } from 'expo-router';
 import { MediaImage } from '@/components/media';
 import React, { useEffect, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { TopActions } from '@/components/chrome';
 import { FriendQrCard } from '@/components/crew';
 import { Message } from '@workspace/mototrack-ui/components/native/alert';
@@ -28,11 +28,14 @@ const DENVER = { lat: 39.7392, lng: -104.9903 };
 
 function useCoords() {
   const [coords, setCoords] = useState<{ lat: number; lng: number; fallback: boolean } | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [canAsk, setCanAsk] = useState(true);
   useEffect(() => {
     let alive = true;
     (async () => {
       try {
-        const p = await Location.requestForegroundPermissionsAsync();
+        const p = attempt ? await Location.requestForegroundPermissionsAsync() : await Location.getForegroundPermissionsAsync();
+        if (alive) setCanAsk(p.canAskAgain);
         if (!p.granted) throw new Error('denied');
         const pos = await Promise.race([
           Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
@@ -44,12 +47,13 @@ function useCoords() {
       }
     })();
     return () => { alive = false; };
-  }, []);
-  return coords;
+  }, [attempt]);
+  return { coords, canAsk, locate: () => { setCoords(null); setAttempt(n => n + 1); } };
 }
 
 function Conditions({ region }: { region?: string }) {
-  const coords = useCoords();
+  const { coords, canAsk, locate } = useCoords();
+  const [settingsError, setSettingsError] = useState<string | null>(null);
   const params = { lat: coords?.lat ?? DENVER.lat, lng: coords?.lng ?? DENVER.lng };
   const q = useGetRedlineConditions(params, { query: { enabled: !!coords, queryKey: getGetRedlineConditionsQueryKey(params) } });
   const d = q.data;
@@ -57,6 +61,7 @@ function Conditions({ region }: { region?: string }) {
   const gripCol = grip.startsWith('High') ? C.success : grip.startsWith('Low') ? C.danger : grip.startsWith('Reduced') ? C.warning : C.muted;
   return (
     <Panel style={{ gap: space['3'] }}>
+      <Message text={settingsError} />
       <View style={[s.row, { justifyContent: 'space-between' }]}>
         <Caps style={{ color: C.chalk }}>Ride conditions</Caps>
         <Text style={s.hint}>{coords?.fallback ? 'Denver, CO' : coords ? region || 'Your location' : 'Locating…'}</Text>
@@ -76,7 +81,14 @@ function Conditions({ region }: { region?: string }) {
           </View>
         </View>
       )}
-      {coords?.fallback ? <Text style={s.hint}>Location is off, so this shows Denver. Allow location for local grip.</Text> : null}
+      {coords?.fallback ? <>
+        <Text style={s.hint}>Showing Denver, not your location. Local conditions are optional.</Text>
+        {canAsk ? <Button size="sm" variant="ghost" label="Use my location" icon="map-pin" onPress={locate} testID="conditions-location" />
+          : Platform.OS !== 'web' ? <Button size="sm" variant="ghost" label="Open location settings" icon="settings" onPress={() => {
+            setSettingsError(null); void Linking.openSettings().catch(() => setSettingsError('Open your phone settings and allow location for MotoTrack.'));
+          }} />
+          : <Text style={s.hint}>Allow location in your browser settings for local conditions.</Text>}
+      </> : null}
     </Panel>
   );
 }

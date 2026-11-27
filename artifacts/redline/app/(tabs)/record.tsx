@@ -26,6 +26,7 @@ import { defaultDetails, elapsedSeconds, type RideDetails } from '@/lib/recordin
 import { getRecordingSnapshot, locationPrimerRequired } from '@/lib/recording/runtime';
 import { useRideOutbox } from '@/lib/recording/outbox-provider';
 import { uploadStore } from '@/lib/recording/outbox-store';
+import { usePresentationBlocker } from '@/lib/presentation';
 
 const SHORT_MSG = "Ride too short - not counted. Rides under 0.5 miles don't use a free ride.";
 
@@ -35,6 +36,7 @@ export default function Record() {
   const outbox = useRideOutbox();
   const params = useLocalSearchParams<{ groupId?: string; eventId?: string }>();
   const [idleDetails, setIdleDetails] = useState<RideDetails>(defaultDetails);
+  usePresentationBlocker(!rec.draft && JSON.stringify(idleDetails) !== JSON.stringify(defaultDetails()));
   const { title, type, bikeSel, weather, cond, notes, photos, visibility, groupId, eventId } = { ...defaultDetails(), ...(rec.draft?.details ?? idleDetails) };
   useEffect(() => {
     if (!params.groupId && !params.eventId) return;

@@ -23,6 +23,8 @@ import { stopRecordingForSignOut } from '@/lib/recording/runtime';
 import { RideReminderSettings } from '@/components/RideReminderSettings';
 import { ActivityPanel, DiscoveryCta } from '@/components/social';
 import { useRideReminders } from '@/lib/reminders/provider';
+import { useAppTour } from '@/lib/app-tour';
+import { usePresentationBlocker } from '@/lib/presentation';
 
 
 function ProfileForm({ me }: { me: Rider }) {
@@ -31,6 +33,9 @@ function ProfileForm({ me }: { me: Rider }) {
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  usePresentationBlocker(busy ||
+    (['display_name', 'handle', 'region', 'bio'] as const).some(key => f[key].trim() !== (me[key] ?? '').trim()) ||
+    f.experience !== (me.experience ?? 'Everyday rider') || (f.avatar[0] ?? '') !== (me.avatar_url ?? ''));
   const set = (k: keyof typeof f) => (v: string) => setF((p) => ({ ...p, [k]: v }));
   const save = async () => {
     setBusy(true); setErr(null);
@@ -62,6 +67,7 @@ export default function Profile() {
   const st = useRedline();
   const { signOut } = useAuth();
   const reminders = useRideReminders();
+  const tour = useAppTour();
   const [signOutError, setSignOutError] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
   const total = st.myRides.reduce((a, r) => a + (r.distance_mi ?? 0), 0);
@@ -90,6 +96,8 @@ export default function Profile() {
               <Button label="Group rides" icon="users" variant="outline" onPress={() => router.push('/groups')} style={{ flex: 1 }} testID="open-groups" />
             </View>
             <RideReminderSettings />
+            <Button label="Replay app tour" icon="compass" variant="outline" onPress={tour.replay} testID="replay-app-tour" />
+            <Message tone="warn" text={tour.notice} />
             {st.me ? <ProfileForm key={st.me.id} me={st.me} /> : <Panel><Caps>Your rider profile is still loading.</Caps></Panel>}
           </>
         )}

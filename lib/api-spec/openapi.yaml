@@ -11,6 +11,38 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /redline/app-tour:
+    get:
+      operationId: getAppTour
+      summary: Read the authenticated account's general app tour state
+      responses:
+        "200":
+          description: Account-scoped tour state
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AppTourState" }
+        "401":
+          description: Sign-in required
+    patch:
+      operationId: updateAppTour
+      summary: Remember completion or skipping without changing any consent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AppTourUpdate" }
+      responses:
+        "200":
+          description: Remembered account-scoped state
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AppTourState" }
+        "400":
+          description: Invalid choice
+        "401":
+          description: Sign-in required
+        "409":
+          description: Account changed before this choice was saved
   /redline/social/device-status:
     post:
       operationId: getDeviceDeletionStatus
@@ -484,6 +516,19 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    AppTourState:
+      type: object
+      required: [owner_id, status, version]
+      properties:
+        owner_id: { type: string }
+        status: { type: string, enum: [not_offered, pending, completed, skipped] }
+        version: { type: integer, const: 1 }
+    AppTourUpdate:
+      type: object
+      required: [owner_id, status]
+      properties:
+        owner_id: { type: string, minLength: 1 }
+        status: { type: string, enum: [completed, skipped] }
     SocialDeviceProof:
       type: object
       required: [proof]

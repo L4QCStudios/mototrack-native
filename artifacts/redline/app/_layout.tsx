@@ -5,7 +5,7 @@ import { getGetRedlineDataQueryKey, setAuthTokenGetter, setBaseUrl } from '@work
 import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -23,6 +23,8 @@ import { C } from '@workspace/mototrack-ui/components/native/theme';
 import { BrandedLoading, StartupOverlay } from '@/components/startup';
 import { useDesignSystemFonts } from '@workspace/mototrack-ui/hooks/use-fonts';
 import { bindNativeQueryFocus } from '@/lib/power-policy';
+import { PresentationProvider } from '@/lib/presentation';
+import { AppTourProvider } from '@/lib/app-tour';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -104,6 +106,8 @@ export function SuspenseFallback() {
 
 export default function RootLayout() {
   const { fontsLoaded, fontError } = useDesignSystemFonts();
+  const [startupReady, setStartupReady] = useState(false);
+  const finishStartup = useCallback(() => setStartupReady(true), []);
   useEffect(() => {
     if (Platform.OS !== 'web') return bindNativeQueryFocus(AppState, focused => focusManager.setFocused(focused));
   }, []);
@@ -128,10 +132,14 @@ export default function RootLayout() {
                 <KeyboardProvider>
                   <StatusBar style="light" />
                   <ThemeProvider value={navTheme}>
+                    <PresentationProvider>
+                    <AppTourProvider startupReady={startupReady}>
                     <RootLayoutNav />
+                    <InterstitialHost />
+                    </AppTourProvider>
+                    </PresentationProvider>
                   </ThemeProvider>
                 </KeyboardProvider>
-                <InterstitialHost />
               </GestureHandlerRootView>
               </UsageProvider>
                </RideRemindersProvider>
@@ -143,7 +151,7 @@ export default function RootLayout() {
           </QueryClientProvider>
         </ClerkProvider>
       </ErrorBoundary>
-      <StartupOverlay />
+      <StartupOverlay onFinished={finishStartup} />
     </SafeAreaProvider>
   );
 }
