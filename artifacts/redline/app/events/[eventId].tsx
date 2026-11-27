@@ -13,10 +13,11 @@ import { Skeleton } from '@workspace/mototrack-ui/components/native/loading';
 import { C, M, T, radii, s, space } from '@workspace/mototrack-ui/components/native/theme';
 import { Body, Caps, Heading, Mono, StatBlock } from '@workspace/mototrack-ui/components/native/typography';
 import { RideMap } from '@/components/ride-map';
-import { EventChip, RiderRow, inviteLink, ridePoints, when } from '@/components/social';
+import { EventChip, RiderRow, inviteLink, ridePoints } from '@/components/social';
 import { ErrorState, ScreenTop, content } from '@/components/ui';
 import { errMsg, useRedline, useWrite } from '@/lib/data';
 import { duration, eventDate, fmtNum } from '@/lib/geo';
+import { formatEventTime } from '@/lib/event-time';
 import type { RedEvent, Ride } from '@/lib/types';
 
 export default function EventDetail() {
@@ -52,7 +53,8 @@ export default function EventDetail() {
     tap();
     try { await Share.share({ title: ev.title, message: 'Ride with us: ' + ev.title + ' ' + link, url: link }); } catch { warn(); }
   };
-  const windowText = ev.starts_at ? when(ev.starts_at) + (ev.ends_at ? ' to ' + when(ev.ends_at) : '') : eventDate(ev.event_date) + (ev.meet_time ? ' · ' + ev.meet_time : '');
+  const eventZone = ev.timezone || 'UTC';
+  const windowText = ev.starts_at ? formatEventTime(ev.starts_at, eventZone) + (ev.ends_at ? ' to ' + formatEventTime(ev.ends_at, eventZone) : '') : eventDate(ev.event_date) + (ev.meet_time ? ' · ' + ev.meet_time : '');
   return (
     <View style={s.screen}>
       {top}
@@ -60,7 +62,7 @@ export default function EventDetail() {
         {ev.cover_url ? <MediaImage uri={ev.cover_url} style={{ height: M.mapHeight, borderRadius: radii.card, backgroundColor: C.border }} contentFit="cover" /> : null}
         <View style={[s.row, { justifyContent: 'space-between' }]}><Mono size={T.h3.size} accent>{windowText.toUpperCase()}</Mono><EventChip /></View>
         <Heading level={1}>{ev.title}</Heading>
-        {ev.timezone ? <Text style={s.hint}>Times in {ev.timezone}</Text> : null}
+        <Text style={s.hint}>Times in {eventZone}</Text>
         <View style={[s.row, { gap: space['2'] }]}><Feather name="map-pin" size={M.icon} color={C.muted} /><Text style={s.hint}>{ev.meet_location || ev.region || 'Location TBC'}</Text></View>
         <Text style={s.hint}>{ev.ride_type ?? 'Ride'}{ev.pace ? ' · ' + ev.pace : ''} · hosted by {ev.organizer_name ?? 'a rider'}</Text>
         {ev.description ? <Body muted>{ev.description}</Body> : null}

@@ -188,6 +188,11 @@ additions before publishing.
   a server connection is not a replacement for this build-time configuration.
   Google's setup and restriction instructions:
   https://developers.google.com/maps/documentation/android-sdk/get-api-key
+- The Android key's presence in workspace Secrets was confirmed without
+  reading its value. Three isolated native-plugin checks passed using a fake
+  fixture key: manifest-only insertion, replacement without duplicate metadata,
+  and an explicit error when missing. These do **not** validate the real key's
+  enabled APIs, package/SHA-1 restrictions or authorization on a phone.
 - Final Android package and iOS bundle identifiers, signing and store
   provisioning still need to be chosen/configured before release. The existing
   `redline` deep-link scheme is preserved; it was not silently renamed.
@@ -222,7 +227,14 @@ The database suites use unique fixtures and run serially because they assert
 preservation of pre-existing rows. Do not run those preservation snapshots
 against each other's in-flight fixtures.
 
-At implementation checkpoint, all 102 checks passed and both typechecks passed.
+At implementation checkpoint, all 110 checks passed, including three
+native-map configuration checks and five client invite/timezone regressions.
+Both typechecks passed. Run them with `node scripts/test-ride-social.mjs`.
+The invite API check sends an actual generated mixed-case code through the
+same client command adapter used by manual entry and deep-link joining.
+Event wall-clock input and display use the selected IANA zone, not the device
+or viewer zone. The form rejects nonexistent/repeated daylight-saving times
+with an explanation rather than guessing an offset; it has no offset selector.
 The signed-in browser recovery journey verified local persistence across reload,
 resume after a failed second chunk, replay after a lost finalize response, one
 saved ride/one credit, and raw local-payload removal only after acknowledgment.

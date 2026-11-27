@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 import { once } from "node:events";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import test from "node:test";
 import express from "express";
 import { pool } from "@workspace/db";
@@ -129,9 +131,22 @@ test("saved rides, privacy, shared groups, events and staged uploads stay owner-
       assert.equal((await pool.query("SELECT 1 FROM ride_uploads WHERE id=$1", [id])).rowCount, 0);
     });
     await t.test("manual invite groups use local opaque codes and explicit joins", async () => {
-      const g = await action(owner, { kind: "group.create", name: "Fixture group" });
+      // Execute the real client adapter without widening the server TS project.
+      // The root test runner uses Node's TypeScript support; Expo checks its types.
+      const clientModule = pathToFileURL(resolve("artifacts/redline/lib/group-invites.ts")).href;
+      const { groupJoinCommand, normalizeGroupInviteCode } = await import(clientModule);
+      let g = await action(owner, { kind: "group.create", name: "Fixture group" });
+      for (let attempt = 0; attempt < 4 && !(/[a-z]/.test(g.body.code) && /[A-Z]/.test(g.body.code)); attempt++)
+        g = await action(owner, { kind: "group.create", name: "Fixture group" });
       assert.ok(g.body.code.length >= 22);
-      assert.equal((await action(stranger, { kind: "group.join", code: g.body.code })).status, 200);
+      assert.match(g.body.code, /[a-z]/); assert.match(g.body.code, /[A-Z]/);
+      const manual = groupJoinCommand(` ${g.body.code} `);
+      const link = new URL("https://example.invalid/group-join");
+      link.searchParams.set("code", g.body.code);
+      const linked = groupJoinCommand(normalizeGroupInviteCode(link.searchParams.get("code")));
+      assert.deepEqual(manual, linked);
+      assert.equal((await action(stranger, manual)).status, 200);
+      assert.equal((await action(stranger, linked)).status, 200);
       assert.equal((await request("/social/groups/" + g.body.id, mate)).status, 404);
       assert.equal((await action(mate, { kind: "group.join", code: "wrong" })).status, 404);
     });

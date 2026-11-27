@@ -10,6 +10,7 @@ import { Field } from '@workspace/mototrack-ui/components/native/input';
 import { Caps } from '@workspace/mototrack-ui/components/native/typography';
 import { errMsg, useRedline, useWrite } from '@/lib/data';
 import { traceFromName } from '@/lib/geo';
+import { eventWindowFromForm } from '@/lib/event-time';
 import { BIKE_TYPES, DIFFICULTIES, PACES, RIDE_TYPES, type Motorcycle } from '@/lib/types';
 import { space } from '@workspace/mototrack-ui/components/native/theme';
 
@@ -111,15 +112,13 @@ export function EventForm({ open, onClose }: { open: boolean; onClose: () => voi
   const set = (k: keyof typeof f) => (v: string) => setF((p) => ({ ...p, [k]: v }));
   const save = async () => {
     if (!f.title.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(f.date.trim())) { setErr('Give the ride a title and a date.'); warn(); return; }
-    const hm = /^([01]?\d|2[0-3]):([0-5]\d)$/;
-    if ((f.start.trim() && !hm.test(f.start.trim())) || (f.end.trim() && !hm.test(f.end.trim()))) { setErr('Use 24-hour times like 08:30 and 13:00 for the ride window.'); warn(); return; }
-    const at = (v: string) => { if (!v.trim()) return null; const d = new Date(f.date.trim() + 'T' + v.trim().padStart(5, '0') + ':00'); return Number.isNaN(d.getTime()) ? null : d.toISOString(); };
-    const starts_at = at(f.start); const ends_at = at(f.end);
-    if (starts_at && ends_at && ends_at <= starts_at) { setErr('The ride window must end after it starts.'); warn(); return; }
+    let window: ReturnType<typeof eventWindowFromForm>;
+    try { window = eventWindowFromForm(f.date, f.start, f.end, f.timezone.trim() || tz); }
+    catch (e) { setErr(errMsg(e, 'Check the event date, times and time zone.')); warn(); return; }
     setBusy(true); setErr(null);
     try {
       await create('Event', {
-        starts_at, ends_at, timezone: f.timezone.trim() || tz, cover_url: f.cover[0] ?? null,
+        ...window, cover_url: f.cover[0] ?? null,
         title: f.title.trim(), description: f.description.trim(), event_date: f.date.trim(), meet_time: f.time.trim(),
         meet_location: f.location.trim(), region: f.region.trim(), ride_type: f.ride_type, pace: f.pace, invite_types: f.invite,
         organizer_id: '', organizer_name: st.me?.display_name ?? 'Rider',
@@ -140,7 +139,7 @@ export function EventForm({ open, onClose }: { open: boolean; onClose: () => voi
         <View style={{ flex: 1 }}><Field label="Ride starts" value={f.start} onChangeText={set('start')} placeholder="08:30" keyboardType="numbers-and-punctuation" testID="event-start" /></View>
         <View style={{ flex: 1 }}><Field label="Ride ends" value={f.end} onChangeText={set('end')} placeholder="13:00" keyboardType="numbers-and-punctuation" testID="event-end" /></View>
       </View>
-      <Field label="Time zone" value={f.timezone} onChangeText={set('timezone')} autoCapitalize="none" hint="Rides recorded in this window are suggested to riders who RSVP." />
+      <Field label="Time zone" value={f.timezone} onChangeText={set('timezone')} autoCapitalize="none" autoCorrect={false} hint="Use an IANA zone, such as America/Denver. Ride times use this zone." />
       <Field label="Meet location" value={f.location} onChangeText={set('location')} placeholder="Corner coffee, Golden" />
       <Field label="Region" value={f.region} onChangeText={set('region')} placeholder="Front Range, CO" />
       <ChipSelect label="Ride type" options={RIDE_TYPES} value={f.ride_type as (typeof RIDE_TYPES)[number]} onChange={set('ride_type')} />

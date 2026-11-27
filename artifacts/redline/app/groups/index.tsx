@@ -17,6 +17,7 @@ import { GroupChip, useSocial, useSocialAct, when } from '@/components/social';
 import { Avatar, ErrorState, ScreenTop, SignInCTA, content } from '@/components/ui';
 import { errMsg } from '@/lib/data';
 import { duration, fmtNum } from '@/lib/geo';
+import { groupJoinCommand, GROUP_INVITE_INPUT_PROPS } from '@/lib/group-invites';
 
 function GroupRow({ g }: { g: SocialGroup }) {
   return (
@@ -60,7 +61,7 @@ export default function Groups() {
     if (!code.trim()) return;
     setErr(null);
     try {
-      const r = await act({ kind: 'group.join', code: code.trim().toUpperCase() }, 'join');
+      const r = await act(groupJoinCommand(code), 'join');
       success(); setCode('');
       if (r.id) router.push({ pathname: '/groups/[groupId]', params: { groupId: r.id } });
     } catch (e) { warn(); setErr(errMsg(e, 'That code did not work. Check it with the host.')); }
@@ -105,7 +106,7 @@ export default function Groups() {
             </Panel>
             <Panel style={{ gap: space['3'] }}>
               <Caps style={{ color: C.chalk }}>Join with a code</Caps>
-              <Field label="Invite code" value={code} onChangeText={setCode} autoCapitalize="characters" placeholder="From the host's QR or link" testID="group-code" />
+              <Field label="Invite code" value={code} onChangeText={setCode} {...GROUP_INVITE_INPUT_PROPS} placeholder="From the host's QR or link" testID="group-code" />
               <Button label="Join group ride" variant="outline" icon="log-in" onPress={join} loading={busy === 'join'} disabled={!code.trim()} testID="group-join" />
             </Panel>
             <Caps style={{ color: C.chalk }}>Your group rides</Caps>
