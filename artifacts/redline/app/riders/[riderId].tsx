@@ -14,9 +14,14 @@ import { SectionTitle } from '@workspace/mototrack-ui/components/native/layout';
 import { LoadingBlock } from '@workspace/mototrack-ui/components/native/loading';
 import { C, M, T, s, space } from '@workspace/mototrack-ui/components/native/theme';
 import { Body, Caps, Mono, Heading } from '@workspace/mototrack-ui/components/native/typography';
-import { Avatar, ScreenTop, content } from '@/components/ui';
+import { Avatar, ErrorState, ScreenTop, content } from '@/components/ui';
+import { Field } from '@workspace/mototrack-ui/components/native/input';
+import { Sheet } from '@/components/Sheet';
+import { useSocial, useSocialAct } from '@/components/social';
 import { sendCrewRequest } from '@/lib/crew';
+import { getGetRedlineEntityQueryKey, useGetRedlineEntity } from '@workspace/api-client-react';
 import { errMsg, useRedline, useWrite } from '@/lib/data';
+import type { Rider } from '@/lib/types';
 import { isDemo } from '@/lib/geo';
 
 
@@ -26,15 +31,35 @@ export default function RiderProfile() {
   const { create } = useWrite();
   const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
+  const social = useSocial();
+  const { act, busy: sBusy } = useSocialAct();
+  const [sheet, setSheet] = useState<'block' | 'report' | null>(null);
+  const [reason, setReason] = useState('');
+  const [sErr, setSErr] = useState<string | null>(null);
   // riderId may be a Rider.id or a user id (created_by_id)
-  const rider = st.riders.find((r) => r.id === riderId) ?? st.riderByUser.get(riderId) ?? null;
-  if (st.isLoading) return <View style={s.screen}><ScreenTop back backLabel="Crew" /><View style={content}><LoadingBlock label="Loading rider…" /></View></View>;
+  const local = st.riders.find((r) => r.id === riderId) ?? st.riderByUser.get(riderId) ?? null;
+  // Fetch the individual Rider by row id (bootstrap is a bounded window). Keyed per viewer.
+  const rowId = local?.id ?? riderId ?? '';
+  const one = useGetRedlineEntity('Rider', rowId, { query: { enabled: !!rowId && !st.isLoading, retry: 1, queryKey: [...getGetRedlineEntityQueryKey('Rider', rowId), st.uid ?? 'guest'] } });
+  const fetched = one.data as unknown as Rider | undefined;
+  const rider = fetched && fetched.created_by_id ? fetched : local;
+  if (st.isLoading || (!rider && one.isLoading)) return <View style={s.screen}><ScreenTop back backLabel="Crew" /><View style={content}><LoadingBlock label="Loading rider…" /></View></View>;
+  if (!rider && one.isError && (one.error as { status?: number } | null)?.status !== 404) return <View style={s.screen}><ScreenTop back backLabel="Crew" /><View style={content}><ErrorState onRetry={() => { void one.refetch(); }} error={one.error} /></View></View>;
   if (!rider) return <View style={s.screen}><ScreenTop back backLabel="Crew" /><View style={content}><EmptyState icon="user-x" title="Rider not found" description="This profile isn't available." /></View></View>;
   const uid = rider.created_by_id;
   const isMe = uid === st.uid;
   const rel = st.relation(uid);
   const bikes = st.bikes.filter((b) => b.created_by_id === uid);
   const rides = st.rides.filter((r) => r.created_by_id === uid).slice(0, 6);
+  const following = !!social.data?.following.includes(uid);
+  const blocked = !!social.data?.blocks.some((b) => b.user_id === uid);
+  const run = async (kind: 'follow' | 'unfollow' | 'block' | 'unblock' | 'report', okText: string) => {
+    setSErr(null);
+    try {
+      await act({ kind, target_id: uid, ...(kind === 'report' ? { reason: reason.trim() } : {}) }, kind);
+      success(); setMsg({ text: okText, ok: true }); setSheet(null); setReason('');
+    } catch (e) { warn(); setSErr(errMsg(e, 'Could not complete that. Try again.')); }
+  };
   const add = async () => {
     setBusy(true);
     try {
@@ -65,7 +90,19 @@ export default function RiderProfile() {
             rel === 'pending' || msg?.ok ? <Button label="Request sent" icon="check" variant="outline" disabled /> :
             <Button label="Add to crew" icon="user-plus" onPress={add} loading={busy} testID="add-to-crew" />
           ) : null}
+          {!isMe && st.uid && !blocked ? (
+            <Button label={following ? 'Following' : 'Follow'} icon={following ? 'check' : 'user-plus'} variant={following ? 'soft' : 'outline'} loading={sBusy === 'follow' || sBusy === 'unfollow'}
+              onPress={() => run(following ? 'unfollow' : 'follow', following ? 'Unfollowed.' : 'Following. This does not add them to your crew.')} testID="follow-rider" />
+          ) : null}
+          {!isMe && st.uid ? (
+            <View style={{ flexDirection: 'row', gap: space['3'] }}>
+              {blocked ? <Button label="Unblock" variant="outline" icon="unlock" loading={sBusy === 'unblock'} onPress={() => run('unblock', 'Unblocked.')} style={{ flex: 1 }} />
+                : <Button label="Block" variant="ghost" icon="slash" onPress={() => setSheet('block')} style={{ flex: 1 }} testID="block-rider" />}
+              <Button label="Report" variant="ghost" icon="flag" onPress={() => setSheet('report')} style={{ flex: 1 }} testID="report-rider" />
+            </View>
+          ) : null}
           {msg ? <Message tone={msg.ok ? 'ok' : 'error'} text={msg.text} /> : null}
+          <Message text={sheet ? null : sErr} />
         </Panel>
         <View>
           <SectionTitle title="Garage" />
@@ -85,6 +122,22 @@ export default function RiderProfile() {
           {rides.length === 0 ? <Panel><Body muted>No rides logged yet.</Body></Panel> : rides.map((r) => <RideCard key={r.id} ride={r} />)}
         </View>
       </ScrollView>
+      <Sheet open={sheet !== null} onClose={() => { setSheet(null); setSErr(null); }} title={sheet === 'block' ? 'Block ' + rider.display_name + '?' : 'Report ' + rider.display_name} eyebrow="Safety">
+        {sheet === 'block' ? (
+          <>
+            <Body muted>You will stop seeing each other in feeds, matches, suggestions, riders you passed and follows. They are not told.</Body>
+            <Message text={sErr} />
+            <Button label="Block rider" variant="danger" icon="slash" loading={sBusy === 'block'} onPress={() => run('block', 'Blocked.')} testID="block-confirm" />
+          </>
+        ) : (
+          <>
+            <Field label="What happened?" value={reason} onChangeText={setReason} multiline placeholder="Tell us briefly. Reports are private." testID="report-reason" />
+            <Message text={sErr} />
+            <Button label="Send report" variant="danger" icon="flag" loading={sBusy === 'report'} disabled={!reason.trim()} onPress={() => run('report', 'Report sent. Thanks for keeping riders safe.')} testID="report-confirm" />
+          </>
+        )}
+        <Button label="Cancel" variant="ghost" onPress={() => setSheet(null)} />
+      </Sheet>
     </View>
   );
 }

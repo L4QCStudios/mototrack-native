@@ -1,6 +1,7 @@
 export type Base = { id: string; created_by_id: string; created_date: string; updated_date?: string };
 export type Pt = { x: number; y: number; breakBefore?: boolean };
-export type GeoPt = { lat: number; lng: number; t: number; accuracy?: number; breakBefore?: boolean };
+export type RoutePoint = { lat: number; lng: number; breakBefore?: boolean };
+export type GeoPt = RoutePoint & { t: number; accuracy?: number; speed?: number; heading?: number };
 export const RIDE_TYPES = ['Commute', 'Twisties', 'Touring', 'Track day', 'Off-road', 'City cruise'] as const;
 export const BIKE_TYPES = ['Sport', 'Naked', 'Cruiser', 'Touring', 'Adventure', 'Dual-sport', 'Classic', 'Electric'] as const;
 export const DIFFICULTIES = ['Easy', 'Moderate', 'Challenging', 'Expert'] as const;
@@ -13,6 +14,8 @@ export type Ride = Base & {
   motorcycle_id?: string; motorcycle_label?: string; road_id?: string; road_name?: string;
   weather?: string; road_conditions?: string; notes?: string; photos?: string[];
   trace?: Pt[]; route_points?: GeoPt[]; visibility?: Visibility; idempotency_key?: string; counts_toward_limit?: boolean; is_deleted?: boolean;
+  simplified_route?: RoutePoint[]; group_id?: string | null; event_id?: string | null;
+  started_at?: string | null; ended_at?: string | null; social_eligible?: boolean;
 };
 export type Visibility = 'public' | 'crew' | 'private';
 export const VISIBILITY: { key: Visibility; label: string; icon: 'globe' | 'users' | 'lock'; desc: string }[] = [
@@ -43,6 +46,7 @@ export type RideComment = Base & { ride_id: string; body: string; author_name?: 
 export type RedEvent = Base & {
   title: string; description?: string; event_date: string; meet_time?: string; meet_location?: string;
   region?: string; ride_type?: string; invite_types?: string[]; organizer_id?: string; organizer_name?: string; pace?: string;
+  starts_at?: string | null; ends_at?: string | null; cover_url?: string | null; invite_code?: string | null; timezone?: string;
 };
 export type EventRsvp = Base & { event_id: string; rider_name?: string; rider_avatar?: string };
 export type User = { id: string; email?: string; full_name?: string };

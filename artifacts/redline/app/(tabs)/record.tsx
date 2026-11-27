@@ -1,6 +1,6 @@
 import { Feather } from '@expo/vector-icons';
-import { router } from 'expo-router';
-import React, { useRef, useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import React, { useEffect, useRef, useState } from 'react';
 import { Linking, Text, View } from 'react-native';
 import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
 import { VisibilityPicker } from '@/components/rides';
@@ -11,27 +11,38 @@ import { Panel } from '@workspace/mototrack-ui/components/native/card';
 import { Chip } from '@workspace/mototrack-ui/components/native/chip';
 import { success, tick, warn } from '@workspace/mototrack-ui/components/native/haptics';
 import { Field } from '@workspace/mototrack-ui/components/native/input';
-import { NeonTrace } from '@workspace/mototrack-ui/components/native/route-preview';
+import { PermissionPrimer, RideMap, RideSaveAssociations } from '@/components/recording-extras';
+import { RideOutboxStatus } from '@/components/ride-outbox';
 import { TelemetryDial } from '@workspace/mototrack-ui/components/native/telemetry-chart';
 import { C, M, T, radii, s, space } from '@workspace/mototrack-ui/components/native/theme';
 import { Body, Caps, Mono, StatBlock } from '@workspace/mototrack-ui/components/native/typography';
 import { ScreenTop, SignInCTA, content } from '@/components/ui';
 import { useRideRecorder } from '@/hooks/useRideRecorder';
-import { errMsg, useRedline, useWrite } from '@/lib/data';
+import { errMsg, useRedline } from '@/lib/data';
 import { rideLimitUsage, useUsage } from '@/lib/usage';
 import { clock, fmtNum, normalizeTrace } from '@/lib/geo';
 import { RIDE_TYPES, type Visibility } from '@/lib/types';
 import { defaultDetails, elapsedSeconds, type RideDetails } from '@/lib/recording/model';
-import { getRecordingSnapshot } from '@/lib/recording/runtime';
+import { getRecordingSnapshot, locationPrimerRequired } from '@/lib/recording/runtime';
+import { useRideOutbox } from '@/lib/recording/outbox-provider';
+import { uploadStore } from '@/lib/recording/outbox-store';
 
 const SHORT_MSG = "Ride too short - not counted. Rides under 0.5 miles don't use a free ride.";
 
 export default function Record() {
   const st = useRedline();
   const rec = useRideRecorder();
-  const { create } = useWrite();
+  const outbox = useRideOutbox();
+  const params = useLocalSearchParams<{ groupId?: string; eventId?: string }>();
   const [idleDetails, setIdleDetails] = useState<RideDetails>(defaultDetails);
-  const { title, type, bikeSel, weather, cond, notes, photos, visibility } = rec.draft?.details ?? idleDetails;
+  const { title, type, bikeSel, weather, cond, notes, photos, visibility, groupId, eventId } = { ...defaultDetails(), ...(rec.draft?.details ?? idleDetails) };
+  useEffect(() => {
+    if (!params.groupId && !params.eventId) return;
+    const association = { ...(params.groupId ? { groupId: params.groupId } : {}), ...(params.eventId ? { eventId: params.eventId } : {}) };
+    if (rec.draft) void rec.updateDetails(association).catch(() => {});
+    else setIdleDetails(previous => ({ ...previous, ...association }));
+    router.setParams({ groupId: undefined, eventId: undefined });
+  }, [params.groupId, params.eventId]);
   const setDetail = <K extends keyof RideDetails>(key: K) => (value: RideDetails[K]) => {
     if (rec.draft) void rec.updateDetails({ [key]: value }).catch(() => {});
     else setIdleDetails(previous => ({ ...previous, [key]: value }));
@@ -48,6 +59,8 @@ export default function Record() {
   const [startErr, setStartErr] = useState<string | null>(null);
   const [shortMsg, setShortMsg] = useState<string | null>(null);
   const [limitHit, setLimitHit] = useState(false);
+  const [primer, setPrimer] = useState(false);
+  const [queuedMsg, setQueuedMsg] = useState<string | null>(null);
 
   const primary = st.myBikes.find((b) => b.is_primary) ?? st.myBikes[0];
   const bikeId = bikeSel ?? primary?.id ?? '';
@@ -82,8 +95,12 @@ export default function Record() {
   const finish = async () => {
     if (!await rec.stop()) return;
     const draft = getRecordingSnapshot().draft;
-    const tooShort = draft && draft.distance < 0.5 && elapsedSeconds(draft, Date.now()) < 60 && draft.pointCount < 10;
+    const tooShort = draft && draft.distance < 0.5 && elapsedSeconds(draft, Date.now()) < 60 && (draft.metricPointCount ?? draft.pointCount) < 10;
     if (tooShort && await rec.reset()) { setIdleDetails(defaultDetails()); setErr(null); setLimitHit(false); setShortMsg(SHORT_MSG); tick(); }
+  };
+  const explainOrStart = async () => {
+    try { if (await locationPrimerRequired()) setPrimer(true); else await startRide(); }
+    catch { setPrimer(true); }
   };
   const discard = async () => {
     if (savingRef.current) return;
@@ -113,10 +130,19 @@ export default function Record() {
         motorcycle_label: bike ? bike.nickname + ' · ' + bike.make + ' ' + bike.model : '',
         weather, road_conditions: cond, notes: notes.trim(), photos,
         visibility,
+        group_id: groupId, event_id: eventId,
         trace: normalizeTrace(rec.points),
         route_points: rec.points,
       });
-      r = await create<{ id?: string; discarded?: boolean; message?: string }>('Ride', payload);
+      const key = await outbox.enqueue(payload);
+      // Only clear the active draft AFTER the durable local queue acknowledges it.
+      if (getRecordingSnapshot().owner !== recordingOwner) return;
+      if (!await rec.reset()) throw new Error('The ride is queued, but the original draft could not be cleared. Retry safely.');
+      setIdleDetails(defaultDetails());
+      setQueuedMsg('Saved on this device. It will sync when the app is open and connected.');
+      await outbox.flush();
+      const saved = recordingOwner ? await uploadStore.get(recordingOwner, key) : null;
+      r = saved?.state === 'synced' ? { id: saved.remoteId ?? undefined, discarded: saved.discarded } : undefined;
     } catch (e) {
       const lim = rideLimitUsage(e);
       if (lim) { usage.setUsage(lim); setLimitHit(true); setErr(errMsg(e, 'You have reached this month\'s ride limit.') + ' Your GPS track and details are kept.'); }
@@ -125,12 +151,9 @@ export default function Record() {
     }
     savingRef.current = false; setSaving(false);
     if (getRecordingSnapshot().owner !== recordingOwner) return;
-    if (!await rec.reset()) { setErr('The ride was saved, but the local draft could not be cleared. Retry save to safely recover the same ride.'); return; }
-    setIdleDetails(defaultDetails());
     if (r?.discarded) { setShortMsg(r.message || SHORT_MSG); tick(); return; }
     success();
-    if (r?.id) router.push({ pathname: '/rides/[rideId]', params: { rideId: r.id } });
-    void usage.maybeInterstitial();
+    if (r?.id) { setQueuedMsg(null); router.push({ pathname: '/passed/[rideId]', params: { rideId: r.id } }); void usage.maybeInterstitial(); }
   };
 
   return (
@@ -146,7 +169,7 @@ export default function Record() {
             <Mono size={M.rideStat}>{clock(rec.seconds)}</Mono>
           </View>
           <View style={{ alignItems: 'center' }}><TelemetryDial speed={rec.speed} live={rec.status === 'recording'} /></View>
-          <NeonTrace points={normalizeTrace(rec.points)} height={M.mapHeight} live={rec.status === 'recording'} />
+          <RideMap points={rec.points} height={M.mapHeight} live={rec.status === 'recording'} />
           <Text style={s.hint}>{rec.points.length} GPS points</Text>
           <View style={{ flexDirection: 'row', gap: space['3'] }}>
             <StatBlock label="Distance" value={fmtNum(rec.distance, 2)} unit="mi" accent />
@@ -156,7 +179,8 @@ export default function Record() {
           <Message text={rec.error} />
           <Message text={rec.draft?.interruption} />
           {rec.settingsAvailable ? <Button label="Open location settings" icon="settings" variant="outline" onPress={() => { void Linking.openSettings().catch(() => setErr('Could not open system Settings. Open your phone settings and allow location for MotoTrack.')); }} testID="rec-settings" /> : null}
-          {rec.status === 'idle' && <Button label={!rec.ready ? 'Loading recording…' : usage.checking ? 'Checking rides…' : 'Start ride'} icon="play" size="lg" loading={usage.checking || rec.busy} disabled={usage.checking || rec.busy || !rec.ready} onPress={startRide} testID="rec-start" />}
+          {rec.status === 'idle' && !primer && <Button label={!rec.ready ? 'Loading recording…' : usage.checking ? 'Checking rides…' : 'Start ride'} icon="play" size="lg" loading={usage.checking || rec.busy} disabled={saving || usage.checking || rec.busy || !rec.ready || !outbox.ready} onPress={explainOrStart} testID="rec-start" />}
+          {primer && rec.status === 'idle' ? <PermissionPrimer onContinue={() => { setPrimer(false); void startRide(); }} onCancel={() => setPrimer(false)} /> : null}
           {rec.status === 'idle' && startErr ? <View style={{ gap: space['2'] }}><Message text={startErr} /><Button label="Retry" icon="refresh-cw" variant="outline" onPress={startRide} testID="rec-start-retry" /></View> : null}
           {shortMsg ? <Text style={[s.body, { color: C.orange }]} testID="rec-short">{shortMsg}</Text> : null}
           {rec.status === 'recording' && (
@@ -212,8 +236,12 @@ export default function Record() {
           <VisibilityPicker value={visibility as Visibility} onChange={setVisibility} disabled={detailsLocked} />
           <Text style={s.hint}>You can change this later from the ride page.</Text>
         </Panel>
+        <RideSaveAssociations eventId={eventId} groupId={groupId} onEventChange={setDetail('eventId')} onGroupChange={setDetail('groupId')}
+          startedAt={rec.draft?.startedAt ?? Date.now()} endedAt={rec.draft?.lastFixAt || Date.now()} disabled={detailsLocked} />
         </View>
 
+        <Message text={queuedMsg} />
+        <RideOutboxStatus />
         <Message text={err} />
         {limitHit ? <Button label="See ride options" icon="zap" variant="outline" onPress={() => router.push('/upgrade')} testID="save-upgrade" /> : null}
         <Button label={saving ? 'Saving…' : err || rec.draft?.savePayload ? 'Retry save' : 'Save ride'} icon="save" size="lg" disabled={!finished || saving || rec.busy || !rec.ready} loading={saving} onPress={save} testID="save-ride" />

@@ -40,6 +40,7 @@ test("monthly allowances, rewards and soft deletion are authoritative", async t 
   const owner = async () => {
     const id = `${prefix}-${owners.length}`; owners.push(id);
     await pool.query("INSERT INTO redline_users(id,email,full_name) VALUES($1,$2,'Allowance fixture')", [id, `${id}@example.invalid`]);
+    await pool.query("INSERT INTO privacy_settings(owner_id,birth_date) VALUES($1,'1990-01-01')", [id]);
     await pool.query("INSERT INTO riders(id,created_by_id,display_name,friend_code) VALUES($1,$2,'Allowance fixture',$3)", [randomUUID(), id, id]);
     return id;
   };

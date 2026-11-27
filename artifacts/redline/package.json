@@ -55,18 +55,21 @@
     "@expo-google-fonts/inter": "^0.4.0",
     "@expo-google-fonts/jetbrains-mono": "0.4.1",
     "@expo-google-fonts/space-grotesk": "0.4.1",
-    "@workspace/mototrack-ui": "workspace:*",
     "@expo/vector-icons": "^15.0.2",
+    "@react-native-community/netinfo": "12.0.1",
+    "@workspace/mototrack-ui": "workspace:*",
+    "expo-device": "58.0.5",
     "expo-font": "~58.0.9",
     "expo-haptics": "~58.0.7",
+    "expo-notifications": "58.1.9",
+    "expo-sqlite": "~58.0.18",
+    "expo-task-manager": "~58.0.14",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
+    "react-native-maps": "1.29.11",
+    "react-native-qrcode-svg": "^6.3.56",
     "react-native-safe-area-context": "~5.11.1",
-    "react-native-svg": "15.16.0",
-    "expo-device": "58.0.5",
-    "expo-notifications": "58.1.9",
-    "expo-sqlite": "~58.0.18",
-    "expo-task-manager": "~58.0.14"
+    "react-native-svg": "15.16.0"
   }
 }

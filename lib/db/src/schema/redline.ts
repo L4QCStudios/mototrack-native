@@ -51,7 +51,15 @@ export const rides = pgTable("rides", {
   road_name: text("road_name"), weather: text("weather"), road_conditions: text("road_conditions"), notes: text("notes"),
   photos: text("photos").array().default([]).notNull(), trace: jsonb("trace").default([]).notNull(),
   route_points: jsonb("route_points").default([]).notNull(), start_label: text("start_label"), end_label: text("end_label"),
-}, t => [uniqueIndex("rides_recording_once").on(t.created_by_id, t.idempotency_key), index("rides_owner_month").on(t.created_by_id, t.created_date)]);
+  simplified_route: jsonb("simplified_route").default([]).notNull(),
+  social_eligible: boolean("social_eligible").default(false).notNull(),
+  social_distance_mi: doublePrecision("social_distance_mi").default(0).notNull(),
+  social_duration_min: doublePrecision("social_duration_min").default(0).notNull(),
+  started_at: timestamp("started_at", { withTimezone: true }), ended_at: timestamp("ended_at", { withTimezone: true }),
+  min_lat: doublePrecision("min_lat"), max_lat: doublePrecision("max_lat"), min_lng: doublePrecision("min_lng"), max_lng: doublePrecision("max_lng"),
+  group_id: text("group_id"), event_id: text("event_id"),
+}, t => [uniqueIndex("rides_recording_once").on(t.created_by_id, t.idempotency_key), index("rides_owner_month").on(t.created_by_id, t.created_date),
+  index("rides_social_time").on(t.social_eligible, t.started_at, t.ended_at), index("rides_social_space").on(t.min_lat, t.max_lat, t.min_lng, t.max_lng)]);
 // A durable completion ledger is necessary to prevent retry/replay bonus grants,
 // including replay of an old completion after its month's bonus reset.
 export const rideRewardCompletions = pgTable("ride_reward_completions", {
@@ -82,6 +90,8 @@ export const events = pgTable("events", {
   meet_location: text("meet_location"), region: text("region"), ride_type: text("ride_type"),
   invite_types: text("invite_types").array().default([]).notNull(), organizer_id: text("organizer_id"),
   organizer_name: text("organizer_name"), pace: text("pace"),
+  starts_at: timestamp("starts_at", { withTimezone: true }), ends_at: timestamp("ends_at", { withTimezone: true }),
+  timezone: text("timezone").default("UTC").notNull(), cover_url: text("cover_url"), invite_code: text("invite_code"),
 });
 export const eventRsvps = pgTable("event_rsvps", {
   ...base(), event_id: text("event_id").notNull(), rider_name: text("rider_name"), rider_avatar: text("rider_avatar"),

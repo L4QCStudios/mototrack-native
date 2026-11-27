@@ -15,6 +15,8 @@ import { InterstitialHost } from '@/components/usage';
 import { SettingsProvider } from '@/lib/theme';
 import { UsageProvider } from '@/lib/usage';
 import { RecordingProvider } from '@/lib/recording/provider';
+import { OutboxProvider } from '@/lib/recording/outbox-provider';
+import { RevokedAccountGuard } from '@/components/revoked-account';
 import { setRecordingOwner } from '@/lib/recording/runtime';
 import { RideRemindersProvider } from '@/lib/reminders/provider';
 import { C } from '@workspace/mototrack-ui/components/native/theme';
@@ -106,6 +108,8 @@ export default function RootLayout() {
             <SettingsProvider>
               <AuthBridge>
                <RecordingProvider>
+               <OutboxProvider>
+               <RevokedAccountGuard>
                <RideRemindersProvider>
               <UsageProvider>
               <GestureHandlerRootView style={{ flex: 1, backgroundColor: C.asphalt }}>
@@ -119,6 +123,8 @@ export default function RootLayout() {
               </GestureHandlerRootView>
               </UsageProvider>
                </RideRemindersProvider>
+               </RevokedAccountGuard>
+               </OutboxProvider>
                </RecordingProvider>
               </AuthBridge>
             </SettingsProvider>

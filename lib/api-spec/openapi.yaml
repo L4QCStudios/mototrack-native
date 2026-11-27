@@ -11,6 +11,97 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /redline/social/device-status:
+    post:
+      operationId: getDeviceDeletionStatus
+      summary: Check deletion using a device-scoped cleanup proof, even after sign-out
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SocialDeviceProof" }
+      responses:
+        "200":
+          description: Account deletion status, never profile or ride data
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [deleted]
+                properties:
+                  deleted: { type: boolean }
+  /redline/social:
+    get:
+      operationId: getRideSocial
+      responses:
+        "200":
+          description: Current account privacy, consent, groups and notifications
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SocialState" }
+  /redline/social/action:
+    post:
+      operationId: actOnRideSocial
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SocialCommand" }
+      responses:
+        "200":
+          description: Authorized action completed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SocialResult" }
+  /redline/social/encounters/{rideId}:
+    get:
+      operationId: getRideEncounters
+      parameters:
+        - { name: rideId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Owner-only post-ride encounters, never exact coordinates
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/SocialEncounter" }
+  /redline/social/groups/{groupId}:
+    get:
+      operationId: getSharedRideGroup
+      parameters:
+        - { name: groupId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Viewer-authorized group and routes
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SocialGroup" }
+  /redline/social/events/{eventId}:
+    get:
+      operationId: getSharedRideEvent
+      parameters:
+        - { name: eventId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Viewer-authorized event rides
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SocialEvent" }
+  /redline/social/event-suggestions:
+    get:
+      operationId: getRideEventSuggestions
+      parameters:
+        - { name: started_at, in: query, required: true, schema: { type: number } }
+        - { name: ended_at, in: query, required: true, schema: { type: number } }
+      responses:
+        "200":
+          description: Events this account RSVP'd to with overlapping time windows
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/EntityRecord" }
   /redline/reminders:
     get:
       operationId: getRideReminders
@@ -393,6 +484,152 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    SocialDeviceProof:
+      type: object
+      required: [proof]
+      properties:
+        proof: { type: string, maxLength: 160, minLength: 100 }
+    SocialPrivacy:
+      type: object
+      required: [group_tagging, passed_discovery, onboarding_done, is_adult, birth_date]
+      properties:
+        group_tagging: { type: boolean }
+        passed_discovery: { type: boolean }
+        onboarding_done: { type: boolean }
+        is_adult: { type: boolean }
+        birth_date: { type: ["string", "null"] }
+    SocialZone:
+      type: object
+      required: [id, label, lat, lng, radius_m]
+      properties:
+        id: { type: string }
+        label: { type: string }
+        lat: { type: number }
+        lng: { type: number }
+        radius_m: { type: number }
+    SocialRider:
+      type: object
+      required: [user_id, name, handle, avatar, bike]
+      properties:
+        user_id: { type: string }
+        name: { type: string }
+        handle: { type: string }
+        avatar: { type: ["string", "null"] }
+        bike: { type: ["string", "null"] }
+    SocialGroup:
+      type: object
+      required: [id, name, status, source, host_id, members, rides, distance_mi, duration_min]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        status: { type: string }
+        source: { type: string }
+        host_id: { type: string }
+        code: { type: ["string", "null"] }
+        expires_at: { type: ["string", "null"] }
+        prompt: { type: string }
+        my_status: { type: ["string", "null"] }
+        members:
+          type: array
+          items: { $ref: "#/components/schemas/SocialRider" }
+        rides:
+          type: array
+          items: { $ref: "#/components/schemas/EntityRecord" }
+        distance_mi: { type: number }
+        duration_min: { type: number }
+    SocialEncounter:
+      type: object
+      required: [id, rider, at, coarse_place, following]
+      properties:
+        id: { type: string }
+        rider: { $ref: "#/components/schemas/SocialRider" }
+        at: { type: string }
+        coarse_place: { type: string }
+        following: { type: boolean }
+    SocialNotification:
+      type: object
+      required: [id, kind, message, created_at, read]
+      properties:
+        id: { type: string }
+        kind: { type: string }
+        message: { type: string }
+        target_id: { type: ["string", "null"] }
+        created_at: { type: string }
+        read: { type: boolean }
+    SocialState:
+      type: object
+      required: [owner_id, settings, zones, blocks, groups, suggestions, following, notifications]
+      properties:
+        owner_id: { type: string }
+        settings: { $ref: "#/components/schemas/SocialPrivacy" }
+        zones:
+          type: array
+          items: { $ref: "#/components/schemas/SocialZone" }
+        blocks:
+          type: array
+          items: { $ref: "#/components/schemas/SocialRider" }
+        groups:
+          type: array
+          items: { $ref: "#/components/schemas/SocialGroup" }
+        suggestions:
+          type: array
+          items: { $ref: "#/components/schemas/SocialGroup" }
+        following:
+          type: array
+          items: { type: string }
+        notifications:
+          type: array
+          items: { $ref: "#/components/schemas/SocialNotification" }
+    SocialEvent:
+      type: object
+      required: [event, members, rides, distance_mi, duration_min]
+      properties:
+        event: { $ref: "#/components/schemas/EntityRecord" }
+        members:
+          type: array
+          items: { $ref: "#/components/schemas/SocialRider" }
+        rides:
+          type: array
+          items: { $ref: "#/components/schemas/EntityRecord" }
+        distance_mi: { type: number }
+        duration_min: { type: number }
+    SocialCommand:
+      type: object
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          enum: [privacy.update, zone.save, zone.delete, block, unblock, report, group.create, group.join, group.respond, follow, unfollow, account.delete, notification.read, upload.begin, upload.points]
+        target_id: { type: string, maxLength: 128 }
+        name: { type: string, maxLength: 120 }
+        code: { type: string, maxLength: 64 }
+        label: { type: string, maxLength: 80 }
+        lat: { type: number, minimum: -90, maximum: 90 }
+        lng: { type: number, minimum: -180, maximum: 180 }
+        radius_m: { type: number, minimum: 200, maximum: 500 }
+        birth_date: { type: string, maxLength: 10 }
+        group_tagging: { type: boolean }
+        passed_discovery: { type: boolean }
+        onboarding_done: { type: boolean }
+        decision: { type: string, enum: [confirmed, declined] }
+        reason: { type: string, maxLength: 2000 }
+        confirmation: { type: string, maxLength: 40 }
+        recording_key: { type: string, maxLength: 128 }
+        point_count: { type: integer, minimum: 0, maximum: 100000 }
+        ended_at: { type: number }
+        offset: { type: integer, minimum: 0, maximum: 100000 }
+        points:
+          type: array
+          maxItems: 1000
+          items: { $ref: "#/components/schemas/RideLocationPoint" }
+    SocialResult:
+      type: object
+      required: [ok]
+      properties:
+        ok: { type: boolean }
+        id: { type: string }
+        code: { type: string }
+        message: { type: string }
     RideReminderPreferenceInput:
       type: object
       required: [enabled]
@@ -543,6 +780,8 @@ components:
           minimum: 0
           description: Native location fix timestamp in milliseconds since the Unix epoch.
         accuracy: { type: number, minimum: 0, maximum: 100000 }
+        speed: { type: number, minimum: 0, maximum: 150 }
+        heading: { type: number, minimum: 0, maximum: 360 }
         breakBefore: { type: boolean }
     EntityRecord:
       type: object
@@ -624,6 +863,7 @@ components:
       type: object
       required: [user, collections]
       properties:
+        device_cleanup_proof: { type: string }
         user:
           type: [object, "null"]
           additionalProperties: true

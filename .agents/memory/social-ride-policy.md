@@ -23,3 +23,13 @@ Match only ended, saved rides on the server. Do not expose other riders' live lo
 **Why:** The user explicitly made these safety boundaries prerequisites for the new social features.
 
 **How to apply:** Apply current privacy and block policies at matching and read time, including old crossing endpoints and aggregate/feed responses. A follow, group invitation or event RSVP must not implicitly become crew friendship or private-route access.
+
+## Coarse encounter time is a privacy boundary
+Round returned encounter times server-side to 15-minute buckets; do not expose
+exact pass instants or other riders' GPS-derived start/end times.
+
+**Why:** Even without returned coordinates, an exact pass timestamp lets the
+viewer reconstruct the other rider's position using their own raw recorded route.
+
+**How to apply:** Keep precise timing internal to matching. UI-only time rounding
+does not protect API responses or exports.

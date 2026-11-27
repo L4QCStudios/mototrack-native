@@ -48,6 +48,7 @@
         }
       ],
       "expo-sqlite",
+      "./plugins/with-mototrack-maps.cjs",
       "expo-notifications"
     ],
     "experiments": {

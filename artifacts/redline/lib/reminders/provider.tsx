@@ -16,6 +16,14 @@ type Reminders = {
 };
 const Context = createContext<Reminders | null>(null);
 let pendingRecordOwner: string | null = null;
+let pendingSocial: { owner: string; data: Record<string, unknown> } | null = null;
+function openSocial(data: Record<string, unknown>) {
+  const route = typeof data.route === 'string' ? data.route : '';
+  const match = route.match(/^\/(groups|riders)\/([A-Za-z0-9_-]{1,128})$/);
+  if (!match) return;
+  if (data.kind === 'group' && match[1] === 'groups') router.push({ pathname: '/groups/[groupId]', params: { groupId: match[2]! } });
+  if (data.kind === 'follow' && match[1] === 'riders') router.push({ pathname: '/riders/[riderId]', params: { riderId: match[2]! } });
+}
 function SessionReminders({ owner, children }: { owner: string | null; children: React.ReactNode }) {
   const recording = useRecording();
   const [settings, setSettings] = useState<RideReminderSettings | null>(null);
@@ -79,15 +87,25 @@ function SessionReminders({ owner, children }: { owner: string | null; children:
     data => {
       // Never reveal the previous rider's account when a notification is opened after switching.
       if (!current.current.owner) {
+        if (data.kind === 'group' || data.kind === 'follow') {
+          pendingRecordOwner = null;
+          pendingSocial = { owner: String(data.owner_id), data }; router.push('/login'); return;
+        }
+        pendingSocial = null;
         pendingRecordOwner = typeof data.owner_id === 'string' ? data.owner_id : null;
         router.push('/login'); return;
       }
       if (data.owner_id !== current.current.owner) return;
+      if (data.kind === 'group' || data.kind === 'follow') { openSocial(data); return; }
       router.push('/record');
     },
     () => { void refresh(); },
   ), []);
   useEffect(() => {
+    if (owner && pendingSocial) {
+      const pending = pendingSocial; pendingSocial = null;
+      if (owner === pending.owner) openSocial(pending.data);
+    }
     if (!owner || !pendingRecordOwner) return;
     const sameOwner = owner === pendingRecordOwner;
     pendingRecordOwner = null;

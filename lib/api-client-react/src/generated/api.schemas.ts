@@ -5,6 +5,265 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface SocialDeviceProof {
+  /**
+     * @minLength 100
+     * @maxLength 160
+     */
+  proof: string;
+}
+
+export interface SocialPrivacy {
+  group_tagging: boolean;
+  passed_discovery: boolean;
+  onboarding_done: boolean;
+  is_adult: boolean;
+  /** @nullable */
+  birth_date: string | null;
+}
+
+export interface SocialZone {
+  id: string;
+  label: string;
+  lat: number;
+  lng: number;
+  radius_m: number;
+}
+
+export interface SocialRider {
+  user_id: string;
+  name: string;
+  handle: string;
+  /** @nullable */
+  avatar: string | null;
+  /** @nullable */
+  bike: string | null;
+}
+
+export interface RideTracePoint {
+  /**
+     * @minimum 0
+     * @maximum 1
+     */
+  x: number;
+  /**
+     * @minimum 0
+     * @maximum 1
+     */
+  y: number;
+  /** Start a new trace segment without joining across a pause or GPS interruption. */
+  breakBefore?: boolean;
+}
+
+export interface RideLocationPoint {
+  /**
+     * @minimum -90
+     * @maximum 90
+     */
+  lat: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  lng: number;
+  /**
+     * Native location fix timestamp in milliseconds since the Unix epoch.
+     * @minimum 0
+     */
+  t: number;
+  /**
+     * @minimum 0
+     * @maximum 100000
+     */
+  accuracy?: number;
+  /**
+     * @minimum 0
+     * @maximum 150
+     */
+  speed?: number;
+  /**
+     * @minimum 0
+     * @maximum 360
+     */
+  heading?: number;
+  breakBefore?: boolean;
+}
+
+/**
+ * Existing rides remain public; newly created rides default to crew.
+ */
+export type RideVisibility = typeof RideVisibility[keyof typeof RideVisibility];
+
+
+export const RideVisibility = {
+  public: 'public',
+  crew: 'crew',
+  private: 'private',
+} as const;
+
+export interface EntityRecord {
+  /** @maxItems 20000 */
+  trace?: RideTracePoint[];
+  /** @maxItems 100000 */
+  route_points?: RideLocationPoint[];
+  visibility?: RideVisibility;
+  /**
+     * Optional owner-scoped recording key; retries return the original saved ride.
+     * @minLength 1
+     * @maxLength 128
+     */
+  idempotency_key?: string;
+  /** Classified by the server using unrounded distance. */
+  readonly counts_toward_limit?: boolean;
+  /** Ride deletion is soft; normal readers never receive deleted rides. */
+  readonly is_deleted?: boolean;
+  [key: string]: unknown;
+ }
+
+export interface SocialGroup {
+  id: string;
+  name: string;
+  status: string;
+  source: string;
+  host_id: string;
+  /** @nullable */
+  code?: string | null;
+  /** @nullable */
+  expires_at?: string | null;
+  prompt?: string;
+  /** @nullable */
+  my_status?: string | null;
+  members: SocialRider[];
+  rides: EntityRecord[];
+  distance_mi: number;
+  duration_min: number;
+}
+
+export interface SocialEncounter {
+  id: string;
+  rider: SocialRider;
+  at: string;
+  coarse_place: string;
+  following: boolean;
+}
+
+export interface SocialNotification {
+  id: string;
+  kind: string;
+  message: string;
+  /** @nullable */
+  target_id?: string | null;
+  created_at: string;
+  read: boolean;
+}
+
+export interface SocialState {
+  owner_id: string;
+  settings: SocialPrivacy;
+  zones: SocialZone[];
+  blocks: SocialRider[];
+  groups: SocialGroup[];
+  suggestions: SocialGroup[];
+  following: string[];
+  notifications: SocialNotification[];
+}
+
+export interface SocialEvent {
+  event: EntityRecord;
+  members: SocialRider[];
+  rides: EntityRecord[];
+  distance_mi: number;
+  duration_min: number;
+}
+
+export type SocialCommandKind = typeof SocialCommandKind[keyof typeof SocialCommandKind];
+
+
+export const SocialCommandKind = {
+  privacyupdate: 'privacy.update',
+  zonesave: 'zone.save',
+  zonedelete: 'zone.delete',
+  block: 'block',
+  unblock: 'unblock',
+  report: 'report',
+  groupcreate: 'group.create',
+  groupjoin: 'group.join',
+  grouprespond: 'group.respond',
+  follow: 'follow',
+  unfollow: 'unfollow',
+  accountdelete: 'account.delete',
+  notificationread: 'notification.read',
+  uploadbegin: 'upload.begin',
+  uploadpoints: 'upload.points',
+} as const;
+
+export type SocialCommandDecision = typeof SocialCommandDecision[keyof typeof SocialCommandDecision];
+
+
+export const SocialCommandDecision = {
+  confirmed: 'confirmed',
+  declined: 'declined',
+} as const;
+
+export interface SocialCommand {
+  kind: SocialCommandKind;
+  /** @maxLength 128 */
+  target_id?: string;
+  /** @maxLength 120 */
+  name?: string;
+  /** @maxLength 64 */
+  code?: string;
+  /** @maxLength 80 */
+  label?: string;
+  /**
+     * @minimum -90
+     * @maximum 90
+     */
+  lat?: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  lng?: number;
+  /**
+     * @minimum 200
+     * @maximum 500
+     */
+  radius_m?: number;
+  /** @maxLength 10 */
+  birth_date?: string;
+  group_tagging?: boolean;
+  passed_discovery?: boolean;
+  onboarding_done?: boolean;
+  decision?: SocialCommandDecision;
+  /** @maxLength 2000 */
+  reason?: string;
+  /** @maxLength 40 */
+  confirmation?: string;
+  /** @maxLength 128 */
+  recording_key?: string;
+  /**
+     * @minimum 0
+     * @maximum 100000
+     */
+  point_count?: number;
+  ended_at?: number;
+  /**
+     * @minimum 0
+     * @maximum 100000
+     */
+  offset?: number;
+  /** @maxItems 1000 */
+  points?: RideLocationPoint[];
+}
+
+export interface SocialResult {
+  ok: boolean;
+  id?: string;
+  code?: string;
+  message?: string;
+}
+
 export interface RideReminderPreferenceInput {
   enabled: boolean;
 }
@@ -144,76 +403,6 @@ export interface DiscoveryAction {
   message: string;
 }
 
-export interface RideTracePoint {
-  /**
-     * @minimum 0
-     * @maximum 1
-     */
-  x: number;
-  /**
-     * @minimum 0
-     * @maximum 1
-     */
-  y: number;
-  /** Start a new trace segment without joining across a pause or GPS interruption. */
-  breakBefore?: boolean;
-}
-
-export interface RideLocationPoint {
-  /**
-     * @minimum -90
-     * @maximum 90
-     */
-  lat: number;
-  /**
-     * @minimum -180
-     * @maximum 180
-     */
-  lng: number;
-  /**
-     * Native location fix timestamp in milliseconds since the Unix epoch.
-     * @minimum 0
-     */
-  t: number;
-  /**
-     * @minimum 0
-     * @maximum 100000
-     */
-  accuracy?: number;
-  breakBefore?: boolean;
-}
-
-/**
- * Existing rides remain public; newly created rides default to crew.
- */
-export type RideVisibility = typeof RideVisibility[keyof typeof RideVisibility];
-
-
-export const RideVisibility = {
-  public: 'public',
-  crew: 'crew',
-  private: 'private',
-} as const;
-
-export interface EntityRecord {
-  /** @maxItems 20000 */
-  trace?: RideTracePoint[];
-  /** @maxItems 100000 */
-  route_points?: RideLocationPoint[];
-  visibility?: RideVisibility;
-  /**
-     * Optional owner-scoped recording key; retries return the original saved ride.
-     * @minLength 1
-     * @maxLength 128
-     */
-  idempotency_key?: string;
-  /** Classified by the server using unrounded distance. */
-  readonly counts_toward_limit?: boolean;
-  /** Ride deletion is soft; normal readers never receive deleted rides. */
-  readonly is_deleted?: boolean;
-  [key: string]: unknown;
- }
-
 export interface DiscardedRide {
   discarded: true;
   message: string;
@@ -277,6 +466,7 @@ export type RedlineDataUser = { [key: string]: unknown } | null;
 export type RedlineDataCollections = {[key: string]: EntityRecord[]};
 
 export interface RedlineData {
+  device_cleanup_proof?: string;
   /** @nullable */
   user: RedlineDataUser;
   collections: RedlineDataCollections;
@@ -294,6 +484,15 @@ export interface Conditions {
 export interface HealthStatus {
   status: string;
 }
+
+export type GetDeviceDeletionStatus200 = {
+  deleted: boolean;
+};
+
+export type GetRideEventSuggestionsParams = {
+started_at: number;
+ended_at: number;
+};
 
 export type GetNearbyDiscoveryRoadsParams = {
 /**

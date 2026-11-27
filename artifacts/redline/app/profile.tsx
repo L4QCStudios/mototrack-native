@@ -21,6 +21,7 @@ import { fmtNum } from '@/lib/geo';
 import { EXPERIENCES, type Rider } from '@/lib/types';
 import { stopRecordingForSignOut } from '@/lib/recording/runtime';
 import { RideReminderSettings } from '@/components/RideReminderSettings';
+import { ActivityPanel, DiscoveryCta } from '@/components/social';
 import { useRideReminders } from '@/lib/reminders/provider';
 
 
@@ -82,6 +83,12 @@ export default function Profile() {
               <Panel style={{ flex: 1 }}><StatBlock label="Total miles" value={fmtNum(total, 0)} accent size={M.rideStat} /></Panel>
             </View>
             <Button label="Monthly stats" icon="bar-chart-2" variant="outline" onPress={() => router.push('/stats')} />
+            <DiscoveryCta />
+            <ActivityPanel />
+            <View style={{ flexDirection: 'row', gap: space['3'] }}>
+              <Button label="Privacy" icon="shield" variant="outline" onPress={() => router.push('/privacy')} style={{ flex: 1 }} testID="open-privacy" />
+              <Button label="Group rides" icon="users" variant="outline" onPress={() => router.push('/groups')} style={{ flex: 1 }} testID="open-groups" />
+            </View>
             <RideReminderSettings />
             {st.me ? <ProfileForm key={st.me.id} me={st.me} /> : <Panel><Caps>Your rider profile is still loading.</Caps></Panel>}
           </>

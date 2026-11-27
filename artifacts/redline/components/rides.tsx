@@ -1,9 +1,11 @@
 import { Feather } from '@expo/vector-icons';
-import { getGetCrossedRidersQueryKey, useGetCrossedRiders } from '@workspace/api-client-react';
+import { getGetRideEncountersQueryKey, useGetRideEncounters } from '@workspace/api-client-react';
 import { router } from 'expo-router';
 import { MediaImage } from '@/components/media';
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { Message } from '@workspace/mototrack-ui/components/native/alert';
+import { Skeleton } from '@workspace/mototrack-ui/components/native/loading';
 import { RideCardFrame, RideRoute, RideStats, RideTitle } from '@workspace/mototrack-ui/components/native/ride-card';
 import { Button } from '@workspace/mototrack-ui/components/native/button';
 import { Panel } from '@workspace/mototrack-ui/components/native/card';
@@ -13,6 +15,8 @@ import { Field } from '@workspace/mototrack-ui/components/native/input';
 import { C, M, T, radii, s, space } from '@workspace/mototrack-ui/components/native/theme';
 import { Body, Caps, Mono } from '@workspace/mototrack-ui/components/native/typography';
 import { Avatar } from '@/components/ui';
+import { RideMap } from '@/components/ride-map';
+import { EncounterCard, EventChip, GroupChip, ridePoints, useFollowToggle } from '@/components/social';
 import { errMsg, useRedline, useWrite } from '@/lib/data';
 import { duration, fmtNum, isDemo, shortDate } from '@/lib/geo';
 import { VISIBILITY, type Ride, type Visibility } from '@/lib/types';
@@ -53,11 +57,12 @@ export function RideCard({ ride }: { ride: Ride }) {
         </View>
         {isDemo(ride) ? <Chip small label="Demo" /> : null}
         {(ride.distance_mi ?? 0) < 0.5 ? <Chip small variant="warning" label="Didn't count: under 0.5 mi" testID={'nocount-' + ride.id} /> : null}
+        {ride.event_id ? <EventChip /> : ride.group_id ? <GroupChip /> : null}
         {ride.ride_type ? <Chip small label={ride.ride_type} /> : null}
       </View>
       <RideTitle title={ride.title} date={shortDate(ride.ride_date)} />
       {photo ? <MediaImage uri={photo} style={{ height: M.mapHeight * 0.7, borderRadius: radii.control, backgroundColor: C.border }} contentFit="cover" transition={200} /> : null}
-      <RideRoute points={ride.trace} />
+      {ridePoints(ride).length > 1 ? <RideMap points={ridePoints(ride)} lite height={M.rideRoute} /> : <RideRoute points={ride.trace} />}
       <View style={[s.row, { gap: space['2'] }]}>
         <Feather name="map-pin" size={M.icon} color={C.muted} />
         <Text style={s.hint} numberOfLines={1}>{ride.road_name || ride.ride_type || 'Ride'}</Text>
@@ -119,30 +124,27 @@ export function RideComments({ rideId }: { rideId: string }) {
   );
 }
 
+/** Owner-only "Riders you passed" history from generated encounters. No coordinates or pins. */
 export function PassedRiders({ ride }: { ride: Ride }) {
-  const enabled = !!ride.route_points && ride.route_points.length >= 2;
-  const q = useGetCrossedRiders(ride.id, { query: { enabled, queryKey: getGetCrossedRidersQueryKey(ride.id) } });
+  const st = useRedline();
+  const enabled = !!st.uid && ride.created_by_id === st.uid;
+  const q = useGetRideEncounters(ride.id, { query: { enabled, queryKey: [...getGetRideEncountersQueryKey(ride.id), st.uid ?? ''] } });
+  const follow = useFollowToggle();
   if (!enabled) return null;
-  const rides = (q.data ?? []) as unknown as Ride[];
+  const list = [...(q.data ?? [])].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 20);
   return (
-    <Panel style={{ gap: space['3'] }}>
+    <View style={{ gap: space['3'] }}>
       <View style={[s.row, { justifyContent: 'space-between' }]}>
-        <Caps style={{ color: C.chalk }}>Riders you crossed</Caps>
+        <Caps style={{ color: C.chalk }}>Riders you passed</Caps>
         <View style={[s.row, { gap: space['1'] }]}><Feather name="eye-off" size={M.icon} color={C.muted} /><Caps>Only you</Caps></View>
       </View>
-      {q.isLoading ? <Body muted>Scanning the day…</Body> : q.isError ? <Body muted>Could not check crossings right now.</Body> : rides.length === 0 ? (
-        <Body muted>No riders crossed your path on this one.</Body>
-      ) : rides.map((r) => (
-        <Pressable key={r.id} onPress={() => { tap(); router.push({ pathname: '/rides/[rideId]', params: { rideId: r.id } }); }} accessibilityRole="button" style={[s.row, { paddingVertical: space['2'], minHeight: M.touch }]}>
-          <Avatar name={r.rider_name} url={r.rider_avatar} size={M.avatarSmall} />
-          <View style={{ flex: 1 }}>
-            <Text style={s.label}>{r.rider_name ?? 'Rider'}</Text>
-            <Text style={s.hint} numberOfLines={1}>{r.title}</Text>
-          </View>
-          <Text><Mono size={T.h3.size} accent>{fmtNum(r.distance_mi ?? 0, 1)}</Mono><Text style={s.unit}> mi</Text></Text>
-        </Pressable>
-      ))}
-    </Panel>
+      <Message text={follow.err} />
+      {q.isLoading ? <><Skeleton h={120} /><Skeleton h={120} /></> : q.isError ? (
+        <Panel style={{ gap: space['3'] }}><Body muted>Could not load riders you passed.</Body><Button label="Try again" icon="refresh-cw" variant="outline" onPress={() => { void q.refetch(); }} /></Panel>
+      ) : list.length === 0 ? (
+        <Panel><Body muted>Nobody who shares their profile passed you on this ride. Only riders who opted in, are 18 or over, and are not blocked show up here.</Body></Panel>
+      ) : list.map((e) => <EncounterCard key={e.id} e={e} busy={follow.busy(e.rider.user_id)} onFollow={() => follow.toggle(e.rider.user_id, e.following)} />)}
+    </View>
   );
 }
 

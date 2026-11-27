@@ -2,14 +2,32 @@ import type { Entity } from "./redline-models";
 
 export type Viewer = { id: string; role?: string } | null;
 export type Bind = (value: unknown) => string;
+export function notBlockedSql(viewer: Viewer, bind: Bind, ownerColumn: string): string {
+  if (!viewer) return "TRUE";
+  const id = bind(viewer.id);
+  return `NOT EXISTS(SELECT 1 FROM rider_blocks b WHERE
+    (b.owner_id=${id} AND b.target_id=${ownerColumn}) OR (b.target_id=${id} AND b.owner_id=${ownerColumn}))`;
+}
+export function profileAccessSql(viewer: Viewer, bind: Bind, ownerColumn: string): string {
+  const grown = `EXISTS(SELECT 1 FROM privacy_settings age WHERE age.owner_id=${ownerColumn} AND age.birth_date<=CURRENT_DATE-interval '18 years')`;
+  if (!viewer) return grown;
+  const id = bind(viewer.id);
+  return `(${notBlockedSql(viewer, bind, ownerColumn)} AND (${ownerColumn}=${id} OR ${grown} OR EXISTS(
+    SELECT 1 FROM friendships f WHERE f.status='accepted' AND
+      ((f.requester_id=${id} AND f.recipient_id=${ownerColumn}) OR (f.recipient_id=${id} AND f.requester_id=${ownerColumn})))
+      OR EXISTS(SELECT 1 FROM ride_group_members mine JOIN ride_group_members theirs ON mine.group_id=theirs.group_id
+        JOIN ride_groups shared ON shared.id=mine.group_id WHERE shared.source='invite' AND shared.status='confirmed'
+        AND mine.user_id=${id} AND theirs.user_id=${ownerColumn} AND mine.status='confirmed' AND theirs.status='confirmed')))`;
+}
 
 /** The alias is a trusted table/alias constant, never request input. */
 export function rideAccessSql(viewer: Viewer, bind: Bind, alias = "rides"): string {
   // to_jsonb also handles the soft-delete flag introduced by the allowance system.
   const live = `COALESCE(to_jsonb(${alias})->>'is_deleted','false') <> 'true'`;
-  if (!viewer) return `(${live} AND ${alias}.visibility='public')`;
+  const people = profileAccessSql(viewer, bind, `${alias}.created_by_id`);
+  if (!viewer) return `(${live} AND ${people} AND ${alias}.visibility='public')`;
   const id = bind(viewer.id);
-  return `(${live} AND (
+  return `(${live} AND ${people} AND (
     ${alias}.created_by_id=${id} OR ${alias}.visibility='public' OR
     (${alias}.visibility='crew' AND EXISTS (
       SELECT 1 FROM friendships audience
@@ -26,14 +44,19 @@ export function entityAccessSql(entity: Entity, viewer: Viewer, bind: Bind): str
   if (entity === "Ride") return rideAccessSql(viewer, bind);
   if (entity === "RideComment" || entity === "RideKudos") {
     const table = entity === "RideComment" ? "ride_comments" : "ride_kudos";
-    return `EXISTS (SELECT 1 FROM rides visible_ride WHERE visible_ride.id=${table}.ride_id AND ${rideAccessSql(viewer, bind, "visible_ride")})`;
+    return `(${notBlockedSql(viewer, bind, `${table}.created_by_id`)} AND EXISTS (SELECT 1 FROM rides visible_ride WHERE visible_ride.id=${table}.ride_id AND ${rideAccessSql(viewer, bind, "visible_ride")}))`;
   }
   if (entity === "Friendship") {
     if (!viewer) return "FALSE";
     if (viewer.role === "admin") return null;
     const id = bind(viewer.id);
-    return `(created_by_id=${id} OR recipient_id=${id})`;
+    return `((created_by_id=${id} OR recipient_id=${id}) AND ${notBlockedSql(viewer, bind, "friendships.requester_id")} AND ${notBlockedSql(viewer, bind, "friendships.recipient_id")})`;
   }
+  if (entity === "Rider") return profileAccessSql(viewer, bind, "riders.created_by_id");
+  if (entity === "Motorcycle") return profileAccessSql(viewer, bind, "motorcycles.created_by_id");
+  if (entity === "Event") return profileAccessSql(viewer, bind, "events.created_by_id");
+  if (entity === "EventRsvp") return `(${profileAccessSql(viewer, bind, "event_rsvps.created_by_id")} AND EXISTS(
+    SELECT 1 FROM events e WHERE e.id=event_rsvps.event_id AND ${profileAccessSql(viewer, bind, "e.created_by_id")}))`;
   return null;
 }
 
@@ -58,13 +81,14 @@ export function mediaAccessSql(viewer: Viewer, bind: Bind): string {
   const rideAccess = rideAccessSql(viewer, bind, "photo_ride");
   // A photo shared across audiences inherits the most restrictive linked ride.
   // Otherwise a public profile/road could accidentally bypass a private ride's audience.
-  return `(${owner}(
+  return `(${owner}(${profileAccessSql(viewer, bind, "m.created_by_id")} AND
     NOT EXISTS (SELECT 1 FROM rides photo_ride WHERE ${linked("photo_ride")} AND NOT ${rideAccess})
     AND (
       EXISTS (SELECT 1 FROM rides linked_ride WHERE ${linked("linked_ride")})
       OR EXISTS (SELECT 1 FROM riders WHERE ${mediaReferenceSql("riders.avatar_url", "m.id")})
       OR EXISTS (SELECT 1 FROM motorcycles WHERE ${mediaReferenceSql("motorcycles.photo_url", "m.id")})
       OR EXISTS (SELECT 1 FROM roads WHERE ${mediaReferenceSql("roads.photo_url", "m.id")})
+      OR EXISTS (SELECT 1 FROM events WHERE ${mediaReferenceSql("events.cover_url", "m.id")})
     )
   ))`;
 }

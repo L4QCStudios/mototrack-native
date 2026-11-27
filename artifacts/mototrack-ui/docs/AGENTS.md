@@ -33,7 +33,7 @@ Native adapters ship under `src/components/native/` (imported as
 yet**. Files: `theme` (C roles, M metrics, legacy `s` styles), `haptics`
 (tap/tick/thud/success/warn), `typography` (Caps, Display, Heading, Body, Label,
 Caption, Mono, StatBlock), `logo` (exact mark, `tone="muted"`), `button` (Button,
-IconButton), `chip` (Chip, ChipSelect), `input` (Field, Input), `card` (Card, Panel,
+IconButton), `chip` (Chip, ChipSelect; variants live/neutral/warning/event — event = chalk fill, asphalt text), `input` (Field, Input), `card` (Card, Panel,
 CutBox), `avatar` (Avatar initials fallback, initials), `ride-card` (RideCard,
 RideCardFrame, RideTitle, RideStats, RideRoute), `route-preview` (RoutePreview,
 NeonTrace, segmentsOf), `telemetry-chart` (TelemetryChart, TelemetryDial),

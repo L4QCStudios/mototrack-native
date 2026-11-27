@@ -9,7 +9,7 @@ const num = z.number().finite().nonnegative().max(1e8);
 const url = z.string().max(2048).refine(v => !v || /^https?:\/\//i.test(v) || /^\/api\/redline\/media\//.test(v), "Invalid image URL");
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(s => !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s, "Invalid date");
 const trace = z.array(z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1), breakBefore: z.boolean().optional() })).max(20000);
-const points = z.array(z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180), t: z.number().finite().nonnegative(), accuracy: z.number().finite().nonnegative().max(100000).optional(), breakBefore: z.boolean().optional() })).max(100000);
+const points = z.array(z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180), t: z.number().finite().nonnegative(), accuracy: z.number().finite().nonnegative().max(100000).optional(), speed: z.number().finite().min(0).max(150).optional(), heading: z.number().finite().min(0).max(360).optional(), breakBefore: z.boolean().optional() })).max(100000);
 export const models = {
   Ride: {
     table: "rides", schema: z.object({
@@ -21,6 +21,7 @@ export const models = {
       road_id: short.optional(), road_name: short.optional(), weather: short.optional(), road_conditions: short.optional(),
       notes: str.optional(), photos: z.array(url).max(30).optional(), trace: trace.optional(), route_points: points.optional(),
       start_label: short.optional(), end_label: short.optional(),
+      group_id: short.nullable().optional(), event_id: short.nullable().optional(), upload_id: short.optional(),
     }),
   },
   Motorcycle: {
@@ -58,6 +59,8 @@ export const models = {
       title: required, description: str.optional(), event_date: day, meet_time: short.optional(), meet_location: short.optional(),
       region: short.optional(), ride_type: z.enum(RIDE_TYPES).optional(), invite_types: z.array(z.enum(BIKE_TYPES)).optional(),
       organizer_id: short.optional(), organizer_name: short.optional(), pace: z.enum(["Relaxed", "Steady", "Spirited"]).optional(),
+      starts_at: z.iso.datetime().nullable().optional(), ends_at: z.iso.datetime().nullable().optional(),
+      cover_url: url.nullable().optional(), timezone: short.optional(),
     }),
   },
   EventRsvp: { table: "event_rsvps", schema: z.object({ event_id: required, rider_name: short.optional(), rider_avatar: url.optional() }) },

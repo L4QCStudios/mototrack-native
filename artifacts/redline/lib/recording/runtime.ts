@@ -137,6 +137,12 @@ async function permissions(): Promise<Draft['mode']> {
   }
   return 'background';
 }
+/** Read-only check: show the explanation before the OS prompts, not before every ride. */
+export async function locationPrimerRequired() {
+  const foregroundPermission = await Location.getForegroundPermissionsAsync();
+  if (!foregroundPermission.granted) return true;
+  return backgroundAvailable && !(await Location.getBackgroundPermissionsAsync()).granted;
+}
 async function beginCapture(who: string, token: number, mode: Draft['mode']) {
   if (!alive(who, token)) return;
   revoked = false;

@@ -81,7 +81,7 @@ export function useRedline() {
       riderByUser, crewIds, pendingIn, pendingOut, myRides, myBikes, kudosByRide, commentsByRide, relation,
     };
   }, [safeData]);
-  return { ...derived, isLoading: !isLoaded || q.isLoading || (!!q.data && !sameIdentity && !q.isError), isError: q.isError, error: q.error, refetch: () => { void q.refetch(); }, isRefetching: q.isRefetching };
+  return { ...derived, cleanupProof: safeData?.device_cleanup_proof ?? null, isLoading: !isLoaded || q.isLoading || (!!q.data && !sameIdentity && !q.isError), isError: q.isError, error: q.error, refetch: () => { void q.refetch(); }, isRefetching: q.isRefetching };
 }
 
 export type RedlineState = ReturnType<typeof useRedline>;

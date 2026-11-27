@@ -27,5 +27,15 @@ export interface RideLocationPoint {
      * @maximum 100000
      */
   accuracy?: number;
+  /**
+     * @minimum 0
+     * @maximum 150
+     */
+  speed?: number;
+  /**
+     * @minimum 0
+     * @maximum 360
+     */
+  heading?: number;
   breakBefore?: boolean;
 }

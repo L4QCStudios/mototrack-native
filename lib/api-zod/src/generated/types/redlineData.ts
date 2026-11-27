@@ -9,6 +9,7 @@ import type { RedlineDataCollections } from './redlineDataCollections';
 import type { RedlineDataUser } from './redlineDataUser';
 
 export interface RedlineData {
+  device_cleanup_proof?: string;
   /** @nullable */
   user: RedlineDataUser;
   collections: RedlineDataCollections;

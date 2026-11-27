@@ -3,7 +3,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { useEffect, useState } from 'react';
 import { FlatList, RefreshControl, Text, View } from 'react-native';
 import { TopActions } from '@/components/chrome';
-import { RideCard } from '@/components/rides';
+import { FeedItemCard, composeFeed } from '@/components/feed-cards';
+import { DiscoveryConsent } from '@/components/social';
 import { Button } from '@workspace/mototrack-ui/components/native/button';
 import { Panel } from '@workspace/mototrack-ui/components/native/card';
 import { Chip } from '@workspace/mototrack-ui/components/native/chip';
@@ -41,6 +42,7 @@ export default function Feed() {
     : scope === 'crew' ? st.rides.filter((r) => r.created_by_id === st.uid || (ids.has(r.created_by_id) && vis(r) !== 'private'))
     : st.rides.filter((r) => vis(r) === 'public');
   const rides = st.isError ? [] : scoped.slice(0, 20);
+  const items = composeFeed(rides);
   const week = daysAgoISO(6);
   const board = Array.from(
     st.rides.filter((r) => ids.has(r.created_by_id) && (r.ride_date || '') >= week)
@@ -111,20 +113,24 @@ export default function Feed() {
       <ScreenTop brand right={<TopActions />} />
       <FlatList
         style={{ flex: 1 }}
-        data={st.isLoading ? [] : rides}
-        keyExtractor={(r) => r.id}
+        data={st.isLoading ? [] : items}
+        keyExtractor={(r) => r.key}
+        initialNumToRender={4}
+        windowSize={5}
+        removeClippedSubviews
         contentContainerStyle={content}
         ListHeaderComponent={header}
         ListFooterComponent={footer}
         refreshControl={<RefreshControl tintColor={C.orange} refreshing={st.isRefetching} onRefresh={() => st.refetch()} />}
         ItemSeparatorComponent={() => <View style={{ height: space['3'] }} />}
-        renderItem={({ item }) => <RideCard ride={item} />}
+        renderItem={({ item }) => <FeedItemCard item={item} />}
         ListEmptyComponent={st.isLoading || st.isError ? undefined : (
           <EmptyState icon="wind" title="No rides here yet"
             description={scope === 'crew' ? 'Add a few riders to your crew, or log your own ride and start the feed.' : scope === 'all' ? 'No public rides yet. Share one publicly and it lands here for every rider.' : 'Log a ride and it will show up right here.'}
             action={<Button label="Record a ride" icon="radio" loading={startRide.checking} disabled={startRide.checking} onPress={() => { void startRide.start(); }} />} />
         )}
       />
+      <DiscoveryConsent />
     </View>
   );
 }

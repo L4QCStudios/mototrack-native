@@ -15,6 +15,7 @@ function db() {
   `);
   return database;
 }
+export { db as recordingDatabase };
 /** Each fix appends rows, never rewrites the growing GPS array. CAS protects another runtime. */
 export const repository: RecordingRepository = {
   async activeOwner() { return db().getFirstSync<{ value: string | null }>("SELECT value FROM recording_control WHERE key='active'")?.value ?? null; },

@@ -29,13 +29,13 @@ export function listenForReminder(owner: () => string | null, show: () => boolea
   Notifications.setNotificationHandler({
     handleNotification: async notification => {
       const data = notification.request.content.data;
-      const allowed = data?.kind === 'ride-reminder' && data.owner_id === owner() && show();
+      const allowed = data?.owner_id === owner() && (data.kind === 'ride-reminder' ? show() : data.kind === 'group' || data.kind === 'follow');
       return { shouldShowBanner: allowed, shouldShowList: allowed, shouldPlaySound: allowed, shouldSetBadge: false };
     },
   });
   const handle = (response: Notifications.NotificationResponse | null) => {
     const data = response?.notification.request.content.data;
-    if (data?.kind === 'ride-reminder') {
+    if (data && ['ride-reminder', 'group', 'follow'].includes(String(data.kind))) {
       tap(data);
       void Notifications.clearLastNotificationResponseAsync();
     }

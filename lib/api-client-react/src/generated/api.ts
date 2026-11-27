@@ -35,8 +35,10 @@ import type {
   DiscoverySummary,
   EntityPage,
   EntityRecord,
+  GetDeviceDeletionStatus200,
   GetNearbyDiscoveryRoadsParams,
   GetRedlineConditionsParams,
+  GetRideEventSuggestionsParams,
   HealthStatus,
   ListRedlineEntitiesParams,
   ProcessDiscoveryBody,
@@ -50,6 +52,13 @@ import type {
   RideRewardCompletion,
   RideRewardResult,
   RideUsage,
+  SocialCommand,
+  SocialDeviceProof,
+  SocialEncounter,
+  SocialEvent,
+  SocialGroup,
+  SocialResult,
+  SocialState,
   UploadRedlinePhoto201,
   UploadRedlinePhotoBody
 } from './api.schemas';
@@ -107,6 +116,658 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetDeviceDeletionStatusUrl = () => {
+
+
+
+
+  return `/api/redline/social/device-status`
+}
+
+/**
+ * @summary Check deletion using a device-scoped cleanup proof, even after sign-out
+ */
+export const getDeviceDeletionStatus = async (socialDeviceProof: SocialDeviceProof, options?: Parameters<typeof customFetch>[1]): Promise<GetDeviceDeletionStatus200> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<GetDeviceDeletionStatus200>(getGetDeviceDeletionStatusUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(socialDeviceProof)
+  }
+);}
+
+
+
+
+
+export const getGetDeviceDeletionStatusMutationKey = () => ['getDeviceDeletionStatus'] as const;
+
+export const getGetDeviceDeletionStatusMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getDeviceDeletionStatus>>, TError,GetDeviceDeletionStatusMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof getDeviceDeletionStatus>>, TError,GetDeviceDeletionStatusMutationVariables, TContext> => {
+
+const mutationKey = getGetDeviceDeletionStatusMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getDeviceDeletionStatus>>, GetDeviceDeletionStatusMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  getDeviceDeletionStatus(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GetDeviceDeletionStatusMutationResult = NonNullable<Awaited<ReturnType<typeof getDeviceDeletionStatus>>>
+    export type GetDeviceDeletionStatusMutationBody = BodyType<SocialDeviceProof>
+    export type GetDeviceDeletionStatusMutationError = ErrorType<unknown>
+    export type GetDeviceDeletionStatusMutationVariables = {data: BodyType<SocialDeviceProof>}
+
+    /**
+ * @summary Check deletion using a device-scoped cleanup proof, even after sign-out
+ */
+export const useGetDeviceDeletionStatus = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getDeviceDeletionStatus>>, TError,GetDeviceDeletionStatusMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof getDeviceDeletionStatus>>,
+        TError,
+        GetDeviceDeletionStatusMutationVariables,
+        TContext
+      > => {
+      return useMutation(getGetDeviceDeletionStatusMutationOptions(options), queryClient);
+    }
+
+export const getGetRideSocialUrl = () => {
+
+
+
+
+  return `/api/redline/social`
+}
+
+export const getRideSocial = async ( options?: Parameters<typeof customFetch>[1]): Promise<SocialState> => {
+
+  return customFetch<SocialState>(getGetRideSocialUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetRideSocialQueryKey = () => {
+    return [
+    `/api/redline/social`
+    ] as const;
+    }
+
+
+export const getGetRideSocialQueryOptions = <TData = Awaited<ReturnType<typeof getRideSocial>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRideSocial>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRideSocialQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRideSocial>>> = ({ signal }) => getRideSocial({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRideSocial>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetRideSocialQueryResult = NonNullable<Awaited<ReturnType<typeof getRideSocial>>>
+export type GetRideSocialQueryError = ErrorType<unknown>
+
+
+export function useGetRideSocial<TData = Awaited<ReturnType<typeof getRideSocial>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRideSocial>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRideSocial>>,
+          TError,
+          Awaited<ReturnType<typeof getRideSocial>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetRideSocial<TData = Awaited<ReturnType<typeof getRideSocial>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRideSocial>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRideSocial>>,
+          TError,
+          Awaited<ReturnType<typeof getRideSocial>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetRideSocial<TData = Awaited<ReturnType<typeof getRideSocial>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRideSocial>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetRideSocial<TData = Awaited<ReturnType<typeof getRideSocial>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRideSocial>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetRideSocialQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getActOnRideSocialUrl = () => {
+
+
+
+
+  return `/api/redline/social/action`
+}
+
+export const actOnRideSocial = async (socialCommand: SocialCommand, options?: Parameters<typeof customFetch>[1]): Promise<SocialResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<SocialResult>(getActOnRideSocialUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(socialCommand)
+  }
+);}
+
+
+
+
+
+export const getActOnRideSocialMutationKey = () => ['actOnRideSocial'] as const;
+
+export const getActOnRideSocialMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof actOnRideSocial>>, TError,ActOnRideSocialMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof actOnRideSocial>>, TError,ActOnRideSocialMutationVariables, TContext> => {
+
+const mutationKey = getActOnRideSocialMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof actOnRideSocial>>, ActOnRideSocialMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  actOnRideSocial(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ActOnRideSocialMutationResult = NonNullable<Awaited<ReturnType<typeof actOnRideSocial>>>
+    export type ActOnRideSocialMutationBody = BodyType<SocialCommand>
+    export type ActOnRideSocialMutationError = ErrorType<unknown>
+    export type ActOnRideSocialMutationVariables = {data: BodyType<SocialCommand>}
+
+    export const useActOnRideSocial = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof actOnRideSocial>>, TError,ActOnRideSocialMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof actOnRideSocial>>,
+        TError,
+        ActOnRideSocialMutationVariables,
+        TContext
+      > => {
+      return useMutation(getActOnRideSocialMutationOptions(options), queryClient);
+    }
+
+export const getGetRideEncountersUrl = (rideId: string,) => {
+
+
+
+
+  return `/api/redline/social/encounters/${rideId}`
+}
+
+export const getRideEncounters = async (rideId: string, options?: Parameters<typeof customFetch>[1]): Promise<SocialEncounter[]> => {
+
+  return customFetch<SocialEncounter[]>(getGetRideEncountersUrl(rideId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetRideEncountersQueryKey = (rideId: string,) => {
+    return [
+    `/api/redline/social/encounters/${rideId}`
+    ] as const;
+    }
+
+
+export const getGetRideEncountersQueryOptions = <TData = Awaited<ReturnType<typeof getRideEncounters>>, TError = ErrorType<unknown>>(rideId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRideEncounters>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRideEncountersQueryKey(rideId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRideEncounters>>> = ({ signal }) => getRideEncounters(rideId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: rideId !== null && rideId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRideEncounters>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetRideEncountersQueryResult = NonNullable<Awaited<ReturnType<typeof getRideEncounters>>>
+export type GetRideEncountersQueryError = ErrorType<unknown>
+
+
+export function useGetRideEncounters<TData = Awaited<ReturnType<typeof getRideEncounters>>, TError = ErrorType<unknown>>(
+ rideId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRideEncounters>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRideEncounters>>,
+          TError,
+          Awaited<ReturnType<typeof getRideEncounters>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetRideEncounters<TData = Awaited<ReturnType<typeof getRideEncounters>>, TError = ErrorType<unknown>>(
+ rideId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRideEncounters>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRideEncounters>>,
+          TError,
+          Awaited<ReturnType<typeof getRideEncounters>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetRideEncounters<TData = Awaited<ReturnType<typeof getRideEncounters>>, TError = ErrorType<unknown>>(
+ rideId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRideEncounters>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetRideEncounters<TData = Awaited<ReturnType<typeof getRideEncounters>>, TError = ErrorType<unknown>>(
+ rideId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRideEncounters>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetRideEncountersQueryOptions(rideId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetSharedRideGroupUrl = (groupId: string,) => {
+
+
+
+
+  return `/api/redline/social/groups/${groupId}`
+}
+
+export const getSharedRideGroup = async (groupId: string, options?: Parameters<typeof customFetch>[1]): Promise<SocialGroup> => {
+
+  return customFetch<SocialGroup>(getGetSharedRideGroupUrl(groupId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSharedRideGroupQueryKey = (groupId: string,) => {
+    return [
+    `/api/redline/social/groups/${groupId}`
+    ] as const;
+    }
+
+
+export const getGetSharedRideGroupQueryOptions = <TData = Awaited<ReturnType<typeof getSharedRideGroup>>, TError = ErrorType<unknown>>(groupId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSharedRideGroup>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSharedRideGroupQueryKey(groupId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSharedRideGroup>>> = ({ signal }) => getSharedRideGroup(groupId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: groupId !== null && groupId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSharedRideGroup>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetSharedRideGroupQueryResult = NonNullable<Awaited<ReturnType<typeof getSharedRideGroup>>>
+export type GetSharedRideGroupQueryError = ErrorType<unknown>
+
+
+export function useGetSharedRideGroup<TData = Awaited<ReturnType<typeof getSharedRideGroup>>, TError = ErrorType<unknown>>(
+ groupId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSharedRideGroup>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSharedRideGroup>>,
+          TError,
+          Awaited<ReturnType<typeof getSharedRideGroup>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSharedRideGroup<TData = Awaited<ReturnType<typeof getSharedRideGroup>>, TError = ErrorType<unknown>>(
+ groupId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSharedRideGroup>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSharedRideGroup>>,
+          TError,
+          Awaited<ReturnType<typeof getSharedRideGroup>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSharedRideGroup<TData = Awaited<ReturnType<typeof getSharedRideGroup>>, TError = ErrorType<unknown>>(
+ groupId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSharedRideGroup>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetSharedRideGroup<TData = Awaited<ReturnType<typeof getSharedRideGroup>>, TError = ErrorType<unknown>>(
+ groupId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSharedRideGroup>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetSharedRideGroupQueryOptions(groupId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetSharedRideEventUrl = (eventId: string,) => {
+
+
+
+
+  return `/api/redline/social/events/${eventId}`
+}
+
+export const getSharedRideEvent = async (eventId: string, options?: Parameters<typeof customFetch>[1]): Promise<SocialEvent> => {
+
+  return customFetch<SocialEvent>(getGetSharedRideEventUrl(eventId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSharedRideEventQueryKey = (eventId: string,) => {
+    return [
+    `/api/redline/social/events/${eventId}`
+    ] as const;
+    }
+
+
+export const getGetSharedRideEventQueryOptions = <TData = Awaited<ReturnType<typeof getSharedRideEvent>>, TError = ErrorType<unknown>>(eventId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSharedRideEvent>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSharedRideEventQueryKey(eventId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSharedRideEvent>>> = ({ signal }) => getSharedRideEvent(eventId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSharedRideEvent>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetSharedRideEventQueryResult = NonNullable<Awaited<ReturnType<typeof getSharedRideEvent>>>
+export type GetSharedRideEventQueryError = ErrorType<unknown>
+
+
+export function useGetSharedRideEvent<TData = Awaited<ReturnType<typeof getSharedRideEvent>>, TError = ErrorType<unknown>>(
+ eventId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSharedRideEvent>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSharedRideEvent>>,
+          TError,
+          Awaited<ReturnType<typeof getSharedRideEvent>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSharedRideEvent<TData = Awaited<ReturnType<typeof getSharedRideEvent>>, TError = ErrorType<unknown>>(
+ eventId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSharedRideEvent>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSharedRideEvent>>,
+          TError,
+          Awaited<ReturnType<typeof getSharedRideEvent>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSharedRideEvent<TData = Awaited<ReturnType<typeof getSharedRideEvent>>, TError = ErrorType<unknown>>(
+ eventId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSharedRideEvent>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetSharedRideEvent<TData = Awaited<ReturnType<typeof getSharedRideEvent>>, TError = ErrorType<unknown>>(
+ eventId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSharedRideEvent>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetSharedRideEventQueryOptions(eventId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetRideEventSuggestionsUrl = (params: GetRideEventSuggestionsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/redline/social/event-suggestions?${stringifiedParams}` : `/api/redline/social/event-suggestions`
+}
+
+export const getRideEventSuggestions = async (params: GetRideEventSuggestionsParams, options?: Parameters<typeof customFetch>[1]): Promise<EntityRecord[]> => {
+
+  return customFetch<EntityRecord[]>(getGetRideEventSuggestionsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetRideEventSuggestionsQueryKey = (params?: GetRideEventSuggestionsParams,) => {
+    return [
+    `/api/redline/social/event-suggestions`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetRideEventSuggestionsQueryOptions = <TData = Awaited<ReturnType<typeof getRideEventSuggestions>>, TError = ErrorType<unknown>>(params: GetRideEventSuggestionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRideEventSuggestions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRideEventSuggestionsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRideEventSuggestions>>> = ({ signal }) => getRideEventSuggestions(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRideEventSuggestions>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetRideEventSuggestionsQueryResult = NonNullable<Awaited<ReturnType<typeof getRideEventSuggestions>>>
+export type GetRideEventSuggestionsQueryError = ErrorType<unknown>
+
+
+export function useGetRideEventSuggestions<TData = Awaited<ReturnType<typeof getRideEventSuggestions>>, TError = ErrorType<unknown>>(
+ params: GetRideEventSuggestionsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRideEventSuggestions>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRideEventSuggestions>>,
+          TError,
+          Awaited<ReturnType<typeof getRideEventSuggestions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetRideEventSuggestions<TData = Awaited<ReturnType<typeof getRideEventSuggestions>>, TError = ErrorType<unknown>>(
+ params: GetRideEventSuggestionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRideEventSuggestions>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRideEventSuggestions>>,
+          TError,
+          Awaited<ReturnType<typeof getRideEventSuggestions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetRideEventSuggestions<TData = Awaited<ReturnType<typeof getRideEventSuggestions>>, TError = ErrorType<unknown>>(
+ params: GetRideEventSuggestionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRideEventSuggestions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetRideEventSuggestions<TData = Awaited<ReturnType<typeof getRideEventSuggestions>>, TError = ErrorType<unknown>>(
+ params: GetRideEventSuggestionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRideEventSuggestions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetRideEventSuggestionsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetRideRemindersUrl = () => {
 

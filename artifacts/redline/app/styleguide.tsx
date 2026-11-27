@@ -16,12 +16,23 @@ import { TelemetryChart, TelemetryDial, type TelemetryPoint } from '@workspace/m
 import { C, FONTS, M, radii, s, space } from '@workspace/mototrack-ui/components/native/theme';
 import { Body, Caption, Caps, Display, Heading, Label, Mono, StatBlock } from '@workspace/mototrack-ui/components/native/typography';
 import { ScreenTop, content } from '@/components/ui';
+import { RideMap } from '@/components/ride-map';
+import { PermissionPrimer } from '@/components/recording-extras';
+import { EncounterCard, EventChip, GroupChip } from '@/components/social';
+import type { RoutePoint } from '@/lib/types';
 
 /* Sample geometry for the reference only (normalised 0..1 route coordinates). */
 const ROUTE: TracePoint[] = [
   { x: 0.05, y: 0.8 }, { x: 0.2, y: 0.62 }, { x: 0.32, y: 0.7 }, { x: 0.45, y: 0.4 },
   { x: 0.6, y: 0.48 }, { x: 0.72, y: 0.22 }, { x: 0.86, y: 0.3 }, { x: 0.95, y: 0.12 },
 ];
+/* Sample lat/lng for the map reference only. */
+const GEO: RoutePoint[] = [
+  { lat: 39.755, lng: -105.221 }, { lat: 39.758, lng: -105.236 }, { lat: 39.766, lng: -105.247 },
+  { lat: 39.774, lng: -105.262, breakBefore: true }, { lat: 39.781, lng: -105.274 }, { lat: 39.79, lng: -105.29 },
+];
+const SAMPLE_ENCOUNTER = { id: 'sample', at: '2025-06-14T15:20:00Z', coarse_place: 'near Peak to Peak Hwy, Nederland', following: false,
+  rider: { user_id: 'sample', name: 'Sam Rider', handle: 'samrides', avatar: null, bike: 'Naked · Street Triple' } };
 const SPEED: TelemetryPoint[] = [0, 4, 9, 14, 18, 24, 30].map((x, i) => ({ x, y: [0, 28, 41, 52, 47, 58, 36][i] }));
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -100,7 +111,7 @@ export default function Styleguide() {
         <Section title="Chips">
           <Panel style={{ gap: space['3'] }}>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space['2'] }}>
-              <Chip label="Neutral" /><Chip label="Live GPS" variant="live" /><Chip label="Warning" variant="warning" />
+              <Chip label="Neutral" /><Chip label="Live GPS" variant="live" /><Chip label="Warning" variant="warning" /><Chip label="EVENT" variant="event" />
               <Chip label="Active" active /><Chip label="Disabled" disabled /><Chip small label="Small" />
             </View>
             <ChipSelect label="Ride type" options={['Commute', 'Canyon', 'Touring'] as const} value={chip} onChange={setChip} />
@@ -132,6 +143,33 @@ export default function Styleguide() {
             <RoutePreview points={ROUTE.slice(0, 5)} live height={M.rideRoute} />
             <RoutePreview points={[]} height={M.rideRoute} emptyLabel="No GPS points yet" />
           </Panel>
+        </Section>
+
+        <Section title="Maps">
+          <Panel style={{ gap: space['3'] }}>
+            <Caption>Finished route: teal 4px round line, green start, chalk finish. Gaps are never joined.</Caption>
+            <RideMap points={GEO} />
+            <Caption>Live: chalk dot with teal pulse (static under reduced motion or in background).</Caption>
+            <RideMap points={GEO.slice(0, 3)} live height={M.rideRoute} />
+            <Caption>Feed lite map</Caption>
+            <RideMap points={GEO} lite height={M.rideRoute} />
+            <RideMap points={[]} height={M.rideRoute} />
+          </Panel>
+        </Section>
+
+        <Section title="Social">
+          <Panel style={{ gap: space['3'] }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space['2'] }}><EventChip /><GroupChip /></View>
+          </Panel>
+          <EncounterCard e={SAMPLE_ENCOUNTER} onFollow={() => setPressed(true)} />
+          <EncounterCard e={{ ...SAMPLE_ENCOUNTER, id: 'sample-2', following: true }} onFollow={() => setPressed(true)} />
+        </Section>
+
+        <Section title="Permission states">
+          <PermissionPrimer onContinue={() => setPressed(true)} onCancel={() => setPressed(false)} />
+          <Alert variant="warning" title="Location is off" actionLabel="Open settings" onAction={() => setPressed(true)}>MotoTrack needs location to draw your route.</Alert>
+          <Alert variant="info" title="Only while using the app">Recording pauses when the phone locks. Allow Always to keep tracking.</Alert>
+          <Alert variant="success" title="Ready to ride">Location access is set.</Alert>
         </Section>
 
         <Section title="Telemetry">

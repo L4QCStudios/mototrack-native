@@ -8,6 +8,562 @@
 import * as zod from 'zod';
 
 
+/**
+ * @summary Check deletion using a device-scoped cleanup proof, even after sign-out
+ */
+export const getDeviceDeletionStatusBodyProofMin = 100;
+export const getDeviceDeletionStatusBodyProofMax = 160;
+
+
+
+export const GetDeviceDeletionStatusBody = zod.object({
+  "proof": zod.string().min(getDeviceDeletionStatusBodyProofMin).max(getDeviceDeletionStatusBodyProofMax)
+})
+
+export const GetDeviceDeletionStatusResponse = zod.object({
+  "deleted": zod.boolean()
+})
+
+
+export const getRideSocialResponseGroupsItemRidesItemTraceItemXMin = 0;
+export const getRideSocialResponseGroupsItemRidesItemTraceItemXMax = 1;
+
+export const getRideSocialResponseGroupsItemRidesItemTraceItemYMin = 0;
+export const getRideSocialResponseGroupsItemRidesItemTraceItemYMax = 1;
+
+export const getRideSocialResponseGroupsItemRidesItemTraceMax = 20000;
+
+export const getRideSocialResponseGroupsItemRidesItemRoutePointsItemLatMin = -90;
+export const getRideSocialResponseGroupsItemRidesItemRoutePointsItemLatMax = 90;
+
+export const getRideSocialResponseGroupsItemRidesItemRoutePointsItemLngMin = -180;
+export const getRideSocialResponseGroupsItemRidesItemRoutePointsItemLngMax = 180;
+
+export const getRideSocialResponseGroupsItemRidesItemRoutePointsItemTMin = 0;
+
+export const getRideSocialResponseGroupsItemRidesItemRoutePointsItemAccuracyMin = 0;
+export const getRideSocialResponseGroupsItemRidesItemRoutePointsItemAccuracyMax = 100000;
+
+export const getRideSocialResponseGroupsItemRidesItemRoutePointsItemSpeedMin = 0;
+export const getRideSocialResponseGroupsItemRidesItemRoutePointsItemSpeedMax = 150;
+
+export const getRideSocialResponseGroupsItemRidesItemRoutePointsItemHeadingMin = 0;
+export const getRideSocialResponseGroupsItemRidesItemRoutePointsItemHeadingMax = 360;
+
+export const getRideSocialResponseGroupsItemRidesItemRoutePointsMax = 100000;
+
+export const getRideSocialResponseGroupsItemRidesItemIdempotencyKeyMax = 128;
+
+export const getRideSocialResponseSuggestionsItemRidesItemTraceItemXMin = 0;
+export const getRideSocialResponseSuggestionsItemRidesItemTraceItemXMax = 1;
+
+export const getRideSocialResponseSuggestionsItemRidesItemTraceItemYMin = 0;
+export const getRideSocialResponseSuggestionsItemRidesItemTraceItemYMax = 1;
+
+export const getRideSocialResponseSuggestionsItemRidesItemTraceMax = 20000;
+
+export const getRideSocialResponseSuggestionsItemRidesItemRoutePointsItemLatMin = -90;
+export const getRideSocialResponseSuggestionsItemRidesItemRoutePointsItemLatMax = 90;
+
+export const getRideSocialResponseSuggestionsItemRidesItemRoutePointsItemLngMin = -180;
+export const getRideSocialResponseSuggestionsItemRidesItemRoutePointsItemLngMax = 180;
+
+export const getRideSocialResponseSuggestionsItemRidesItemRoutePointsItemTMin = 0;
+
+export const getRideSocialResponseSuggestionsItemRidesItemRoutePointsItemAccuracyMin = 0;
+export const getRideSocialResponseSuggestionsItemRidesItemRoutePointsItemAccuracyMax = 100000;
+
+export const getRideSocialResponseSuggestionsItemRidesItemRoutePointsItemSpeedMin = 0;
+export const getRideSocialResponseSuggestionsItemRidesItemRoutePointsItemSpeedMax = 150;
+
+export const getRideSocialResponseSuggestionsItemRidesItemRoutePointsItemHeadingMin = 0;
+export const getRideSocialResponseSuggestionsItemRidesItemRoutePointsItemHeadingMax = 360;
+
+export const getRideSocialResponseSuggestionsItemRidesItemRoutePointsMax = 100000;
+
+export const getRideSocialResponseSuggestionsItemRidesItemIdempotencyKeyMax = 128;
+
+
+
+export const GetRideSocialResponse = zod.object({
+  "owner_id": zod.string(),
+  "settings": zod.object({
+  "group_tagging": zod.boolean(),
+  "passed_discovery": zod.boolean(),
+  "onboarding_done": zod.boolean(),
+  "is_adult": zod.boolean(),
+  "birth_date": zod.string().nullable()
+}),
+  "zones": zod.array(zod.object({
+  "id": zod.string(),
+  "label": zod.string(),
+  "lat": zod.number(),
+  "lng": zod.number(),
+  "radius_m": zod.number()
+})),
+  "blocks": zod.array(zod.object({
+  "user_id": zod.string(),
+  "name": zod.string(),
+  "handle": zod.string(),
+  "avatar": zod.string().nullable(),
+  "bike": zod.string().nullable()
+})),
+  "groups": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "status": zod.string(),
+  "source": zod.string(),
+  "host_id": zod.string(),
+  "code": zod.string().nullish(),
+  "expires_at": zod.string().nullish(),
+  "prompt": zod.string().optional(),
+  "my_status": zod.string().nullish(),
+  "members": zod.array(zod.object({
+  "user_id": zod.string(),
+  "name": zod.string(),
+  "handle": zod.string(),
+  "avatar": zod.string().nullable(),
+  "bike": zod.string().nullable()
+})),
+  "rides": zod.array(zod.object({
+  "trace": zod.array(zod.object({
+  "x": zod.number().min(getRideSocialResponseGroupsItemRidesItemTraceItemXMin).max(getRideSocialResponseGroupsItemRidesItemTraceItemXMax),
+  "y": zod.number().min(getRideSocialResponseGroupsItemRidesItemTraceItemYMin).max(getRideSocialResponseGroupsItemRidesItemTraceItemYMax),
+  "breakBefore": zod.boolean().optional().describe('Start a new trace segment without joining across a pause or GPS interruption.')
+})).max(getRideSocialResponseGroupsItemRidesItemTraceMax).optional(),
+  "route_points": zod.array(zod.object({
+  "lat": zod.number().min(getRideSocialResponseGroupsItemRidesItemRoutePointsItemLatMin).max(getRideSocialResponseGroupsItemRidesItemRoutePointsItemLatMax),
+  "lng": zod.number().min(getRideSocialResponseGroupsItemRidesItemRoutePointsItemLngMin).max(getRideSocialResponseGroupsItemRidesItemRoutePointsItemLngMax),
+  "t": zod.number().min(getRideSocialResponseGroupsItemRidesItemRoutePointsItemTMin).describe('Native location fix timestamp in milliseconds since the Unix epoch.'),
+  "accuracy": zod.number().min(getRideSocialResponseGroupsItemRidesItemRoutePointsItemAccuracyMin).max(getRideSocialResponseGroupsItemRidesItemRoutePointsItemAccuracyMax).optional(),
+  "speed": zod.number().min(getRideSocialResponseGroupsItemRidesItemRoutePointsItemSpeedMin).max(getRideSocialResponseGroupsItemRidesItemRoutePointsItemSpeedMax).optional(),
+  "heading": zod.number().min(getRideSocialResponseGroupsItemRidesItemRoutePointsItemHeadingMin).max(getRideSocialResponseGroupsItemRidesItemRoutePointsItemHeadingMax).optional(),
+  "breakBefore": zod.boolean().optional()
+})).max(getRideSocialResponseGroupsItemRidesItemRoutePointsMax).optional(),
+  "visibility": zod.enum(['public', 'crew', 'private']).optional().describe('Existing rides remain public; newly created rides default to crew.'),
+  "idempotency_key": zod.string().min(1).max(getRideSocialResponseGroupsItemRidesItemIdempotencyKeyMax).optional().describe('Optional owner-scoped recording key; retries return the original saved ride.'),
+  "counts_toward_limit": zod.boolean().optional().describe('Classified by the server using unrounded distance.'),
+  "is_deleted": zod.boolean().optional().describe('Ride deletion is soft; normal readers never receive deleted rides.')
+})),
+  "distance_mi": zod.number(),
+  "duration_min": zod.number()
+})),
+  "suggestions": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "status": zod.string(),
+  "source": zod.string(),
+  "host_id": zod.string(),
+  "code": zod.string().nullish(),
+  "expires_at": zod.string().nullish(),
+  "prompt": zod.string().optional(),
+  "my_status": zod.string().nullish(),
+  "members": zod.array(zod.object({
+  "user_id": zod.string(),
+  "name": zod.string(),
+  "handle": zod.string(),
+  "avatar": zod.string().nullable(),
+  "bike": zod.string().nullable()
+})),
+  "rides": zod.array(zod.object({
+  "trace": zod.array(zod.object({
+  "x": zod.number().min(getRideSocialResponseSuggestionsItemRidesItemTraceItemXMin).max(getRideSocialResponseSuggestionsItemRidesItemTraceItemXMax),
+  "y": zod.number().min(getRideSocialResponseSuggestionsItemRidesItemTraceItemYMin).max(getRideSocialResponseSuggestionsItemRidesItemTraceItemYMax),
+  "breakBefore": zod.boolean().optional().describe('Start a new trace segment without joining across a pause or GPS interruption.')
+})).max(getRideSocialResponseSuggestionsItemRidesItemTraceMax).optional(),
+  "route_points": zod.array(zod.object({
+  "lat": zod.number().min(getRideSocialResponseSuggestionsItemRidesItemRoutePointsItemLatMin).max(getRideSocialResponseSuggestionsItemRidesItemRoutePointsItemLatMax),
+  "lng": zod.number().min(getRideSocialResponseSuggestionsItemRidesItemRoutePointsItemLngMin).max(getRideSocialResponseSuggestionsItemRidesItemRoutePointsItemLngMax),
+  "t": zod.number().min(getRideSocialResponseSuggestionsItemRidesItemRoutePointsItemTMin).describe('Native location fix timestamp in milliseconds since the Unix epoch.'),
+  "accuracy": zod.number().min(getRideSocialResponseSuggestionsItemRidesItemRoutePointsItemAccuracyMin).max(getRideSocialResponseSuggestionsItemRidesItemRoutePointsItemAccuracyMax).optional(),
+  "speed": zod.number().min(getRideSocialResponseSuggestionsItemRidesItemRoutePointsItemSpeedMin).max(getRideSocialResponseSuggestionsItemRidesItemRoutePointsItemSpeedMax).optional(),
+  "heading": zod.number().min(getRideSocialResponseSuggestionsItemRidesItemRoutePointsItemHeadingMin).max(getRideSocialResponseSuggestionsItemRidesItemRoutePointsItemHeadingMax).optional(),
+  "breakBefore": zod.boolean().optional()
+})).max(getRideSocialResponseSuggestionsItemRidesItemRoutePointsMax).optional(),
+  "visibility": zod.enum(['public', 'crew', 'private']).optional().describe('Existing rides remain public; newly created rides default to crew.'),
+  "idempotency_key": zod.string().min(1).max(getRideSocialResponseSuggestionsItemRidesItemIdempotencyKeyMax).optional().describe('Optional owner-scoped recording key; retries return the original saved ride.'),
+  "counts_toward_limit": zod.boolean().optional().describe('Classified by the server using unrounded distance.'),
+  "is_deleted": zod.boolean().optional().describe('Ride deletion is soft; normal readers never receive deleted rides.')
+})),
+  "distance_mi": zod.number(),
+  "duration_min": zod.number()
+})),
+  "following": zod.array(zod.string()),
+  "notifications": zod.array(zod.object({
+  "id": zod.string(),
+  "kind": zod.string(),
+  "message": zod.string(),
+  "target_id": zod.string().nullish(),
+  "created_at": zod.string(),
+  "read": zod.boolean()
+}))
+})
+
+
+export const actOnRideSocialBodyTargetIdMax = 128;
+
+export const actOnRideSocialBodyNameMax = 120;
+
+export const actOnRideSocialBodyCodeMax = 64;
+
+export const actOnRideSocialBodyLabelMax = 80;
+
+export const actOnRideSocialBodyLatMin = -90;
+export const actOnRideSocialBodyLatMax = 90;
+
+export const actOnRideSocialBodyLngMin = -180;
+export const actOnRideSocialBodyLngMax = 180;
+
+export const actOnRideSocialBodyRadiusMMin = 200;
+export const actOnRideSocialBodyRadiusMMax = 500;
+
+export const actOnRideSocialBodyBirthDateMax = 10;
+
+export const actOnRideSocialBodyReasonMax = 2000;
+
+export const actOnRideSocialBodyConfirmationMax = 40;
+
+export const actOnRideSocialBodyRecordingKeyMax = 128;
+
+export const actOnRideSocialBodyPointCountMin = 0;
+export const actOnRideSocialBodyPointCountMax = 100000;
+
+export const actOnRideSocialBodyOffsetMin = 0;
+export const actOnRideSocialBodyOffsetMax = 100000;
+
+export const actOnRideSocialBodyPointsItemLatMin = -90;
+export const actOnRideSocialBodyPointsItemLatMax = 90;
+
+export const actOnRideSocialBodyPointsItemLngMin = -180;
+export const actOnRideSocialBodyPointsItemLngMax = 180;
+
+export const actOnRideSocialBodyPointsItemTMin = 0;
+
+export const actOnRideSocialBodyPointsItemAccuracyMin = 0;
+export const actOnRideSocialBodyPointsItemAccuracyMax = 100000;
+
+export const actOnRideSocialBodyPointsItemSpeedMin = 0;
+export const actOnRideSocialBodyPointsItemSpeedMax = 150;
+
+export const actOnRideSocialBodyPointsItemHeadingMin = 0;
+export const actOnRideSocialBodyPointsItemHeadingMax = 360;
+
+export const actOnRideSocialBodyPointsMax = 1000;
+
+
+
+export const ActOnRideSocialBody = zod.object({
+  "kind": zod.enum(['privacy.update', 'zone.save', 'zone.delete', 'block', 'unblock', 'report', 'group.create', 'group.join', 'group.respond', 'follow', 'unfollow', 'account.delete', 'notification.read', 'upload.begin', 'upload.points']),
+  "target_id": zod.string().max(actOnRideSocialBodyTargetIdMax).optional(),
+  "name": zod.string().max(actOnRideSocialBodyNameMax).optional(),
+  "code": zod.string().max(actOnRideSocialBodyCodeMax).optional(),
+  "label": zod.string().max(actOnRideSocialBodyLabelMax).optional(),
+  "lat": zod.number().min(actOnRideSocialBodyLatMin).max(actOnRideSocialBodyLatMax).optional(),
+  "lng": zod.number().min(actOnRideSocialBodyLngMin).max(actOnRideSocialBodyLngMax).optional(),
+  "radius_m": zod.number().min(actOnRideSocialBodyRadiusMMin).max(actOnRideSocialBodyRadiusMMax).optional(),
+  "birth_date": zod.string().max(actOnRideSocialBodyBirthDateMax).optional(),
+  "group_tagging": zod.boolean().optional(),
+  "passed_discovery": zod.boolean().optional(),
+  "onboarding_done": zod.boolean().optional(),
+  "decision": zod.enum(['confirmed', 'declined']).optional(),
+  "reason": zod.string().max(actOnRideSocialBodyReasonMax).optional(),
+  "confirmation": zod.string().max(actOnRideSocialBodyConfirmationMax).optional(),
+  "recording_key": zod.string().max(actOnRideSocialBodyRecordingKeyMax).optional(),
+  "point_count": zod.int().min(actOnRideSocialBodyPointCountMin).max(actOnRideSocialBodyPointCountMax).optional(),
+  "ended_at": zod.number().optional(),
+  "offset": zod.int().min(actOnRideSocialBodyOffsetMin).max(actOnRideSocialBodyOffsetMax).optional(),
+  "points": zod.array(zod.object({
+  "lat": zod.number().min(actOnRideSocialBodyPointsItemLatMin).max(actOnRideSocialBodyPointsItemLatMax),
+  "lng": zod.number().min(actOnRideSocialBodyPointsItemLngMin).max(actOnRideSocialBodyPointsItemLngMax),
+  "t": zod.number().min(actOnRideSocialBodyPointsItemTMin).describe('Native location fix timestamp in milliseconds since the Unix epoch.'),
+  "accuracy": zod.number().min(actOnRideSocialBodyPointsItemAccuracyMin).max(actOnRideSocialBodyPointsItemAccuracyMax).optional(),
+  "speed": zod.number().min(actOnRideSocialBodyPointsItemSpeedMin).max(actOnRideSocialBodyPointsItemSpeedMax).optional(),
+  "heading": zod.number().min(actOnRideSocialBodyPointsItemHeadingMin).max(actOnRideSocialBodyPointsItemHeadingMax).optional(),
+  "breakBefore": zod.boolean().optional()
+})).max(actOnRideSocialBodyPointsMax).optional()
+})
+
+export const ActOnRideSocialResponse = zod.object({
+  "ok": zod.boolean(),
+  "id": zod.string().optional(),
+  "code": zod.string().optional(),
+  "message": zod.string().optional()
+})
+
+
+export const GetRideEncountersParams = zod.object({
+  "rideId": zod.coerce.string()
+})
+
+export const GetRideEncountersResponseItem = zod.object({
+  "id": zod.string(),
+  "rider": zod.object({
+  "user_id": zod.string(),
+  "name": zod.string(),
+  "handle": zod.string(),
+  "avatar": zod.string().nullable(),
+  "bike": zod.string().nullable()
+}),
+  "at": zod.string(),
+  "coarse_place": zod.string(),
+  "following": zod.boolean()
+})
+export const GetRideEncountersResponse = zod.array(GetRideEncountersResponseItem)
+
+
+export const GetSharedRideGroupParams = zod.object({
+  "groupId": zod.coerce.string()
+})
+
+export const getSharedRideGroupResponseRidesItemTraceItemXMin = 0;
+export const getSharedRideGroupResponseRidesItemTraceItemXMax = 1;
+
+export const getSharedRideGroupResponseRidesItemTraceItemYMin = 0;
+export const getSharedRideGroupResponseRidesItemTraceItemYMax = 1;
+
+export const getSharedRideGroupResponseRidesItemTraceMax = 20000;
+
+export const getSharedRideGroupResponseRidesItemRoutePointsItemLatMin = -90;
+export const getSharedRideGroupResponseRidesItemRoutePointsItemLatMax = 90;
+
+export const getSharedRideGroupResponseRidesItemRoutePointsItemLngMin = -180;
+export const getSharedRideGroupResponseRidesItemRoutePointsItemLngMax = 180;
+
+export const getSharedRideGroupResponseRidesItemRoutePointsItemTMin = 0;
+
+export const getSharedRideGroupResponseRidesItemRoutePointsItemAccuracyMin = 0;
+export const getSharedRideGroupResponseRidesItemRoutePointsItemAccuracyMax = 100000;
+
+export const getSharedRideGroupResponseRidesItemRoutePointsItemSpeedMin = 0;
+export const getSharedRideGroupResponseRidesItemRoutePointsItemSpeedMax = 150;
+
+export const getSharedRideGroupResponseRidesItemRoutePointsItemHeadingMin = 0;
+export const getSharedRideGroupResponseRidesItemRoutePointsItemHeadingMax = 360;
+
+export const getSharedRideGroupResponseRidesItemRoutePointsMax = 100000;
+
+export const getSharedRideGroupResponseRidesItemIdempotencyKeyMax = 128;
+
+
+
+export const GetSharedRideGroupResponse = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "status": zod.string(),
+  "source": zod.string(),
+  "host_id": zod.string(),
+  "code": zod.string().nullish(),
+  "expires_at": zod.string().nullish(),
+  "prompt": zod.string().optional(),
+  "my_status": zod.string().nullish(),
+  "members": zod.array(zod.object({
+  "user_id": zod.string(),
+  "name": zod.string(),
+  "handle": zod.string(),
+  "avatar": zod.string().nullable(),
+  "bike": zod.string().nullable()
+})),
+  "rides": zod.array(zod.object({
+  "trace": zod.array(zod.object({
+  "x": zod.number().min(getSharedRideGroupResponseRidesItemTraceItemXMin).max(getSharedRideGroupResponseRidesItemTraceItemXMax),
+  "y": zod.number().min(getSharedRideGroupResponseRidesItemTraceItemYMin).max(getSharedRideGroupResponseRidesItemTraceItemYMax),
+  "breakBefore": zod.boolean().optional().describe('Start a new trace segment without joining across a pause or GPS interruption.')
+})).max(getSharedRideGroupResponseRidesItemTraceMax).optional(),
+  "route_points": zod.array(zod.object({
+  "lat": zod.number().min(getSharedRideGroupResponseRidesItemRoutePointsItemLatMin).max(getSharedRideGroupResponseRidesItemRoutePointsItemLatMax),
+  "lng": zod.number().min(getSharedRideGroupResponseRidesItemRoutePointsItemLngMin).max(getSharedRideGroupResponseRidesItemRoutePointsItemLngMax),
+  "t": zod.number().min(getSharedRideGroupResponseRidesItemRoutePointsItemTMin).describe('Native location fix timestamp in milliseconds since the Unix epoch.'),
+  "accuracy": zod.number().min(getSharedRideGroupResponseRidesItemRoutePointsItemAccuracyMin).max(getSharedRideGroupResponseRidesItemRoutePointsItemAccuracyMax).optional(),
+  "speed": zod.number().min(getSharedRideGroupResponseRidesItemRoutePointsItemSpeedMin).max(getSharedRideGroupResponseRidesItemRoutePointsItemSpeedMax).optional(),
+  "heading": zod.number().min(getSharedRideGroupResponseRidesItemRoutePointsItemHeadingMin).max(getSharedRideGroupResponseRidesItemRoutePointsItemHeadingMax).optional(),
+  "breakBefore": zod.boolean().optional()
+})).max(getSharedRideGroupResponseRidesItemRoutePointsMax).optional(),
+  "visibility": zod.enum(['public', 'crew', 'private']).optional().describe('Existing rides remain public; newly created rides default to crew.'),
+  "idempotency_key": zod.string().min(1).max(getSharedRideGroupResponseRidesItemIdempotencyKeyMax).optional().describe('Optional owner-scoped recording key; retries return the original saved ride.'),
+  "counts_toward_limit": zod.boolean().optional().describe('Classified by the server using unrounded distance.'),
+  "is_deleted": zod.boolean().optional().describe('Ride deletion is soft; normal readers never receive deleted rides.')
+})),
+  "distance_mi": zod.number(),
+  "duration_min": zod.number()
+})
+
+
+export const GetSharedRideEventParams = zod.object({
+  "eventId": zod.coerce.string()
+})
+
+export const getSharedRideEventResponseEventTraceItemXMin = 0;
+export const getSharedRideEventResponseEventTraceItemXMax = 1;
+
+export const getSharedRideEventResponseEventTraceItemYMin = 0;
+export const getSharedRideEventResponseEventTraceItemYMax = 1;
+
+export const getSharedRideEventResponseEventTraceMax = 20000;
+
+export const getSharedRideEventResponseEventRoutePointsItemLatMin = -90;
+export const getSharedRideEventResponseEventRoutePointsItemLatMax = 90;
+
+export const getSharedRideEventResponseEventRoutePointsItemLngMin = -180;
+export const getSharedRideEventResponseEventRoutePointsItemLngMax = 180;
+
+export const getSharedRideEventResponseEventRoutePointsItemTMin = 0;
+
+export const getSharedRideEventResponseEventRoutePointsItemAccuracyMin = 0;
+export const getSharedRideEventResponseEventRoutePointsItemAccuracyMax = 100000;
+
+export const getSharedRideEventResponseEventRoutePointsItemSpeedMin = 0;
+export const getSharedRideEventResponseEventRoutePointsItemSpeedMax = 150;
+
+export const getSharedRideEventResponseEventRoutePointsItemHeadingMin = 0;
+export const getSharedRideEventResponseEventRoutePointsItemHeadingMax = 360;
+
+export const getSharedRideEventResponseEventRoutePointsMax = 100000;
+
+export const getSharedRideEventResponseEventIdempotencyKeyMax = 128;
+
+export const getSharedRideEventResponseRidesItemTraceItemXMin = 0;
+export const getSharedRideEventResponseRidesItemTraceItemXMax = 1;
+
+export const getSharedRideEventResponseRidesItemTraceItemYMin = 0;
+export const getSharedRideEventResponseRidesItemTraceItemYMax = 1;
+
+export const getSharedRideEventResponseRidesItemTraceMax = 20000;
+
+export const getSharedRideEventResponseRidesItemRoutePointsItemLatMin = -90;
+export const getSharedRideEventResponseRidesItemRoutePointsItemLatMax = 90;
+
+export const getSharedRideEventResponseRidesItemRoutePointsItemLngMin = -180;
+export const getSharedRideEventResponseRidesItemRoutePointsItemLngMax = 180;
+
+export const getSharedRideEventResponseRidesItemRoutePointsItemTMin = 0;
+
+export const getSharedRideEventResponseRidesItemRoutePointsItemAccuracyMin = 0;
+export const getSharedRideEventResponseRidesItemRoutePointsItemAccuracyMax = 100000;
+
+export const getSharedRideEventResponseRidesItemRoutePointsItemSpeedMin = 0;
+export const getSharedRideEventResponseRidesItemRoutePointsItemSpeedMax = 150;
+
+export const getSharedRideEventResponseRidesItemRoutePointsItemHeadingMin = 0;
+export const getSharedRideEventResponseRidesItemRoutePointsItemHeadingMax = 360;
+
+export const getSharedRideEventResponseRidesItemRoutePointsMax = 100000;
+
+export const getSharedRideEventResponseRidesItemIdempotencyKeyMax = 128;
+
+
+
+export const GetSharedRideEventResponse = zod.object({
+  "event": zod.object({
+  "trace": zod.array(zod.object({
+  "x": zod.number().min(getSharedRideEventResponseEventTraceItemXMin).max(getSharedRideEventResponseEventTraceItemXMax),
+  "y": zod.number().min(getSharedRideEventResponseEventTraceItemYMin).max(getSharedRideEventResponseEventTraceItemYMax),
+  "breakBefore": zod.boolean().optional().describe('Start a new trace segment without joining across a pause or GPS interruption.')
+})).max(getSharedRideEventResponseEventTraceMax).optional(),
+  "route_points": zod.array(zod.object({
+  "lat": zod.number().min(getSharedRideEventResponseEventRoutePointsItemLatMin).max(getSharedRideEventResponseEventRoutePointsItemLatMax),
+  "lng": zod.number().min(getSharedRideEventResponseEventRoutePointsItemLngMin).max(getSharedRideEventResponseEventRoutePointsItemLngMax),
+  "t": zod.number().min(getSharedRideEventResponseEventRoutePointsItemTMin).describe('Native location fix timestamp in milliseconds since the Unix epoch.'),
+  "accuracy": zod.number().min(getSharedRideEventResponseEventRoutePointsItemAccuracyMin).max(getSharedRideEventResponseEventRoutePointsItemAccuracyMax).optional(),
+  "speed": zod.number().min(getSharedRideEventResponseEventRoutePointsItemSpeedMin).max(getSharedRideEventResponseEventRoutePointsItemSpeedMax).optional(),
+  "heading": zod.number().min(getSharedRideEventResponseEventRoutePointsItemHeadingMin).max(getSharedRideEventResponseEventRoutePointsItemHeadingMax).optional(),
+  "breakBefore": zod.boolean().optional()
+})).max(getSharedRideEventResponseEventRoutePointsMax).optional(),
+  "visibility": zod.enum(['public', 'crew', 'private']).optional().describe('Existing rides remain public; newly created rides default to crew.'),
+  "idempotency_key": zod.string().min(1).max(getSharedRideEventResponseEventIdempotencyKeyMax).optional().describe('Optional owner-scoped recording key; retries return the original saved ride.'),
+  "counts_toward_limit": zod.boolean().optional().describe('Classified by the server using unrounded distance.'),
+  "is_deleted": zod.boolean().optional().describe('Ride deletion is soft; normal readers never receive deleted rides.')
+}),
+  "members": zod.array(zod.object({
+  "user_id": zod.string(),
+  "name": zod.string(),
+  "handle": zod.string(),
+  "avatar": zod.string().nullable(),
+  "bike": zod.string().nullable()
+})),
+  "rides": zod.array(zod.object({
+  "trace": zod.array(zod.object({
+  "x": zod.number().min(getSharedRideEventResponseRidesItemTraceItemXMin).max(getSharedRideEventResponseRidesItemTraceItemXMax),
+  "y": zod.number().min(getSharedRideEventResponseRidesItemTraceItemYMin).max(getSharedRideEventResponseRidesItemTraceItemYMax),
+  "breakBefore": zod.boolean().optional().describe('Start a new trace segment without joining across a pause or GPS interruption.')
+})).max(getSharedRideEventResponseRidesItemTraceMax).optional(),
+  "route_points": zod.array(zod.object({
+  "lat": zod.number().min(getSharedRideEventResponseRidesItemRoutePointsItemLatMin).max(getSharedRideEventResponseRidesItemRoutePointsItemLatMax),
+  "lng": zod.number().min(getSharedRideEventResponseRidesItemRoutePointsItemLngMin).max(getSharedRideEventResponseRidesItemRoutePointsItemLngMax),
+  "t": zod.number().min(getSharedRideEventResponseRidesItemRoutePointsItemTMin).describe('Native location fix timestamp in milliseconds since the Unix epoch.'),
+  "accuracy": zod.number().min(getSharedRideEventResponseRidesItemRoutePointsItemAccuracyMin).max(getSharedRideEventResponseRidesItemRoutePointsItemAccuracyMax).optional(),
+  "speed": zod.number().min(getSharedRideEventResponseRidesItemRoutePointsItemSpeedMin).max(getSharedRideEventResponseRidesItemRoutePointsItemSpeedMax).optional(),
+  "heading": zod.number().min(getSharedRideEventResponseRidesItemRoutePointsItemHeadingMin).max(getSharedRideEventResponseRidesItemRoutePointsItemHeadingMax).optional(),
+  "breakBefore": zod.boolean().optional()
+})).max(getSharedRideEventResponseRidesItemRoutePointsMax).optional(),
+  "visibility": zod.enum(['public', 'crew', 'private']).optional().describe('Existing rides remain public; newly created rides default to crew.'),
+  "idempotency_key": zod.string().min(1).max(getSharedRideEventResponseRidesItemIdempotencyKeyMax).optional().describe('Optional owner-scoped recording key; retries return the original saved ride.'),
+  "counts_toward_limit": zod.boolean().optional().describe('Classified by the server using unrounded distance.'),
+  "is_deleted": zod.boolean().optional().describe('Ride deletion is soft; normal readers never receive deleted rides.')
+})),
+  "distance_mi": zod.number(),
+  "duration_min": zod.number()
+})
+
+
+export const GetRideEventSuggestionsQueryParams = zod.object({
+  "started_at": zod.coerce.number(),
+  "ended_at": zod.coerce.number()
+})
+
+export const getRideEventSuggestionsResponseTraceItemXMin = 0;
+export const getRideEventSuggestionsResponseTraceItemXMax = 1;
+
+export const getRideEventSuggestionsResponseTraceItemYMin = 0;
+export const getRideEventSuggestionsResponseTraceItemYMax = 1;
+
+export const getRideEventSuggestionsResponseTraceMax = 20000;
+
+export const getRideEventSuggestionsResponseRoutePointsItemLatMin = -90;
+export const getRideEventSuggestionsResponseRoutePointsItemLatMax = 90;
+
+export const getRideEventSuggestionsResponseRoutePointsItemLngMin = -180;
+export const getRideEventSuggestionsResponseRoutePointsItemLngMax = 180;
+
+export const getRideEventSuggestionsResponseRoutePointsItemTMin = 0;
+
+export const getRideEventSuggestionsResponseRoutePointsItemAccuracyMin = 0;
+export const getRideEventSuggestionsResponseRoutePointsItemAccuracyMax = 100000;
+
+export const getRideEventSuggestionsResponseRoutePointsItemSpeedMin = 0;
+export const getRideEventSuggestionsResponseRoutePointsItemSpeedMax = 150;
+
+export const getRideEventSuggestionsResponseRoutePointsItemHeadingMin = 0;
+export const getRideEventSuggestionsResponseRoutePointsItemHeadingMax = 360;
+
+export const getRideEventSuggestionsResponseRoutePointsMax = 100000;
+
+export const getRideEventSuggestionsResponseIdempotencyKeyMax = 128;
+
+
+
+export const GetRideEventSuggestionsResponseItem = zod.object({
+  "trace": zod.array(zod.object({
+  "x": zod.number().min(getRideEventSuggestionsResponseTraceItemXMin).max(getRideEventSuggestionsResponseTraceItemXMax),
+  "y": zod.number().min(getRideEventSuggestionsResponseTraceItemYMin).max(getRideEventSuggestionsResponseTraceItemYMax),
+  "breakBefore": zod.boolean().optional().describe('Start a new trace segment without joining across a pause or GPS interruption.')
+})).max(getRideEventSuggestionsResponseTraceMax).optional(),
+  "route_points": zod.array(zod.object({
+  "lat": zod.number().min(getRideEventSuggestionsResponseRoutePointsItemLatMin).max(getRideEventSuggestionsResponseRoutePointsItemLatMax),
+  "lng": zod.number().min(getRideEventSuggestionsResponseRoutePointsItemLngMin).max(getRideEventSuggestionsResponseRoutePointsItemLngMax),
+  "t": zod.number().min(getRideEventSuggestionsResponseRoutePointsItemTMin).describe('Native location fix timestamp in milliseconds since the Unix epoch.'),
+  "accuracy": zod.number().min(getRideEventSuggestionsResponseRoutePointsItemAccuracyMin).max(getRideEventSuggestionsResponseRoutePointsItemAccuracyMax).optional(),
+  "speed": zod.number().min(getRideEventSuggestionsResponseRoutePointsItemSpeedMin).max(getRideEventSuggestionsResponseRoutePointsItemSpeedMax).optional(),
+  "heading": zod.number().min(getRideEventSuggestionsResponseRoutePointsItemHeadingMin).max(getRideEventSuggestionsResponseRoutePointsItemHeadingMax).optional(),
+  "breakBefore": zod.boolean().optional()
+})).max(getRideEventSuggestionsResponseRoutePointsMax).optional(),
+  "visibility": zod.enum(['public', 'crew', 'private']).optional().describe('Existing rides remain public; newly created rides default to crew.'),
+  "idempotency_key": zod.string().min(1).max(getRideEventSuggestionsResponseIdempotencyKeyMax).optional().describe('Optional owner-scoped recording key; retries return the original saved ride.'),
+  "counts_toward_limit": zod.boolean().optional().describe('Classified by the server using unrounded distance.'),
+  "is_deleted": zod.boolean().optional().describe('Ride deletion is soft; normal readers never receive deleted rides.')
+})
+export const GetRideEventSuggestionsResponse = zod.array(GetRideEventSuggestionsResponseItem)
+
+
 export const GetRideRemindersResponse = zod.object({
   "enabled": zod.boolean(),
   "registered_devices": zod.int(),
@@ -322,6 +878,12 @@ export const getRedlineDataResponseCollectionsItemRoutePointsItemTMin = 0;
 export const getRedlineDataResponseCollectionsItemRoutePointsItemAccuracyMin = 0;
 export const getRedlineDataResponseCollectionsItemRoutePointsItemAccuracyMax = 100000;
 
+export const getRedlineDataResponseCollectionsItemRoutePointsItemSpeedMin = 0;
+export const getRedlineDataResponseCollectionsItemRoutePointsItemSpeedMax = 150;
+
+export const getRedlineDataResponseCollectionsItemRoutePointsItemHeadingMin = 0;
+export const getRedlineDataResponseCollectionsItemRoutePointsItemHeadingMax = 360;
+
 export const getRedlineDataResponseCollectionsItemRoutePointsMax = 100000;
 
 export const getRedlineDataResponseCollectionsItemIdempotencyKeyMax = 128;
@@ -329,6 +891,7 @@ export const getRedlineDataResponseCollectionsItemIdempotencyKeyMax = 128;
 
 
 export const GetRedlineDataResponse = zod.object({
+  "device_cleanup_proof": zod.string().optional(),
   "user": zod.record(zod.string(), zod.unknown()).nullable(),
   "collections": zod.record(zod.string(), zod.array(zod.object({
   "trace": zod.array(zod.object({
@@ -341,6 +904,8 @@ export const GetRedlineDataResponse = zod.object({
   "lng": zod.number().min(getRedlineDataResponseCollectionsItemRoutePointsItemLngMin).max(getRedlineDataResponseCollectionsItemRoutePointsItemLngMax),
   "t": zod.number().min(getRedlineDataResponseCollectionsItemRoutePointsItemTMin).describe('Native location fix timestamp in milliseconds since the Unix epoch.'),
   "accuracy": zod.number().min(getRedlineDataResponseCollectionsItemRoutePointsItemAccuracyMin).max(getRedlineDataResponseCollectionsItemRoutePointsItemAccuracyMax).optional(),
+  "speed": zod.number().min(getRedlineDataResponseCollectionsItemRoutePointsItemSpeedMin).max(getRedlineDataResponseCollectionsItemRoutePointsItemSpeedMax).optional(),
+  "heading": zod.number().min(getRedlineDataResponseCollectionsItemRoutePointsItemHeadingMin).max(getRedlineDataResponseCollectionsItemRoutePointsItemHeadingMax).optional(),
   "breakBefore": zod.boolean().optional()
 })).max(getRedlineDataResponseCollectionsItemRoutePointsMax).optional(),
   "visibility": zod.enum(['public', 'crew', 'private']).optional().describe('Existing rides remain public; newly created rides default to crew.'),
@@ -381,6 +946,12 @@ export const listRedlineEntitiesResponseItemsItemRoutePointsItemTMin = 0;
 export const listRedlineEntitiesResponseItemsItemRoutePointsItemAccuracyMin = 0;
 export const listRedlineEntitiesResponseItemsItemRoutePointsItemAccuracyMax = 100000;
 
+export const listRedlineEntitiesResponseItemsItemRoutePointsItemSpeedMin = 0;
+export const listRedlineEntitiesResponseItemsItemRoutePointsItemSpeedMax = 150;
+
+export const listRedlineEntitiesResponseItemsItemRoutePointsItemHeadingMin = 0;
+export const listRedlineEntitiesResponseItemsItemRoutePointsItemHeadingMax = 360;
+
 export const listRedlineEntitiesResponseItemsItemRoutePointsMax = 100000;
 
 export const listRedlineEntitiesResponseItemsItemIdempotencyKeyMax = 128;
@@ -399,6 +970,8 @@ export const ListRedlineEntitiesResponse = zod.object({
   "lng": zod.number().min(listRedlineEntitiesResponseItemsItemRoutePointsItemLngMin).max(listRedlineEntitiesResponseItemsItemRoutePointsItemLngMax),
   "t": zod.number().min(listRedlineEntitiesResponseItemsItemRoutePointsItemTMin).describe('Native location fix timestamp in milliseconds since the Unix epoch.'),
   "accuracy": zod.number().min(listRedlineEntitiesResponseItemsItemRoutePointsItemAccuracyMin).max(listRedlineEntitiesResponseItemsItemRoutePointsItemAccuracyMax).optional(),
+  "speed": zod.number().min(listRedlineEntitiesResponseItemsItemRoutePointsItemSpeedMin).max(listRedlineEntitiesResponseItemsItemRoutePointsItemSpeedMax).optional(),
+  "heading": zod.number().min(listRedlineEntitiesResponseItemsItemRoutePointsItemHeadingMin).max(listRedlineEntitiesResponseItemsItemRoutePointsItemHeadingMax).optional(),
   "breakBefore": zod.boolean().optional()
 })).max(listRedlineEntitiesResponseItemsItemRoutePointsMax).optional(),
   "visibility": zod.enum(['public', 'crew', 'private']).optional().describe('Existing rides remain public; newly created rides default to crew.'),
@@ -434,6 +1007,12 @@ export const createRedlineEntityBodyRoutePointsItemTMin = 0;
 export const createRedlineEntityBodyRoutePointsItemAccuracyMin = 0;
 export const createRedlineEntityBodyRoutePointsItemAccuracyMax = 100000;
 
+export const createRedlineEntityBodyRoutePointsItemSpeedMin = 0;
+export const createRedlineEntityBodyRoutePointsItemSpeedMax = 150;
+
+export const createRedlineEntityBodyRoutePointsItemHeadingMin = 0;
+export const createRedlineEntityBodyRoutePointsItemHeadingMax = 360;
+
 export const createRedlineEntityBodyRoutePointsMax = 100000;
 
 export const createRedlineEntityBodyIdempotencyKeyMax = 128;
@@ -451,6 +1030,8 @@ export const CreateRedlineEntityBody = zod.object({
   "lng": zod.number().min(createRedlineEntityBodyRoutePointsItemLngMin).max(createRedlineEntityBodyRoutePointsItemLngMax),
   "t": zod.number().min(createRedlineEntityBodyRoutePointsItemTMin).describe('Native location fix timestamp in milliseconds since the Unix epoch.'),
   "accuracy": zod.number().min(createRedlineEntityBodyRoutePointsItemAccuracyMin).max(createRedlineEntityBodyRoutePointsItemAccuracyMax).optional(),
+  "speed": zod.number().min(createRedlineEntityBodyRoutePointsItemSpeedMin).max(createRedlineEntityBodyRoutePointsItemSpeedMax).optional(),
+  "heading": zod.number().min(createRedlineEntityBodyRoutePointsItemHeadingMin).max(createRedlineEntityBodyRoutePointsItemHeadingMax).optional(),
   "breakBefore": zod.boolean().optional()
 })).max(createRedlineEntityBodyRoutePointsMax).optional(),
   "visibility": zod.enum(['public', 'crew', 'private']).optional().describe('Existing rides remain public; newly created rides default to crew.'),
@@ -487,6 +1068,12 @@ export const getRedlineEntityResponseRoutePointsItemTMin = 0;
 export const getRedlineEntityResponseRoutePointsItemAccuracyMin = 0;
 export const getRedlineEntityResponseRoutePointsItemAccuracyMax = 100000;
 
+export const getRedlineEntityResponseRoutePointsItemSpeedMin = 0;
+export const getRedlineEntityResponseRoutePointsItemSpeedMax = 150;
+
+export const getRedlineEntityResponseRoutePointsItemHeadingMin = 0;
+export const getRedlineEntityResponseRoutePointsItemHeadingMax = 360;
+
 export const getRedlineEntityResponseRoutePointsMax = 100000;
 
 export const getRedlineEntityResponseIdempotencyKeyMax = 128;
@@ -504,6 +1091,8 @@ export const GetRedlineEntityResponse = zod.object({
   "lng": zod.number().min(getRedlineEntityResponseRoutePointsItemLngMin).max(getRedlineEntityResponseRoutePointsItemLngMax),
   "t": zod.number().min(getRedlineEntityResponseRoutePointsItemTMin).describe('Native location fix timestamp in milliseconds since the Unix epoch.'),
   "accuracy": zod.number().min(getRedlineEntityResponseRoutePointsItemAccuracyMin).max(getRedlineEntityResponseRoutePointsItemAccuracyMax).optional(),
+  "speed": zod.number().min(getRedlineEntityResponseRoutePointsItemSpeedMin).max(getRedlineEntityResponseRoutePointsItemSpeedMax).optional(),
+  "heading": zod.number().min(getRedlineEntityResponseRoutePointsItemHeadingMin).max(getRedlineEntityResponseRoutePointsItemHeadingMax).optional(),
   "breakBefore": zod.boolean().optional()
 })).max(getRedlineEntityResponseRoutePointsMax).optional(),
   "visibility": zod.enum(['public', 'crew', 'private']).optional().describe('Existing rides remain public; newly created rides default to crew.'),
@@ -537,6 +1126,12 @@ export const updateRedlineEntityBodyRoutePointsItemTMin = 0;
 export const updateRedlineEntityBodyRoutePointsItemAccuracyMin = 0;
 export const updateRedlineEntityBodyRoutePointsItemAccuracyMax = 100000;
 
+export const updateRedlineEntityBodyRoutePointsItemSpeedMin = 0;
+export const updateRedlineEntityBodyRoutePointsItemSpeedMax = 150;
+
+export const updateRedlineEntityBodyRoutePointsItemHeadingMin = 0;
+export const updateRedlineEntityBodyRoutePointsItemHeadingMax = 360;
+
 export const updateRedlineEntityBodyRoutePointsMax = 100000;
 
 export const updateRedlineEntityBodyIdempotencyKeyMax = 128;
@@ -554,6 +1149,8 @@ export const UpdateRedlineEntityBody = zod.object({
   "lng": zod.number().min(updateRedlineEntityBodyRoutePointsItemLngMin).max(updateRedlineEntityBodyRoutePointsItemLngMax),
   "t": zod.number().min(updateRedlineEntityBodyRoutePointsItemTMin).describe('Native location fix timestamp in milliseconds since the Unix epoch.'),
   "accuracy": zod.number().min(updateRedlineEntityBodyRoutePointsItemAccuracyMin).max(updateRedlineEntityBodyRoutePointsItemAccuracyMax).optional(),
+  "speed": zod.number().min(updateRedlineEntityBodyRoutePointsItemSpeedMin).max(updateRedlineEntityBodyRoutePointsItemSpeedMax).optional(),
+  "heading": zod.number().min(updateRedlineEntityBodyRoutePointsItemHeadingMin).max(updateRedlineEntityBodyRoutePointsItemHeadingMax).optional(),
   "breakBefore": zod.boolean().optional()
 })).max(updateRedlineEntityBodyRoutePointsMax).optional(),
   "visibility": zod.enum(['public', 'crew', 'private']).optional().describe('Existing rides remain public; newly created rides default to crew.'),
@@ -579,6 +1176,12 @@ export const updateRedlineEntityResponseRoutePointsItemTMin = 0;
 export const updateRedlineEntityResponseRoutePointsItemAccuracyMin = 0;
 export const updateRedlineEntityResponseRoutePointsItemAccuracyMax = 100000;
 
+export const updateRedlineEntityResponseRoutePointsItemSpeedMin = 0;
+export const updateRedlineEntityResponseRoutePointsItemSpeedMax = 150;
+
+export const updateRedlineEntityResponseRoutePointsItemHeadingMin = 0;
+export const updateRedlineEntityResponseRoutePointsItemHeadingMax = 360;
+
 export const updateRedlineEntityResponseRoutePointsMax = 100000;
 
 export const updateRedlineEntityResponseIdempotencyKeyMax = 128;
@@ -596,6 +1199,8 @@ export const UpdateRedlineEntityResponse = zod.object({
   "lng": zod.number().min(updateRedlineEntityResponseRoutePointsItemLngMin).max(updateRedlineEntityResponseRoutePointsItemLngMax),
   "t": zod.number().min(updateRedlineEntityResponseRoutePointsItemTMin).describe('Native location fix timestamp in milliseconds since the Unix epoch.'),
   "accuracy": zod.number().min(updateRedlineEntityResponseRoutePointsItemAccuracyMin).max(updateRedlineEntityResponseRoutePointsItemAccuracyMax).optional(),
+  "speed": zod.number().min(updateRedlineEntityResponseRoutePointsItemSpeedMin).max(updateRedlineEntityResponseRoutePointsItemSpeedMax).optional(),
+  "heading": zod.number().min(updateRedlineEntityResponseRoutePointsItemHeadingMin).max(updateRedlineEntityResponseRoutePointsItemHeadingMax).optional(),
   "breakBefore": zod.boolean().optional()
 })).max(updateRedlineEntityResponseRoutePointsMax).optional(),
   "visibility": zod.enum(['public', 'crew', 'private']).optional().describe('Existing rides remain public; newly created rides default to crew.'),
@@ -647,6 +1252,12 @@ export const aggregateRedlineEntitiesBodyRoutePointsItemTMin = 0;
 export const aggregateRedlineEntitiesBodyRoutePointsItemAccuracyMin = 0;
 export const aggregateRedlineEntitiesBodyRoutePointsItemAccuracyMax = 100000;
 
+export const aggregateRedlineEntitiesBodyRoutePointsItemSpeedMin = 0;
+export const aggregateRedlineEntitiesBodyRoutePointsItemSpeedMax = 150;
+
+export const aggregateRedlineEntitiesBodyRoutePointsItemHeadingMin = 0;
+export const aggregateRedlineEntitiesBodyRoutePointsItemHeadingMax = 360;
+
 export const aggregateRedlineEntitiesBodyRoutePointsMax = 100000;
 
 export const aggregateRedlineEntitiesBodyIdempotencyKeyMax = 128;
@@ -664,6 +1275,8 @@ export const AggregateRedlineEntitiesBody = zod.object({
   "lng": zod.number().min(aggregateRedlineEntitiesBodyRoutePointsItemLngMin).max(aggregateRedlineEntitiesBodyRoutePointsItemLngMax),
   "t": zod.number().min(aggregateRedlineEntitiesBodyRoutePointsItemTMin).describe('Native location fix timestamp in milliseconds since the Unix epoch.'),
   "accuracy": zod.number().min(aggregateRedlineEntitiesBodyRoutePointsItemAccuracyMin).max(aggregateRedlineEntitiesBodyRoutePointsItemAccuracyMax).optional(),
+  "speed": zod.number().min(aggregateRedlineEntitiesBodyRoutePointsItemSpeedMin).max(aggregateRedlineEntitiesBodyRoutePointsItemSpeedMax).optional(),
+  "heading": zod.number().min(aggregateRedlineEntitiesBodyRoutePointsItemHeadingMin).max(aggregateRedlineEntitiesBodyRoutePointsItemHeadingMax).optional(),
   "breakBefore": zod.boolean().optional()
 })).max(aggregateRedlineEntitiesBodyRoutePointsMax).optional(),
   "visibility": zod.enum(['public', 'crew', 'private']).optional().describe('Existing rides remain public; newly created rides default to crew.'),
@@ -689,6 +1302,12 @@ export const aggregateRedlineEntitiesResponseRowsItemRoutePointsItemTMin = 0;
 export const aggregateRedlineEntitiesResponseRowsItemRoutePointsItemAccuracyMin = 0;
 export const aggregateRedlineEntitiesResponseRowsItemRoutePointsItemAccuracyMax = 100000;
 
+export const aggregateRedlineEntitiesResponseRowsItemRoutePointsItemSpeedMin = 0;
+export const aggregateRedlineEntitiesResponseRowsItemRoutePointsItemSpeedMax = 150;
+
+export const aggregateRedlineEntitiesResponseRowsItemRoutePointsItemHeadingMin = 0;
+export const aggregateRedlineEntitiesResponseRowsItemRoutePointsItemHeadingMax = 360;
+
 export const aggregateRedlineEntitiesResponseRowsItemRoutePointsMax = 100000;
 
 export const aggregateRedlineEntitiesResponseRowsItemIdempotencyKeyMax = 128;
@@ -707,6 +1326,8 @@ export const AggregateRedlineEntitiesResponse = zod.object({
   "lng": zod.number().min(aggregateRedlineEntitiesResponseRowsItemRoutePointsItemLngMin).max(aggregateRedlineEntitiesResponseRowsItemRoutePointsItemLngMax),
   "t": zod.number().min(aggregateRedlineEntitiesResponseRowsItemRoutePointsItemTMin).describe('Native location fix timestamp in milliseconds since the Unix epoch.'),
   "accuracy": zod.number().min(aggregateRedlineEntitiesResponseRowsItemRoutePointsItemAccuracyMin).max(aggregateRedlineEntitiesResponseRowsItemRoutePointsItemAccuracyMax).optional(),
+  "speed": zod.number().min(aggregateRedlineEntitiesResponseRowsItemRoutePointsItemSpeedMin).max(aggregateRedlineEntitiesResponseRowsItemRoutePointsItemSpeedMax).optional(),
+  "heading": zod.number().min(aggregateRedlineEntitiesResponseRowsItemRoutePointsItemHeadingMin).max(aggregateRedlineEntitiesResponseRowsItemRoutePointsItemHeadingMax).optional(),
   "breakBefore": zod.boolean().optional()
 })).max(aggregateRedlineEntitiesResponseRowsItemRoutePointsMax).optional(),
   "visibility": zod.enum(['public', 'crew', 'private']).optional().describe('Existing rides remain public; newly created rides default to crew.'),
@@ -755,6 +1376,12 @@ export const getCrossedRidersResponseRoutePointsItemTMin = 0;
 export const getCrossedRidersResponseRoutePointsItemAccuracyMin = 0;
 export const getCrossedRidersResponseRoutePointsItemAccuracyMax = 100000;
 
+export const getCrossedRidersResponseRoutePointsItemSpeedMin = 0;
+export const getCrossedRidersResponseRoutePointsItemSpeedMax = 150;
+
+export const getCrossedRidersResponseRoutePointsItemHeadingMin = 0;
+export const getCrossedRidersResponseRoutePointsItemHeadingMax = 360;
+
 export const getCrossedRidersResponseRoutePointsMax = 100000;
 
 export const getCrossedRidersResponseIdempotencyKeyMax = 128;
@@ -772,6 +1399,8 @@ export const GetCrossedRidersResponseItem = zod.object({
   "lng": zod.number().min(getCrossedRidersResponseRoutePointsItemLngMin).max(getCrossedRidersResponseRoutePointsItemLngMax),
   "t": zod.number().min(getCrossedRidersResponseRoutePointsItemTMin).describe('Native location fix timestamp in milliseconds since the Unix epoch.'),
   "accuracy": zod.number().min(getCrossedRidersResponseRoutePointsItemAccuracyMin).max(getCrossedRidersResponseRoutePointsItemAccuracyMax).optional(),
+  "speed": zod.number().min(getCrossedRidersResponseRoutePointsItemSpeedMin).max(getCrossedRidersResponseRoutePointsItemSpeedMax).optional(),
+  "heading": zod.number().min(getCrossedRidersResponseRoutePointsItemHeadingMin).max(getCrossedRidersResponseRoutePointsItemHeadingMax).optional(),
   "breakBefore": zod.boolean().optional()
 })).max(getCrossedRidersResponseRoutePointsMax).optional(),
   "visibility": zod.enum(['public', 'crew', 'private']).optional().describe('Existing rides remain public; newly created rides default to crew.'),

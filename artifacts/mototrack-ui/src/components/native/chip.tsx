@@ -4,8 +4,8 @@ import { tick } from "./haptics";
 import { Caps } from "./typography";
 import { C, FONTS, M, T, radii, space, useFocusRing } from "./theme";
 
-export type ChipVariant = "live" | "neutral" | "warning";
-const fill = { live: [C.teal, C.asphalt], neutral: [C.border, C.chalk], warning: [C.warning, C.asphalt] } as const;
+export type ChipVariant = "live" | "neutral" | "warning" | "event";
+const fill = { live: [C.teal, C.asphalt], neutral: [C.border, C.chalk], warning: [C.warning, C.asphalt], event: [C.chalk, C.asphalt] } as const;
 /** Pill 999, padding 8x16, label 14. Interactive chips get 48px targets via hitSlop-free min height. active = orange border (selected). */
 export function Chip({ label, active, onPress, small, testID, variant = "neutral", disabled }: {
   label: string; active?: boolean; onPress?: () => void; small?: boolean; testID?: string; variant?: ChipVariant; disabled?: boolean;

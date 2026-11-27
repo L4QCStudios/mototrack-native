@@ -103,16 +103,23 @@ export function RoadForm({ open, onClose }: { open: boolean; onClose: () => void
 export function EventForm({ open, onClose }: { open: boolean; onClose: () => void }) {
   const st = useRedline();
   const { create } = useWrite();
-  const blank = { title: '', date: '', time: '', location: '', region: '', ride_type: 'Twisties', pace: 'Relaxed', invite: [] as string[], description: '' };
+  const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch { return 'UTC'; } })();
+  const blank = { title: '', date: '', time: '', start: '', end: '', timezone: tz, location: '', region: '', ride_type: 'Twisties', pace: 'Relaxed', invite: [] as string[], description: '', cover: [] as string[] };
   const [f, setF] = useState(blank);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof f) => (v: string) => setF((p) => ({ ...p, [k]: v }));
   const save = async () => {
     if (!f.title.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(f.date.trim())) { setErr('Give the ride a title and a date.'); warn(); return; }
+    const hm = /^([01]?\d|2[0-3]):([0-5]\d)$/;
+    if ((f.start.trim() && !hm.test(f.start.trim())) || (f.end.trim() && !hm.test(f.end.trim()))) { setErr('Use 24-hour times like 08:30 and 13:00 for the ride window.'); warn(); return; }
+    const at = (v: string) => { if (!v.trim()) return null; const d = new Date(f.date.trim() + 'T' + v.trim().padStart(5, '0') + ':00'); return Number.isNaN(d.getTime()) ? null : d.toISOString(); };
+    const starts_at = at(f.start); const ends_at = at(f.end);
+    if (starts_at && ends_at && ends_at <= starts_at) { setErr('The ride window must end after it starts.'); warn(); return; }
     setBusy(true); setErr(null);
     try {
       await create('Event', {
+        starts_at, ends_at, timezone: f.timezone.trim() || tz, cover_url: f.cover[0] ?? null,
         title: f.title.trim(), description: f.description.trim(), event_date: f.date.trim(), meet_time: f.time.trim(),
         meet_location: f.location.trim(), region: f.region.trim(), ride_type: f.ride_type, pace: f.pace, invite_types: f.invite,
         organizer_id: '', organizer_name: st.me?.display_name ?? 'Rider',
@@ -129,6 +136,11 @@ export function EventForm({ open, onClose }: { open: boolean; onClose: () => voi
         {quick.map((d) => <Chip key={d} small label={d.slice(5)} active={f.date === d} onPress={() => set('date')(d)} />)}
       </View>
       <Field label="Meet time" value={f.time} onChangeText={set('time')} placeholder="8:30 AM" />
+      <View style={{ flexDirection: 'row', gap: space['3'] }}>
+        <View style={{ flex: 1 }}><Field label="Ride starts" value={f.start} onChangeText={set('start')} placeholder="08:30" keyboardType="numbers-and-punctuation" testID="event-start" /></View>
+        <View style={{ flex: 1 }}><Field label="Ride ends" value={f.end} onChangeText={set('end')} placeholder="13:00" keyboardType="numbers-and-punctuation" testID="event-end" /></View>
+      </View>
+      <Field label="Time zone" value={f.timezone} onChangeText={set('timezone')} autoCapitalize="none" hint="Rides recorded in this window are suggested to riders who RSVP." />
       <Field label="Meet location" value={f.location} onChangeText={set('location')} placeholder="Corner coffee, Golden" />
       <Field label="Region" value={f.region} onChangeText={set('region')} placeholder="Front Range, CO" />
       <ChipSelect label="Ride type" options={RIDE_TYPES} value={f.ride_type as (typeof RIDE_TYPES)[number]} onChange={set('ride_type')} />
@@ -140,6 +152,8 @@ export function EventForm({ open, onClose }: { open: boolean; onClose: () => voi
         </View>
       </View>
       <Field label="Description" value={f.description} onChangeText={set('description')} multiline placeholder="Route, stops, what to bring" />
+      <PhotoField label="Cover image (optional)" value={f.cover} onChange={(u) => setF((p) => ({ ...p, cover: u }))} onError={setErr} />
+      <Caps>After posting, open the event to share its invite link with riders.</Caps>
       <Message text={err} />
       <Button label={busy ? 'Saving…' : 'Post ride'} icon="calendar" size="lg" onPress={save} loading={busy} testID="event-save" />
     </Sheet>

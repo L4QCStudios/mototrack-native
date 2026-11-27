@@ -4,13 +4,21 @@ import { pool } from "@workspace/db";
 import type { PoolClient } from "pg";
 import { z } from "zod/v4";
 import { models, entities, getModel, haversine, type Entity, type Row } from "../lib/redline-models";
-import { entityAccessSql, rideAccessSql, mediaAccessSql } from "../lib/ride-access";
+import { entityAccessSql, rideAccessSql, mediaAccessSql, notBlockedSql, profileAccessSql } from "../lib/ride-access";
 import { prepareMedia } from "../lib/ride-media";
 import { CompleteSimulatedRideRewardBody, CompleteSimulatedRideRewardResponse } from "@workspace/api-zod";
 import { readUsage, requireRideCredit, discardRecording, completeReward, SHORT_RIDE_MESSAGE } from "../lib/ride-allowance";
 import { identity, type User } from "../lib/redline-identity";
 import rideReminders from "./ride-reminders";
 import { recordSuccessfulRide } from "../lib/ride-reminders/store";
+import socialRouter from "./ride-social";
+import { serializeEntity, indexRide, isBlocked, invalidatePerson } from "../lib/social/store";
+import { validateAssociations, attachGroup } from "../lib/social/associations";
+import { encounters } from "../lib/social/views";
+import { runSocialJobs } from "../lib/social/worker";
+import { metrics, validPoints } from "../lib/social/geometry";
+import { deviceCleanupProof } from "../lib/social/device-proof";
+import { validateEventWindow } from "../lib/social/event-window";
 
 const router = Router();
 // Privacy must be re-evaluated on every request, including media and former crew members.
@@ -19,6 +27,7 @@ router.use((_req, res, next) => {
   next();
 });
 router.use("/reminders", rideReminders);
+router.use("/social", socialRouter);
 // Road discovery is a later phase. Retain its data without exposing it or starting provider work.
 router.use("/discovery", (_req, res) => {
   res.status(404).json({ error: "Road discovery is not available in this phase." });
@@ -31,12 +40,12 @@ function friendCode() {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   return "RDL-" + Array.from({ length: 4 }, () => alphabet[randomInt(alphabet.length)]).join("");
 }
-async function ensureRider(user: User) {
-  const found = await pool.query("SELECT * FROM riders WHERE created_by_id=$1", [user.id]);
+async function ensureRider(user: User, db: Pick<PoolClient, "query"> = pool) {
+  const found = await db.query("SELECT * FROM riders WHERE created_by_id=$1", [user.id]);
   if (found.rows[0]) return found.rows[0];
   for (let attempt = 0; attempt < 6; attempt++) {
     try {
-      const inserted = await pool.query(
+      const inserted = await db.query(
         "INSERT INTO riders(id,created_by_id,display_name,handle,friend_code,experience) VALUES($1,$2,$3,$4,$5,'Everyday rider') ON CONFLICT(created_by_id) DO UPDATE SET created_by_id=EXCLUDED.created_by_id RETURNING *",
         [randomUUID(), user.id, user.full_name, user.full_name.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 20) || "rider", friendCode()],
       );
@@ -57,6 +66,10 @@ async function transaction<T>(fn: (client: PoolClient) => Promise<T>) {
   finally { client.release(); }
 }
 const jsonFields = new Set(["trace", "route_points"]);
+async function lockActiveUser(client: PoolClient, id: string, exclusive = false) {
+  if (!(await client.query(`SELECT id FROM redline_users WHERE id=$1 FOR ${exclusive ? "UPDATE" : "KEY SHARE"}`, [id])).rowCount)
+    fail(401, "This account no longer exists.");
+}
 function sqlValue(key: string, value: unknown) { return jsonFields.has(key) ? JSON.stringify(value) : value; }
 async function insert(client: PoolClient, table: string, input: Row, userId: string) {
   const values: Row = { ...input, id: randomUUID(), created_by_id: userId };
@@ -86,7 +99,10 @@ function filterSql(entity: Entity, filter: Row, user: User | null) {
   const parts: string[] = [];
   const values: unknown[] = [];
   const bind = (v: unknown) => { values.push(v); return "$" + values.length; };
-  const access = entityAccessSql(entity, user, bind);
+  allowed.delete("upload_id");
+  for (const hidden of ["start_label", "end_label", "idempotency_key"]) allowed.delete(hidden);
+  const access = entity === "Rider" && typeof filter.friend_code === "string"
+    ? notBlockedSql(user, bind, "riders.created_by_id") : entityAccessSql(entity, user, bind);
   if (access) parts.push(access);
   for (const [key, v] of Object.entries(filter)) {
     if (!allowed.has(key) || jsonFields.has(key)) fail(400, "Unknown filter field");
@@ -132,15 +148,15 @@ router.get("/data", asyncRoute(async (req, res) => {
     // App-open reset; this never rewrites or deletes ride history.
     const usage = await transaction(client => readUsage(client, user.id));
     Object.assign(user, { bonus_rides_this_month: usage.bonus, bonus_rides_last_reset_month: usage.month });
-    await ensureRider(user);
+    await transaction(async client => { await lockActiveUser(client, user.id); await ensureRider(user, client); });
   }
   const entries = await Promise.all(entities.map(async entity => {
     const model = models[entity];
     const { where, values } = filterSql(entity, {}, user);
     const result = await pool.query(`SELECT * FROM "${model.table}"${where} ORDER BY created_date DESC LIMIT 1000`, values);
-    return [entity, result.rows.map(normalizeRead)];
+    return [entity, await Promise.all(result.rows.map(async row => normalizeRead(await serializeEntity(entity, row, user))))];
   }));
-  res.json({ user, collections: Object.fromEntries(entries) });
+  res.json({ user, collections: Object.fromEntries(entries), ...(user ? { device_cleanup_proof: deviceCleanupProof(user.id) } : {}) });
 }));
 
 router.get("/entities/:entity", asyncRoute(async (req, res) => {
@@ -155,7 +171,7 @@ router.get("/entities/:entity", asyncRoute(async (req, res) => {
   if (!Number.isSafeInteger(offset) || offset < 0 || offset > 1000000) fail(400, "Invalid cursor");
   const result = await pool.query(`SELECT * FROM "${model.table}"${filter.where} ORDER BY "${field}" ${sort.startsWith("-") ? "DESC" : "ASC"}, id ASC LIMIT $${filter.values.length + 1} OFFSET $${filter.values.length + 2}`, [...filter.values, limit + 1, offset]);
   const has_more = result.rows.length > limit;
-  res.json({ items: result.rows.slice(0, limit).map(normalizeRead), next_cursor: has_more ? String(offset + limit) : null, has_more });
+  res.json({ items: await Promise.all(result.rows.slice(0, limit).map(async row => normalizeRead(await serializeEntity(entity, row, user)))), next_cursor: has_more ? String(offset + limit) : null, has_more });
 }));
 
 router.get("/entities/:entity/count", asyncRoute(async (req, res) => {
@@ -176,7 +192,7 @@ router.post("/entities/:entity/aggregate", asyncRoute(async (req, res) => {
   }).parse(req.body);
   const { where, values, allowed } = filterSql(entity, body.query || {}, user);
   const numeric = new Set(["distance_mi", "duration_min", "avg_speed_mph", "max_speed_mph", "year", "engine_cc", "oil_change_mi", "tire_change_mi", "rating_sum", "rating_count", "stars"]);
-  if (body.groupBy && (!allowed.has(body.groupBy) || jsonFields.has(body.groupBy))) fail(400, "Invalid group field");
+  if (body.groupBy && (!allowed.has(body.groupBy) || jsonFields.has(body.groupBy) || body.groupBy === "friend_code")) fail(400, "Invalid group field");
   for (const field of body.sum || []) if (!allowed.has(field) || !numeric.has(field)) fail(400, "Invalid sum field");
   const sums = (body.sum || []).map(k => `COALESCE(sum("${k}"),0)::float8 AS "sum_${k}"`);
   const group = body.groupBy ? `"${body.groupBy}",` : "";
@@ -186,23 +202,30 @@ router.post("/entities/:entity/aggregate", asyncRoute(async (req, res) => {
 
 router.get("/entities/:entity/:id", asyncRoute(async (req, res) => {
   const entity = String(req.params.entity) as Entity, model = getModel(entity);
-  const { where, values } = filterSql(entity, { id: String(req.params.id) }, await identity(req));
-  const found = await pool.query(`SELECT * FROM "${model.table}"${where}`, values);
+  const viewer = await identity(req);
+  const { where, values } = filterSql(entity, entity === "Rider" ? {} : { id: String(req.params.id) }, viewer);
+  // Existing profile links use both public Rider row IDs and user IDs. Apply
+  // the same access predicate to either form; never bypass it for deep links.
+  if (entity === "Rider") values.push(String(req.params.id));
+  const lookup = entity === "Rider" ? `${where ? " AND" : " WHERE"} (id=$${values.length} OR created_by_id=$${values.length})` : "";
+  const found = await pool.query(`SELECT * FROM "${model.table}"${where}${lookup}`, values);
   const record = found.rows[0];
   if (!record) fail(404, "Record not found");
-  res.json(normalizeRead(record));
+  res.json(normalizeRead(await serializeEntity(entity, record, viewer, true)));
 }));
 
 router.post("/entities/:entity", asyncRoute(async (req, res) => {
   const user = (await identity(req, true))!;
   const entity = String(req.params.entity) as Entity, model = getModel(entity);
-  const rider = await ensureRider(user);
   // Schema strips system fields. Ownership and names are never trusted from the client.
   const data: Row = model.schema.parse(req.body);
   const created = await transaction(async client => {
+    await lockActiveUser(client, user.id, entity === "Ride");
+    const rider = await ensureRider(user, client);
     if (entity === "Rider") fail(409, "Your rider profile already exists. Edit your profile instead.");
     if (entity === "Ride") {
       const usage = await readUsage(client, user.id);
+      let stagedSampleCount: number | null = null;
       if (data.idempotency_key) {
         // Serialize retries even if the first successful HTTP response was lost.
         await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [`recording:${user.id}:${data.idempotency_key}`]);
@@ -212,8 +235,18 @@ router.post("/entities/:entity", asyncRoute(async (req, res) => {
           return replay.rows[0];
         }
       }
+      if (data.upload_id) {
+        const upload = (await client.query("SELECT * FROM ride_uploads WHERE id=$1 AND owner_id=$2 FOR UPDATE", [data.upload_id, user.id])).rows[0];
+        if (!upload || upload.recording_key !== data.idempotency_key) fail(404, "Recording upload not found.");
+        const rows = (await client.query("SELECT body FROM ride_upload_points WHERE upload_id=$1 ORDER BY n", [upload.id])).rows;
+        if (rows.length !== upload.point_count) fail(409, "The GPS upload is incomplete. Retry syncing this ride.");
+        data.route_points = rows.map(r => r.body);
+        stagedSampleCount = metrics(validPoints(data.route_points)).sampleCount;
+      }
+      delete data.upload_id;
       const distance = data.distance_mi ?? 0;
-      if (discardRecording(distance, (data.duration_min ?? 0) * 60, data.route_points?.length ?? 0)) {
+      if (discardRecording(distance, (data.duration_min ?? 0) * 60, stagedSampleCount ?? data.route_points?.length ?? 0)) {
+        await client.query("DELETE FROM ride_uploads WHERE owner_id=$1 AND recording_key=$2", [user.id, data.idempotency_key ?? ""]);
         return { discarded: true, message: SHORT_RIDE_MESSAGE };
       }
       data.counts_toward_limit = distance >= 0.5;
@@ -247,6 +280,7 @@ router.post("/entities/:entity", asyncRoute(async (req, res) => {
       if (data.recipient_id === user.id) fail(400, "That's your own code — share it with a friend instead.");
       const recipient = (await client.query("SELECT * FROM riders WHERE created_by_id=$1", [data.recipient_id])).rows[0];
       if (!recipient) fail(404, "No rider found for that code.");
+      if (await isBlocked(client, user.id, data.recipient_id)) fail(404, "Rider not found.");
       data.recipient_name = recipient.display_name;
       // Serialize both directions of a pair to prevent concurrent duplicate requests.
       await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [[user.id, data.recipient_id].sort().join(":")]);
@@ -270,18 +304,30 @@ router.post("/entities/:entity", asyncRoute(async (req, res) => {
       if (!road.rows.length) fail(404, "Road not found");
       data.rider_name = rider.display_name;
     }
-    if (entity === "Event") { data.organizer_id = user.id; data.organizer_name = rider.display_name; }
+    if (entity === "Event") {
+      data.organizer_id = user.id; data.organizer_name = rider.display_name; data.invite_code = randomUUID();
+      validateEventWindow(data);
+    }
     if (entity === "EventRsvp") {
       const event = await client.query("SELECT id FROM events WHERE id=$1", [data.event_id]);
       if (!event.rows.length) fail(404, "Event not found");
+      const parent = (await client.query("SELECT created_by_id FROM events WHERE id=$1", [data.event_id])).rows[0];
+      if (await isBlocked(client, user.id, parent.created_by_id)) fail(404, "Event not found.");
       data.rider_name = rider.display_name; data.rider_avatar = rider.avatar_url || "";
     }
     await prepareMedia(client, data, user.id);
-    const record = await insert(client, model.table, data, user.id);
-    if (entity === "Ride") await recordSuccessfulRide(client, user.id);
+    if (entity === "Ride") await validateAssociations(client, data, user.id);
+    let record = await insert(client, model.table, data, user.id);
+    if (entity === "Ride") {
+      record = await indexRide(client, record);
+      await attachGroup(client, record, user.id);
+      await recordSuccessfulRide(client, user.id);
+      await client.query("DELETE FROM ride_uploads WHERE owner_id=$1 AND recording_key=$2", [user.id, data.idempotency_key ?? ""]);
+    }
     return record;
   });
-  res.status(created.discarded ? 200 : 201).json(normalizeRead(created));
+  res.status(created.discarded ? 200 : 201).json(normalizeRead(await serializeEntity(entity, created, user)));
+  if (entity === "Ride" && process.env.NODE_ENV !== "test") void runSocialJobs().catch(() => {});
 }));
 
 router.patch("/entities/:entity/:id", asyncRoute(async (req, res) => {
@@ -289,6 +335,7 @@ router.patch("/entities/:entity/:id", asyncRoute(async (req, res) => {
   const entity = String(req.params.entity) as Entity, model = getModel(entity);
   let data: Row = model.schema.partial().parse(req.body);
   const updated = await transaction(async client => {
+    await lockActiveUser(client, user.id, entity === "Ride");
     // Lock the owner's garage before any row lock, consistent with create.
     if (entity === "Motorcycle" && data.is_primary) await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", ["garage:" + user.id]);
     let usage: Awaited<ReturnType<typeof readUsage>> | undefined;
@@ -301,6 +348,7 @@ router.patch("/entities/:entity/:id", asyncRoute(async (req, res) => {
     const record = (await client.query(`SELECT * FROM "${model.table}" WHERE id=$1 FOR UPDATE`, [req.params.id])).rows[0];
     if (!record || entity === "Ride" && record.is_deleted) fail(404, "Record not found");
     if (!canWrite(entity, record, user)) fail(403, "You can only edit your own records.");
+    if (entity === "Event") validateEventWindow(data, record);
     if (entity === "Friendship") {
       // Only the recipient can accept, and neither side may rewrite the relationship.
       if (user.id !== record.recipient_id && !isAdmin(user)) fail(403, "Only the recipient can accept a crew request.");
@@ -310,6 +358,8 @@ router.patch("/entities/:entity/:id", asyncRoute(async (req, res) => {
     if (entity === "Rider") delete data.friend_code;
     if (entity === "Ride") {
       delete data.idempotency_key;
+      delete data.upload_id;
+      await validateAssociations(client, data, record.created_by_id);
       if (data.distance_mi !== undefined) {
         const qualifies = data.distance_mi >= 0.5;
         const alreadyCounted = record.counts_toward_limit && (record.distance_mi ?? 0) >= 0.5;
@@ -334,15 +384,28 @@ router.patch("/entities/:entity/:id", asyncRoute(async (req, res) => {
     const keys = Object.keys(data);
     if (!keys.length) return record;
     const result = await client.query(`UPDATE "${model.table}" SET ${keys.map((k, i) => `"${k}"=$${i + 1}`).join(",")}, updated_date=now() WHERE id=$${keys.length + 1} RETURNING *`, [...keys.map(k => sqlValue(k, data[k])), req.params.id]);
-    return result.rows[0];
+    let row = result.rows[0];
+    if (entity === "Ride") {
+      await client.query("DELETE FROM ride_encounters WHERE ride_a=$1 OR ride_b=$1", [row.id]);
+      if (data.route_points !== undefined || data.visibility !== undefined && data.visibility !== record.visibility)
+        await invalidatePerson(client, record.created_by_id);
+      if (data.group_id !== undefined && data.group_id !== record.group_id)
+        await client.query("DELETE FROM ride_group_members WHERE group_id=$1 AND user_id=$2 AND ride_id=$3", [record.group_id, record.created_by_id, record.id]);
+      if (data.route_points !== undefined) row = await indexRide(client, row);
+      else await client.query(`INSERT INTO ride_social_jobs(ride_id) SELECT id FROM rides WHERE id=$1 AND social_eligible=true AND ended_at>now()-interval '48 hours'
+        ON CONFLICT(ride_id) DO UPDATE SET cursor='',due_at=now(),locked_until=NULL,generation=ride_social_jobs.generation+1`, [row.id]);
+      await attachGroup(client, row, record.created_by_id);
+    }
+    return row;
   });
-  res.json(normalizeRead(updated));
+  res.json(normalizeRead(await serializeEntity(entity, updated, user)));
 }));
 
 router.delete("/entities/:entity/:id", asyncRoute(async (req, res) => {
   const user = (await identity(req, true))!;
   const entity = String(req.params.entity), model = getModel(entity);
   await transaction(async client => {
+    await lockActiveUser(client, user.id, entity === "Ride");
     if (entity === "Ride") {
       const owner = (await client.query("SELECT created_by_id FROM rides WHERE id=$1", [req.params.id])).rows[0];
       if (!owner) fail(404, "Record not found");
@@ -354,6 +417,10 @@ router.delete("/entities/:entity/:id", asyncRoute(async (req, res) => {
     if (!canWrite(entity, record, user)) fail(403, "You can only delete your own records.");
     if (entity === "Ride") {
       await client.query("UPDATE rides SET is_deleted=true,updated_date=clock_timestamp() WHERE id=$1", [req.params.id]);
+      await client.query("DELETE FROM ride_points WHERE ride_id=$1", [record.id]);
+      await client.query("DELETE FROM ride_encounters WHERE ride_a=$1 OR ride_b=$1", [record.id]);
+      await client.query("DELETE FROM ride_group_members WHERE ride_id=$1", [record.id]);
+      await client.query("DELETE FROM ride_social_jobs WHERE ride_id=$1", [record.id]);
       return;
     }
     if (entity === "RoadRating") await client.query("UPDATE roads SET rating_sum=greatest(0,rating_sum-$1),rating_count=greatest(0,rating_count-1),updated_date=now() WHERE id=$2", [record.stars, record.road_id]);
@@ -365,20 +432,7 @@ router.delete("/entities/:entity/:id", asyncRoute(async (req, res) => {
 
 router.get("/crossed/:id", asyncRoute(async (req, res) => {
   const user = (await identity(req, true))!;
-  const ride = (await pool.query("SELECT * FROM rides WHERE id=$1 AND is_deleted=false", [req.params.id])).rows[0];
-  if (!ride) fail(404, "Ride not found");
-  if (ride.created_by_id !== user.id) fail(403, "Only the rider can see riders they crossed.");
-  const sample = (points: Row[]) => {
-    const valid = (points || []).filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lng) && Number.isFinite(p.t));
-    return valid.filter((_, i) => i % Math.max(1, Math.ceil(valid.length / 220)) === 0);
-  };
-  const mine = sample(ride.route_points);
-  if (mine.length < 2) { res.json([]); return; }
-  const values: unknown[] = [ride.ride_date, user.id];
-  const access = rideAccessSql(user, v => { values.push(v); return "$" + values.length; });
-  const other = await pool.query(`SELECT * FROM rides WHERE ride_date=$1 AND created_by_id<>$2 AND ${access} ORDER BY created_date DESC LIMIT 40`, values);
-  const crossed = other.rows.filter(row => sample(row.route_points).some(their => mine.some(point => Math.abs(point.t - their.t) <= 900000 && haversine(point, their) <= .06)));
-  res.json(crossed.map(({ route_points: _private, ...rest }) => normalizeRead(rest)));
+  res.json(await encounters(pool, String(req.params.id), user.id));
 }));
 
 router.get("/conditions", asyncRoute(async (req, res) => {
@@ -405,7 +459,10 @@ router.post("/upload", asyncRoute(async (req, res) => {
     : bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP";
   if (!valid) fail(400, "This file isn't a supported image.");
   const id = randomUUID();
-  await pool.query("INSERT INTO redline_media(id,created_by_id,mime,base64) VALUES($1,$2,$3,$4)", [id, user.id, data.mime, bytes.toString("base64")]);
+  await transaction(async client => {
+    await lockActiveUser(client, user.id);
+    await client.query("INSERT INTO redline_media(id,created_by_id,mime,base64) VALUES($1,$2,$3,$4)", [id, user.id, data.mime, bytes.toString("base64")]);
+  });
   // Stable URLs remain audience-protected; uploads are owner-only until attached.
   res.status(201).json({ file_url: `/api/redline/media/${id}` });
 }));
@@ -425,6 +482,7 @@ router.use((error: any, req: Request, res: Response, _next: NextFunction) => {
   res.status(error.status || 500).json({
     error: error.status ? error.message : "Something went wrong. Please try again.",
     ...(error.code === "RIDE_LIMIT_REACHED" ? { code: error.code, usage: error.usage } : {}),
+    ...(error.code === "ACCOUNT_DELETED" ? { code: error.code } : {}),
   });
 });
 export default router;

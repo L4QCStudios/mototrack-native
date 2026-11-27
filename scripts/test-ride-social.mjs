@@ -1,0 +1,24 @@
+import { spawnSync } from 'node:child_process';
+import { readdirSync } from 'node:fs';
+import path from 'node:path';
+const out = path.resolve('generated-artifacts/ride-tests');
+function run(command, args, env = process.env) {
+  const result = spawnSync(command, args, { stdio: 'inherit', env });
+  if (result.error) throw result.error;
+  if (result.status !== 0) process.exit(result.status ?? 1);
+}
+run('pnpm', ['--filter', '@workspace/api-server', 'exec', 'esbuild',
+  'src/lib/social/geometry.test.ts', 'src/routes/ride-social.test.ts',
+  'src/routes/redline.test.ts', 'src/routes/ride-allowance.test.ts',
+  '../redline/lib/recording/outbox-model.test.ts', '../redline/lib/recording/engine.test.ts',
+  '../redline/lib/power-policy.test.ts', '../redline/lib/recording/quality.test.ts',
+  'src/lib/ride-reminders/reminders.test.ts', '../redline/lib/reminders/revocation.test.ts',
+  '--bundle', '--platform=node', '--format=cjs',
+  '--external:pg', '--external:pino', '--external:pino-http', '--external:@clerk/express',
+  '--out-extension:.js=.cjs', '--outdir=' + out]);
+function tests(dir) { return readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
+  entry.isDirectory() ? tests(path.join(dir, entry.name)) : entry.name.endsWith('.test.cjs') ? [path.join(dir, entry.name)] : []); }
+// DB suites assert preservation of pre-existing rows: never race their fixtures.
+run(process.execPath, ['--test', '--test-concurrency=1', ...tests(out)], {
+  ...process.env, NODE_ENV: 'test', NODE_PATH: path.resolve('artifacts/api-server/node_modules'),
+});

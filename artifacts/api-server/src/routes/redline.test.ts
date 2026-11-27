@@ -46,6 +46,7 @@ test("ride audiences protect every HTTP read and linked media", async t => {
   try {
     for (const id of people) {
       await pool.query("INSERT INTO redline_users(id,email,full_name) VALUES($1,$2,'Privacy fixture')", [id, `${id}@example.invalid`]);
+      await pool.query("INSERT INTO privacy_settings(owner_id,birth_date) VALUES($1,'1990-01-01')", [id]);
       await pool.query("INSERT INTO riders(id,created_by_id,display_name,friend_code) VALUES($1,$2,'Privacy fixture',$3)", [randomUUID(), id, prefix + id.slice(-7)]);
     }
     await pool.query("INSERT INTO friendships(id,created_by_id,requester_id,recipient_id,status) VALUES($1,$2,$2,$3,'accepted'),($4,$2,$2,$5,'pending')", [randomUUID(), owner, crew, randomUUID(), pending]);
