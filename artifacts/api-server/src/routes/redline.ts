@@ -9,8 +9,6 @@ import { prepareMedia } from "../lib/ride-media";
 import { CompleteSimulatedRideRewardBody, CompleteSimulatedRideRewardResponse } from "@workspace/api-zod";
 import { readUsage, requireRideCredit, discardRecording, completeReward, SHORT_RIDE_MESSAGE } from "../lib/ride-allowance";
 import { identity, type User } from "../lib/redline-identity";
-import discoveryRouter from "./discovery";
-import { enqueueRide, kickDiscovery } from "../lib/discovery-jobs";
 
 const router = Router();
 // Privacy must be re-evaluated on every request, including media and former crew members.
@@ -18,7 +16,10 @@ router.use((_req, res, next) => {
   res.set({ "Cache-Control": "private, no-store, max-age=0", Vary: "Authorization, Cookie, Origin" });
   next();
 });
-router.use("/discovery", discoveryRouter);
+// Road discovery is a later phase. Retain its data without exposing it or starting provider work.
+router.use("/discovery", (_req, res) => {
+  res.status(404).json({ error: "Road discovery is not available in this phase." });
+});
 const fail = (status: number, message: string): never => { throw Object.assign(new Error(message), { status }); };
 const asyncRoute = (fn: (req: Request, res: Response) => Promise<unknown>) =>
   (req: Request, res: Response, next: NextFunction) => { Promise.resolve(fn(req, res)).catch(next); };
@@ -274,12 +275,9 @@ router.post("/entities/:entity", asyncRoute(async (req, res) => {
     }
     await prepareMedia(client, data, user.id);
     const record = await insert(client, model.table, data, user.id);
-    if (entity === "Ride") await enqueueRide(client, record);
     return record;
   });
   res.status(created.discarded ? 200 : 201).json(normalizeRead(created));
-  // Only after COMMIT and response: road-provider failures cannot undo the ride or quota decision.
-  if (entity === "Ride" && !created.discarded) kickDiscovery(user.id);
 }));
 
 router.patch("/entities/:entity/:id", asyncRoute(async (req, res) => {

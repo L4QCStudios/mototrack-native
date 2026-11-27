@@ -151,6 +151,20 @@ test("ride audiences protect every HTTP read and linked media", async t => {
       const count = await pool.query("SELECT count(*)::int AS count FROM rides WHERE created_by_id=$1 AND idempotency_key=$2", [owner, data.idempotency_key]);
       assert.equal(count.rows[0].count, 1);
     });
+    await t.test("the current phase exposes no discovery endpoints or automatic matching jobs", async () => {
+      for (const viewer of [owner, null]) {
+        for (const [path, method] of [
+          ["/discovery", "GET"], ["/discovery/nearby?lat=39.7&lng=-105", "GET"],
+          ["/discovery/backfill", "POST"], ["/discovery/process", "POST"],
+        ]) {
+          const result = await request(path, viewer, method);
+          assert.equal(result.status, 404);
+          assert.equal(result.body.error, "Road discovery is not available in this phase.");
+        }
+      }
+      const queued = await pool.query("SELECT count(*)::int AS n FROM discovery_jobs WHERE user_id=ANY($1::text[])", [people]);
+      assert.equal(queued.rows[0].n, 0, "Ride saves must not schedule deferred road matching.");
+    });
   } finally {
     await pool.query("DELETE FROM discovery_jobs WHERE user_id=ANY($1::text[])", [people]);
     for (const table of ["ride_comments", "ride_kudos", "rides", "friendships", "riders", "roads", "redline_media"]) {

@@ -1,5 +1,5 @@
 import { Feather } from '@expo/vector-icons';
-import { router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { MediaImage } from '@/components/media';
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -13,7 +13,9 @@ import { fmtNum, isDemo } from '@/lib/geo';
 
 const C = colors.dark;
 
-export default function RoadDetail() {
+export default function DeferredRoadDetailRoute() { return <Redirect href="/events" />; }
+
+function RoadDetail() {
   const t = useColors();
   const { roadId } = useLocalSearchParams<{ roadId: string }>();
   const st = useRedline();

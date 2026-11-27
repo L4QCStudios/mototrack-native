@@ -119,3 +119,26 @@ with pending/retry status. No live billing or ad SDK was added.
 See [ROAD_DISCOVERY.md](ROAD_DISCOVERY.md) for data sources, ODbL attribution,
 conservative GPS matching, uniqueness through OSM node edits, processing limits,
 privacy rules, passing checks and native/signed-in verification boundaries.
+
+## Current scope: Events replaces Roads
+
+The user subsequently deferred the entire Roads/discovery feature to a later
+phase. Events now occupies its bottom-tab position on both native and classic
+navigation, retaining the existing event list, planning sheet and RSVP behavior.
+The `/events` path is unchanged, but now resolves directly to the tab screen.
+
+Roads and discovery deep links redirect to Events without mounting feature code.
+Discovery entry points, owner/public badges, ride discovery status, and the
+recording road-library picker are removed from the active experience. Ordinary
+ride recording, visibility, weather/road-condition notes and historical ride
+details are retained. The server rejects discovery requests and no longer
+enqueues or starts matching on save. No existing road, ride, event or discovery
+data was deleted; inactive implementations are retained for the later phase.
+
+Verification: mobile/API TypeScript checks and all 37 automated checks passed,
+including a new regression asserting discovery endpoints are unavailable and
+saves create no matching jobs. The Events implementation matches the previous
+screen apart from replacing its stack back header with the main tab header.
+The warmed 402×874 preview displays Events selected among exactly five visible
+tabs, with the existing event list and planning/RSVP controls. No new native
+device or signed-in interaction test was claimed for this navigation change.

@@ -1,7 +1,6 @@
 import { Feather } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
 import { MediaImage } from '@/components/media';
-import { PublicAchievements } from '@/components/discovery';
 import React, { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { RideCard } from '@/components/rides';
@@ -62,7 +61,6 @@ export default function RiderProfile() {
           ) : null}
           {msg ? <Message tone={msg.ok ? 'ok' : 'error'} text={msg.text} /> : null}
         </Panel>
-        <PublicAchievements riderId={rider.id} />
         <View>
           <SectionTitle title="Garage" />
           {bikes.length === 0 ? <Panel><Body muted>No bikes listed yet.</Body></Panel> : bikes.map((b) => (

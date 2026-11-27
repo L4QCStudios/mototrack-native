@@ -5,7 +5,7 @@ import {
   getGetNearbyDiscoveryRoadsQueryKey, useBackfillDiscovery, useGetNearbyDiscoveryRoads, useProcessDiscovery,
 } from '@workspace/api-client-react';
 import * as Location from 'expo-location';
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import { Linking, Platform, Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
@@ -23,7 +23,10 @@ const valid = (p: Pt) => Number.isFinite(p.lat) && Number.isFinite(p.lng) && Mat
 
 const JOB_COPY = { pending: 'Queued', processing: 'Processing', complete: 'Complete', no_route: 'No route' } as const;
 
-export default function Discovery() {
+// No location requests or discovery queries run while this feature is deferred.
+export default function DeferredDiscoveryRoute() { return <Redirect href="/events" />; }
+
+function Discovery() {
   const t = useColors();
   const { isLoaded, userId } = useAuth();
   const qc = useQueryClient();

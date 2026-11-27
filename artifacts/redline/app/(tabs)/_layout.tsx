@@ -26,9 +26,9 @@ function NativeTabLayout() {
         <NativeTabs.Trigger.Icon sf={{ default: 'record.circle', selected: 'record.circle.fill' }} />
         <NativeTabs.Trigger.Label>Record</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="roads">
-        <NativeTabs.Trigger.Icon sf={{ default: 'road.lanes', selected: 'road.lanes' }} />
-        <NativeTabs.Trigger.Label>Roads</NativeTabs.Trigger.Label>
+      <NativeTabs.Trigger name="events">
+        <NativeTabs.Trigger.Icon sf={{ default: 'calendar', selected: 'calendar' }} />
+        <NativeTabs.Trigger.Label>Events</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="garage">
         <NativeTabs.Trigger.Icon sf={{ default: 'wrench.and.screwdriver', selected: 'wrench.and.screwdriver.fill' }} />
@@ -76,7 +76,8 @@ function ClassicTabLayout() {
       <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: icon('activity') }} />
       <Tabs.Screen name="feed" options={{ title: 'Feed', tabBarIcon: icon('users') }} />
       <Tabs.Screen name="record" options={{ title: 'Record', tabBarIcon: ({ focused }) => <RecordIcon focused={focused} /> }} />
-      <Tabs.Screen name="roads" options={{ title: 'Roads', tabBarIcon: icon('map') }} />
+      <Tabs.Screen name="events" options={{ title: 'Events', tabBarIcon: icon('calendar') }} />
+      <Tabs.Screen name="roads" options={{ href: null }} />
       <Tabs.Screen name="garage" options={{ title: 'Garage', tabBarIcon: icon('tool') }} />
     </Tabs>
   );

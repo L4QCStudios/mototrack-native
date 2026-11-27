@@ -13,3 +13,29 @@ The user subsequently explicitly requested feed visibility (public/crew/private)
 **Why:** The user explicitly expanded product scope and supplied detailed rules for the added systems.
 
 **How to apply:** Keep existing pages, design, working features, riders, and rides intact; make only requested additive changes. Do not add commute or ride-type-based allowance logic, and do not wire live payments or ads until requested. Count only qualifying non-deleted rides of at least 0.5 miles within the current month.
+
+## Current phase override: Events instead of Roads
+
+The user said to scrap the Roads tab entirely for now, with no road discovery or
+anything in that form, and replace it with Events so events are more accessible.
+Roads can return as a later-phase add-on.
+
+**Why:** The user explicitly deferred the roads feature.
+
+**How to apply:** Do not reintroduce road browsing, discovery maps, discovery badges
+or road-matching work in the current experience. Keep ride recording and the
+existing non-road features. This overrides the earlier requirement to keep a
+Roads tab.
+
+## Background recording and inactivity reminders
+
+Riders start recording and put the phone in their pocket, so recording must
+support background operation and a locked screen. The user also wants a
+notification when someone has not recorded a ride for a week and a half.
+
+**Why:** The user described the normal riding workflow and explicitly requested
+both behaviors.
+
+**How to apply:** Treat pocket/locked-screen recording as a core use case, not an
+optional screen-on workaround. Do not promise tracking after a user force-quits
+the app; respect device permissions and platform limits.

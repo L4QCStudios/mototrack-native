@@ -31,7 +31,7 @@ export default function Events() {
   const plan = () => (st.uid ? setOpen(true) : router.push('/login'));
   return (
     <View style={s.screen}>
-      <ScreenTop back backLabel="Home" />
+      <ScreenTop brand />
       <FlatList
         data={st.isLoading ? [] : events}
         keyExtractor={(e) => e.id}

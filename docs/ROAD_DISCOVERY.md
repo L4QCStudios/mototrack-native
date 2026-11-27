@@ -1,5 +1,13 @@
 # Personal road discovery
 
+> **Deferred from the current phase.** The user replaced Roads with an Events tab
+> and requested no road browsing/discovery experience for now. Old road/discovery
+> links redirect to Events; profile badges and recording road selection are
+> removed, discovery API routes return 404, and saves no longer enqueue matching.
+> Existing data and the inactive implementation remain intact for a possible
+> future phase. The documentation below describes that inactive implementation,
+> not a currently available feature.
+
 ## Rider behavior
 
 Open **Roads → Road discovery**, or the additive Home shortcut. Existing five tabs,

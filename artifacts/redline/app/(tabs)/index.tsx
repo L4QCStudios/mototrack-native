@@ -146,7 +146,7 @@ export default function Home() {
                 <View style={{ width: 54 }}><NeonTrace points={r.trace} height={40} /></View>
                 <View style={{ flex: 1 }}>
                   <Text style={[s.body, { fontFamily: 'Inter_600SemiBold' }]} numberOfLines={1}>{r.title}</Text>
-                  <Text style={s.hint} numberOfLines={1}>{shortDate(r.ride_date)} · {r.road_name || 'Unmapped road'}{isDemo(r) ? ' · demo' : ''}</Text>
+                  <Text style={s.hint} numberOfLines={1}>{shortDate(r.ride_date)} · {r.road_name || r.ride_type || 'Ride'}{isDemo(r) ? ' · demo' : ''}</Text>
                 </View>
                 <Mono size={16} accent>{fmtNum(r.distance_mi ?? 0, 1)}</Mono>
                 <Feather name="chevron-right" size={16} color={C.mutedForeground} />
@@ -190,11 +190,6 @@ export default function Home() {
           </Panel>
         </View>
 
-        <Panel onPress={() => router.push('/discovery')} testID="home-discovery" style={[s.row, { gap: 10 }]}>
-          <Feather name="map" size={16} color={t.primary} />
-          <View style={{ flex: 1 }}><Caps style={{ color: C.foreground }}>Road discovery</Caps><Text style={s.hint}>Light up new streets in your neighborhood.</Text></View>
-          <Feather name="chevron-right" size={16} color={C.mutedForeground} />
-        </Panel>
         <View style={{ flexDirection: 'row', gap: 10 }}>
           {([['calendar', 'Events', '/events'], ['bar-chart-2', 'Stats', '/stats'], ['users', 'Crew', '/friends']] as const).map(([ic, l, h]) => (
             <Panel key={l} style={{ flex: 1, alignItems: 'center', gap: 6, paddingVertical: 14 }} onPress={() => router.push(h)}>

@@ -41,7 +41,7 @@ Ride telemetry & crew for motorcyclists — an Expo mobile rebuild of the suppli
 
 ## Product
 
-Foreground ride telemetry; shared roads and ratings; personal geographic road discovery and badges; garage and service watch; crew, cheers, comments, group rides, monthly statistics, profile and accent settings.
+Foreground ride telemetry; garage and service watch; crew, cheers, comments, group rides, monthly statistics, profile and accent settings. Main tabs: Home, Feed, Record, Events, Garage. Roads and discovery are deferred to a later phase.
 
 ## User preferences
 
@@ -55,10 +55,9 @@ Follow EXPORT_SPEC over conflicting older instructions. Preserve the dark instru
 - Active Pro requires a future expiry, not just a Pro label. Entitlements are server-owned; the upgrade button is non-purchasing. Rewarded ads are explicitly simulated; real ad verification is not implemented.
 - Recordings retain raw distance and seconds/60 for threshold decisions. Auto-discard requires all three: under 0.5 mi, under 60 seconds, and under 10 points. Ride deletion is soft; never change the bonus counter to implement a refund.
 - Shared allowance state suppresses all ads while recording or paused. It refreshes on identity/foreground, at month/expiry boundaries, and every 15 seconds in foreground; post-save interstitials are limited to one per app session.
-- Discovery is an additive `/discovery` section, not a replacement tab or redesign of Roads. Its SVG street renderer projects real OSM coordinates, never decorative traces. Foreground location has an explicit manual-coordinate fallback.
-- Discovery matching is post-commit, with durable owner-only pending/retry jobs. Public profiles get aggregate achievements only. Earned discoveries survive ride deletion; badges never grant allowance credits.
-- Unique discovery lengths are unrounded meters; defaults are 100 points/mile and badges at 1/10/25/50/100 unique miles, centralized in `discovery-geometry.ts`. Stable undirected OSM node-pair microsegments plus narrow geometric-overlap checks prevent repeat awards through way/node edits.
-- Road data uses permitted public Overpass services with bounded cached requests; these have no availability guarantee. Do not substitute fake geometry on failure. See `docs/ROAD_DISCOVERY.md` for source policies, conservative matching limits and verification.
+- Current phase explicitly excludes road browsing, discovery maps and related badges. Events replaces the Roads tab on both native and classic navigation; do not restore Roads without a new request.
+- Roads/discovery routes redirect to Events without mounting inactive feature components. Recording has no road-library picker. Discovery API routes return 404 and saves do not enqueue or run road matching. Existing roads, rides and earned discovery data are retained, not deleted.
+- `docs/ROAD_DISCOVERY.md` documents the inactive later-phase implementation and its source policies; it is not current product scope.
 - `pnpm --filter @workspace/scripts run test:rides` covers discovery, privacy and monthly allowance regressions using isolated fixture-owned records.
 - Publish manages production schema updates; do not add startup DDL or deployment migration scripts.
 - Clerk is provisioned automatically. Mobile uses bearer tokens; all writes derive ownership from the verified session.

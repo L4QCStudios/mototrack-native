@@ -125,7 +125,6 @@ export function useWrite() {
   const up = useUploadRedlinePhoto();
   const inval = () => Promise.all([
     qc.invalidateQueries({ queryKey: getGetRideUsageQueryKey() }),
-    qc.invalidateQueries({ predicate: (x) => String(x.queryKey[0] ?? '').startsWith('/api/redline/discovery') }),
     qc.invalidateQueries({ queryKey: getGetRedlineDataQueryKey() }),
     qc.invalidateQueries({ predicate: (x) => String(x.queryKey[0] ?? '').startsWith(CROSSED) }),
   ]);

@@ -1,5 +1,5 @@
 import { Feather } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { MediaImage } from '@/components/media';
 import React, { useState } from 'react';
 import { FlatList, RefreshControl, Text, TextInput, View } from 'react-native';
@@ -46,7 +46,10 @@ function RoadCard({ road }: { road: Road }) {
   );
 }
 
-export default function Roads() {
+// Roads are deferred. Keep the implementation/data for the later phase; old links go to Events.
+export default function DeferredRoadsRoute() { return <Redirect href="/events" />; }
+
+function Roads() {
   const t = useColors();
   const st = useRedline();
   const [q, setQ] = useState('');

@@ -55,7 +55,7 @@ export function RideCard({ ride }: { ride: Ride }) {
       {photo ? <MediaImage uri={photo} style={{ height: 170, borderRadius: 2, backgroundColor: C.secondary }} contentFit="cover" transition={200} /> : null}
       <View style={[s.row, { gap: 6 }]}>
         <Feather name="map-pin" size={12} color={C.mutedForeground} />
-        <Text style={s.hint} numberOfLines={1}>{ride.road_name || 'Unmapped road'}</Text>
+        <Text style={s.hint} numberOfLines={1}>{ride.road_name || ride.ride_type || 'Ride'}</Text>
       </View>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <StatBlock label="Distance" value={fmtNum(ride.distance_mi ?? 0, 1)} unit="MI" accent size={20} />

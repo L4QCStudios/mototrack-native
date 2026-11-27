@@ -1,5 +1,5 @@
 import { Feather } from '@expo/vector-icons';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
@@ -26,11 +26,9 @@ export default function Record() {
   const st = useRedline();
   const rec = useRideRecorder();
   const { create } = useWrite();
-  const params = useLocalSearchParams<{ roadId?: string; roadName?: string }>();
   const [title, setTitle] = useState('');
   const [type, setType] = useState<string>('Twisties');
   const [bikeSel, setBike] = useState<string | null>(null);
-  const [roadSel, setRoad] = useState<string | null>(null);
   const [weather, setWeather] = useState('Clear');
   const [cond, setCond] = useState('Dry');
   const [notes, setNotes] = useState('');
@@ -55,8 +53,6 @@ export default function Record() {
 
   const primary = st.myBikes.find((b) => b.is_primary) ?? st.myBikes[0];
   const bikeId = bikeSel ?? primary?.id ?? '';
-  const roadId = roadSel ?? params.roadId ?? '';
-  const roads = st.roads.slice(0, 60);
   const label = rec.status === 'recording' ? 'Recording' : rec.status === 'paused' ? 'Paused' : rec.status === 'finished' ? 'Finished' : 'Standby';
   const started = rec.status !== 'idle' || rec.points.length > 0;
   const statusCol = rec.status === 'recording' ? C.destructive : rec.status === 'paused' ? C.warning : t.primary;
@@ -99,7 +95,6 @@ export default function Record() {
     savingRef.current = true;
     setSaving(true); setErr(null); setLimitHit(false); setConfirmDiscard(false);
     const bike = st.myBikes.find((b) => b.id === bikeId);
-    const road = st.roads.find((r) => r.id === roadId);
     const hours = rec.seconds / 3600;
     let r: { id?: string; discarded?: boolean; message?: string } | undefined;
     try {
@@ -115,8 +110,6 @@ export default function Record() {
         max_speed_mph: Math.round(rec.maxSpeed),
         motorcycle_id: bike?.id ?? '',
         motorcycle_label: bike ? bike.nickname + ' · ' + bike.make + ' ' + bike.model : '',
-        road_id: road?.id ?? '',
-        road_name: road?.name ?? params.roadName ?? '',
         weather, road_conditions: cond, notes: notes.trim(), photos,
         visibility, idempotency_key: keyRef.current,
         trace: normalizeTrace(rec.points),
@@ -193,13 +186,6 @@ export default function Record() {
             {st.myBikes.length === 0 ? (
               <View style={[s.row, { justifyContent: 'space-between' }]}><Body muted>No bikes in garage</Body><Button size="sm" variant="outline" label="Add bike" onPress={() => router.navigate('/garage')} /></View>
             ) : <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{st.myBikes.map((b) => <Chip key={b.id} label={b.nickname} active={bikeId === b.id} onPress={() => setBike(b.id)} />)}</View>}
-          </View>
-          <View style={{ gap: 8 }}>
-            <Caps>Road</Caps>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              <Chip label="None" active={!roadId} onPress={() => setRoad('')} />
-              {roads.map((r) => <Chip key={r.id} label={r.name} active={roadId === r.id} onPress={() => setRoad(r.id)} />)}
-            </View>
           </View>
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <View style={{ flex: 1 }}><Field label="Weather" value={weather} onChangeText={setWeather} /></View>
