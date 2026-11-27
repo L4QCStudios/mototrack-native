@@ -42,12 +42,29 @@ function wallClockISO(date: string, time: string, formatter: Intl.DateTimeFormat
   return new Date(candidates[0]).toISOString();
 }
 
-export function eventWindowFromForm(dateInput: string, startInput: string, endInput: string, zoneInput: string) {
-  const date = dateInput.trim(), start = startInput.trim(), end = endInput.trim(), timezone = zoneInput.trim();
+export function normalizeEventDate(dateInput: string) {
+  const date = dateInput.trim();
   const day = new Date(`${date}T00:00:00.000Z`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number(date.slice(0, 4)) ||
       Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== date)
     throw new Error('Choose a valid calendar date.');
+  return date;
+}
+
+/** Calendar-day suggestions in the event's zone, not UTC or fixed 24-hour hops. */
+export function suggestedEventDates(timezone: string, now = new Date()) {
+  const parts = zoneFormatter(timezone).formatToParts(now);
+  const part = (name: string) => parts.find(p => p.type === name)!.value;
+  const today = new Date(`${part('year').padStart(4, '0')}-${part('month')}-${part('day')}T12:00:00.000Z`);
+  return [0, 1, 2, 5, 6, 7].map(offset => {
+    const day = new Date(today);
+    day.setUTCDate(today.getUTCDate() + offset);
+    return day.toISOString().slice(0, 10);
+  });
+}
+
+export function eventWindowFromForm(dateInput: string, startInput: string, endInput: string, zoneInput: string) {
+  const date = normalizeEventDate(dateInput), start = startInput.trim(), end = endInput.trim(), timezone = zoneInput.trim();
   const formatter = zoneFormatter(timezone);
   if (!!start !== !!end) throw new Error('Set both the event start and end.');
   const starts_at = wallClockISO(date, start, formatter), ends_at = wallClockISO(date, end, formatter);

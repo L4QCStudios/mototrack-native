@@ -23,6 +23,7 @@ function tests(dir) { return readdirSync(dir, { withFileTypes: true }).flatMap(e
 run(process.execPath, ['--test', '--test-concurrency=1', ...tests(out),
   path.resolve('artifacts/redline/plugins/with-mototrack-maps.test.cjs'),
   path.resolve('artifacts/redline/lib/reminders/music-compatibility.test.cjs'),
-  path.resolve('artifacts/redline/components/auth-navigation.test.cjs')], {
+  path.resolve('artifacts/redline/components/auth-navigation.test.cjs'),
+  path.resolve('artifacts/redline/components/event-form.test.cjs')], {
   ...process.env, NODE_ENV: 'test', NODE_PATH: path.resolve('artifacts/api-server/node_modules'),
 });

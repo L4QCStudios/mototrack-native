@@ -1,7 +1,7 @@
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { FlatList, Text, View } from 'react-native';
+import { FlatList, Pressable, Text, View } from 'react-native';
 import { EventForm } from '@/components/forms';
 import { Button } from '@workspace/mototrack-ui/components/native/button';
 import { Panel } from '@workspace/mototrack-ui/components/native/card';
@@ -54,7 +54,8 @@ export default function Events() {
           const going = st.rsvps.filter((r) => r.event_id === e.id);
           const me = !!st.uid && going.some((r) => r.created_by_id === st.uid);
           return (
-            <Panel glow={me} style={{ gap: space['3'] }} onPress={() => router.push({ pathname: '/events/[eventId]', params: { eventId: e.id } })} testID={'event-' + e.id}>
+            <Panel glow={me} style={{ gap: space['3'] }}>
+              <Pressable accessibilityRole="link" accessibilityLabel={'View ride: ' + e.title} style={{ gap: space['3'] }} onPress={() => router.push({ pathname: '/events/[eventId]', params: { eventId: e.id } })} testID={'event-' + e.id}>
               <View style={[s.row, { justifyContent: 'space-between' }]}>
                 <Mono size={T.h3.size} accent>{eventDate(e.event_date).toUpperCase()}{e.meet_time ? ' · ' + e.meet_time : ''}</Mono>
                 <View style={{ flexDirection: 'row', gap: space['2'] }}><EventChip />{isDemo(e) ? <Chip small label="Demo" /> : null}{e.pace ? <Chip small label={e.pace} /> : null}</View>
@@ -65,6 +66,7 @@ export default function Events() {
               <View style={[s.row, { gap: space['2'] }]}><Feather name="map-pin" size={M.icon} color={C.muted} /><Text style={s.hint}>{e.meet_location || e.region || 'Location TBC'}</Text></View>
               <Text style={s.hint}>{e.ride_type ?? 'Ride'} · hosted by {e.organizer_name ?? 'a rider'}</Text>
               {e.invite_types?.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space['2'] }}>{e.invite_types.map((b) => <Chip small key={b} label={b} />)}</View> : null}
+              </Pressable>
               <View style={[s.row, { justifyContent: 'space-between', marginTop: space['1'] }]}>
                 <Button size="sm" label={me ? "You're going" : "I'm in"} icon={me ? 'check' : 'plus'} variant={me ? 'soft' : 'primary'} loading={busy === e.id} onPress={() => toggle(e)} testID={'rsvp-' + e.id} />
                 <Caps>{going.length} going</Caps>

@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { View } from 'react-native';
 import { PhotoField, Sheet } from '@/components/Sheet';
 import { Message } from '@workspace/mototrack-ui/components/native/alert';
@@ -10,7 +10,8 @@ import { Field } from '@workspace/mototrack-ui/components/native/input';
 import { Caps } from '@workspace/mototrack-ui/components/native/typography';
 import { errMsg, useRedline, useWrite } from '@/lib/data';
 import { traceFromName } from '@/lib/geo';
-import { eventWindowFromForm } from '@/lib/event-time';
+import { eventWindowFromForm, suggestedEventDates } from '@/lib/event-time';
+import { eventFieldErrors, type EventFieldErrors } from '@/lib/event-form';
 import { BIKE_TYPES, DIFFICULTIES, PACES, RIDE_TYPES, type Motorcycle } from '@/lib/types';
 import { space } from '@workspace/mototrack-ui/components/native/theme';
 
@@ -107,54 +108,76 @@ export function EventForm({ open, onClose }: { open: boolean; onClose: () => voi
   const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch { return 'UTC'; } })();
   const blank = { title: '', date: '', time: '', start: '', end: '', timezone: tz, location: '', region: '', ride_type: 'Twisties', pace: 'Relaxed', invite: [] as string[], description: '', cover: [] as string[] };
   const [f, setF] = useState(blank);
+  // Native text events can precede the next render; save the latest received
+  // draft, not a callback's older render snapshot.
+  const latest = useRef(f);
+  const saving = useRef(false);
+  const [fields, setFields] = useState<EventFieldErrors>({});
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const set = (k: keyof typeof f) => (v: string) => setF((p) => ({ ...p, [k]: v }));
+  const change = (patch: Partial<typeof f>) => {
+    if (saving.current) return;
+    latest.current = { ...latest.current, ...patch };
+    setF(latest.current);
+    setFields(previous => ({ ...previous, ...('title' in patch ? { title: undefined } : {}), ...('date' in patch ? { date: undefined } : {}) }));
+    setErr(null);
+  };
+  const set = (k: keyof typeof f) => (v: string) => change({ [k]: v });
   const save = async () => {
-    if (!f.title.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(f.date.trim())) { setErr('Give the ride a title and a date.'); warn(); return; }
+    if (saving.current) return;
+    const draft = latest.current;
+    const errors = eventFieldErrors(draft.title, draft.date);
+    setFields(errors); setErr(null);
+    if (Object.keys(errors).length) { warn(); return; }
     let window: ReturnType<typeof eventWindowFromForm>;
-    try { window = eventWindowFromForm(f.date, f.start, f.end, f.timezone.trim() || tz); }
-    catch (e) { setErr(errMsg(e, 'Check the event date, times and time zone.')); warn(); return; }
+    try { window = eventWindowFromForm(draft.date, draft.start, draft.end, draft.timezone.trim() || tz); }
+    catch (e) { setErr(e instanceof Error ? e.message : 'Check the event date, times and time zone.'); warn(); return; }
+    saving.current = true;
     setBusy(true); setErr(null);
     try {
       await create('Event', {
-        ...window, cover_url: f.cover[0] ?? null,
-        title: f.title.trim(), description: f.description.trim(), event_date: f.date.trim(), meet_time: f.time.trim(),
-        meet_location: f.location.trim(), region: f.region.trim(), ride_type: f.ride_type, pace: f.pace, invite_types: f.invite,
+        ...window, cover_url: draft.cover[0] ?? null,
+        title: draft.title.trim(), description: draft.description.trim(), event_date: draft.date.trim(), meet_time: draft.time.trim(),
+        meet_location: draft.location.trim(), region: draft.region.trim(), ride_type: draft.ride_type, pace: draft.pace, invite_types: draft.invite,
         organizer_id: '', organizer_name: st.me?.display_name ?? 'Rider',
       });
-      success(); setF(blank); onClose();
-    } catch (e) { setErr(errMsg(e, 'Could not create the event.')); warn(); } finally { setBusy(false); }
+      latest.current = blank; setF(blank); setFields({});
+      success(); onClose();
+    } catch (e) { setErr(errMsg(e, 'Could not create the event.')); warn(); }
+    finally { saving.current = false; setBusy(false); }
   };
-  const quick = [0, 1, 2, 5, 6, 7].map((d) => new Date(Date.now() + d * 86400000).toISOString().slice(0, 10));
+  let quick: string[] = [];
+  try { quick = suggestedEventDates(f.timezone.trim() || tz); } catch { /* Invalid zones are explained on Save; never guess another zone. */ }
   return (
-    <Sheet open={open} onClose={onClose} title="Plan a group ride" eyebrow="Ride calendar">
-      <Field label="Title" value={f.title} onChangeText={set('title')} placeholder="Sunrise coffee loop" testID="event-title" />
-      <Field label="Date" value={f.date} onChangeText={set('date')} placeholder="YYYY-MM-DD" keyboardType="numbers-and-punctuation" testID="event-date" />
+    <Sheet open={open} onClose={() => { if (!saving.current) onClose(); }} title="Plan a group ride" eyebrow="Ride calendar">
+      <View pointerEvents={busy ? 'none' : 'auto'} style={{ gap: space['4'] }}>
+      <Field label="Title" value={f.title} onChangeText={set('title')} editable={!busy} maxLength={500} error={fields.title} placeholder="Sunrise coffee loop" testID="event-title" />
+      <Field label="Ride date (YYYY-MM-DD)" value={f.date} onChangeText={set('date')} editable={!busy} error={fields.date} placeholder="YYYY-MM-DD" hint="Year-month-day, for example 2027-06-01. Suggestions use the time zone below." autoCorrect={false} autoCapitalize="none" keyboardType="numbers-and-punctuation" testID="event-date" />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space['2'] }}>
-        {quick.map((d) => <Chip key={d} small label={d.slice(5)} active={f.date === d} onPress={() => set('date')(d)} />)}
+        {quick.map((d) => <Chip key={d} small label={d} testID={'event-date-' + d} disabled={busy} active={f.date.trim() === d} onPress={() => set('date')(d)} />)}
       </View>
-      <Field label="Meet time" value={f.time} onChangeText={set('time')} placeholder="8:30 AM" />
+      <Field label="Meet time" value={f.time} onChangeText={set('time')} editable={!busy} placeholder="8:30 AM" />
       <View style={{ flexDirection: 'row', gap: space['3'] }}>
-        <View style={{ flex: 1 }}><Field label="Ride starts" value={f.start} onChangeText={set('start')} placeholder="08:30" keyboardType="numbers-and-punctuation" testID="event-start" /></View>
-        <View style={{ flex: 1 }}><Field label="Ride ends" value={f.end} onChangeText={set('end')} placeholder="13:00" keyboardType="numbers-and-punctuation" testID="event-end" /></View>
+        <View style={{ flex: 1 }}><Field label="Ride starts" value={f.start} onChangeText={set('start')} editable={!busy} placeholder="08:30" keyboardType="numbers-and-punctuation" testID="event-start" /></View>
+        <View style={{ flex: 1 }}><Field label="Ride ends" value={f.end} onChangeText={set('end')} editable={!busy} placeholder="13:00" keyboardType="numbers-and-punctuation" testID="event-end" /></View>
       </View>
-      <Field label="Time zone" value={f.timezone} onChangeText={set('timezone')} autoCapitalize="none" autoCorrect={false} hint="Use an IANA zone, such as America/Denver. Ride times use this zone." />
-      <Field label="Meet location" value={f.location} onChangeText={set('location')} placeholder="Corner coffee, Golden" />
-      <Field label="Region" value={f.region} onChangeText={set('region')} placeholder="Front Range, CO" />
+      <Field label="Time zone" value={f.timezone} onChangeText={set('timezone')} editable={!busy} testID="event-timezone" autoCapitalize="none" autoCorrect={false} hint="Use an IANA zone, such as America/Denver. Ride times use this zone." />
+      <Field label="Meet location" value={f.location} onChangeText={set('location')} editable={!busy} placeholder="Corner coffee, Golden" />
+      <Field label="Region" value={f.region} onChangeText={set('region')} editable={!busy} placeholder="Front Range, CO" />
       <ChipSelect label="Ride type" options={RIDE_TYPES} value={f.ride_type as (typeof RIDE_TYPES)[number]} onChange={set('ride_type')} />
       <ChipSelect label="Pace" options={PACES} value={f.pace as (typeof PACES)[number]} onChange={set('pace')} />
       <View style={{ gap: space['2'] }}>
         <Caps>Bike types invited</Caps>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space['2'] }}>
-          {BIKE_TYPES.map((b) => <Chip key={b} label={b} active={f.invite.includes(b)} onPress={() => setF((p) => ({ ...p, invite: p.invite.includes(b) ? p.invite.filter((x) => x !== b) : [...p.invite, b] }))} />)}
+          {BIKE_TYPES.map((b) => <Chip key={b} label={b} disabled={busy} active={f.invite.includes(b)} onPress={() => change({ invite: latest.current.invite.includes(b) ? latest.current.invite.filter((x) => x !== b) : [...latest.current.invite, b] })} />)}
         </View>
       </View>
-      <Field label="Description" value={f.description} onChangeText={set('description')} multiline placeholder="Route, stops, what to bring" />
-      <PhotoField label="Cover image (optional)" value={f.cover} onChange={(u) => setF((p) => ({ ...p, cover: u }))} onError={setErr} />
+      <Field label="Description" value={f.description} onChangeText={set('description')} editable={!busy} multiline placeholder="Route, stops, what to bring" />
+      <PhotoField label="Cover image (optional)" value={f.cover} onChange={(u) => change({ cover: u })} onError={setErr} />
       <Caps>After posting, open the event to share its invite link with riders.</Caps>
-      <Message text={err} />
+      <Message text={err ?? fields.title ?? fields.date} />
       <Button label={busy ? 'Saving…' : 'Post ride'} icon="calendar" size="lg" onPress={save} loading={busy} testID="event-save" />
+      </View>
     </Sheet>
   );
 }
