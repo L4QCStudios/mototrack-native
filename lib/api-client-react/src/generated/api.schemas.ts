@@ -87,6 +87,45 @@ export interface DiscoveryAction {
   message: string;
 }
 
+export interface RideTracePoint {
+  /**
+     * @minimum 0
+     * @maximum 1
+     */
+  x: number;
+  /**
+     * @minimum 0
+     * @maximum 1
+     */
+  y: number;
+  /** Start a new trace segment without joining across a pause or GPS interruption. */
+  breakBefore?: boolean;
+}
+
+export interface RideLocationPoint {
+  /**
+     * @minimum -90
+     * @maximum 90
+     */
+  lat: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  lng: number;
+  /**
+     * Native location fix timestamp in milliseconds since the Unix epoch.
+     * @minimum 0
+     */
+  t: number;
+  /**
+     * @minimum 0
+     * @maximum 100000
+     */
+  accuracy?: number;
+  breakBefore?: boolean;
+}
+
 /**
  * Existing rides remain public; newly created rides default to crew.
  */
@@ -100,6 +139,10 @@ export const RideVisibility = {
 } as const;
 
 export interface EntityRecord {
+  /** @maxItems 20000 */
+  trace?: RideTracePoint[];
+  /** @maxItems 100000 */
+  route_points?: RideLocationPoint[];
   visibility?: RideVisibility;
   /**
      * Optional owner-scoped recording key; retries return the original saved ride.

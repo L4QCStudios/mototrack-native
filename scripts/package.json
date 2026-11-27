@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:recorder": "tsx --test ../artifacts/redline/lib/recording/engine.test.ts",
     "test:ride-sharing": "tsx --test ../artifacts/api-server/src/routes/redline.test.ts",
     "test:rides": "tsx --test --test-concurrency=1 ../artifacts/api-server/src/routes/redline.test.ts ../artifacts/api-server/src/routes/ride-allowance.test.ts ../artifacts/api-server/src/routes/discovery.test.ts",
     "test:discovery": "tsx --test ../artifacts/api-server/src/routes/discovery.test.ts",

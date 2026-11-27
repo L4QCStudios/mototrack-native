@@ -5,9 +5,15 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { RideLocationPoint } from './rideLocationPoint';
+import type { RideTracePoint } from './rideTracePoint';
 import type { RideVisibility } from './rideVisibility';
 
 export interface EntityRecord {
+  /** @maxItems 20000 */
+  trace?: RideTracePoint[];
+  /** @maxItems 100000 */
+  route_points?: RideLocationPoint[];
   visibility?: RideVisibility;
   /**
      * Optional owner-scoped recording key; retries return the original saved ride.

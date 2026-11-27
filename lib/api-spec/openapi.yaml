@@ -415,10 +415,39 @@ components:
       properties:
         queued: { type: integer }
         message: { type: string }
+    RideTracePoint:
+      type: object
+      required: [x, y]
+      properties:
+        x: { type: number, minimum: 0, maximum: 1 }
+        y: { type: number, minimum: 0, maximum: 1 }
+        breakBefore:
+          type: boolean
+          description: Start a new trace segment without joining across a pause or GPS interruption.
+    RideLocationPoint:
+      type: object
+      required: [lat, lng, t]
+      properties:
+        lat: { type: number, minimum: -90, maximum: 90 }
+        lng: { type: number, minimum: -180, maximum: 180 }
+        t:
+          type: number
+          minimum: 0
+          description: Native location fix timestamp in milliseconds since the Unix epoch.
+        accuracy: { type: number, minimum: 0, maximum: 100000 }
+        breakBefore: { type: boolean }
     EntityRecord:
       type: object
       additionalProperties: true
       properties:
+        trace:
+          type: array
+          maxItems: 20000
+          items: { $ref: "#/components/schemas/RideTracePoint" }
+        route_points:
+          type: array
+          maxItems: 100000
+          items: { $ref: "#/components/schemas/RideLocationPoint" }
         visibility:
           $ref: "#/components/schemas/RideVisibility"
         idempotency_key:

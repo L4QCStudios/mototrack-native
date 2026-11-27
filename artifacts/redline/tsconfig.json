@@ -7,6 +7,7 @@
     }
   },
   "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"],
+  "exclude": ["lib/recording/**/*.test.ts"],
   "references": [
     {
       "path": "../../lib/api-client-react"

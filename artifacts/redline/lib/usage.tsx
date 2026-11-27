@@ -6,6 +6,7 @@ import {
 import { router } from 'expo-router';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, type AppStateStatus } from 'react-native';
+import { useRecording } from './recording/provider';
 
 export type RecPhase = 'idle' | 'live' | 'finished';
 export type StartResult = 'ok' | 'blocked' | 'error';
@@ -20,7 +21,6 @@ type Ctx = {
   /** Ads only for confirmed free, signed-in riders who are not mid-ride. */
   showAds: boolean;
   recPhase: RecPhase;
-  setRecPhase: (p: RecPhase) => void;
   checkStart: () => Promise<StartResult>;
   checking: boolean;
   /** Shows the placeholder interstitial at most once per app session, free riders only. */
@@ -74,7 +74,8 @@ export function UsageProvider({ children }: { children: React.ReactNode }) {
     return () => clearTimeout(id);
   }, [usage, skew]);
 
-  const [recPhase, setRecPhase] = useState<RecPhase>('idle');
+  const recording = useRecording();
+  const recPhase: RecPhase = recording.status === 'recording' || recording.status === 'paused' ? 'live' : recording.status === 'finished' ? 'finished' : 'idle';
   const [notice, setNotice] = useState<string | null>(null);
   const [interstitialOpen, setInterstitialOpen] = useState(false);
 
@@ -119,7 +120,7 @@ export function UsageProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<Ctx>(() => ({
     usage, usageLoading: enabled && q.isLoading, usageError: q.error, refetchUsage, setUsage, isPro,
     showAds,
-    recPhase, setRecPhase, checkStart, checking, maybeInterstitial,
+    recPhase, checkStart, checking, maybeInterstitial,
     interstitialOpen: interstitialOpen && showAds, closeInterstitial: () => setInterstitialOpen(false), notice, setNotice,
   }), [usage, enabled, q.isLoading, q.error, refetchUsage, setUsage, isPro, showAds, recPhase, checkStart, checking, maybeInterstitial, interstitialOpen, notice]);
   return <UsageCtx.Provider value={value}>{children}</UsageCtx.Provider>;

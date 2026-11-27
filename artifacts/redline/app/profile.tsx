@@ -12,6 +12,7 @@ import { errMsg, useRedline, useWrite } from '@/lib/data';
 import { fmtNum } from '@/lib/geo';
 import { ICONS, useSettings } from '@/lib/theme';
 import { EXPERIENCES, type Rider } from '@/lib/types';
+import { stopRecordingForSignOut } from '@/lib/recording/runtime';
 
 const C = colors.dark;
 
@@ -52,12 +53,20 @@ export default function Profile() {
   const t = useColors();
   const st = useRedline();
   const { signOut } = useAuth();
+  const [signOutError, setSignOutError] = useState<string | null>(null);
+  const [signingOut, setSigningOut] = useState(false);
   const settings = useSettings();
   const total = st.myRides.reduce((a, r) => a + (r.distance_mi ?? 0), 0);
   return (
     <View style={s.screen}>
-      <ScreenTop back backLabel="Home" right={st.uid ? <Button size="sm" variant="outline" icon="log-out" label="Sign out" onPress={async () => { await signOut(); router.replace('/'); }} testID="sign-out" /> : undefined} />
+      <ScreenTop back backLabel="Home" right={st.uid ? <Button size="sm" variant="outline" icon="log-out" label="Sign out" disabled={signingOut} onPress={async () => {
+        setSigningOut(true); setSignOutError(null);
+        try { await stopRecordingForSignOut(); await signOut(); router.replace('/'); }
+        catch { setSignOutError('Could not safely finish signing out. Check location settings and retry; your draft is kept.'); }
+        finally { setSigningOut(false); }
+      }} testID="sign-out" /> : undefined} />
       <KeyboardAwareScrollViewCompat contentContainerStyle={s.content} bottomOffset={30}>
+        <Message text={signOutError} />
         <PageHeader eyebrow="My profile" title={st.me?.display_name ?? 'Rider'} description="What other riders see when they look you up — your garage shows separately under My Garage." />
         {st.isLoading ? <LoadingBlock label="Loading profile…" /> : !st.uid ? <SignInCTA /> : (
           <>

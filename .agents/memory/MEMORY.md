@@ -2,3 +2,5 @@
 - [Generated validation exports](validation-exports.md) — automatic barrels can collide between operation schemas and TypeScript model names.
 - [Shared ride photos](ride-privacy.md) — reused uploads intentionally inherit the most restrictive linked ride audience, even through public references.
 - [Road data provider policy](road-data-policy.md) — OSM licensing, endpoint usage permission and actual road coverage require separate checks.
+- [Workspace peer links](workspace-installs.md) — after a scoped Expo install, restore stale workspace dependency links with a root frozen install before changing versions.
+- [Metro context validation](metro-context-validation.md) — reproduce missing-provider errors in a fresh session after context edits before restructuring providers.

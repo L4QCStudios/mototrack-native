@@ -391,7 +391,11 @@ export function NeonTrace({ points, height = 140, live }: { points?: Pt[] | null
   const pts = (points ?? []).filter((p) => Number.isFinite(p?.x) && Number.isFinite(p?.y));
   const padX = 14, padY = 14;
   const toXY = (p: Pt) => `${padX + p.x * (w - padX * 2)},${padY + p.y * (height - padY * 2)}`;
-  const str = pts.map(toXY).join(' ');
+  const segments: Pt[][] = [];
+  for (const point of pts) {
+    if (!segments.length || point.breakBefore) segments.push([]);
+    segments[segments.length - 1].push(point);
+  }
   const first = pts[0], last = pts[pts.length - 1];
   return (
     <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ height, backgroundColor: C.background, borderWidth: 1, borderColor: C.border, overflow: 'hidden' }}>
@@ -401,9 +405,13 @@ export function NeonTrace({ points, height = 140, live }: { points?: Pt[] | null
           {Array.from({ length: Math.ceil(height / 24) }).map((_, i) => <Line key={'y' + i} x1={0} y1={i * 24} x2={w} y2={i * 24} stroke={C.border} strokeOpacity={0.5} strokeWidth={0.5} />)}
           {pts.length >= 2 ? (
             <>
-              <Polyline points={str} fill="none" stroke={t.primary} strokeOpacity={0.18} strokeWidth={9} strokeLinejoin="round" strokeLinecap="round" />
-              <Polyline points={str} fill="none" stroke={t.primary} strokeOpacity={0.35} strokeWidth={5} strokeLinejoin="round" strokeLinecap="round" />
-              <Polyline points={str} fill="none" stroke={t.primary} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+              {segments.filter(segment => segment.length >= 2).map((segment, index) => (
+                <React.Fragment key={index}>
+                  <Polyline points={segment.map(toXY).join(' ')} fill="none" stroke={t.primary} strokeOpacity={0.18} strokeWidth={9} strokeLinejoin="round" strokeLinecap="round" />
+                  <Polyline points={segment.map(toXY).join(' ')} fill="none" stroke={t.primary} strokeOpacity={0.35} strokeWidth={5} strokeLinejoin="round" strokeLinecap="round" />
+                  <Polyline points={segment.map(toXY).join(' ')} fill="none" stroke={t.primary} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+                </React.Fragment>
+              ))}
               <Circle cx={padX + first.x * (w - padX * 2)} cy={padY + first.y * (height - padY * 2)} r={4} fill={C.background} stroke={t.primary} strokeWidth={2} />
               <Circle cx={padX + last.x * (w - padX * 2)} cy={padY + last.y * (height - padY * 2)} r={5} fill={t.primary} />
             </>

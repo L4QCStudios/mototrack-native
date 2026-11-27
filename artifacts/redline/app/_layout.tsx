@@ -18,6 +18,8 @@ import colors from '@/constants/colors';
 import { InterstitialHost } from '@/components/usage';
 import { SettingsProvider } from '@/lib/theme';
 import { UsageProvider } from '@/lib/usage';
+import { RecordingProvider } from '@/lib/recording/provider';
+import { setRecordingOwner } from '@/lib/recording/runtime';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -52,6 +54,8 @@ function AuthBridge({ children }: { children: React.ReactNode }) {
       return token;
     });
     if (previousUserId.current !== undefined && previousUserId.current !== identity) {
+      // Stop old-account capture even while the authenticated UI is remounting.
+      void setRecordingOwner(identity);
       // Cancel first: a late old-account response must not repopulate the cache.
       void queryClient.cancelQueries();
       queryClient.clear();
@@ -101,6 +105,7 @@ export default function RootLayout() {
           <QueryClientProvider client={queryClient}>
             <SettingsProvider>
               <AuthBridge>
+               <RecordingProvider>
               <UsageProvider>
               <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.dark.background }}>
                 <KeyboardProvider>
@@ -112,6 +117,7 @@ export default function RootLayout() {
                 <InterstitialHost />
               </GestureHandlerRootView>
               </UsageProvider>
+               </RecordingProvider>
               </AuthBridge>
             </SettingsProvider>
           </QueryClientProvider>

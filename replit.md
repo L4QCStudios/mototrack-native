@@ -62,7 +62,8 @@ Follow EXPORT_SPEC over conflicting older instructions. Preserve the dark instru
 - Publish manages production schema updates; do not add startup DDL or deployment migration scripts.
 - Clerk is provisioned automatically. Mobile uses bearer tokens; all writes derive ownership from the verified session.
 - Keep the validation generator's `indexFiles: false`; wildcard model and operation exports have conflicting names.
-- Native GPS requires device location permission and foreground execution. No background-location claim.
+- Native ride capture supports background location in an installed build with the required permissions; Browser/Expo Go remain foreground-only and pause on app backgrounding. Force-quit/OS termination is not guaranteed. Native locked-screen behavior still requires physical-device verification; see `docs/BACKGROUND_RECORDING.md`.
+- Recording is shared above navigation and journaled per owner; pauses/sign-out stop capture, recovery never starts GPS automatically, and the original save key/payload survive reloads. `pnpm --filter @workspace/scripts run test:recorder` covers the durable recorder state machine.
 
 ## Pointers
 

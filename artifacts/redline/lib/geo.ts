@@ -23,9 +23,12 @@ export function normalizeTrace(points: GeoPt[]): Pt[] {
   const spanLng = maxLng - minLng || 0.0001;
   const step = Math.max(1, Math.floor(pts.length / 220));
   const sampled: GeoPt[] = [];
-  for (let i = 0; i < pts.length; i += step) sampled.push(pts[i]);
+  for (let i = 0; i < pts.length; i++) {
+    // Include both sides of every break even when the display is downsampled.
+    if (i % step === 0 || pts[i].breakBefore || pts[i + 1]?.breakBefore) sampled.push(pts[i]);
+  }
   if (sampled[sampled.length - 1] !== pts[pts.length - 1]) sampled.push(pts[pts.length - 1]);
-  return sampled.map((p) => ({ x: (p.lng - minLng) / spanLng, y: 1 - (p.lat - minLat) / spanLat }));
+  return sampled.map((p) => ({ x: (p.lng - minLng) / spanLng, y: 1 - (p.lat - minLat) / spanLat, ...(p.breakBefore ? { breakBefore: true } : {}) }));
 }
 
 export function traceFromName(name: string): Pt[] {

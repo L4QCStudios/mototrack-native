@@ -8,8 +8,8 @@ const required = z.string().trim().min(1).max(500);
 const num = z.number().finite().nonnegative().max(1e8);
 const url = z.string().max(2048).refine(v => !v || /^https?:\/\//i.test(v) || /^\/api\/redline\/media\//.test(v), "Invalid image URL");
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(s => !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s, "Invalid date");
-const trace = z.array(z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) })).max(20000);
-const points = z.array(z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180), t: z.number().finite().nonnegative(), accuracy: z.number().finite().nonnegative().max(100000).optional() })).max(100000);
+const trace = z.array(z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1), breakBefore: z.boolean().optional() })).max(20000);
+const points = z.array(z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180), t: z.number().finite().nonnegative(), accuracy: z.number().finite().nonnegative().max(100000).optional(), breakBefore: z.boolean().optional() })).max(100000);
 export const models = {
   Ride: {
     table: "rides", schema: z.object({
