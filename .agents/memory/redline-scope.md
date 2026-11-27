@@ -106,3 +106,14 @@ from listening to music.
 **How to apply:** Treat app-caused music interruptions as regressions when
 changing recording, startup, camera or notifications. Distinguish inspecting
 audio configuration from verifying actual playback on a physical phone.
+
+## New-account app tour
+
+The user wants a simple tour for newly created accounts so people can understand
+how the app works and how features become available.
+
+**Why:** The user explicitly requested an introduction for new riders.
+
+**How to apply:** Explain the current Events-first app and its actual feature
+requirements. Do not treat this as permission to restore Roads or invent
+achievement-based unlocks.
