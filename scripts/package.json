@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:ride-categories": "node --test ../artifacts/redline/components/ride-categories.test.cjs && tsx --test ../artifacts/api-server/src/routes/ride-categories.test.ts",
     "test:event-form": "node --test ../artifacts/redline/components/event-form.test.cjs",
     "test:auth-navigation": "node --test ../artifacts/redline/components/auth-navigation.test.cjs",
     "test:music": "node --test ../artifacts/redline/lib/reminders/music-compatibility.test.cjs",

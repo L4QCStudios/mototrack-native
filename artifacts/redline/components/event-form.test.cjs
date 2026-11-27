@@ -19,6 +19,7 @@ function load(file, ports) {
   return exports;
 }
 const time = load(path.join(root, 'lib/event-time.ts'), {});
+const rideTypes = load(path.join(root, 'lib/types.ts'), {});
 const validation = load(path.join(root, 'lib/event-form.ts'), { './event-time': time });
 const plain = value => JSON.parse(JSON.stringify(value));
 function find(node, predicate) {
@@ -50,7 +51,7 @@ function harness(create = async () => ({ id: 'fixture' })) {
       useWrite: () => ({ async create(entity, data) { requests.push({ entity, data: plain(data) }); return create(entity, data); } }),
       errMsg: (error, fallback) => error?.data?.error || fallback },
     '@/lib/geo': {}, '@/lib/event-time': time, '@/lib/event-form': validation,
-    '@/lib/types': { BIKE_TYPES: ['Sport'], DIFFICULTIES: [], PACES: ['Relaxed'], RIDE_TYPES: ['Twisties'] },
+    '@/lib/types': rideTypes,
     '@workspace/mototrack-ui/components/native/alert': { Message: 'Message' },
     '@workspace/mototrack-ui/components/native/button': { Button: 'Button' },
     '@workspace/mototrack-ui/components/native/chip': { Chip: 'Chip', ChipSelect: 'ChipSelect' },
@@ -120,6 +121,21 @@ test('date suggestions select and submit the exact full calendar date shown', as
   assert.equal(h.field('event-date').props.value, chip.props.label);
   await h.save(); assert.equal(h.requests[0].data.event_date, chip.props.label);
 });
+test('new events default to Leisure in the wrapping category selector', () => {
+  const h = harness();
+  assert.equal(h.node('event-type-Leisure').props.active, true);
+  const parent = find(h.render(), n => n.props?.style?.flexWrap === 'wrap' &&
+    find(n, child => child.props?.testID === 'event-type-Leisure'));
+  assert.ok(parent, 'Categories must wrap instead of running off a narrow sheet');
+});
+for (const category of rideTypes.RIDE_TYPES) {
+  test('event selection submits its exact category: ' + category, async () => {
+    const h = harness(); valid(h);
+    h.node('event-type-' + category).props.onPress(); h.render();
+    assert.equal(h.node('event-type-' + category).props.active, true);
+    await h.save(); assert.equal(h.requests[0].data.ride_type, category);
+  });
+}
 test('cancel preserves an unsaved draft; success clears it before reopening', async () => {
   const h = harness(); valid(h); h.close(); h.reopen();
   assert.equal(h.field('event-title').props.value, 'Sunrise coffee loop');

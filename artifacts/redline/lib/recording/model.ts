@@ -1,4 +1,4 @@
-import type { GeoPt, Visibility } from '../types';
+import { DEFAULT_RIDE_TYPE, type GeoPt, type Visibility } from '../types';
 
 export type RecStatus = 'idle' | 'recording' | 'paused' | 'finished';
 export type RideDetails = {
@@ -7,7 +7,7 @@ export type RideDetails = {
   groupId: string | null; eventId: string | null;
 };
 export const defaultDetails = (): RideDetails => ({
-  title: '', type: 'Twisties', bikeSel: null, weather: 'Clear', cond: 'Dry',
+  title: '', type: DEFAULT_RIDE_TYPE, bikeSel: null, weather: 'Clear', cond: 'Dry',
   notes: '', photos: [], visibility: 'crew', groupId: null, eventId: null,
 });
 export type Draft = {

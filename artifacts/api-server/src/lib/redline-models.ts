@@ -1,6 +1,9 @@
 import { z } from "zod/v4";
 
-export const RIDE_TYPES = ["Commute", "Twisties", "Touring", "Track day", "Off-road", "City cruise"] as const;
+export const RIDE_TYPES = [
+  "Leisure", "Scenic", "Coffee / food", "Errands", "Group / social", "Charity", "Practice",
+  "Commute", "Twisties", "Touring", "Track day", "Off-road", "City cruise",
+] as const;
 export const BIKE_TYPES = ["Sport", "Naked", "Cruiser", "Touring", "Adventure", "Dual-sport", "Classic", "Electric"] as const;
 const str = z.string().max(20000);
 const short = z.string().max(500);

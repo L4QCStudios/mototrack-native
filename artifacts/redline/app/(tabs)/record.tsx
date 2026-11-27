@@ -212,7 +212,7 @@ export default function Record() {
           <Field label="Title" value={title} editable={!detailsLocked} onChangeText={setTitle} placeholder="Sunday canyon cruise" testID="ride-title" />
           <View style={{ gap: space['2'] }}>
             <Caps>Ride type</Caps>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space['2'] }}>{RIDE_TYPES.map((r) => <Chip key={r} label={r} active={type === r} onPress={() => setType(r)} />)}</View>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space['2'] }}>{RIDE_TYPES.map((r) => <Chip key={r} testID={'ride-type-' + r} label={r} active={type === r} disabled={detailsLocked} onPress={() => setType(r)} />)}</View>
           </View>
           <View style={{ gap: space['2'] }}>
             <Caps>Motorcycle</Caps>

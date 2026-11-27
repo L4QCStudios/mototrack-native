@@ -2,7 +2,11 @@ export type Base = { id: string; created_by_id: string; created_date: string; up
 export type Pt = { x: number; y: number; breakBefore?: boolean };
 export type RoutePoint = { lat: number; lng: number; breakBefore?: boolean };
 export type GeoPt = RoutePoint & { t: number; accuracy?: number; speed?: number; heading?: number };
-export const RIDE_TYPES = ['Commute', 'Twisties', 'Touring', 'Track day', 'Off-road', 'City cruise'] as const;
+export const RIDE_TYPES = [
+  'Leisure', 'Scenic', 'Coffee / food', 'Errands', 'Group / social', 'Charity', 'Practice',
+  'Commute', 'Twisties', 'Touring', 'Track day', 'Off-road', 'City cruise',
+] as const;
+export const DEFAULT_RIDE_TYPE = 'Leisure' as const;
 export const BIKE_TYPES = ['Sport', 'Naked', 'Cruiser', 'Touring', 'Adventure', 'Dual-sport', 'Classic', 'Electric'] as const;
 export const DIFFICULTIES = ['Easy', 'Moderate', 'Challenging', 'Expert'] as const;
 export const EXPERIENCES = ['Just starting', 'Everyday rider', 'Weekend warrior', 'Long-haul veteran'] as const;

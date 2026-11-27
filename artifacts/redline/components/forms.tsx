@@ -12,7 +12,7 @@ import { errMsg, useRedline, useWrite } from '@/lib/data';
 import { traceFromName } from '@/lib/geo';
 import { eventWindowFromForm, suggestedEventDates } from '@/lib/event-time';
 import { eventFieldErrors, type EventFieldErrors } from '@/lib/event-form';
-import { BIKE_TYPES, DIFFICULTIES, PACES, RIDE_TYPES, type Motorcycle } from '@/lib/types';
+import { BIKE_TYPES, DEFAULT_RIDE_TYPE, DIFFICULTIES, PACES, RIDE_TYPES, type Motorcycle } from '@/lib/types';
 import { space } from '@workspace/mototrack-ui/components/native/theme';
 
 export function BikeForm({ open, onClose, bike }: { open: boolean; onClose: () => void; bike: Motorcycle | null }) {
@@ -106,7 +106,7 @@ export function EventForm({ open, onClose }: { open: boolean; onClose: () => voi
   const st = useRedline();
   const { create } = useWrite();
   const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch { return 'UTC'; } })();
-  const blank = { title: '', date: '', time: '', start: '', end: '', timezone: tz, location: '', region: '', ride_type: 'Twisties', pace: 'Relaxed', invite: [] as string[], description: '', cover: [] as string[] };
+  const blank = { title: '', date: '', time: '', start: '', end: '', timezone: tz, location: '', region: '', ride_type: DEFAULT_RIDE_TYPE as string, pace: 'Relaxed', invite: [] as string[], description: '', cover: [] as string[] };
   const [f, setF] = useState(blank);
   // Native text events can precede the next render; save the latest received
   // draft, not a callback's older render snapshot.
@@ -164,7 +164,12 @@ export function EventForm({ open, onClose }: { open: boolean; onClose: () => voi
       <Field label="Time zone" value={f.timezone} onChangeText={set('timezone')} editable={!busy} testID="event-timezone" autoCapitalize="none" autoCorrect={false} hint="Use an IANA zone, such as America/Denver. Ride times use this zone." />
       <Field label="Meet location" value={f.location} onChangeText={set('location')} editable={!busy} placeholder="Corner coffee, Golden" />
       <Field label="Region" value={f.region} onChangeText={set('region')} editable={!busy} placeholder="Front Range, CO" />
-      <ChipSelect label="Ride type" options={RIDE_TYPES} value={f.ride_type as (typeof RIDE_TYPES)[number]} onChange={set('ride_type')} />
+      <View style={{ gap: space['2'] }}>
+        <Caps>Ride type</Caps>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space['2'] }}>
+          {RIDE_TYPES.map(r => <Chip key={r} label={r} active={f.ride_type === r} disabled={busy} testID={'event-type-' + r} onPress={() => set('ride_type')(r)} />)}
+        </View>
+      </View>
       <ChipSelect label="Pace" options={PACES} value={f.pace as (typeof PACES)[number]} onChange={set('pace')} />
       <View style={{ gap: space['2'] }}>
         <Caps>Bike types invited</Caps>
