@@ -2,15 +2,15 @@
 name: Seasonal reminder delivery policy
 description: Shared timezone and duplicate-avoidance tradeoffs for ride push reminders.
 ---
-Use UTC for the shared seasonal calendar; keep inactivity as 252 elapsed hours. A summer kickoff also covers that current inactivity period rather than nagging again the next day.
+Use UTC for the shared seasonal calendar. Inactivity reminders repeat every **2.5 weeks (420 elapsed hours / 17.5 days)** while the account has not recorded a ride. A summer kickoff starts the same encouragement cooldown rather than prompting again the next day.
 
-**Why:** The user chose identical seasons for every rider rather than device-specific calendars. One consistent timezone prevents devices from disagreeing at month/day boundaries.
+**Why:** The user chose identical seasons for every rider rather than device-specific calendars, and later increased recurring inactivity reminders to every 2.5 weeks. One consistent timezone prevents devices from disagreeing at month/day boundaries.
 
-**How to apply:** Keep server scheduling, retry preflight, expiry and settings copy aligned. Do not infer a hemisphere or introduce per-rider seasons without a new request.
+**How to apply:** Keep server scheduling, retry preflight, expiry and settings copy aligned. New rides reset the account-wide clock; delayed/winter runs must not generate a catch-up burst or closely spaced reminders. Do not infer a hemisphere or introduce per-rider seasons without a new request.
 
 Prefer missing an uncertain push over sending duplicate encouragement. An external push provider cannot participate in a database transaction; a timeout or crash may happen after provider acceptance.
 
-**Why:** The accepted requirements prioritize one campaign and at most one accepted dispatch per device. Retrying an ambiguous network outcome can violate that promise.
+**Why:** The accepted requirements prioritize one campaign per due encouragement and at most one accepted dispatch per device for that campaign. Retrying an ambiguous network outcome can violate that promise.
 
 **How to apply:** Retry explicit non-acceptance only; never casually recycle uncertain claims or resend already accepted tickets. Native delivery, credentials and published scheduler activation must be reported separately from source-level verification.
 
@@ -90,7 +90,7 @@ navigation usable without native push support.
 
 ## Night-before event reminders
 
-The user chose **7 PM in the event's timezone**, on the evening before the event,
+The user chose **7 PM where each phone currently is**, on the evening before the event,
 with a **separate account-level Event reminders opt-in**. Going attendees are the
 audience, across signed-in devices. Event reminders run year-round and stop for
 withdrawn RSVPs or cancelled events.
@@ -99,5 +99,8 @@ withdrawn RSVPs or cancelled events.
 and winter exclusions were chosen for riding encouragement, not event plans.
 
 **How to apply:** Do not tie event consent to ride/Garage consent, replace it with
-per-event opt-ins, or apply winter suppression. Preserve the event's calendar
-day across timezone/DST changes, rather than subtracting 24 elapsed hours.
+per-event opt-ins, or apply winter suppression. For timed events, use the
+recipient's calendar date for the start instant and subtract a calendar day,
+not 24 elapsed hours. Preserve the advertised event schedule. Each phone reports
+its OS timezone when it opens/reconnects; do not promise to detect travel without
+a check-in, add background discovery GPS, or replay accepted reminders on travel.

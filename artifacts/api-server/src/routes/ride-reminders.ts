@@ -61,6 +61,11 @@ router.patch("/", route(async (req, res) => {
 router.put("/installation", route(async (req, res) => {
   const user = (await identity(req, true))!;
   const data = RegisterRideReminderInstallationBody.parse(req.body);
+  let timezone: string | null = null;
+  if (data.timezone) {
+    try { timezone = new Intl.DateTimeFormat("en", { timeZone: data.timezone }).resolvedOptions().timeZone; }
+    catch { fail(400, "Choose a valid device time zone."); }
+  }
   if (data.token && (!/^(ExponentPushToken|ExpoPushToken)\[[A-Za-z0-9_-]+\]$/.test(data.token) || data.platform === "web")) {
     fail(400, "A valid native Expo push token is required.");
   }
@@ -73,10 +78,10 @@ router.put("/installation", route(async (req, res) => {
     const tokenOwner = data.token ? (await c.query("SELECT id FROM ride_reminder_installations WHERE token=$1 AND id<>$2", [data.token, data.installation_id])).rows[0] : null;
     if (tokenOwner) fail(409, "This push token is already registered to another installation.");
     if (existing && existing.owner_id !== user.id) fail(409, "Detach this installation before switching accounts.");
-    await c.query(`INSERT INTO ride_reminder_installations(id,secret_hash,owner_id,token,platform,notification_channel)
-      VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(id) DO UPDATE SET token=EXCLUDED.token,platform=EXCLUDED.platform,
-      notification_channel=EXCLUDED.notification_channel,updated_at=now()`,
-    [data.installation_id, hashProof(data.installation_secret), user.id, data.token, data.platform, data.notification_channel ?? null]);
+    await c.query(`INSERT INTO ride_reminder_installations(id,secret_hash,owner_id,token,platform,notification_channel,timezone)
+      VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(id) DO UPDATE SET token=EXCLUDED.token,platform=EXCLUDED.platform,
+      notification_channel=EXCLUDED.notification_channel,timezone=EXCLUDED.timezone,updated_at=now()`,
+    [data.installation_id, hashProof(data.installation_secret), user.id, data.token, data.platform, data.notification_channel ?? null, timezone]);
   });
   res.json({ ok: true });
 }));

@@ -18,7 +18,8 @@ export function EventReminderSettings() {
   };
   return <Panel style={{ gap: space['4'] }}>
     <Caps>Event reminders</Caps>
-    <Body muted>Opt in to a reminder at 7 PM in the event’s timezone the night before events you’re going to. Works year-round, separately from ride and service reminders. Your choice follows your account.</Body>
+    <Body muted>Opt in to a reminder at 7 PM in your phone’s current time zone the night before events you’re going to. Works year-round, separately from ride and service reminders. Your choice follows your account.</Body>
+    <Body muted>Each phone refreshes its time zone when you open or reconnect the app. After travelling, open MotoTrack so reminders can follow your new local time.</Body>
     <Message text={reminders.error} />
     {reminders.settings ? <>
       <Button testID="event-reminders-toggle" label={enabled ? 'Turn event reminders off' : 'Enable event reminders'}

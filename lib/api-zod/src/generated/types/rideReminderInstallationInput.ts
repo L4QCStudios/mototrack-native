@@ -17,6 +17,11 @@ export type RideReminderInstallationInput = RideReminderInstallationProof & ({
      */
   token: string | null;
   /**
+     * Current device IANA timezone. Unknown legacy devices receive no event reminder until refreshed.
+     * @nullable
+     */
+  timezone?: string | null;
+  /**
      * Android channel created successfully by this installation. Omit for legacy clients.
      * @nullable
      */

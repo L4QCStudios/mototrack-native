@@ -43,8 +43,9 @@ function harness(options = {}) {
     },
   };
   const detach = async value => { calls.detach.push(value.owner); if (env.detach) await env.detach(); value.owner = null; value.pushOwner = null; };
-  const settings = (enabled, garage_enabled = garageAccounts.get(env.owner) ?? false, event_enabled = eventAccounts.get(env.owner) ?? false) => ({ enabled, garage_enabled, event_enabled, registered_devices: 8, inactivity_hours: 252, excluded_months: [12, 1, 2], summer_kickoff: '06-01', calendar_timezone: 'UTC' });
+  const settings = (enabled, garage_enabled = garageAccounts.get(env.owner) ?? false, event_enabled = eventAccounts.get(env.owner) ?? false) => ({ enabled, garage_enabled, event_enabled, registered_devices: 8, inactivity_hours: 420, excluded_months: [12, 1, 2], summer_kickoff: '06-01', calendar_timezone: 'UTC' });
   const ports = {
+    './device-timezone': { deviceTimezone: () => env.timezone ?? 'America/Denver' },
     react, 'react/jsx-runtime': { jsx, jsxs: jsx },
     '@clerk/expo': { useAuth: () => ({ userId: env.owner }) },
     'expo-router': { router: { push(route) { (calls.routes ??= []).push(['push',route]); }, replace(route) { (calls.routes ??= []).push(['replace',route]); } } },
@@ -364,7 +365,7 @@ test('Profile copy is account-first and hides timing, phone management and count
   const { RideReminderSettings } = ui('../../components/RideReminderSettings.tsx', env);
   const tree = RideReminderSettings(); const copy = text(tree);
   assert.match(copy, /Opt in to receive occasional ride reminders\. You can turn them off at any time\./);
-  assert.doesNotMatch(copy, /252|10½|June|December|UTC|999|Connect|Reconnect|registered|device\(s\)/i);
+  assert.doesNotMatch(copy, /252|420|10½|17½|June|December|UTC|999|Connect|Reconnect|registered|device\(s\)/i);
   assert.match(copy, /Allow notifications/); assert.ok(nodes(tree, node => node.props?.testID === 'ride-reminders-toggle').length);
 });
 test('Profile renders explicit unavailable/configuration/settings/retry/loading states', () => {
@@ -393,7 +394,7 @@ test('event settings expose independent consent and all permission, setup and re
     let toggles = 0;
     const env = { settings: { event_enabled: eventDelivery !== 'off' }, eventDelivery, toggleEvents: () => { toggles++; } };
     const tree = ui('../../components/EventReminderSettings.tsx', env).EventReminderSettings();
-    assert.match(text(tree), /7 PM.*event’s timezone.*night before/);
+    assert.match(text(tree), /7 PM.*phone’s current time zone.*night before/);
     const toggle = nodes(tree, n => n.props?.testID === 'event-reminders-toggle')[0];
     toggle.props.onPress(); assert.equal(toggles, 1);
     if (eventDelivery === 'permission') assert.match(text(tree), /Allow notifications/);

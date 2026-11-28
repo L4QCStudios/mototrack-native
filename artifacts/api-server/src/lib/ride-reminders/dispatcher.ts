@@ -56,13 +56,17 @@ async function plan(owner: string, now: Date) {
     const targets = devices.filter(d => d.token);
     if (!targets.length) return;
     const kind = date.kickoff ? "summer" : "inactivity";
+    let previous: { id: string; created_at: Date } | undefined;
     if (kind === "inactivity") {
       if (!due(now, account.last_saved_at ?? account.opted_in_at)) return;
-      // The kickoff also covers this inactivity period; do not nag again the next day.
-      const covered = await c.query("SELECT 1 FROM ride_reminder_campaigns WHERE owner_id=$1 AND kind='summer' AND period_key=$2", [owner, account.period_key]);
-      if (covered.rowCount) return;
+      // Anchor recurrence to the most recent planned encouragement, not elapsed
+      // buckets: a delayed/winter run must not trigger another nudge days later.
+      previous = (await c.query<{ id: string; created_at: Date }>(`SELECT id,created_at FROM ride_reminder_campaigns
+        WHERE owner_id=$1 AND period_key=$2 AND kind IN ('inactivity','summer')
+        ORDER BY created_at DESC,id DESC LIMIT 1`, [owner, account.period_key])).rows[0];
+      if (previous && !due(now, previous.created_at)) return;
     }
-    const key = kind === "summer" ? `summer:${now.getUTCFullYear()}` : `inactivity:${account.period_key}`;
+    const key = kind === "summer" ? `summer:${now.getUTCFullYear()}` : `inactivity:${account.period_key}:${previous?.id ?? "initial"}`;
     const existing = await c.query("SELECT 1 FROM ride_reminder_campaigns WHERE owner_id=$1 AND campaign_key=$2", [owner, key]);
     if (existing.rowCount) return;
     const chosen = chooseMessage(kind, kind === "summer" ? account.last_summer_message : account.last_inactivity_message);
@@ -97,7 +101,7 @@ async function dispatch(id: string, owner: string, options: Required<Pick<Dispat
     const device = (await c.query("SELECT * FROM ride_reminder_installations WHERE id=$1 AND owner_id=$2", [row.installation_id, owner])).rows[0];
     const service = row.kind === "oil" || row.kind === "tire" ? row.kind as "oil" | "tire" : null;
     const event = row.kind === "event"
-      ? await currentEventReminder(c, owner, row.event_id, row.period_key, now) : null;
+      ? await currentEventReminder(c, owner, row.event_id, row.period_key, now, device?.timezone) : null;
     const invalidEvent = row.kind === "event" && (!account.event_enabled || account.event_consent_key !== row.consent_key || !event);
     let invalidService = false;
     if (service) {
@@ -126,7 +130,7 @@ async function dispatch(id: string, owner: string, options: Required<Pick<Dispat
       const ticket = await options.transport.send({
         to: row.token, title: event ? "Your event is tomorrow" : service ? "Garage service watch" : row.kind === "summer" ? "Hello, riding season" : "Ready when you are",
         body: event ? eventMessage(event) : row.message, ...silentPushOptions(device),
-        expiration: Math.floor(Math.min(row.expires_at.getTime(), event || service ? now.getTime() + 3600000 : Math.min(date.dayEnd, now.getTime() + 3600000)) / 1000),
+        expiration: Math.floor(Math.min(event?.expires_at.getTime() ?? row.expires_at.getTime(), event || service ? now.getTime() + 3600000 : Math.min(date.dayEnd, now.getTime() + 3600000)) / 1000),
         collapseId: row.campaign_id,
         data: { kind: event ? "event-reminder" : service ? "garage-service" : "ride-reminder", owner_id: owner, route: event ? `/events/${event.id}` : service ? "/garage" : "/record" },
       });

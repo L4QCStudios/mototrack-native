@@ -92,6 +92,7 @@ export const events = pgTable("events", {
   ...base(), title: text("title").notNull(), description: text("description"),
   event_date: date("event_date", { mode: "string" }).notNull(), meet_time: text("meet_time"),
   meet_location: text("meet_location"), region: text("region"), ride_type: text("ride_type"),
+  location_lat: doublePrecision("location_lat"), location_lng: doublePrecision("location_lng"),
   invite_types: text("invite_types").array().default([]).notNull(), organizer_id: text("organizer_id"),
   organizer_name: text("organizer_name"), pace: text("pace"),
   starts_at: timestamp("starts_at", { withTimezone: true }), ends_at: timestamp("ends_at", { withTimezone: true }),

@@ -12,6 +12,7 @@ import { runReminders, type PushMessage, type PushTransport, type Ticket } from 
 import { SILENT_PUSH_CHANNEL } from "./push-policy";
 
 test("seasonal policy uses UTC and elapsed hours", () => {
+  assert.equal(INACTIVITY_MS, 17.5 * 86400000);
   for (const date of ["2027-12-01", "2028-01-31", "2028-02-29", "2027-02-28"]) assert.equal(calendar(new Date(date)).winter, true);
   for (const date of ["2027-11-30", "2028-03-01", "2028-06-01"]) assert.equal(calendar(new Date(date)).winter, false);
   assert.equal(calendar(new Date("2028-05-31T19:00:00-05:00")).kickoff, true);
@@ -89,6 +90,7 @@ test("durable account reminders, authenticated ownership and provider failures",
       assert.deepEqual(settings.body.excluded_months, [12, 1, 2]);
       assert.equal(settings.body.summer_kickoff, "06-01");
       assert.equal(settings.body.calendar_timezone, "UTC");
+      assert.equal(settings.body.inactivity_hours, 420);
       const phone = await device(a);
       assert.equal((await request("/reminders/installation", b, "PUT", phone)).status, 409);
       assert.equal((await request("/reminders/installation", a, "PUT", { ...phone, installation_secret: "a".repeat(64) })).status, 403);
@@ -137,11 +139,38 @@ test("durable account reminders, authenticated ownership and provider failures",
       clock = new Date(original.getTime() + INACTIVITY_MS - 1);
       // Choose an active month while retaining the exact elapsed interval.
       await pool.query("UPDATE ride_reminder_accounts SET opted_in_at='2028-03-01T00:00:00Z' WHERE owner_id=$1", [uid]);
-      clock = new Date("2028-03-11T11:59:59.999Z"); await run([uid]); assert.equal(messages.length, 0);
-      clock = new Date("2028-03-11T12:00:00Z"); await run([uid]); assert.equal(messages.length, 1);
+      clock = new Date("2028-03-18T11:59:59.999Z"); await run([uid]); assert.equal(messages.length, 0);
+      clock = new Date("2028-03-18T12:00:00Z"); await run([uid]); assert.equal(messages.length, 1);
       await request("/reminders", uid, "PATCH", { enabled: false });
       await request("/reminders", uid, "PATCH", { enabled: true });
       assert.equal((await state(uid)).opted_in_at.toISOString(), "2028-03-01T00:00:00.000Z");
+      resetProvider();
+    });
+    await t.test("inactivity recurs every 17.5 days without duplicate workers or catch-up bursts", async () => {
+      const uid = await owner(); await device(uid); await device(uid);
+      const start = clock.getTime();
+      await run([uid]); assert.equal(messages.length, 2);
+      clock = new Date(start + INACTIVITY_MS - 1); await run([uid]); assert.equal(messages.length, 2);
+      clock = new Date(start + INACTIVITY_MS);
+      await Promise.all([run([uid]), run([uid])]); assert.equal(messages.length, 4);
+      assert.equal(messages[2].body, messages[3].body);
+      assert.notEqual(messages[2].body, messages[0].body);
+      // An overdue run sends only the current reminder, not all missed intervals.
+      clock = new Date(start + 5 * INACTIVITY_MS); await run([uid]); assert.equal(messages.length, 6);
+      clock = new Date(clock.getTime() + 86400000); await run([uid]); assert.equal(messages.length, 6);
+      resetProvider();
+    });
+    await t.test("a new ride restarts the full 17.5-day clock across recurring campaigns", async () => {
+      const uid = await owner(); await device(uid); await run([uid]); assert.equal(messages.length, 1);
+      clock = new Date(clock.getTime() + 5 * 86400000);
+      const saved = clock.getTime();
+      await inAccount(uid, async c => {
+        await recordSuccessfulRide(c, uid);
+        // The worker uses an injected test clock; align the real save's timestamp with it.
+        await c.query("UPDATE ride_reminder_accounts SET last_saved_at=$2 WHERE owner_id=$1", [uid, clock]);
+      });
+      clock = new Date(saved + INACTIVITY_MS - 1); await run([uid]); assert.equal(messages.length, 1);
+      clock = new Date(saved + INACTIVITY_MS); await run([uid]); assert.equal(messages.length, 2);
       resetProvider();
     });
     await t.test("concurrent workers send once to each device with identical persisted wording", async () => {
@@ -181,8 +210,11 @@ test("durable account reminders, authenticated ownership and provider failures",
       assert.equal(messages.length, 2);
       assert.ok((await deliveries(inactive)).every(d => d.kind === "summer"));
       clock = new Date("2028-06-02T12:00:00Z"); await run([active, inactive]); assert.equal(messages.length, 2);
-      clock = new Date("2029-06-01T12:00:00Z"); await run([active, inactive]); assert.equal(messages.length, 4);
-      assert.notEqual(messages[0].body, messages[2].body);
+      clock = new Date(new Date("2028-06-01T12:00:00Z").getTime() + INACTIVITY_MS - 1);
+      await run([active, inactive]); assert.equal(messages.length, 2);
+      clock = new Date(clock.getTime() + 1); await run([active, inactive]); assert.equal(messages.length, 4);
+      clock = new Date("2029-06-01T12:00:00Z"); await run([active, inactive]); assert.equal(messages.length, 6);
+      assert.notEqual(messages[0].body, messages[4].body);
       resetProvider();
     });
     await t.test("missed June kickoff expires instead of sending days later", async () => {

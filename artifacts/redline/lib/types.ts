@@ -52,6 +52,7 @@ export type RedEvent = Base & {
   title: string; description?: string; event_date: string; meet_time?: string; meet_location?: string;
   region?: string; ride_type?: string; invite_types?: string[]; organizer_id?: string; organizer_name?: string; pace?: string;
   starts_at?: string | null; ends_at?: string | null; cover_url?: string | null; invite_code?: string | null; timezone?: string;
+  location_lat?: number | null; location_lng?: number | null; distance_km?: number; my_rsvp_id?: string | null; going_count?: number;
 };
 export type EventRsvp = Base & { event_id: string; rider_name?: string; rider_avatar?: string };
 export type User = { id: string; email?: string; full_name?: string };

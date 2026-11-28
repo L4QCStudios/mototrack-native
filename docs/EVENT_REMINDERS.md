@@ -4,15 +4,25 @@ Profile → **Event reminders** is a separate account opt-in, **off by default**
 The event detail page links to these settings after an RSVP. Going to an event
 does not silently opt the account in or trigger an OS permission prompt.
 
-- Scheduled for **7 PM in the event's timezone on the preceding calendar day**.
-  DST and the worker/phone timezone do not change that calendar calculation.
+- Scheduled for **7 PM in each recipient phone's current reported timezone**.
+  For timed events, convert the start instant to that phone's calendar date,
+  then take the preceding calendar evening. Date-only legacy events use their
+  advertised date in the phone's calendar. Use calendar subtraction, not 24 hours.
+  The event's actual start/end instants and advertised timezone do not change.
+- The phone reports its OS IANA timezone on foreground/reconnection/phase sync;
+  opening the app after travelling updates future unsent reminders without
+  background GPS. A server cannot detect a timezone change while a phone never
+  reconnects. It uses the last reported timezone; users should leave automatic
+  timezone enabled and open the app after travel. Unknown legacy phone zones
+  receive no event reminders until refreshed, rather than guessing a home zone.
 - Year-round, independent of winter encouragement exclusions and Garage consent.
 - Only Going attendees receive reminders, across their signed-in, permitted
   installations. Late RSVPs/opt-ins can receive them later that evening.
-- The eligible window ends at midnight in the event's timezone; a delayed run
+- The eligible window ends at midnight in that phone's timezone; a delayed run
   does not send a stale “tomorrow” notification the next morning.
-- Each event/local date has one durable campaign. Accepted or uncertain sends
-  are not replayed on rejoining, re-enabling, token rotation or worker retries.
+- Each advertised event occurrence has one durable campaign, independent of
+  the recipient's timezone. Accepted or uncertain sends
+  are not replayed on travel, rejoining, re-enabling, token rotation or worker retries.
   A newly signed-in installation can receive its own delivery that evening.
 - Immediately before sending, the dispatcher rechecks consent, RSVP, the event's
   current date/time and existence, blocks and installation ownership. Event and
@@ -29,7 +39,7 @@ does not silently opt the account in or trigger an OS permission prompt.
 Uses the existing **finite reminder worker**, not a foreground app timer:
 `node artifacts/api-server/dist/reminders-worker.mjs`.
 Keep the independent scheduled job at `*/15 * * * *` (UTC); the worker evaluates
-event timezones itself. See `docs/RIDE_REMINDERS.md` for native push credentials,
+each installation's timezone itself. See `docs/RIDE_REMINDERS.md` for native push credentials,
 the real Expo project ID, scheduler/database binding, dispatch enablement and
 receipt handling. This change does not publish or activate a production worker.
 

@@ -391,6 +391,68 @@ export interface RideReminderInstallationProof {
   installation_secret: string;
 }
 
+export interface EventArea {
+  label: string;
+  lat: number;
+  lng: number;
+  timezone: string;
+}
+
+export interface EventAreas {
+  items: EventArea[];
+}
+
+export interface RegionalEvent {
+  id: string;
+  title: string;
+  /** @nullable */
+  description?: string | null;
+  event_date: string;
+  timezone: string;
+  created_by_id: string;
+  /** @nullable */
+  created_by?: string | null;
+  created_date?: string;
+  updated_date?: string;
+  /** @nullable */
+  starts_at?: string | null;
+  /** @nullable */
+  ends_at?: string | null;
+  /** @nullable */
+  meet_time?: string | null;
+  /** @nullable */
+  meet_location?: string | null;
+  /** @nullable */
+  region?: string | null;
+  /** @nullable */
+  location_lat?: number | null;
+  /** @nullable */
+  location_lng?: number | null;
+  /** @nullable */
+  ride_type?: string | null;
+  invite_types?: string[];
+  /** @nullable */
+  organizer_id?: string | null;
+  /** @nullable */
+  organizer_name?: string | null;
+  /** @nullable */
+  pace?: string | null;
+  /** @nullable */
+  cover_url?: string | null;
+  /** @nullable */
+  invite_code?: string | null;
+  /** @nullable */
+  my_rsvp_id?: string | null;
+  going_count?: number;
+  distance_km?: number;
+}
+
+export interface NearbyEvents {
+  items: RegionalEvent[];
+  radius_km: number;
+  has_more: boolean;
+}
+
 export type RideReminderInstallationInputPlatform = typeof RideReminderInstallationInputPlatform[keyof typeof RideReminderInstallationInputPlatform];
 
 
@@ -418,6 +480,11 @@ export type RideReminderInstallationInput = RideReminderInstallationProof & ({
      * @nullable
      */
   token: string | null;
+  /**
+     * Current device IANA timezone. Unknown legacy devices receive no event reminder until refreshed.
+     * @nullable
+     */
+  timezone?: string | null;
   /**
      * Android channel created successfully by this installation. Omit for legacy clients.
      * @nullable
@@ -608,6 +675,50 @@ export interface HealthStatus {
 
 export type GetDeviceDeletionStatus200 = {
   deleted: boolean;
+};
+
+export type GetEventAreasParams = {
+/**
+ * @minLength 2
+ * @maxLength 80
+ */
+query?: string;
+/**
+ * @minimum -90
+ * @maximum 90
+ */
+lat?: number;
+/**
+ * @minimum -180
+ * @maximum 180
+ */
+lng?: number;
+};
+
+export type GetNearbyEventsParams = {
+/**
+ * @minimum -90
+ * @maximum 90
+ */
+lat: number;
+/**
+ * @minimum -180
+ * @maximum 180
+ */
+lng: number;
+/**
+ * @minimum 1
+ * @maximum 1000
+ */
+page?: number;
+};
+
+export type GetMyEventsParams = {
+/**
+ * @minimum 1
+ * @maximum 1000
+ */
+page?: number;
 };
 
 export type GetRideEventSuggestionsParams = {

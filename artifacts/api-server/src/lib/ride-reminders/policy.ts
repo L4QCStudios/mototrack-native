@@ -1,6 +1,7 @@
 import { randomInt } from "node:crypto";
 
-export const INACTIVITY_MS = 252 * 60 * 60 * 1000;
+export const INACTIVITY_HOURS = 420; // 2.5 weeks / 17.5 elapsed days
+export const INACTIVITY_MS = INACTIVITY_HOURS * 60 * 60 * 1000;
 export const inactivityMessages = [
   "A little time on two wheels can make a good day. Record a ride when you're ready.",
   "Your next ride doesn't need to be a long one. A familiar loop counts, too.",

@@ -37,15 +37,20 @@ import type {
   DiscoverySummary,
   EntityPage,
   EntityRecord,
+  EventAreas,
   GarageBikeMileage,
   GarageMileage,
   GarageServiceInput,
   GetDeviceDeletionStatus200,
+  GetEventAreasParams,
+  GetMyEventsParams,
   GetNearbyDiscoveryRoadsParams,
+  GetNearbyEventsParams,
   GetRedlineConditionsParams,
   GetRideEventSuggestionsParams,
   HealthStatus,
   ListRedlineEntitiesParams,
+  NearbyEvents,
   ProcessDiscoveryBody,
   RedlineData,
   RideReminderAck,
@@ -754,6 +759,312 @@ export function useGetSharedRideGroup<TData = Awaited<ReturnType<typeof getShare
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGetSharedRideGroupQueryOptions(groupId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetEventAreasUrl = (params?: GetEventAreasParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/redline/event-areas?${stringifiedParams}` : `/api/redline/event-areas`
+}
+
+export const getEventAreas = async (params?: GetEventAreasParams, options?: Parameters<typeof customFetch>[1]): Promise<EventAreas> => {
+
+  return customFetch<EventAreas>(getGetEventAreasUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetEventAreasQueryKey = (params?: GetEventAreasParams,) => {
+    return [
+    `/api/redline/event-areas`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetEventAreasQueryOptions = <TData = Awaited<ReturnType<typeof getEventAreas>>, TError = ErrorType<unknown>>(params?: GetEventAreasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventAreas>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetEventAreasQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getEventAreas>>> = ({ signal }) => getEventAreas(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEventAreas>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetEventAreasQueryResult = NonNullable<Awaited<ReturnType<typeof getEventAreas>>>
+export type GetEventAreasQueryError = ErrorType<unknown>
+
+
+export function useGetEventAreas<TData = Awaited<ReturnType<typeof getEventAreas>>, TError = ErrorType<unknown>>(
+ params: undefined |  GetEventAreasParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventAreas>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getEventAreas>>,
+          TError,
+          Awaited<ReturnType<typeof getEventAreas>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetEventAreas<TData = Awaited<ReturnType<typeof getEventAreas>>, TError = ErrorType<unknown>>(
+ params?: GetEventAreasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventAreas>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getEventAreas>>,
+          TError,
+          Awaited<ReturnType<typeof getEventAreas>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetEventAreas<TData = Awaited<ReturnType<typeof getEventAreas>>, TError = ErrorType<unknown>>(
+ params?: GetEventAreasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventAreas>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetEventAreas<TData = Awaited<ReturnType<typeof getEventAreas>>, TError = ErrorType<unknown>>(
+ params?: GetEventAreasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventAreas>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetEventAreasQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetNearbyEventsUrl = (params: GetNearbyEventsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/redline/nearby-events?${stringifiedParams}` : `/api/redline/nearby-events`
+}
+
+export const getNearbyEvents = async (params: GetNearbyEventsParams, options?: Parameters<typeof customFetch>[1]): Promise<NearbyEvents> => {
+
+  return customFetch<NearbyEvents>(getGetNearbyEventsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetNearbyEventsQueryKey = (params?: GetNearbyEventsParams,) => {
+    return [
+    `/api/redline/nearby-events`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetNearbyEventsQueryOptions = <TData = Awaited<ReturnType<typeof getNearbyEvents>>, TError = ErrorType<unknown>>(params: GetNearbyEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNearbyEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetNearbyEventsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNearbyEvents>>> = ({ signal }) => getNearbyEvents(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNearbyEvents>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetNearbyEventsQueryResult = NonNullable<Awaited<ReturnType<typeof getNearbyEvents>>>
+export type GetNearbyEventsQueryError = ErrorType<unknown>
+
+
+export function useGetNearbyEvents<TData = Awaited<ReturnType<typeof getNearbyEvents>>, TError = ErrorType<unknown>>(
+ params: GetNearbyEventsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNearbyEvents>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getNearbyEvents>>,
+          TError,
+          Awaited<ReturnType<typeof getNearbyEvents>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetNearbyEvents<TData = Awaited<ReturnType<typeof getNearbyEvents>>, TError = ErrorType<unknown>>(
+ params: GetNearbyEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNearbyEvents>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getNearbyEvents>>,
+          TError,
+          Awaited<ReturnType<typeof getNearbyEvents>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetNearbyEvents<TData = Awaited<ReturnType<typeof getNearbyEvents>>, TError = ErrorType<unknown>>(
+ params: GetNearbyEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNearbyEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetNearbyEvents<TData = Awaited<ReturnType<typeof getNearbyEvents>>, TError = ErrorType<unknown>>(
+ params: GetNearbyEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNearbyEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetNearbyEventsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetMyEventsUrl = (params?: GetMyEventsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/redline/my-events?${stringifiedParams}` : `/api/redline/my-events`
+}
+
+export const getMyEvents = async (params?: GetMyEventsParams, options?: Parameters<typeof customFetch>[1]): Promise<NearbyEvents> => {
+
+  return customFetch<NearbyEvents>(getGetMyEventsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMyEventsQueryKey = (params?: GetMyEventsParams,) => {
+    return [
+    `/api/redline/my-events`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetMyEventsQueryOptions = <TData = Awaited<ReturnType<typeof getMyEvents>>, TError = ErrorType<unknown>>(params?: GetMyEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMyEventsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyEvents>>> = ({ signal }) => getMyEvents(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMyEvents>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetMyEventsQueryResult = NonNullable<Awaited<ReturnType<typeof getMyEvents>>>
+export type GetMyEventsQueryError = ErrorType<unknown>
+
+
+export function useGetMyEvents<TData = Awaited<ReturnType<typeof getMyEvents>>, TError = ErrorType<unknown>>(
+ params: undefined |  GetMyEventsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyEvents>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyEvents>>,
+          TError,
+          Awaited<ReturnType<typeof getMyEvents>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMyEvents<TData = Awaited<ReturnType<typeof getMyEvents>>, TError = ErrorType<unknown>>(
+ params?: GetMyEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyEvents>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyEvents>>,
+          TError,
+          Awaited<ReturnType<typeof getMyEvents>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMyEvents<TData = Awaited<ReturnType<typeof getMyEvents>>, TError = ErrorType<unknown>>(
+ params?: GetMyEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetMyEvents<TData = Awaited<ReturnType<typeof getMyEvents>>, TError = ErrorType<unknown>>(
+ params?: GetMyEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetMyEventsQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

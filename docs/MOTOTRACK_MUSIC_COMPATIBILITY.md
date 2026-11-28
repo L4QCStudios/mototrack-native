@@ -32,7 +32,7 @@ remains location-only. No audio library or new native module was added.
   Android additionally blocks `RECORD_AUDIO`.
 
 Account-wide notification consent, sign-out revocation, recording/paused
-suppression, randomized persisted wording, 252-hour inactivity, December–February
+suppression, randomized persisted wording, 420-hour recurring inactivity, December–February
 exclusions and the UTC June 1 kickoff are unchanged.
 
 ## Recording service audit

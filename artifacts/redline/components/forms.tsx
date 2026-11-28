@@ -2,6 +2,8 @@ import { router } from 'expo-router';
 import React, { useRef, useState } from 'react';
 import { View } from 'react-native';
 import { PhotoField, Sheet } from '@/components/Sheet';
+import type { EventArea } from '@workspace/api-client-react';
+import { EventAreaField } from '@/components/EventAreaField';
 import { Message } from '@workspace/mototrack-ui/components/native/alert';
 import { Button } from '@workspace/mototrack-ui/components/native/button';
 import { Chip, ChipSelect } from '@workspace/mototrack-ui/components/native/chip';
@@ -107,7 +109,7 @@ export function EventForm({ open, onClose }: { open: boolean; onClose: () => voi
   const st = useRedline();
   const { create } = useWrite();
   const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch { return 'UTC'; } })();
-  const blank = { title: '', date: '', time: '', start: '', end: '', timezone: tz, location: '', region: '', ride_type: DEFAULT_RIDE_TYPE as string, pace: 'Relaxed', invite: [] as string[], description: '', cover: [] as string[] };
+  const blank = { title: '', date: '', time: '', start: '', end: '', timezone: tz, location: '', region: '', area: null as EventArea | null, ride_type: DEFAULT_RIDE_TYPE as string, pace: 'Relaxed', invite: [] as string[], description: '', cover: [] as string[] };
   const [f, setF] = useState(blank);
   // Native text events can precede the next render; save the latest received
   // draft, not a callback's older render snapshot.
@@ -133,11 +135,13 @@ export function EventForm({ open, onClose }: { open: boolean; onClose: () => voi
     let window: ReturnType<typeof eventWindowFromForm>;
     try { window = eventWindowFromForm(draft.date, draft.start, draft.end, draft.timezone.trim() || tz); }
     catch (e) { setErr(e instanceof Error ? e.message : 'Check the event date, times and time zone.'); warn(); return; }
+    if (!draft.area) { setErr('Choose the event area so nearby riders can find your event.'); warn(); return; }
     saving.current = true;
     setBusy(true); setErr(null);
     try {
       await create('Event', {
         ...window, cover_url: draft.cover[0] ?? null,
+        location_lat: draft.area.lat, location_lng: draft.area.lng,
         title: draft.title.trim(), description: draft.description.trim(), event_date: draft.date.trim(), meet_time: draft.time.trim(),
         meet_location: draft.location.trim(), region: draft.region.trim(), ride_type: draft.ride_type, pace: draft.pace, invite_types: draft.invite,
         organizer_id: '', organizer_name: st.me?.display_name ?? 'Rider',
@@ -162,7 +166,8 @@ export function EventForm({ open, onClose }: { open: boolean; onClose: () => voi
         <View style={{ flex: 1 }}><Field label="Ride starts" value={f.start} onChangeText={set('start')} editable={!busy} placeholder="08:30" keyboardType="numbers-and-punctuation" testID="event-start" /></View>
         <View style={{ flex: 1 }}><Field label="Ride ends" value={f.end} onChangeText={set('end')} editable={!busy} placeholder="13:00" keyboardType="numbers-and-punctuation" testID="event-end" /></View>
       </View>
-      <Field label="Time zone" value={f.timezone} onChangeText={set('timezone')} editable={!busy} testID="event-timezone" autoCapitalize="none" autoCorrect={false} hint="Use an IANA zone, such as America/Denver. Ride times use this zone." />
+      <EventAreaField value={f.area} disabled={busy} onSelect={area => change({ area, region: area.label, timezone: area.timezone })} />
+      <Field label="Time zone" value={f.timezone} onChangeText={set('timezone')} editable={!busy} testID="event-timezone" autoCapitalize="none" autoCorrect={false} hint="Suggested from the selected area. Confirm this is the meeting area's IANA zone. Ride times use this zone." />
       <Field label="Meet location" value={f.location} onChangeText={set('location')} editable={!busy} placeholder="Corner coffee, Golden" />
       <Field label="Region" value={f.region} onChangeText={set('region')} editable={!busy} placeholder="Front Range, CO" />
       <View style={{ gap: space['2'] }}>

@@ -416,6 +416,125 @@ export const GetSharedRideGroupResponse = zod.object({
 })
 
 
+export const getEventAreasQueryQueryMin = 2;
+export const getEventAreasQueryQueryMax = 80;
+
+export const getEventAreasQueryLatMin = -90;
+export const getEventAreasQueryLatMax = 90;
+
+export const getEventAreasQueryLngMin = -180;
+export const getEventAreasQueryLngMax = 180;
+
+
+
+export const GetEventAreasQueryParams = zod.object({
+  "query": zod.coerce.string().min(getEventAreasQueryQueryMin).max(getEventAreasQueryQueryMax).optional(),
+  "lat": zod.coerce.number().min(getEventAreasQueryLatMin).max(getEventAreasQueryLatMax).optional(),
+  "lng": zod.coerce.number().min(getEventAreasQueryLngMin).max(getEventAreasQueryLngMax).optional()
+})
+
+export const GetEventAreasResponse = zod.object({
+  "items": zod.array(zod.object({
+  "label": zod.string(),
+  "lat": zod.number(),
+  "lng": zod.number(),
+  "timezone": zod.string()
+}))
+})
+
+
+export const getNearbyEventsQueryLatMin = -90;
+export const getNearbyEventsQueryLatMax = 90;
+
+export const getNearbyEventsQueryLngMin = -180;
+export const getNearbyEventsQueryLngMax = 180;
+
+export const getNearbyEventsQueryPageMax = 1000;
+
+
+
+export const GetNearbyEventsQueryParams = zod.object({
+  "lat": zod.coerce.number().min(getNearbyEventsQueryLatMin).max(getNearbyEventsQueryLatMax),
+  "lng": zod.coerce.number().min(getNearbyEventsQueryLngMin).max(getNearbyEventsQueryLngMax),
+  "page": zod.coerce.number().int().min(1).max(getNearbyEventsQueryPageMax).optional()
+})
+
+export const GetNearbyEventsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "description": zod.string().nullish(),
+  "event_date": zod.string(),
+  "timezone": zod.string(),
+  "created_by_id": zod.string(),
+  "created_by": zod.string().nullish(),
+  "created_date": zod.string().optional(),
+  "updated_date": zod.string().optional(),
+  "starts_at": zod.string().nullish(),
+  "ends_at": zod.string().nullish(),
+  "meet_time": zod.string().nullish(),
+  "meet_location": zod.string().nullish(),
+  "region": zod.string().nullish(),
+  "location_lat": zod.number().nullish(),
+  "location_lng": zod.number().nullish(),
+  "ride_type": zod.string().nullish(),
+  "invite_types": zod.array(zod.string()).optional(),
+  "organizer_id": zod.string().nullish(),
+  "organizer_name": zod.string().nullish(),
+  "pace": zod.string().nullish(),
+  "cover_url": zod.string().nullish(),
+  "invite_code": zod.string().nullish(),
+  "my_rsvp_id": zod.string().nullish(),
+  "going_count": zod.int().optional(),
+  "distance_km": zod.number().optional()
+})),
+  "radius_km": zod.number(),
+  "has_more": zod.boolean()
+})
+
+
+export const getMyEventsQueryPageMax = 1000;
+
+
+
+export const GetMyEventsQueryParams = zod.object({
+  "page": zod.coerce.number().int().min(1).max(getMyEventsQueryPageMax).optional()
+})
+
+export const GetMyEventsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "description": zod.string().nullish(),
+  "event_date": zod.string(),
+  "timezone": zod.string(),
+  "created_by_id": zod.string(),
+  "created_by": zod.string().nullish(),
+  "created_date": zod.string().optional(),
+  "updated_date": zod.string().optional(),
+  "starts_at": zod.string().nullish(),
+  "ends_at": zod.string().nullish(),
+  "meet_time": zod.string().nullish(),
+  "meet_location": zod.string().nullish(),
+  "region": zod.string().nullish(),
+  "location_lat": zod.number().nullish(),
+  "location_lng": zod.number().nullish(),
+  "ride_type": zod.string().nullish(),
+  "invite_types": zod.array(zod.string()).optional(),
+  "organizer_id": zod.string().nullish(),
+  "organizer_name": zod.string().nullish(),
+  "pace": zod.string().nullish(),
+  "cover_url": zod.string().nullish(),
+  "invite_code": zod.string().nullish(),
+  "my_rsvp_id": zod.string().nullish(),
+  "going_count": zod.int().optional(),
+  "distance_km": zod.number().optional()
+})),
+  "radius_km": zod.number(),
+  "has_more": zod.boolean()
+})
+
+
 export const GetSharedRideEventParams = zod.object({
   "eventId": zod.coerce.string()
 })
@@ -717,6 +836,7 @@ export const RegisterRideReminderInstallationBody = zod.object({
 }).and(zod.object({
   "platform": zod.enum(['ios', 'android', 'web']),
   "token": zod.string().max(registerRideReminderInstallationBodyTwoTokenMax).nullable(),
+  "timezone": zod.string().nullish().describe('Current device IANA timezone. Unknown legacy devices receive no event reminder until refreshed.'),
   "notification_channel": zod.union([zod.literal('mototrack-silent-v1'),zod.literal(null)]).nullish().describe('Android channel created successfully by this installation. Omit for legacy clients.')
 }))
 

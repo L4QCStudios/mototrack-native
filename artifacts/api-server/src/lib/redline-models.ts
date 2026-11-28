@@ -61,6 +61,8 @@ export const models = {
     table: "events", schema: z.object({
       title: required, description: str.optional(), event_date: day, meet_time: short.optional(), meet_location: short.optional(),
       region: short.optional(), ride_type: z.enum(RIDE_TYPES).optional(), invite_types: z.array(z.enum(BIKE_TYPES)).optional(),
+      location_lat: z.number().finite().min(-90).max(90).nullable().optional(),
+      location_lng: z.number().finite().min(-180).max(180).nullable().optional(),
       organizer_id: short.optional(), organizer_name: short.optional(), pace: z.enum(["Relaxed", "Steady", "Spirited"]).optional(),
       starts_at: z.iso.datetime().nullable().optional(), ends_at: z.iso.datetime().nullable().optional(),
       cover_url: url.nullable().optional(), timezone: short.optional(),

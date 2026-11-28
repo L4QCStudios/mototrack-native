@@ -1,3 +1,4 @@
+import { INACTIVITY_HOURS } from "./policy";
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { pool } from "@workspace/db";
 import type { PoolClient } from "pg";
@@ -39,6 +40,6 @@ export async function recordSuccessfulRide(client: PoolClient, owner: string) {
 export async function settings(client: PoolClient, owner: string) {
   const state = (await client.query("SELECT enabled,garage_enabled,event_enabled FROM ride_reminder_accounts WHERE owner_id=$1", [owner])).rows[0];
   const devices = (await client.query("SELECT count(*)::int AS n FROM ride_reminder_installations WHERE owner_id=$1 AND token IS NOT NULL", [owner])).rows[0].n;
-  return { enabled: state.enabled, garage_enabled: state.garage_enabled, event_enabled: state.event_enabled, registered_devices: devices, calendar_timezone: "UTC", inactivity_hours: 252,
+  return { enabled: state.enabled, garage_enabled: state.garage_enabled, event_enabled: state.event_enabled, registered_devices: devices, calendar_timezone: "UTC", inactivity_hours: INACTIVITY_HOURS,
     excluded_months: [12, 1, 2], summer_kickoff: "06-01" };
 }

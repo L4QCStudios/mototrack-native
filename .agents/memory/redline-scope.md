@@ -190,6 +190,8 @@ another part of the world, rather than showing unrelated worldwide events.
 **Why:** The user explicitly requested regional discovery for riders at home
 and while travelling.
 
-**How to apply:** Do not treat the existing worldwide event list or a fixed
-home region as the intended discovery behavior. Preserve recording battery
-optimizations when introducing location-aware event discovery.
+**How to apply:** The user chose a **160 km (about 100 mile)** nearby radius.
+Do not treat the existing worldwide event list or a fixed home region as the
+intended discovery behavior. Keep distant Going/hosted events accessible outside
+Nearby; missing coordinates must not imply worldwide eligibility. Preserve
+recording battery optimizations and avoid background discovery location watches.

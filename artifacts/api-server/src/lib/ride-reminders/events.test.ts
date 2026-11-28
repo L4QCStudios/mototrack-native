@@ -39,10 +39,10 @@ test("night-before events use account consent, event calendars and durable atten
     const result = await request("/reminders", uid, "PATCH", { event_enabled: enabled });
     assert.equal(result.status, 200); return result.body;
   };
-  async function device(uid: string) {
+  async function device(uid: string, timezone: string | null = "America/New_York") {
     const installation = { installation_id: randomUUID(), installation_secret: randomUUID().repeat(2) };
     const response = await request("/reminders/installation", uid, "PUT", {
-      ...installation, platform: "android", token: `ExponentPushToken[${randomUUID()}]`, notification_channel: "mototrack-silent-v1",
+      ...installation, timezone, platform: "android", token: `ExponentPushToken[${randomUUID()}]`, notification_channel: "mototrack-silent-v1",
     });
     assert.equal(response.status, 200); return installation;
   }
@@ -77,7 +77,7 @@ test("night-before events use account consent, event calendars and durable atten
       assert.equal((await request("/reminders", uid)).body.event_enabled, true);
       assert.equal((await request("/reminders", organizer)).body.event_enabled, false);
     });
-    await t.test("event-zone calendar subtraction handles DST, fractional offsets, UTC boundaries and legacy dates", async () => {
+    await t.test("phone-zone calendar subtraction handles DST, fractional offsets, UTC boundaries and legacy dates", async () => {
       const cases = [
         ["2027-03-14", "2027-03-14T14:00:00Z", "America/New_York", "2027-03-14T00:00:00Z", "2027-03-14T05:00:00Z"],
         ["2027-11-07", "2027-11-07T15:00:00Z", "America/New_York", "2027-11-06T23:00:00Z", "2027-11-07T04:00:00Z"],
@@ -89,16 +89,61 @@ test("night-before events use account consent, event calendars and durable atten
       try {
         for (const [day, starts, zone, due, expiry] of cases) {
           const uid = await owner(); await event(uid, day, starts, zone);
-          assert.equal((await dueEvents(c, uid, new Date(+new Date(due) - 1))).length, 0);
-          const row = (await dueEvents(c, uid, new Date(due)))[0];
+          assert.equal((await dueEvents(c, uid, new Date(+new Date(due) - 1), zone)).length, 0);
+          const row = (await dueEvents(c, uid, new Date(due), zone))[0];
           assert.ok(row); assert.equal(row.reminder_day, day);
           assert.equal(row.due_at.toISOString(), new Date(due).toISOString());
           assert.equal(row.expires_at.toISOString(), new Date(expiry).toISOString());
-          assert.equal((await dueEvents(c, uid, new Date(expiry))).length, 0);
+          assert.equal((await dueEvents(c, uid, new Date(expiry), zone)).length, 0);
         }
         const uid = await owner(); await event(uid, "2027-12-10", null, "Invalid/Legacy");
-        assert.equal((await dueEvents(c, uid, now)).length, 0);
+        assert.equal((await dueEvents(c, uid, now, "UTC")).length, 0);
       } finally { c.release(); }
+    });
+    await t.test("Utah and Africa phones receive their own 7 PM reminder, not the event's zone", async () => {
+      reset(); const uid = await owner(); await consent(uid);
+      await device(uid, "America/Denver"); await device(uid, "Africa/Nairobi"); await event(uid);
+      now = new Date("2027-12-09T15:59:59Z"); await run(uid); assert.equal(messages.length, 0);
+      now = new Date("2027-12-09T16:00:00Z"); await run(uid); assert.equal(messages.length, 1);
+      assert.match(messages[0].body, /6:00 PM/);
+      now = new Date("2027-12-10T02:00:00Z"); await run(uid); assert.equal(messages.length, 2);
+      assert.match(messages[1].body, /8:00 AM/);
+      await run(uid); assert.equal(messages.length, 2);
+    });
+    await t.test("a known-unsent retry follows travel while an accepted reminder never replays", async () => {
+      reset(); const uid = await owner(); await consent(uid); const phone = await device(uid, "Africa/Nairobi"); await event(uid);
+      rateLimited = true; now = new Date("2027-12-09T16:00:00Z"); await run(uid); assert.equal(messages.length, 1);
+      const moved = await request("/reminders/installation", uid, "PUT", {
+        ...phone, timezone: "America/Denver", platform: "android", token: `ExponentPushToken[${randomUUID()}]`,
+      });
+      assert.equal(moved.status, 200); rateLimited = false;
+      now = new Date("2027-12-09T16:02:00Z"); await run(uid); assert.equal(messages.length, 1);
+      now = new Date("2027-12-10T02:00:00Z"); await run(uid); assert.equal(messages.length, 2);
+      await pool.query("UPDATE ride_reminder_installations SET timezone='America/New_York' WHERE id=$1", [phone.installation_id]);
+      await run(uid); assert.equal(messages.length, 2);
+    });
+    await t.test("crossing the date line keeps one occurrence identity despite different local event dates", async () => {
+      reset(); const uid = await owner(); await consent(uid); const phone = await device(uid, "Pacific/Kiritimati");
+      const e = await event(uid, "2027-01-02", "2027-01-02T12:00:00Z", "UTC");
+      now = new Date("2027-01-02T05:00:00Z");
+      const c = await pool.connect();
+      try {
+        const east = (await dueEvents(c, uid, now, "Pacific/Kiritimati", e.id))[0];
+        const west = (await dueEvents(c, uid, now, "Pacific/Honolulu", e.id))[0];
+        assert.equal(east.reminder_day, "2027-01-03"); assert.equal(west.reminder_day, "2027-01-02");
+        assert.equal(east.occurrence_day, west.occurrence_day);
+      } finally { c.release(); }
+      await run(uid); assert.equal(messages.length, 1);
+      await pool.query("UPDATE ride_reminder_installations SET timezone='Pacific/Honolulu' WHERE id=$1", [phone.installation_id]);
+      await run(uid); assert.equal(messages.length, 1);
+    });
+    await t.test("unknown phone zones wait for registration and invalid timezone input is rejected", async () => {
+      reset(); const uid = await owner(); await consent(uid); const phone = await device(uid, null); await event(uid);
+      await run(uid); assert.equal(messages.length, 0);
+      const body = { ...phone, platform: "android", token: `ExponentPushToken[${randomUUID()}]`, timezone: "Invalid/Zone" };
+      assert.equal((await request("/reminders/installation", uid, "PUT", body)).status, 400);
+      assert.equal((await request("/reminders/installation", uid, "PUT", { ...body, timezone: "America/New_York" })).status, 200);
+      await run(uid); assert.equal(messages.length, 1);
     });
     await t.test("Going attendees receive silent winter reminders on every phone, once despite concurrent workers", async () => {
       reset(); const uid = await owner(), ev = await event(uid);

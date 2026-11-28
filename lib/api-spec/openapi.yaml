@@ -109,6 +109,43 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/SocialGroup" }
+  /redline/event-areas:
+    get:
+      operationId: getEventAreas
+      parameters:
+        - { name: query, in: query, schema: { type: string, minLength: 2, maxLength: 80 } }
+        - { name: lat, in: query, schema: { type: number, minimum: -90, maximum: 90 } }
+        - { name: lng, in: query, schema: { type: number, minimum: -180, maximum: 180 } }
+      responses:
+        "200":
+          description: Public approximate city areas, or the supplied location's area
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EventAreas" }
+  /redline/nearby-events:
+    get:
+      operationId: getNearbyEvents
+      parameters:
+        - { name: lat, in: query, required: true, schema: { type: number, minimum: -90, maximum: 90 } }
+        - { name: lng, in: query, required: true, schema: { type: number, minimum: -180, maximum: 180 } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 1000 } }
+      responses:
+        "200":
+          description: Upcoming located events within 160 km, nearest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NearbyEvents" }
+  /redline/my-events:
+    get:
+      operationId: getMyEvents
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 1000 } }
+      responses:
+        "200":
+          description: This account's hosted and Going events, including unlocated legacy events
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NearbyEvents" }
   /redline/social/events/{eventId}:
     get:
       operationId: getSharedRideEvent
@@ -801,6 +838,60 @@ components:
       properties:
         installation_id: { type: string, format: uuid }
         installation_secret: { type: string, minLength: 64, maxLength: 128 }
+    EventArea:
+      type: object
+      required: [label, lat, lng, timezone]
+      properties:
+        label: { type: string }
+        lat: { type: number }
+        lng: { type: number }
+        timezone: { type: string }
+    EventAreas:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/EventArea" }
+    NearbyEvents:
+      type: object
+      required: [items, radius_km, has_more]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/RegionalEvent" }
+        radius_km: { type: number }
+        has_more: { type: boolean }
+    RegionalEvent:
+      type: object
+      required: [id, title, event_date, timezone, created_by_id]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        description: { type: [string, "null"] }
+        event_date: { type: string }
+        timezone: { type: string }
+        created_by_id: { type: string }
+        created_by: { type: [string, "null"] }
+        created_date: { type: string }
+        updated_date: { type: string }
+        starts_at: { type: [string, "null"] }
+        ends_at: { type: [string, "null"] }
+        meet_time: { type: [string, "null"] }
+        meet_location: { type: [string, "null"] }
+        region: { type: [string, "null"] }
+        location_lat: { type: [number, "null"] }
+        location_lng: { type: [number, "null"] }
+        ride_type: { type: [string, "null"] }
+        invite_types: { type: array, items: { type: string } }
+        organizer_id: { type: [string, "null"] }
+        organizer_name: { type: [string, "null"] }
+        pace: { type: [string, "null"] }
+        cover_url: { type: [string, "null"] }
+        invite_code: { type: [string, "null"] }
+        my_rsvp_id: { type: [string, "null"] }
+        going_count: { type: integer }
+        distance_km: { type: number }
     RideReminderInstallationInput:
       allOf:
         - { $ref: "#/components/schemas/RideReminderInstallationProof" }
@@ -809,6 +900,9 @@ components:
           properties:
             platform: { type: string, enum: [ios, android, web] }
             token: { type: [string, "null"], maxLength: 256 }
+            timezone:
+              type: [string, "null"]
+              description: Current device IANA timezone. Unknown legacy devices receive no event reminder until refreshed.
             notification_channel:
               type: [string, "null"]
               enum: [mototrack-silent-v1, null]

@@ -2,6 +2,8 @@ import { Feather } from '@expo/vector-icons';
 import { getGetSharedRideEventQueryKey, useGetSharedRideEvent } from '@workspace/api-client-react';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { EventAreaField } from '@/components/EventAreaField';
 import { Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { MediaImage } from '@/components/media';
 import { Message } from '@workspace/mototrack-ui/components/native/alert';
@@ -24,7 +26,9 @@ export default function EventDetail() {
   const { eventId, code } = useLocalSearchParams<{ eventId: string; code?: string }>();
   const id = String(eventId ?? '');
   const st = useRedline();
-  const { create, remove } = useWrite();
+  const { create, remove, update } = useWrite();
+  const qc = useQueryClient();
+  const [areaEditor, setAreaEditor] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const q = useGetSharedRideEvent(id, { query: { enabled: !!id && !!st.uid, queryKey: [...getGetSharedRideEventQueryKey(id), st.uid ?? ''] } });
@@ -67,6 +71,23 @@ export default function EventDetail() {
         <Text style={s.hint}>{ev.ride_type ?? 'Ride'}{ev.pace ? ' · ' + ev.pace : ''} · hosted by {ev.organizer_name ?? 'a rider'}</Text>
         {ev.description ? <Body muted>{ev.description}</Body> : null}
         <Message text={err} />
+        {st.uid === ev.created_by_id ? <Panel style={{ gap: space['3'] }}>
+          <Button label={areaEditor ? 'Keep event area' : ev.location_lat == null ? 'Set event area' : 'Change event area'} variant="outline" size="sm"
+            onPress={() => setAreaEditor(!areaEditor)} testID="edit-event-area" />
+          {ev.location_lat == null ? <Body muted>Set a public area so nearby riders can find this event.</Body> : null}
+          {areaEditor ? <><Body muted>This changes the approximate public area, not the event’s scheduled times.</Body>
+            <EventAreaField disabled={busy} value={ev.location_lat == null || ev.location_lng == null ? null :
+              { lat: ev.location_lat, lng: ev.location_lng, label: ev.region || 'Event area', timezone: eventZone }}
+              onSelect={async area => {
+                setBusy(true); setErr(null);
+                try {
+                  await update('Event', ev.id, { location_lat: area.lat, location_lng: area.lng, region: area.label });
+                  await Promise.all([q.refetch(), qc.invalidateQueries({ queryKey: ['regional-events'] })]);
+                  setAreaEditor(false); success();
+                } catch (e) { setErr(errMsg(e, 'Could not update the event area. Please try again.')); throw e; }
+                finally { setBusy(false); }
+              }} /></> : null}
+        </Panel> : null}
         <View style={{ flexDirection: 'row', gap: space['3'] }}>
           <Button label={!st.uid ? 'Sign in to RSVP' : mine ? "You're going" : "I'm in"} icon={mine ? 'check' : 'plus'} variant={mine ? 'soft' : 'primary'} loading={busy} onPress={rsvp} style={{ flex: 1 }} testID="event-rsvp" />
           <Button label="Share invite" icon="share" variant="outline" onPress={share} disabled={!link} style={{ flex: 1 }} testID="event-share" />

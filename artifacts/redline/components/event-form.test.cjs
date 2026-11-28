@@ -47,6 +47,7 @@ function harness(create = async () => ({ id: 'fixture' }), kind = 'EventForm', o
   const ports = {
     react, 'react/jsx-runtime': jsxRuntime, 'react-native': { View: 'View' }, 'expo-router': { router: {} },
     '@/components/Sheet': { Sheet: 'Sheet', PhotoField: 'PhotoField' },
+    '@/components/EventAreaField': { EventAreaField: 'EventAreaField' },
     '@/lib/data': { useRedline: () => ({ me: { display_name: 'Fixture' }, myBikes: options.willLock ? [{ id: 'existing' }] : [] }),
       useWrite: () => ({ async create(entity, data) { requests.push({ entity, data: plain(data) }); return create(entity, data); } }),
       errMsg: (error, fallback) => error?.data?.error || fallback },
@@ -76,7 +77,8 @@ function harness(create = async () => ({ id: 'fixture' }), kind = 'EventForm', o
   };
   h.render(); return h;
 }
-const valid = h => { h.edit('event-title', 'Sunrise coffee loop'); h.edit('event-date', '2027-06-01'); };
+const valid = h => { h.edit('event-title', 'Sunrise coffee loop'); h.edit('event-date', '2027-06-01');
+  find(h.render(), n => n.type === 'EventAreaField').props.onSelect({ label: 'Salt Lake City, US', lat: 40.78, lng: -111.93, timezone: 'America/Denver' }); h.render(); };
 test('adding a free extra explicitly warns it will lock and preserves the entered information', async () => {
   const h = harness(async () => ({ id: 'extra', locked: true }), 'BikeForm', { willLock: true });
   assert.match(h.message(), /saved as a locked Garage card/);
@@ -128,11 +130,19 @@ test('final text events are read even by an older Save callback before another r
   assert.equal(h.requests[0].data.event_date, '2028-02-29');
 });
 test('date suggestions select and submit the exact full calendar date shown', async () => {
-  const h = harness(); h.edit('event-title', 'Suggested date');
+  const h = harness(); valid(h); h.edit('event-title', 'Suggested date');
   const chip = find(h.render(), n => n.type === 'Chip' && n.props.testID?.startsWith('event-date-'));
   chip.props.onPress(); h.render();
   assert.equal(h.field('event-date').props.value, chip.props.label);
   await h.save(); assert.equal(h.requests[0].data.event_date, chip.props.label);
+});
+test('new events require an area and persist its latest coordinates and suggested timezone', async () => {
+  const h = harness(); h.edit('event-title', 'Public meeting area'); h.edit('event-date', '2027-06-01');
+  await h.save(); h.render(); assert.equal(h.requests.length, 0); assert.match(h.message(), /Choose the event area/);
+  find(h.render(), n => n.type === 'EventAreaField').props.onSelect({ label: 'Rome, Italy', lat: 41.9, lng: 12.5, timezone: 'Europe/Rome' });
+  await h.save();
+  assert.equal(h.requests[0].data.location_lat, 41.9); assert.equal(h.requests[0].data.location_lng, 12.5);
+  assert.equal(h.requests[0].data.timezone, 'Europe/Rome'); assert.equal(h.requests[0].data.region, 'Rome, Italy');
 });
 test('new events default to Leisure in the wrapping category selector', () => {
   const h = harness();
@@ -237,17 +247,21 @@ test('event details and RSVP are sibling targets, never nested interactive butto
   const pushes = [], writes = [];
   const fixture = { id: 'fixture-event', title: 'Fixture event', event_date: '2027-06-01', created_date: '', invite_types: [] };
   const ports = {
-    react: { useState: value => [value, () => {}] }, 'react/jsx-runtime': jsxRuntime,
+    react: { useState: value => [value, () => {}], useCallback: fn => fn, useEffect() {} }, 'react/jsx-runtime': jsxRuntime,
     'react-native': { View: 'View', Text: 'Text', Pressable: 'Pressable', FlatList: 'FlatList' },
-    '@expo/vector-icons': { Feather: 'Feather' }, 'expo-router': { router: { push: value => pushes.push(value) } },
+    '@expo/vector-icons': { Feather: 'Feather' }, 'expo-router': { useIsFocused: () => true, useFocusEffect() {}, router: { push: value => pushes.push(value) } },
+    '@tanstack/react-query': { useQuery: () => ({}), useQueryClient: () => ({ invalidateQueries: async () => {} }) },
+    '@workspace/api-client-react': {},
+    '@/components/EventAreaField': { EventAreaField: 'EventAreaField' }, '@/lib/event-location': {},
     '@/components/forms': { EventForm: 'EventForm' }, '@/components/ui': { ScreenTop: 'ScreenTop', content: {} },
     '@/components/media': { MediaImage: 'MediaImage' }, '@/components/social': { EventChip: 'EventChip' },
     '@/lib/geo': { eventDate: value => value, isDemo: () => false },
+    '@/lib/event-time': time,
     '@/lib/data': { useRedline: () => ({ uid: 'fixture-owner', events: [fixture], rsvps: [] }),
       useWrite: () => ({ create: async (...args) => writes.push(args) }) },
   };
   const families = { button: ['Button'], card: ['Panel'], chip: ['Chip'], 'empty-state': ['EmptyState'], layout: ['PageHeader'],
-    loading: ['LoadingBlock'], typography: ['Body', 'Caps', 'Mono', 'Heading'] };
+    loading: ['LoadingBlock'], alert: ['Message'], typography: ['Body', 'Caps', 'Mono', 'Heading'] };
   for (const [family, names] of Object.entries(families)) {
     ports['@workspace/mototrack-ui/components/native/' + family] = Object.fromEntries(names.map(n => [n, n]));
   }
@@ -255,6 +269,7 @@ test('event details and RSVP are sibling targets, never nested interactive butto
   ports['@workspace/mototrack-ui/components/native/theme'] = { C: {}, M: {}, T: { h3: {} }, radii: {}, s: {}, space: {} };
   const Events = load(path.join(root, 'app/(tabs)/events.tsx'), ports).default;
   const list = find(Events(), n => n.type === 'FlatList');
+  assert.deepEqual(plain(list.props.data), [], 'The old worldwide event list must not be used without a chosen nearby area');
   const card = list.props.renderItem({ item: fixture });
   const link = find(card, n => n.props?.testID === 'event-fixture-event');
   const rsvp = find(card, n => n.props?.testID === 'rsvp-fixture-event');
