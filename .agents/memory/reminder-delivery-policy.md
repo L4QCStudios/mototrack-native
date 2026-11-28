@@ -38,3 +38,22 @@ with the updated app.
 **How to apply:** Treat channel changes as per-installation capability migrations,
 not an account-wide toggle. Preserve installation identity, consent and campaign
 deduplication. State legacy/in-flight and physical-device limits explicitly.
+
+## Account-first experience
+
+The user wants everything attached to the account, not a particular registered
+phone: “as long as you log into your own account on a phone, it'll automatically
+save to your account information.” Riders should not worry about adding or
+unadding phones.
+
+Profile reminder enabling should simply offer opting in without telling riders
+the specific reminder timing. The user chose a separate Garage service-alert
+opt-in.
+
+**Why:** The user asked for account-based use across phones and explicitly chose
+independent Garage consent.
+
+**How to apply:** Keep necessary installation identities, OS permissions and
+offline backups as internal safety mechanisms, not a manual phone-management
+workflow. Do not describe an unsynced route as already available in the account
+on another phone. Do not silently couple Garage consent to ride encouragement.
