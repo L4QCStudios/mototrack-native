@@ -56,11 +56,15 @@ export async function act(userId: string, input: unknown) {
       const key = required(data.recording_key, "Recording");
       if (data.point_count == null || data.ended_at == null || !Number.isFinite(data.ended_at) ||
         data.ended_at > Date.now() + 5000 || data.ended_at < Date.now() - RETENTION_MS) fail(400, "This GPS upload is outside the retention window.");
+      // Phone GPS timestamps can contain fractions of a millisecond. Compare
+      // using the same Date precision that was persisted, not the raw number.
+      // Individual GPS samples retain their original timestamps.
+      const endedAt = new Date(data.ended_at!);
       await c.query(`INSERT INTO ride_uploads(id,owner_id,recording_key,point_count,ended_at)
         VALUES($1,$2,$3,$4,$5) ON CONFLICT(owner_id,recording_key) DO NOTHING`,
-        [randomUUID(), userId, key, data.point_count, new Date(data.ended_at!)]);
+        [randomUUID(), userId, key, data.point_count, endedAt]);
       const upload = (await c.query("SELECT * FROM ride_uploads WHERE owner_id=$1 AND recording_key=$2", [userId, key])).rows[0];
-      if (upload.point_count !== data.point_count || +upload.ended_at !== data.ended_at) fail(409, "Retry the original recording upload.");
+      if (upload.point_count !== data.point_count || +upload.ended_at !== endedAt.getTime()) fail(409, "Retry the original recording upload.");
       return { ok: true, id: upload.id };
     }
     if (data.kind === "upload.points") {

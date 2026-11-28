@@ -116,10 +116,15 @@ test("saved rides, privacy, shared groups, events and staged uploads stay owner-
       assert.equal(shared.rides.length, 1); assert.equal(shared.rides[0].id, b.id);
       assert.deepEqual(shared.rides[0].route_points, []);
     });
-    await t.test("staged chunk retries and finalize replay preserve the existing one-credit accounting", async () => {
-      const key = randomUUID(), pts = points(), ended = pts.at(-1)!.t;
+    await t.test("fractional phone GPS timestamps, chunk retries and finalize replay preserve one-credit accounting", async () => {
+      const key = randomUUID(), pts = points().map(p => ({ ...p, t: p.t + .375 })), ended = pts.at(-1)!.t;
       const begin = await action(owner, { kind: "upload.begin", recording_key: key, point_count: pts.length, ended_at: ended });
+      assert.equal(begin.status, 200, JSON.stringify(begin.body));
       const id = begin.body.id; assert.ok(id);
+      const retry = await action(owner, { kind: "upload.begin", recording_key: key, point_count: pts.length, ended_at: ended });
+      assert.equal(retry.status, 200); assert.equal(retry.body.id, id);
+      assert.equal((await action(owner, { kind: "upload.begin", recording_key: key, point_count: pts.length + 1, ended_at: ended })).status, 409);
+      assert.equal((await action(owner, { kind: "upload.begin", recording_key: key, point_count: pts.length, ended_at: ended + 1 })).status, 409);
       assert.equal((await action(stranger, { kind: "upload.points", target_id: id, offset: 0, points: pts })).status, 404);
       for (let i = 0; i < 2; i++) assert.equal((await action(owner, { kind: "upload.points", target_id: id, offset: 0, points: pts })).status, 200);
       assert.equal((await action(owner, { kind: "upload.points", target_id: id, offset: 0, points: [{ ...pts[0], lat: 41 }] })).status, 409);
@@ -127,6 +132,7 @@ test("saved rides, privacy, shared groups, events and staged uploads stay owner-
       const first = await request("/entities/Ride", owner, "POST", input), replay = await request("/entities/Ride", owner, "POST", input);
       assert.ok(first.body.id, failures.join()); assert.equal(first.body.id, replay.body.id);
       assert.equal((await pool.query("SELECT 1 FROM rides WHERE created_by_id=$1 AND idempotency_key=$2", [owner, key])).rowCount, 1);
+      assert.equal((await pool.query("SELECT ts FROM ride_points WHERE ride_id=$1 ORDER BY n DESC LIMIT 1", [first.body.id])).rows[0].ts, ended);
       assert.equal((await request("/usage", owner)).body.used, 2);
       assert.equal((await pool.query("SELECT 1 FROM ride_uploads WHERE id=$1", [id])).rowCount, 0);
     });
