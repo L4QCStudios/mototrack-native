@@ -1,3 +1,4 @@
+import { queueLeaderboardEvent } from "../leaderboard/queue";
 import { randomUUID, createHash } from "node:crypto";
 import { pool } from "@workspace/db";
 import { unlockedBikeSql } from "../garage-access";
@@ -101,7 +102,8 @@ export async function indexRide(c: Sql, ride: Row) {
   const minmax = (key: "lat" | "lng", min: boolean) => points.length ? points.reduce((v, p) => min ? Math.min(v, p[key]) : Math.max(v, p[key]), min ? Infinity : -Infinity) : null;
   const line = points.length ? simplify(points) : ride.simplified_route ?? [];
   await c.query(`UPDATE rides SET social_eligible=$2,simplified_route=$3,started_at=$4,ended_at=$5,
-    min_lat=$6,max_lat=$7,min_lng=$8,max_lng=$9,social_distance_mi=$10,social_duration_min=$11,route_points='[]'::jsonb,trace='[]'::jsonb WHERE id=$1`,
+    min_lat=$6,max_lat=$7,min_lng=$8,max_lng=$9,social_distance_mi=$10,social_duration_min=$11,
+    leaderboard_revision=leaderboard_revision+1,route_points='[]'::jsonb,trace='[]'::jsonb WHERE id=$1`,
     [ride.id, m.eligible, JSON.stringify(line), started, ended, minmax("lat", true), minmax("lat", false), minmax("lng", true), minmax("lng", false), m.miles, m.seconds / 60]);
   await c.query("DELETE FROM ride_points WHERE ride_id=$1", [ride.id]);
   if (points.length && points.at(-1)!.t > Date.now() - RETENTION_MS) await c.query(`INSERT INTO ride_points(ride_id,n,ts,lat,lng,accuracy,speed,heading,break_before)
@@ -111,6 +113,7 @@ export async function indexRide(c: Sql, ride: Row) {
     [ride.id, JSON.stringify(points.filter(p => p.t >= Date.now() - RETENTION_MS))]);
   if (m.eligible && ended && +ended >= Date.now() - LATE_MS) await c.query(`INSERT INTO ride_social_jobs(ride_id) VALUES($1)
     ON CONFLICT(ride_id) DO UPDATE SET cursor='',due_at=now(),locked_until=NULL,generation=ride_social_jobs.generation+1`, [ride.id]);
+  await queueLeaderboardEvent(c, ride.event_id);
   return { ...ride, simplified_route: line, route_points: [], social_eligible: m.eligible, started_at: started, ended_at: ended };
 }
 export async function invalidatePerson(c: Sql, id: string) {

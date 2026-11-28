@@ -57,13 +57,15 @@ export const rides = pgTable("rides", {
   route_points: jsonb("route_points").default([]).notNull(), start_label: text("start_label"), end_label: text("end_label"),
   simplified_route: jsonb("simplified_route").default([]).notNull(),
   social_eligible: boolean("social_eligible").default(false).notNull(),
+  leaderboard_revision: integer("leaderboard_revision").default(0).notNull(),
   social_distance_mi: doublePrecision("social_distance_mi").default(0).notNull(),
   social_duration_min: doublePrecision("social_duration_min").default(0).notNull(),
   started_at: timestamp("started_at", { withTimezone: true }), ended_at: timestamp("ended_at", { withTimezone: true }),
   min_lat: doublePrecision("min_lat"), max_lat: doublePrecision("max_lat"), min_lng: doublePrecision("min_lng"), max_lng: doublePrecision("max_lng"),
   group_id: text("group_id"), event_id: text("event_id"),
 }, t => [uniqueIndex("rides_recording_once").on(t.created_by_id, t.idempotency_key), index("rides_owner_month").on(t.created_by_id, t.created_date),
-  index("rides_social_time").on(t.social_eligible, t.started_at, t.ended_at), index("rides_social_space").on(t.min_lat, t.max_lat, t.min_lng, t.max_lng)]);
+  index("rides_social_time").on(t.social_eligible, t.started_at, t.ended_at), index("rides_social_space").on(t.min_lat, t.max_lat, t.min_lng, t.max_lng),
+  index("rides_event_tracking").on(t.event_id)]);
 // A durable completion ledger is necessary to prevent retry/replay bonus grants,
 // including replay of an old completion after its month's bonus reset.
 export const rideRewardCompletions = pgTable("ride_reward_completions", {

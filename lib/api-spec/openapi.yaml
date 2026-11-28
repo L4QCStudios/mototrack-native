@@ -11,6 +11,36 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /redline/leaderboard:
+    get:
+      operationId: getLeaderboard
+      summary: Account-aware global usage rankings with verified activity counts only
+      parameters:
+        - { name: category, in: query, schema: { type: string, enum: [rides, events], default: rides } }
+        - { name: period, in: query, schema: { type: string, enum: [month, all], default: month } }
+      responses:
+        "200":
+          description: Top five eligible opted-in riders and the viewer's rank
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UsageLeaderboard" }
+        "401": { description: Sign-in required }
+    patch:
+      operationId: updateLeaderboardPreference
+      summary: Explicitly join or leave global aggregate usage rankings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LeaderboardConsent" }
+      responses:
+        "200":
+          description: Saved account preference
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LeaderboardMembership" }
+        "401": { description: Sign-in required }
+        "403": { description: Age eligibility or account mismatch }
   /redline/app-tour:
     get:
       operationId: getAppTour
@@ -587,6 +617,43 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    LeaderboardConsent:
+      type: object
+      required: [opt_in]
+      properties:
+        opt_in: { type: boolean }
+    LeaderboardMembership:
+      type: object
+      required: [opt_in, eligibility]
+      properties:
+        opt_in: { type: boolean }
+        eligibility: { type: string, enum: [ready, age_required, adult_only] }
+    UsageLeaderboard:
+      type: object
+      required: [category, period, membership, entries, self, pending_verification]
+      properties:
+        category: { type: string, enum: [rides, events] }
+        period: { type: string, enum: [month, all] }
+        membership: { $ref: "#/components/schemas/LeaderboardMembership" }
+        entries:
+          type: array
+          items: { $ref: "#/components/schemas/UsageRankingEntry" }
+        self:
+          type: object
+          required: [count, rank]
+          properties:
+            count: { type: integer, minimum: 0 }
+            rank: { type: [integer, "null"], minimum: 1 }
+        pending_verification: { type: boolean }
+    UsageRankingEntry:
+      type: object
+      required: [rider_id, display_name, avatar_url, rank, count]
+      properties:
+        rider_id: { type: string }
+        display_name: { type: string }
+        avatar_url: { type: [string, "null"] }
+        rank: { type: integer, minimum: 1 }
+        count: { type: integer, minimum: 1 }
     AppTourState:
       type: object
       required: [owner_id, status, version]

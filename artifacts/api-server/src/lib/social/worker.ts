@@ -10,6 +10,7 @@ import { coarsePlace } from "./places";
 import { canReadRide, purgeExpiredRaw } from "./store";
 import { groupView } from "./views";
 import type { Row } from "../redline-models";
+import { processLeaderboardJobs } from "../leaderboard/proofs";
 
 export async function matchSavedPair(a: Row, b: Row) {
   await inTransaction(async c => {
@@ -149,6 +150,7 @@ export async function runSocialJobs(options: { forceMaintenance?: boolean } = {}
   if (working) return { busy: true, processed: 0 };
   working = true; let processed = 0;
   try {
+    await processLeaderboardJobs();
     if (options.forceMaintenance || Date.now() - lastMaintenance > 3600_000) lastMaintenance = await maintenance() ? 0 : Date.now();
     for (let i = 0; i < 4; i++) { if (!await oneJob()) break; processed++; }
     await deliverNotifications();

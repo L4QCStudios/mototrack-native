@@ -9,6 +9,59 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Account-aware global usage rankings with verified activity counts only
+ */
+export const getLeaderboardQueryCategoryDefault = `rides`;
+export const getLeaderboardQueryPeriodDefault = `month`;
+
+export const GetLeaderboardQueryParams = zod.object({
+  "category": zod.enum(['rides', 'events']).default(getLeaderboardQueryCategoryDefault),
+  "period": zod.enum(['month', 'all']).default(getLeaderboardQueryPeriodDefault)
+})
+
+
+
+export const getLeaderboardResponseSelfCountMin = 0;
+
+
+
+
+export const GetLeaderboardResponse = zod.object({
+  "category": zod.enum(['rides', 'events']),
+  "period": zod.enum(['month', 'all']),
+  "membership": zod.object({
+  "opt_in": zod.boolean(),
+  "eligibility": zod.enum(['ready', 'age_required', 'adult_only'])
+}),
+  "entries": zod.array(zod.object({
+  "rider_id": zod.string(),
+  "display_name": zod.string(),
+  "avatar_url": zod.string().nullable(),
+  "rank": zod.int().min(1),
+  "count": zod.int().min(1)
+})),
+  "self": zod.object({
+  "count": zod.int().min(getLeaderboardResponseSelfCountMin),
+  "rank": zod.int().min(1).nullable()
+}),
+  "pending_verification": zod.boolean()
+})
+
+
+/**
+ * @summary Explicitly join or leave global aggregate usage rankings
+ */
+export const UpdateLeaderboardPreferenceBody = zod.object({
+  "opt_in": zod.boolean()
+})
+
+export const UpdateLeaderboardPreferenceResponse = zod.object({
+  "opt_in": zod.boolean(),
+  "eligibility": zod.enum(['ready', 'age_required', 'adult_only'])
+})
+
+
+/**
  * @summary Read the authenticated account's general app tour state
  */
 export const GetAppTourResponse = zod.object({

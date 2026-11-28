@@ -25,6 +25,8 @@ import { deviceCleanupProof } from "../lib/social/device-proof";
 import { validateEventWindow } from "../lib/social/event-window";
 import { validateEventArea } from "../lib/event-areas";
 import nearbyEvents from "./nearby-events";
+import leaderboard from "./leaderboard";
+import { queueLeaderboardEvent } from "../lib/leaderboard/queue";
 
 const router = Router();
 // Privacy must be re-evaluated on every request, including media and former crew members.
@@ -37,6 +39,7 @@ router.use("/app-tour", appTourRouter);
 router.use("/garage", garageRouter);
 router.use("/social", socialRouter);
 router.use(nearbyEvents);
+router.use("/leaderboard", leaderboard);
 // Road discovery is a later phase. Retain its data without exposing it or starting provider work.
 router.use("/discovery", (_req, res) => {
   res.status(404).json({ error: "Road discovery is not available in this phase." });
@@ -336,6 +339,7 @@ router.post("/entities/:entity", asyncRoute(async (req, res) => {
       await recordSuccessfulRide(client, user.id);
       await client.query("DELETE FROM ride_uploads WHERE owner_id=$1 AND recording_key=$2", [user.id, data.idempotency_key ?? ""]);
     }
+    if (entity === "EventRsvp") await queueLeaderboardEvent(client, record.event_id);
     return record;
   });
   const response = entity === "Motorcycle"
@@ -420,7 +424,10 @@ router.patch("/entities/:entity/:id", asyncRoute(async (req, res) => {
       else await client.query(`INSERT INTO ride_social_jobs(ride_id) SELECT id FROM rides WHERE id=$1 AND social_eligible=true AND ended_at>now()-interval '48 hours'
         ON CONFLICT(ride_id) DO UPDATE SET cursor='',due_at=now(),locked_until=NULL,generation=ride_social_jobs.generation+1`, [row.id]);
       await attachGroup(client, row, record.created_by_id);
+      await queueLeaderboardEvent(client, record.event_id);
+      if (row.event_id !== record.event_id) await queueLeaderboardEvent(client, row.event_id);
     }
+    if (entity === "Event" || entity === "EventRsvp") await queueLeaderboardEvent(client, entity === "Event" ? row.id : row.event_id);
     return row;
   });
   res.json(normalizeRead(await serializeEntity(entity, updated, user)));

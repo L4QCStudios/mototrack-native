@@ -5,6 +5,70 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface LeaderboardConsent {
+  opt_in: boolean;
+}
+
+export type LeaderboardMembershipEligibility = typeof LeaderboardMembershipEligibility[keyof typeof LeaderboardMembershipEligibility];
+
+
+export const LeaderboardMembershipEligibility = {
+  ready: 'ready',
+  age_required: 'age_required',
+  adult_only: 'adult_only',
+} as const;
+
+export interface LeaderboardMembership {
+  opt_in: boolean;
+  eligibility: LeaderboardMembershipEligibility;
+}
+
+export type UsageLeaderboardCategory = typeof UsageLeaderboardCategory[keyof typeof UsageLeaderboardCategory];
+
+
+export const UsageLeaderboardCategory = {
+  rides: 'rides',
+  events: 'events',
+} as const;
+
+export type UsageLeaderboardPeriod = typeof UsageLeaderboardPeriod[keyof typeof UsageLeaderboardPeriod];
+
+
+export const UsageLeaderboardPeriod = {
+  month: 'month',
+  all: 'all',
+} as const;
+
+export type UsageLeaderboardSelf = {
+  /** @minimum 0 */
+  count: number;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  rank: number | null;
+};
+
+export interface UsageRankingEntry {
+  rider_id: string;
+  display_name: string;
+  /** @nullable */
+  avatar_url: string | null;
+  /** @minimum 1 */
+  rank: number;
+  /** @minimum 1 */
+  count: number;
+}
+
+export interface UsageLeaderboard {
+  category: UsageLeaderboardCategory;
+  period: UsageLeaderboardPeriod;
+  membership: LeaderboardMembership;
+  entries: UsageRankingEntry[];
+  self: UsageLeaderboardSelf;
+  pending_verification: boolean;
+}
+
 export type AppTourStateStatus = typeof AppTourStateStatus[keyof typeof AppTourStateStatus];
 
 
@@ -672,6 +736,27 @@ export interface Conditions {
 export interface HealthStatus {
   status: string;
 }
+
+export type GetLeaderboardParams = {
+category?: GetLeaderboardCategory;
+period?: GetLeaderboardPeriod;
+};
+
+export type GetLeaderboardCategory = typeof GetLeaderboardCategory[keyof typeof GetLeaderboardCategory];
+
+
+export const GetLeaderboardCategory = {
+  rides: 'rides',
+  events: 'events',
+} as const;
+
+export type GetLeaderboardPeriod = typeof GetLeaderboardPeriod[keyof typeof GetLeaderboardPeriod];
+
+
+export const GetLeaderboardPeriod = {
+  month: 'month',
+  all: 'all',
+} as const;
 
 export type GetDeviceDeletionStatus200 = {
   deleted: boolean;

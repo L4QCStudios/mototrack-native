@@ -9,7 +9,7 @@ import { Button } from '@workspace/mototrack-ui/components/native/button';
 import { Chip, ChipSelect } from '@workspace/mototrack-ui/components/native/chip';
 import { success, warn } from '@workspace/mototrack-ui/components/native/haptics';
 import { Field } from '@workspace/mototrack-ui/components/native/input';
-import { Caps } from '@workspace/mototrack-ui/components/native/typography';
+import { Body, Caps } from '@workspace/mototrack-ui/components/native/typography';
 import { errMsg, useRedline, useWrite } from '@/lib/data';
 import { traceFromName } from '@/lib/geo';
 import { eventWindowFromForm, suggestedEventDates } from '@/lib/event-time';
@@ -166,6 +166,7 @@ export function EventForm({ open, onClose }: { open: boolean; onClose: () => voi
         <View style={{ flex: 1 }}><Field label="Ride starts" value={f.start} onChangeText={set('start')} editable={!busy} placeholder="08:30" keyboardType="numbers-and-punctuation" testID="event-start" /></View>
         <View style={{ flex: 1 }}><Field label="Ride ends" value={f.end} onChangeText={set('end')} editable={!busy} placeholder="13:00" keyboardType="numbers-and-punctuation" testID="event-end" /></View>
       </View>
+      <Body muted>Add both ride times to make verified event-leadership credit available after the event finishes.</Body>
       <EventAreaField value={f.area} disabled={busy} onSelect={area => change({ area, region: area.label, timezone: area.timezone })} />
       <Field label="Time zone" value={f.timezone} onChangeText={set('timezone')} editable={!busy} testID="event-timezone" autoCapitalize="none" autoCorrect={false} hint="Suggested from the selected area. Confirm this is the meeting area's IANA zone. Ride times use this zone." />
       <Field label="Meet location" value={f.location} onChangeText={set('location')} editable={!busy} placeholder="Corner coffee, Golden" />

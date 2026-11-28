@@ -16,3 +16,4 @@
 - [Reminder delivery policy](reminder-delivery-policy.md) — UTC seasons, ambiguous-send dedupe and per-installation silent-channel migration preserve delivery.
 - [Authentication navigation](auth-navigation.md) — account transitions can remount navigation; use destination-aware completion and remove completed auth history.
 - [App tour policy](app-tour-policy.md) — new-account learning is optional, account-scoped and separate from consent; recordings and unsaved work take priority.
+- [Usage leaderboard](usage-leaderboard.md) — app-wide participation, never racing; existing ride rules and corroborated completed events, not creation spam.
