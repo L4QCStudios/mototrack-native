@@ -294,6 +294,7 @@ for (const [name, permission, project, environment, expected] of [
   test(`real native access check reports ${name} without requesting permission or getting a token`, async () => {
     const policy = load('notification-policy.ts', {});
     const platform = load('platform.native.ts', {
+      expo: { isRunningInExpoGo: () => environment === 'storeClient' },
       'expo-device': { isDevice: true },
       'expo-constants': { __esModule: true, default: { executionEnvironment: environment, expoConfig: { extra: { eas: { projectId: project ? 'fixture-project' : undefined } } } } },
       'react-native': { Platform: { OS: 'ios' } }, './notification-policy': policy,

@@ -19,7 +19,7 @@ function load(file, ports = {}) {
 }
 const policy = load(path.join(__dirname, 'notification-policy.ts'));
 const serverPolicy = load(path.join(root, '../api-server/src/lib/ride-reminders/push-policy.ts'));
-function native({ os = 'android', permitted = true, channel = {}, storeClient = false, isDevice = true, shown = [] } = {}) {
+function native({ os = 'android', permitted = true, channel = {}, storeClient = false, expoGo = storeClient, environment, isDevice = true, shown = [] } = {}) {
   const calls = [];
   let handler;
   const n = {
@@ -32,18 +32,23 @@ function native({ os = 'android', permitted = true, channel = {}, storeClient = 
     addNotificationResponseReceivedListener() { return { remove() {} }; },
     async getLastNotificationResponseAsync() { return null; },
     addPushTokenListener() {
-      if (storeClient || !isDevice) throw Error('Remote push listeners unavailable on this runtime');
+      if (expoGo || !isDevice) throw Error('Remote push listeners unavailable on this runtime');
       return { remove() {} };
     },
     async getPresentedNotificationsAsync(){
-      if (storeClient || !isDevice) throw Error('Push notifications unavailable on this runtime');
+      if (expoGo || !isDevice) throw Error('Push notifications unavailable on this runtime');
       return shown;
     },
     async dismissNotificationAsync(id){calls.push({dismiss:id});},
   };
   const platform = load(path.join(__dirname, 'platform.native.ts'), {
-    'expo-notifications': n, 'expo-device': { isDevice },
-    'expo-constants': { __esModule: true, default: { executionEnvironment: storeClient ? 'storeClient' : 'standalone', expoConfig: { extra: { eas: { projectId: 'unit-project' } } } } },
+    get 'expo-notifications'() {
+      if (expoGo || !isDevice) throw Error('Notification SDK must not even be loaded on unsupported runtimes');
+      return n;
+    },
+    expo: { isRunningInExpoGo: () => expoGo },
+    'expo-device': { isDevice },
+    'expo-constants': { __esModule: true, default: { executionEnvironment: environment, expoConfig: { extra: { eas: { projectId: 'unit-project' } } } } },
     'react-native': { Platform: { OS: os } }, './notification-policy': policy,
   });
   return { platform, calls, get handler() { return handler; } };
@@ -58,6 +63,24 @@ test('simulators skip unsupported push listeners and notification cleanup on bot
     await h.platform.clearDisplayedReminders();
     assert.equal(h.calls.length, 0);
   }
+});
+test('native Expo Go detection wins over missing or misleading legacy environment metadata', async () => {
+  for (const environment of [undefined, null, 'standalone', 'bare', 'storeClient']) {
+    const h = native({ expoGo: true, environment });
+    assert.equal(h.platform.nativePushAvailable, false);
+    assert.equal(await h.platform.notificationAccess(), 'unsupported');
+    assert.equal(await h.platform.pushToken(false), null);
+    await assert.rejects(h.platform.pushToken(true), /installed native build/);
+    assert.doesNotThrow(h.platform.listenForReminder(() => null, () => false, () => {}, () => {}) );
+    await h.platform.clearDisplayedReminders();
+    assert.equal(h.calls.length, 0);
+  }
+});
+test('installed native clients are not misidentified as Expo Go by legacy storeClient metadata', async () => {
+  const h = native({ expoGo: false, environment: 'storeClient' });
+  assert.equal(h.platform.nativePushAvailable, true);
+  assert.equal(await h.platform.notificationAccess(), 'ready');
+  assert.equal(await h.platform.pushToken(false), 'ExponentPushToken[unit]');
 });
 test('foreground alerts stay visible for the correct owner but never request sound', async () => {
   const h = native();

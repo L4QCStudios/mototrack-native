@@ -10,13 +10,19 @@ subscription in Android Expo Go. Guarding permission requests alone was not
 enough.
 
 Notification listeners and displayed-notification cleanup now respect the same
-native capability check as registration. Unsupported Expo Go/simulator sessions
+native capability check as registration. After a real Android recurrence, this
+was corrected to use Expo's native `isRunningInExpoGo()` detector, matching the
+notification SDK rather than legacy execution-environment metadata. The
+notification SDK itself is loaded only after capability checks succeed.
+Unsupported Expo Go/simulator sessions
 remain usable without pretending push delivery is configured. Supported installed
 builds retain their existing listeners, account consent, routing and silent
 presentation policy.
 
 Regression tests make unsupported SDK calls throw, including Android Expo Go
-and both iOS/Android simulator capability cases.
+and both iOS/Android simulator capability cases. They also reject SDK module
+loading in unsupported runtimes and vary legacy metadata independently from
+native Expo Go detection.
 
 ### Inactive web tabs exposed hidden controls
 
@@ -52,9 +58,13 @@ were observed.
 - `node scripts/test-ride-social.mjs`: **296 passed**, zero failed.
   Includes account isolation, auth navigation, event forms, recording,
   save/upload recovery, reminder consent and Garage alert logic.
+- After correcting native Expo Go detection, all **46 targeted account/reminder
+  and notification compatibility checks** passed, along with app typechecking
+  and fresh full Android/iOS JavaScript compilation. The earlier full-suite run
+  predates this follow-up; no full-suite rerun is claimed.
 - App and API TypeScript checks passed.
-- Full non-lazy iOS JavaScript bundle: **16,586,465 bytes**, successful.
-- Full non-lazy Android JavaScript bundle: **16,688,676 bytes**, successful.
+- Latest full non-lazy iOS JavaScript bundle: **16,584,059 bytes**, successful.
+- Latest full non-lazy Android JavaScript bundle: **16,686,053 bytes**, successful.
 - Managed Expo workflow restarted once and served web and native bundles.
 
 ## Evidence limits

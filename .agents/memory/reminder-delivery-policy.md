@@ -77,10 +77,13 @@ Apply native push capability checks to the entire notification lifecycle, not
 just permission and token requests.
 
 **Why:** In Expo SDK 58, Android Expo Go throws synchronously when subscribing to
-remote push-token events. Mounting a listener alone can fail the app before any
-permission prompt. Unsupported simulators must also avoid remote-push setup.
+remote push-token events. The legacy `executionEnvironment` check misclassified
+an actual Expo Go session while Expo's native detector correctly identified it.
+Mounting a listener alone can fail the app before any permission prompt.
 
-**How to apply:** Guard listener registration and notification cleanup with the
-same runtime capability policy. Regression mocks should throw on unsupported
-SDK calls, rather than silently returning fake subscriptions. Keep account
-preferences and ordinary app navigation usable without native push support.
+**How to apply:** Use Expo's `isRunningInExpoGo()` detector, matching the SDK's own
+restriction, rather than inferring Expo Go from legacy constants. Gate module
+evaluation as well as registration and cleanup. Regression mocks must vary
+native detection independently from legacy metadata, reject unsupported module
+loads and throw on unsupported calls. Keep account preferences and ordinary app
+navigation usable without native push support.
