@@ -17,7 +17,7 @@ run('pnpm', ['--filter', '@workspace/api-server', 'exec', 'esbuild',
   '../redline/lib/stat-periods.test.ts',
   '../redline/lib/ride-metrics.test.ts',
   '../redline/lib/social-client.test.ts',
-  'src/lib/ride-reminders/reminders.test.ts', 'src/lib/ride-reminders/garage.test.ts', '../redline/lib/reminders/revocation.test.ts',
+  'src/lib/ride-reminders/reminders.test.ts', 'src/lib/ride-reminders/garage.test.ts', 'src/lib/ride-reminders/events.test.ts', '../redline/lib/reminders/revocation.test.ts',
   '--bundle', '--platform=node', '--format=cjs',
   '--external:pg', '--external:pino', '--external:pino-http', '--external:@clerk/express',
   '--out-extension:.js=.cjs', '--outdir=' + out]);

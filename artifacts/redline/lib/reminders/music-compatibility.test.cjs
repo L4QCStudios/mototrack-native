@@ -85,7 +85,7 @@ test('installed native clients are not misidentified as Expo Go by legacy storeC
 test('foreground alerts stay visible for the correct owner but never request sound', async () => {
   const h = native();
   h.platform.listenForReminder(() => 'owner', () => true, () => {}, () => {});
-  for (const kind of ['ride-reminder', 'garage-service', 'group', 'follow']) {
+  for (const kind of ['ride-reminder', 'garage-service', 'event-reminder', 'group', 'follow']) {
     for (const owner_id of ['owner', 'other']) {
       const result = await h.handler.handleNotification({ request: { content: { data: { kind, owner_id } } } });
       assert.equal(result.shouldShowBanner, owner_id === 'owner');

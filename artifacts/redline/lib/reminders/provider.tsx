@@ -16,17 +16,19 @@ type Reminders = {
   settings: RideReminderSettings | null; busy: boolean; error: string | null;
   delivery: NotificationAccess | 'checking' | 'error' | 'off';
   garageDelivery: NotificationAccess | 'checking' | 'error' | 'off';
-  toggle: () => Promise<void>; toggleGarage: () => Promise<void>; allowNotifications: () => Promise<void>; refresh: () => Promise<void>; detach: () => Promise<void>;
+  eventDelivery: NotificationAccess | 'checking' | 'error' | 'off';
+  toggle: () => Promise<void>; toggleGarage: () => Promise<void>; toggleEvents: () => Promise<void>; allowNotifications: () => Promise<void>; refresh: () => Promise<void>; detach: () => Promise<void>;
 };
 const Context = createContext<Reminders | null>(null);
 let pendingReminder: { owner: string; route: '/record' | '/garage' } | null = null;
 let pendingSocial: { owner: string; data: Record<string, unknown> } | null = null;
 function openSocial(data: Record<string, unknown>) {
   const route = typeof data.route === 'string' ? data.route : '';
-  const match = route.match(/^\/(groups|riders)\/([A-Za-z0-9_-]{1,128})$/);
+  const match = route.match(/^\/(groups|riders|events)\/([A-Za-z0-9_-]{1,128})$/);
   if (!match) return;
   if (data.kind === 'group' && match[1] === 'groups') router.push({ pathname: '/groups/[groupId]', params: { groupId: match[2]! } });
   if (data.kind === 'follow' && match[1] === 'riders') router.push({ pathname: '/riders/[riderId]', params: { riderId: match[2]! } });
+  if (data.kind === 'event-reminder' && match[1] === 'events') router.push({ pathname: '/events/[eventId]', params: { eventId: match[2]! } });
 }
 function SessionReminders({ owner, children }: { owner: string | null; children: React.ReactNode }) {
   const recording = useRecording();
@@ -35,12 +37,13 @@ function SessionReminders({ owner, children }: { owner: string | null; children:
   const [busy, setBusy] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [delivery, setDelivery] = useState<Reminders['delivery']>('checking');
-  const current = useRef({ owner, enabled: false, garageEnabled: false, phase: 'idle', closed: false, epoch: 0, active: AppState.currentState === 'active' });
+  const current = useRef({ owner, enabled: false, garageEnabled: false, eventEnabled: false, phase: 'idle', closed: false, epoch: 0, active: AppState.currentState === 'active' });
   const revision = useRef(0);
   const latch = useRef(false);
   current.current.owner = owner;
   current.current.enabled = !!settings?.enabled;
   current.current.garageEnabled = !!settings?.garage_enabled;
+  current.current.eventEnabled = !!settings?.event_enabled;
   current.current.phase = recording.status === 'recording' || recording.status === 'paused' ? recording.status : 'idle';
   useEffect(() => {
     current.current.closed = false;
@@ -67,7 +70,7 @@ function SessionReminders({ owner, children }: { owner: string | null; children:
         if (!alive()) return;
         // Account consent + existing OS permission suffice on a fresh phone.
         // Retain previously authorized social delivery when ride reminders are off.
-        const wanted = current.current.enabled || current.current.garageEnabled || installation.pushOwner === owner;
+        const wanted = current.current.enabled || current.current.garageEnabled || current.current.eventEnabled || installation.pushOwner === owner;
         let access: Reminders['delivery'] = wanted ? await notificationAccess() : 'off';
         let token: string | null = null;
         if (!alive()) return;
@@ -112,6 +115,7 @@ function SessionReminders({ owner, children }: { owner: string | null; children:
       if (!alive()) return;
       current.current.enabled = value.enabled;
       current.current.garageEnabled = value.garage_enabled;
+      current.current.eventEnabled = value.event_enabled;
       setSettings(value); setError(null);
       await sync(false);
     } catch (failure) {
@@ -140,12 +144,12 @@ function SessionReminders({ owner, children }: { owner: string | null; children:
   }, [owner, recording.status, recording.ready]);
   useEffect(() => listenForReminder(
     () => current.current.owner,
-    kind => (kind === 'garage-service' ? current.current.garageEnabled : current.current.enabled) && current.current.phase === 'idle',
+    kind => (kind === 'event-reminder' ? current.current.eventEnabled : kind === 'garage-service' ? current.current.garageEnabled : current.current.enabled) && current.current.phase === 'idle',
     data => {
       const destination = data.kind === 'garage-service' ? '/garage' : '/record';
       // Never reveal the previous rider's account when a notification is opened after switching.
       if (!current.current.owner) {
-        if (data.kind === 'group' || data.kind === 'follow') {
+        if (data.kind === 'group' || data.kind === 'follow' || data.kind === 'event-reminder') {
           pendingReminder = null;
           pendingSocial = { owner: String(data.owner_id), data }; router.push('/login'); return;
         }
@@ -154,7 +158,7 @@ function SessionReminders({ owner, children }: { owner: string | null; children:
         router.push('/login'); return;
       }
       if (data.owner_id !== current.current.owner) return;
-      if (data.kind === 'group' || data.kind === 'follow') { openSocial(data); return; }
+      if (data.kind === 'group' || data.kind === 'follow' || data.kind === 'event-reminder') { openSocial(data); return; }
       router.push(destination);
     },
     () => { void refreshRef.current(); },
@@ -193,22 +197,23 @@ function SessionReminders({ owner, children }: { owner: string | null; children:
     }
     finally { if (current.current.epoch === epoch) current.current.closed = false; }
   };
-  const togglePreference = (field: 'enabled' | 'garage_enabled') => action(async () => {
+  const togglePreference = (field: 'enabled' | 'garage_enabled' | 'event_enabled') => action(async () => {
       if (!settings || !owner) return;
       const epoch = current.current.epoch;
       const value = await updateRideReminders({ [field]: !settings[field] }, request());
       if (current.current.closed || current.current.epoch !== epoch) return;
       current.current.enabled = value.enabled;
       current.current.garageEnabled = value.garage_enabled;
+      current.current.eventEnabled = value.event_enabled;
       setSettings(value);
       // Notification availability must never roll back a saved account choice.
-      if (value.enabled || value.garage_enabled) setDelivery('checking');
+      if (value.enabled || value.garage_enabled || value.event_enabled) setDelivery('checking');
       void sync(false);
     });
   return <Context.Provider value={{ settings, busy: busy || refreshing && !settings, error, delivery: settings?.enabled ? delivery : 'off',
-    garageDelivery: settings?.garage_enabled ? delivery : 'off', refresh, detach,
-    toggle: () => togglePreference('enabled'), toggleGarage: () => togglePreference('garage_enabled'),
-    allowNotifications: () => action(async () => { if (current.current.enabled || current.current.garageEnabled) await sync(true); }),
+    garageDelivery: settings?.garage_enabled ? delivery : 'off', eventDelivery: settings?.event_enabled ? delivery : 'off', refresh, detach,
+    toggle: () => togglePreference('enabled'), toggleGarage: () => togglePreference('garage_enabled'), toggleEvents: () => togglePreference('event_enabled'),
+    allowNotifications: () => action(async () => { if (current.current.enabled || current.current.garageEnabled || current.current.eventEnabled) await sync(true); }),
   }}>{children}</Context.Provider>;
 }
 export function RideRemindersProvider({ children }: { children: React.ReactNode }) {

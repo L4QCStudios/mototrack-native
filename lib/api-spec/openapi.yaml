@@ -714,12 +714,14 @@ components:
       properties:
         enabled: { type: boolean }
         garage_enabled: { type: boolean }
+        event_enabled: { type: boolean }
     RideReminderSettings:
       type: object
-      required: [enabled, garage_enabled, registered_devices, calendar_timezone, inactivity_hours, excluded_months, summer_kickoff]
+      required: [enabled, garage_enabled, event_enabled, registered_devices, calendar_timezone, inactivity_hours, excluded_months, summer_kickoff]
       properties:
         enabled: { type: boolean }
         garage_enabled: { type: boolean }
+        event_enabled: { type: boolean }
         registered_devices: { type: integer }
         calendar_timezone: { type: string }
         inactivity_hours: { type: integer }

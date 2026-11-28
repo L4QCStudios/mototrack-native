@@ -677,6 +677,7 @@ export const MarkGarageServiceResponse = zod.object({
 export const GetRideRemindersResponse = zod.object({
   "enabled": zod.boolean(),
   "garage_enabled": zod.boolean(),
+  "event_enabled": zod.boolean(),
   "registered_devices": zod.int(),
   "calendar_timezone": zod.string(),
   "inactivity_hours": zod.int(),
@@ -687,12 +688,14 @@ export const GetRideRemindersResponse = zod.object({
 
 export const UpdateRideRemindersBody = zod.object({
   "enabled": zod.boolean().optional(),
-  "garage_enabled": zod.boolean().optional()
+  "garage_enabled": zod.boolean().optional(),
+  "event_enabled": zod.boolean().optional()
 })
 
 export const UpdateRideRemindersResponse = zod.object({
   "enabled": zod.boolean(),
   "garage_enabled": zod.boolean(),
+  "event_enabled": zod.boolean(),
   "registered_devices": zod.int(),
   "calendar_timezone": zod.string(),
   "inactivity_hours": zod.int(),

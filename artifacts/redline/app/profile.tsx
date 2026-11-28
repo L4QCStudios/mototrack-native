@@ -21,6 +21,7 @@ import { fmtNum } from '@/lib/geo';
 import { EXPERIENCES, type Rider } from '@/lib/types';
 import { stopRecordingForSignOut } from '@/lib/recording/runtime';
 import { RideReminderSettings } from '@/components/RideReminderSettings';
+import { EventReminderSettings } from '@/components/EventReminderSettings';
 import { ActivityPanel, DiscoveryCta } from '@/components/social';
 import { useRideReminders } from '@/lib/reminders/provider';
 import { useAppTour } from '@/lib/app-tour';
@@ -96,6 +97,7 @@ export default function Profile() {
               <Button label="Group rides" icon="users" variant="outline" onPress={() => router.push('/groups')} style={{ flex: 1 }} testID="open-groups" />
             </View>
             <RideReminderSettings />
+            <EventReminderSettings />
             <Button label="Replay app tour" icon="compass" variant="outline" onPress={tour.replay} testID="replay-app-tour" />
             <Message tone="warn" text={tour.notice} />
             {st.me ? <ProfileForm key={st.me.id} me={st.me} /> : <Panel><Caps>Your rider profile is still loading.</Caps></Panel>}

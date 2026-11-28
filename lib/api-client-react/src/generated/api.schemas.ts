@@ -297,11 +297,13 @@ export interface SocialResult {
 export interface RideReminderPreferenceInput {
   enabled?: boolean;
   garage_enabled?: boolean;
+  event_enabled?: boolean;
 }
 
 export interface RideReminderSettings {
   enabled: boolean;
   garage_enabled: boolean;
+  event_enabled: boolean;
   registered_devices: number;
   calendar_timezone: string;
   inactivity_hours: number;

@@ -72,6 +72,8 @@ export default function EventDetail() {
           <Button label="Share invite" icon="share" variant="outline" onPress={share} disabled={!link} style={{ flex: 1 }} testID="event-share" />
         </View>
         {mine ? <Button label="Record for this event" icon="navigation" onPress={() => router.push({ pathname: '/record', params: { eventId: ev.id } })} testID="event-record" /> : null}
+        {mine ? <Button label="Event reminder settings" icon="bell" variant="ghost"
+          onPress={() => router.push('/profile')} testID="event-reminder-settings" /> : null}
         <Caps>{going.length} going</Caps>
         <Panel style={{ gap: space['4'] }}>
           <Caps style={{ color: C.chalk }}>Event rides</Caps>

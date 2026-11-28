@@ -87,3 +87,17 @@ evaluation as well as registration and cleanup. Regression mocks must vary
 native detection independently from legacy metadata, reject unsupported module
 loads and throw on unsupported calls. Keep account preferences and ordinary app
 navigation usable without native push support.
+
+## Night-before event reminders
+
+The user chose **7 PM in the event's timezone**, on the evening before the event,
+with a **separate account-level Event reminders opt-in**. Going attendees are the
+audience, across signed-in devices. Event reminders run year-round and stop for
+withdrawn RSVPs or cancelled events.
+
+**Why:** The user explicitly selected these defaults. The global UTC calendar
+and winter exclusions were chosen for riding encouragement, not event plans.
+
+**How to apply:** Do not tie event consent to ride/Garage consent, replace it with
+per-event opt-ins, or apply winter suppression. Preserve the event's calendar
+day across timezone/DST changes, rather than subtracting 24 elapsed hours.
