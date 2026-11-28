@@ -19,7 +19,7 @@ function load(file, ports = {}) {
 }
 const policy = load(path.join(__dirname, 'notification-policy.ts'));
 const serverPolicy = load(path.join(root, '../api-server/src/lib/ride-reminders/push-policy.ts'));
-function native({ os = 'android', permitted = true, channel = {}, storeClient = false, shown = [] } = {}) {
+function native({ os = 'android', permitted = true, channel = {}, storeClient = false, isDevice = true, shown = [] } = {}) {
   const calls = [];
   let handler;
   const n = {
@@ -31,17 +31,34 @@ function native({ os = 'android', permitted = true, channel = {}, storeClient = 
     setNotificationHandler(value) { handler = value; },
     addNotificationResponseReceivedListener() { return { remove() {} }; },
     async getLastNotificationResponseAsync() { return null; },
-    addPushTokenListener() { return { remove() {} }; },
-    async getPresentedNotificationsAsync(){ return shown; },
+    addPushTokenListener() {
+      if (storeClient || !isDevice) throw Error('Remote push listeners unavailable on this runtime');
+      return { remove() {} };
+    },
+    async getPresentedNotificationsAsync(){
+      if (storeClient || !isDevice) throw Error('Push notifications unavailable on this runtime');
+      return shown;
+    },
     async dismissNotificationAsync(id){calls.push({dismiss:id});},
   };
   const platform = load(path.join(__dirname, 'platform.native.ts'), {
-    'expo-notifications': n, 'expo-device': { isDevice: true },
+    'expo-notifications': n, 'expo-device': { isDevice },
     'expo-constants': { __esModule: true, default: { executionEnvironment: storeClient ? 'storeClient' : 'standalone', expoConfig: { extra: { eas: { projectId: 'unit-project' } } } } },
     'react-native': { Platform: { OS: os } }, './notification-policy': policy,
   });
   return { platform, calls, get handler() { return handler; } };
 }
+test('simulators skip unsupported push listeners and notification cleanup on both native platforms', async () => {
+  for (const os of ['android', 'ios']) {
+    const h = native({ os, isDevice: false });
+    assert.equal(h.platform.nativePushAvailable, false);
+    const stop = h.platform.listenForReminder(() => null, () => false, () => {}, () => {});
+    assert.equal(h.handler, undefined);
+    assert.doesNotThrow(stop);
+    await h.platform.clearDisplayedReminders();
+    assert.equal(h.calls.length, 0);
+  }
+});
 test('foreground alerts stay visible for the correct owner but never request sound', async () => {
   const h = native();
   h.platform.listenForReminder(() => 'owner', () => true, () => {}, () => {});
@@ -95,6 +112,10 @@ test('Expo Go does not claim native push or a successful migration', async () =>
   const h = native({ storeClient: true });
   assert.equal(await h.platform.pushToken(false), null);
   assert.equal(h.calls.length, 0);
+  const stop=h.platform.listenForReminder(()=>null,()=>false,()=>{},()=>{});
+  assert.equal(h.handler,undefined);
+  assert.doesNotThrow(stop);
+  await h.platform.clearDisplayedReminders();
 });
 test('client, server and native default agree on silent channels without abandoning old clients', () => {
   assert.equal(serverPolicy.SILENT_PUSH_CHANNEL, policy.SILENT_PUSH_CHANNEL);

@@ -72,3 +72,15 @@ per cycle, including opt-out/re-opt-in and delayed delivery during recording.
 changes, token rotation and worker restarts. A service mark resets only that
 service. Keep existing cumulative tracked-mile baselines distinct from odometer
 readings or manufacturer service advice.
+
+Apply native push capability checks to the entire notification lifecycle, not
+just permission and token requests.
+
+**Why:** In Expo SDK 58, Android Expo Go throws synchronously when subscribing to
+remote push-token events. Mounting a listener alone can fail the app before any
+permission prompt. Unsupported simulators must also avoid remote-push setup.
+
+**How to apply:** Guard listener registration and notification cleanup with the
+same runtime capability policy. Regression mocks should throw on unsupported
+SDK calls, rather than silently returning fake subscriptions. Keep account
+preferences and ordinary app navigation usable without native push support.

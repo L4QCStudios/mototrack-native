@@ -41,6 +41,9 @@ export async function pushToken(requestPermission: boolean) {
   return (await Notifications.getExpoPushTokenAsync({ projectId })).data;
 }
 export function listenForReminder(owner: () => string | null, show: (kind?: string) => boolean, tap: (data: Record<string, unknown>) => void, rotated: () => void) {
+  // Expo Go Android throws when subscribing to remote push-token events.
+  // Availability must guard listeners too, not only permission/token requests.
+  if (!nativePushAvailable) return () => {};
   Notifications.setNotificationHandler({
     handleNotification: async notification => {
       const data = notification.request.content.data;
@@ -64,6 +67,7 @@ export function listenForReminder(owner: () => string | null, show: (kind?: stri
   return () => { listener.remove(); rotation.remove(); };
 }
 export async function clearDisplayedReminders() {
+  if (!nativePushAvailable) return;
   const shown = await Notifications.getPresentedNotificationsAsync();
   await Promise.all(shown.filter(n => ['ride-reminder', 'garage-service'].includes(String(n.request.content.data?.kind)))
     .map(n => Notifications.dismissNotificationAsync(n.request.identifier)));

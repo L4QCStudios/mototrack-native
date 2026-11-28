@@ -7,6 +7,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { RecordTabIcon, TabBarIcon, tabBarScreenOptions } from '@workspace/mototrack-ui/components/native/tab-bar';
 import { C, M, space } from '@workspace/mototrack-ui/components/native/theme';
+import { WebTabScene } from '@/components/WebTabScene';
 
 function NativeTabLayout() {
   return (
@@ -42,6 +43,7 @@ function ClassicTabLayout() {
   return (
     <Tabs
       detachInactiveScreens={false}
+      screenLayout={isWeb ? ({ children }) => <WebTabScene>{children}</WebTabScene> : undefined}
       screenOptions={{
         ...tabBarScreenOptions,
         headerShown: false,
