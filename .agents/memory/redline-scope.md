@@ -134,13 +134,17 @@ without deleting their information. Locked bikes remain identifiable in Garage;
 deletion stays available, but their details, editing, primary switching, ride
 selection and service features are unavailable. Restoring Pro restores access.
 If the primary is removed, the oldest remaining motorcycle becomes usable.
-Active Pro unlocks all motorcycles on the account with no bike-count limit or
-per-bike feature restrictions.
+Pro has zero plan restrictions across the app, not just in Garage: all available
+features, unlimited rides, all motorcycles unlocked, and no ads. Free accounts
+have one usable motorcycle and five qualifying rides per month, with additional
+ride credits through rewarded ads.
 
 **Why:** The user explicitly chose to lock only extra bikes to prevent a brief
 subscription from permanently bypassing the one-bike free allowance, then asked
 to let free users add locked extras so they can see the benefit of upgrading.
-The user explicitly confirmed: "Pro unlocks all bikes no restrictions."
+The user clarified: "Pro account has zero restrictions. Essentially, everything
+goes. The free account has one bike unlocked, then a limited amount of rides
+unless using ads, etc."
 
 **How to apply:** Enforce access on the server, not just with a visual cover.
 Cancelling renewal must not revoke a still-valid paid period. Retain mileage,
