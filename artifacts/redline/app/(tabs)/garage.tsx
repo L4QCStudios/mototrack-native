@@ -133,7 +133,7 @@ export default function Garage() {
     <View style={s.screen}>
       <ScreenTop brand right={<TopActions />} />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={content} refreshControl={<RefreshControl tintColor={C.orange} refreshing={st.isRefetching || garageQ.isRefetching} onRefresh={() => { refreshAll(); }} />}>
-        <PageHeader eyebrow="My Garage" title="Your Stable" description="Your bikes show on your rider profile, so event hosts know what kind of rides to invite you on."
+        <PageHeader title="My Garage" description="Your bikes show on your rider profile, so event hosts know what kind of rides to invite you on."
           actions={st.uid ? <Button label="Add motorcycle" icon="plus" size="sm" disabled={checkingPlan || st.isLoading || st.isError} onPress={() => setForm({ open: true, bike: null })} testID="add-bike" /> : undefined} />
         {st.uid && usage && !isPro ? <Body muted>One motorcycle is usable for free. Add your other bikes to see them in your Garage as locked cards. Pro unlocks their details and features. You can still delete locked bikes.</Body> : null}
         {st.uid && !usage && !usageLoading ? <View style={{ gap: space['2'] }}><Body muted>Could not check Garage access. Retry to confirm how your bike will be saved.</Body><Button label="Retry account check" variant="ghost" size="sm" onPress={() => { void refetchUsage(); }} /></View> : null}

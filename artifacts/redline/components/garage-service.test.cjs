@@ -94,7 +94,7 @@ test('Garage allows free users to add locked extras and waits only for the accou
     assert.equal(header.props.actions.props.label,'Add motorcycle');
     const form=h.nodes(n=>n.type==='BikeForm')[0];
     assert.equal(form.props.willLock,!args.pro && (args.reportedCount??1)>=1);
-    assert.equal(header.props.eyebrow,'My Garage');assert.equal(header.props.title,'Your Stable');
+    assert.equal(header.props.eyebrow,undefined);assert.equal(header.props.title,'My Garage');
   }
 });
 test('Garage consumes owner-keyed authoritative mileage and sends the correct service cycle',async()=>{

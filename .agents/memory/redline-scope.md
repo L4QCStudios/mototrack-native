@@ -160,3 +160,15 @@ summer start, without inferring a rider's hemisphere.
 
 **How to apply:** Keep month/season grouping and labels consistent at year
 boundaries; changing notification scheduling is a separate request.
+
+## Ride-statistics accuracy
+
+Accurate average mph and other ride statistics are important for riders
+practicing on track days and using MotoTrack for data tracking.
+
+**Why:** The user explicitly identified track-day practice and data tracking as
+reasons these statistics must be correct.
+
+**How to apply:** Treat ride-stat changes as correctness-sensitive. Verify units,
+time denominators and pause handling, and distinguish arithmetic checks from
+real-world GPS accuracy verification.

@@ -32,6 +32,8 @@ run(process.execPath, ['--test', '--test-concurrency=1', ...tests(out),
   path.resolve('artifacts/redline/components/event-form.test.cjs'),
   path.resolve('artifacts/redline/components/ride-categories.test.cjs'),
   path.resolve('artifacts/redline/components/garage-service.test.cjs'),
+  path.resolve('artifacts/redline/components/ride-outbox.test.cjs'),
+  path.resolve('artifacts/redline/lib/recording/outbox-persistence.test.cjs'),
   path.resolve('artifacts/redline/components/stats-view.test.cjs'),
   path.resolve('artifacts/redline/lib/app-tour.test.cjs')], {
   ...process.env, NODE_ENV: 'test', NODE_PATH: path.resolve('artifacts/api-server/node_modules'),

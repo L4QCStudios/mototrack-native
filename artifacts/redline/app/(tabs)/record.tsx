@@ -63,7 +63,6 @@ export default function Record() {
   const [shortMsg, setShortMsg] = useState<string | null>(null);
   const [limitHit, setLimitHit] = useState(false);
   const [primer, setPrimer] = useState(false);
-  const [queuedMsg, setQueuedMsg] = useState<string | null>(null);
 
   const usableBikes = usableGarageBikes(st.myBikes, usage.isPro);
   const primary = usableBikes.find((b) => b.is_primary) ?? usableBikes[0];
@@ -147,7 +146,6 @@ export default function Record() {
       if (getRecordingSnapshot().owner !== recordingOwner) return;
       if (!await rec.reset()) throw new Error('The ride is queued, but the original draft could not be cleared. Retry safely.');
       setIdleDetails(defaultDetails());
-      setQueuedMsg('Saved on this device. It will sync when the app is open and connected.');
       await outbox.flush();
       const saved = recordingOwner ? await uploadStore.get(recordingOwner, key) : null;
       r = saved?.state === 'synced' ? { id: saved.remoteId ?? undefined, discarded: saved.discarded } : undefined;
@@ -161,7 +159,7 @@ export default function Record() {
     if (getRecordingSnapshot().owner !== recordingOwner) return;
     if (r?.discarded) { setShortMsg(r.message || SHORT_MSG); tick(); return; }
     success();
-    if (r?.id) { setQueuedMsg(null); router.push({ pathname: '/passed/[rideId]', params: { rideId: r.id } }); void usage.maybeInterstitial(); }
+    if (r?.id) { router.push({ pathname: '/rides/[rideId]', params: { rideId: r.id } }); void usage.maybeInterstitial(); }
   };
 
   return (
@@ -171,6 +169,8 @@ export default function Record() {
         <Text style={[s.caps, { color: statusCol }]}>{label}</Text>
       </View>} />
       <KeyboardAwareScrollViewCompat contentContainerStyle={content} bottomOffset={space['8']}>
+        {rec.status === 'idle' || finished ? <RideOutboxStatus /> : null}
+        {shortMsg ? <Message tone="warn" text={'Not saved. ' + shortMsg} /> : null}
         <Panel glow={rec.status === 'recording'} style={{ gap: space['4'] }}>
           <View style={[s.row, { justifyContent: 'space-between' }]}>
             <Caps color={statusCol}>{label}</Caps>
@@ -190,7 +190,6 @@ export default function Record() {
           {rec.status === 'idle' && !primer && <Button label={!rec.ready ? 'Loading recording…' : usage.checking ? 'Checking rides…' : 'Start ride'} icon="play" size="lg" loading={usage.checking || rec.busy} disabled={saving || usage.checking || rec.busy || !rec.ready || !outbox.ready} onPress={explainOrStart} testID="rec-start" />}
           {primer && rec.status === 'idle' ? <PermissionPrimer onContinue={() => { setPrimer(false); void startRide(); }} onCancel={() => setPrimer(false)} /> : null}
           {rec.status === 'idle' && startErr ? <View style={{ gap: space['2'] }}><Message text={startErr} /><Button label="Retry" icon="refresh-cw" variant="outline" onPress={startRide} testID="rec-start-retry" /></View> : null}
-          {shortMsg ? <Text style={[s.body, { color: C.orange }]} testID="rec-short">{shortMsg}</Text> : null}
           {rec.status === 'recording' && (
             <View style={{ flexDirection: 'row', gap: space['3'] }}>
               <Button label="Pause" icon="pause" variant="outline" size="lg" disabled={rec.busy} onPress={() => { tick(); void rec.pause(); }} style={{ flex: 1 }} testID="rec-pause" />
@@ -250,8 +249,6 @@ export default function Record() {
           startedAt={rec.draft?.startedAt ?? Date.now()} endedAt={rec.draft?.lastFixAt || Date.now()} disabled={detailsLocked} />
         </View>
 
-        <Message text={queuedMsg} />
-        <RideOutboxStatus />
         <Message text={err} />
         {limitHit ? <Button label="See ride options" icon="zap" variant="outline" onPress={() => router.push('/upgrade')} testID="save-upgrade" /> : null}
         <Button label={saving ? 'Saving…' : err || rec.draft?.savePayload ? 'Retry save' : 'Save ride'} icon="save" size="lg" disabled={!finished || saving || rec.busy || !rec.ready} loading={saving} onPress={save} testID="save-ride" />
