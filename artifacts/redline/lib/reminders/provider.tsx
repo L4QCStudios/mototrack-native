@@ -2,17 +2,20 @@ import React, { createContext, useContext, useEffect, useRef, useState } from 'r
 import { useAuth } from '@clerk/expo';
 import { router } from 'expo-router';
 import { AppState, Platform } from 'react-native';
+import NetInfo from '@react-native-community/netinfo';
 import {
   getRideReminders, updateRideReminders, registerRideReminderInstallation, updateRideReminderPresence,
   type RideReminderSettings,
 } from '@workspace/api-client-react';
 import { useRecording } from '@/lib/recording/provider';
 import { withInstallation, detachInstallation, persistInstallation } from './installation';
-import { listenForReminder, nativePushAvailable, notificationChannel, pushToken } from './platform';
+import { listenForReminder, notificationAccess, notificationChannel, pushToken } from './platform';
+import type { NotificationAccess } from './notification-policy';
 
 type Reminders = {
-  settings: RideReminderSettings | null; busy: boolean; error: string | null; deviceConnected: boolean;
-  toggle: () => Promise<void>; connect: () => Promise<void>; refresh: () => Promise<void>; detach: () => Promise<void>;
+  settings: RideReminderSettings | null; busy: boolean; error: string | null;
+  delivery: NotificationAccess | 'checking' | 'error' | 'off';
+  toggle: () => Promise<void>; allowNotifications: () => Promise<void>; refresh: () => Promise<void>; detach: () => Promise<void>;
 };
 const Context = createContext<Reminders | null>(null);
 let pendingRecordOwner: string | null = null;
@@ -29,59 +32,109 @@ function SessionReminders({ owner, children }: { owner: string | null; children:
   const [settings, setSettings] = useState<RideReminderSettings | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [deviceConnected, setConnected] = useState(false);
-  const current = useRef({ owner, enabled: false, phase: 'idle', closed: false });
+  const [refreshing, setRefreshing] = useState(false);
+  const [delivery, setDelivery] = useState<Reminders['delivery']>('checking');
+  const current = useRef({ owner, enabled: false, phase: 'idle', closed: false, epoch: 0, active: AppState.currentState === 'active' });
+  const revision = useRef(0);
+  const latch = useRef(false);
   current.current.owner = owner;
   current.current.enabled = !!settings?.enabled;
   current.current.phase = recording.status === 'recording' || recording.status === 'paused' ? recording.status : 'idle';
-  const request = () => ({ headers: { 'X-Reminder-Account': owner ?? '' }, signal: AbortSignal.timeout(10000) });
-  const sync = async (ask: boolean) => {
-    if (!owner || current.current.closed || !recording.ready) return;
-    // Read permission only on foreground; prompt only from an explicit button press.
-    await withInstallation(async installation => {
-      if (current.current.closed) return;
-      if (installation.owner && installation.owner !== owner) await detachInstallation(installation);
-      const token = ask || installation.pushOwner === owner ? await pushToken(ask) : null;
-      if (current.current.closed) return;
-      if (ask && token) installation.pushOwner = owner;
-      installation.owner = owner;
-      await persistInstallation(installation);
-      await registerRideReminderInstallation({ ...installation, platform: Platform.OS as 'ios' | 'android' | 'web', token,
-        notification_channel: token ? notificationChannel : null }, request());
-      await updateRideReminderPresence({ ...installation, phase: current.current.phase as 'idle' | 'recording' | 'paused' }, request());
-      if (!current.current.closed) setConnected(!!token);
-    });
-  };
-  const refresh = async () => {
-    if (!owner) return;
-    try {
-      const value = await getRideReminders(request());
-      if (!current.current.closed) { setSettings(value); setError(null); }
-      await sync(false);
-    } catch (failure) {
-      if (!current.current.closed) setError(failure instanceof Error ? failure.message : 'Could not refresh ride reminders.');
-    }
-  };
-  useEffect(() => {
-    if (recording.ready) void refresh();
-    const listener = AppState.addEventListener('change', state => { if (state === 'active') void refresh(); });
-    return () => listener.remove();
-  }, [owner, recording.ready]);
-  useEffect(() => {
-    if (!owner || !recording.ready) return;
-    void sync(false).catch(() => setError('Recording status could not sync. Reminders may not reflect offline activity yet.'));
-  }, [owner, recording.status, recording.ready]);
   useEffect(() => {
     current.current.closed = false;
+    current.current.epoch++;
     if (!owner) void withInstallation(detachInstallation).catch(() => {});
     return () => {
       current.current.closed = true;
-      // Revocation-only proof also works when the old Clerk session has expired.
+      current.current.epoch++;
+      // Proof-based cleanup remains independent of a live Clerk session.
       void withInstallation(async installation => {
         if (installation.owner === owner) await detachInstallation(installation);
       }).catch(() => {});
     };
   }, []);
+  const request = () => ({ headers: { 'X-Reminder-Account': owner ?? '' }, signal: AbortSignal.timeout(10000) });
+  const sync = async (ask: boolean) => {
+    if (!owner || current.current.closed || !current.current.active || !recording.ready) return;
+    const epoch = current.current.epoch;
+    const alive = () => !current.current.closed && current.current.epoch === epoch;
+    try {
+      await withInstallation(async installation => {
+        if (!alive()) return;
+        if (installation.owner && installation.owner !== owner) await detachInstallation(installation);
+        if (!alive()) return;
+        // Account consent + existing OS permission suffice on a fresh phone.
+        // Retain previously authorized social delivery when ride reminders are off.
+        const wanted = current.current.enabled || installation.pushOwner === owner;
+        let access: Reminders['delivery'] = wanted ? await notificationAccess() : 'off';
+        let token: string | null = null;
+        if (!alive()) return;
+        if (wanted && (access === 'ready' || ask && (access === 'permission' || access === 'settings'))) {
+          let timer: ReturnType<typeof setTimeout> | undefined;
+          try {
+            token = await Promise.race([
+              pushToken(ask),
+              new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error('Notification setup timed out')), 15000); }),
+            ]);
+          }
+          catch (failure) {
+            const latest = await notificationAccess();
+            if (latest === 'ready') throw failure;
+            access = latest;
+          } finally { clearTimeout(timer); }
+          if (!token) access = await notificationAccess();
+        }
+        if (!alive()) return;
+        if (token) installation.pushOwner = owner;
+        installation.owner = owner;
+        await persistInstallation(installation);
+        if (!alive()) return;
+        await registerRideReminderInstallation({ ...installation, platform: Platform.OS as 'ios' | 'android' | 'web', token,
+          notification_channel: token ? notificationChannel : null }, request());
+        if (!alive()) return;
+        await updateRideReminderPresence({ ...installation, phase: current.current.phase as 'idle' | 'recording' | 'paused' }, request());
+        if (alive()) setDelivery(token ? 'ready' : access === 'ready' ? 'error' : access);
+      });
+    } catch {
+      if (alive()) setDelivery('error');
+    }
+  };
+  const refresh = async () => {
+    if (!owner || current.current.closed || !current.current.active || latch.current) return;
+    const epoch = current.current.epoch;
+    const version = ++revision.current;
+    const alive = () => !current.current.closed && current.current.epoch === epoch && version === revision.current;
+    setRefreshing(true);
+    try {
+      const value = await getRideReminders(request());
+      if (!alive()) return;
+      current.current.enabled = value.enabled;
+      setSettings(value); setError(null);
+      await sync(false);
+    } catch (failure) {
+      if (alive()) setError(failure instanceof Error ? failure.message : 'Could not refresh ride reminders.');
+    } finally { if (alive()) setRefreshing(false); }
+  };
+  const refreshRef = useRef(refresh);
+  refreshRef.current = refresh;
+  useEffect(() => {
+    void refresh();
+    const listener = AppState.addEventListener('change', state => {
+      current.current.active = state === 'active';
+      if (state === 'active') void refresh();
+    });
+    let connected: boolean | null = null;
+    const unsubscribe = NetInfo.addEventListener(state => {
+      const next = state.isConnected !== false && state.isInternetReachable !== false;
+      if (next && connected === false) void refresh();
+      connected = next;
+    });
+    return () => { listener.remove(); unsubscribe(); };
+  }, [owner, recording.ready]);
+  useEffect(() => {
+    if (!owner || !recording.ready) return;
+    void sync(false);
+  }, [owner, recording.status, recording.ready]);
   useEffect(() => listenForReminder(
     () => current.current.owner,
     () => current.current.enabled && current.current.phase === 'idle',
@@ -100,7 +153,7 @@ function SessionReminders({ owner, children }: { owner: string | null; children:
       if (data.kind === 'group' || data.kind === 'follow') { openSocial(data); return; }
       router.push('/record');
     },
-    () => { void refresh(); },
+    () => { void refreshRef.current(); },
   ), []);
   useEffect(() => {
     if (owner && pendingSocial) {
@@ -113,26 +166,42 @@ function SessionReminders({ owner, children }: { owner: string | null; children:
     if (sameOwner) router.replace('/record');
   }, [owner]);
   const action = async (fn: () => Promise<void>) => {
+    if (latch.current || current.current.closed) return;
+    latch.current = true;
+    const epoch = current.current.epoch;
+    revision.current++;
+    setRefreshing(false);
     setBusy(true); setError(null);
-    try { await fn(); } catch (failure) { setError(failure instanceof Error ? failure.message : 'Could not update reminders.'); }
-    finally { setBusy(false); }
+    try { await fn(); } catch {
+      if (!current.current.closed && current.current.epoch === epoch)
+        setError('Could not confirm your reminder preference. Refresh settings and retry.');
+    } finally {
+      latch.current = false;
+      if (!current.current.closed && current.current.epoch === epoch) setBusy(false);
+    }
   };
   const detach = async () => {
+    const epoch = ++current.current.epoch;
     current.current.closed = true;
-    try { await withInstallation(detachInstallation); setConnected(false); }
-    finally { current.current.closed = false; }
+    try {
+      await withInstallation(detachInstallation);
+      if (current.current.epoch === epoch) setDelivery('off');
+    }
+    finally { if (current.current.epoch === epoch) current.current.closed = false; }
   };
-  return <Context.Provider value={{ settings, busy, error, deviceConnected, refresh, detach,
+  return <Context.Provider value={{ settings, busy: busy || refreshing && !settings, error, delivery: settings?.enabled ? delivery : 'off', refresh, detach,
     toggle: () => action(async () => {
       if (!settings || !owner) return;
-      if (!settings.enabled && Platform.OS !== 'web') {
-        // Explicitly explain unsupported builds rather than silently pretending to register.
-        if (!nativePushAvailable) await pushToken(true);
-        await sync(true);
-      }
-      setSettings(await updateRideReminders({ enabled: !settings.enabled }, request()));
+      const epoch = current.current.epoch;
+      const value = await updateRideReminders({ enabled: !current.current.enabled }, request());
+      if (current.current.closed || current.current.epoch !== epoch) return;
+      current.current.enabled = value.enabled;
+      setSettings(value);
+      // Notification availability must never roll back a saved account choice.
+      if (value.enabled) setDelivery('checking');
+      void sync(false);
     }),
-    connect: () => action(async () => { await sync(true); if (owner) setSettings(await getRideReminders(request())); }),
+    allowNotifications: () => action(async () => { if (current.current.enabled) await sync(true); }),
   }}>{children}</Context.Provider>;
 }
 export function RideRemindersProvider({ children }: { children: React.ReactNode }) {

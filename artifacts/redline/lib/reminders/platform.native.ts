@@ -2,10 +2,17 @@ import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
-import { SILENT_PUSH_CHANNEL, silentPresentation } from './notification-policy';
+import { SILENT_PUSH_CHANNEL, silentPresentation, type NotificationAccess } from './notification-policy';
 
 export const nativePushAvailable = Device.isDevice && Constants.executionEnvironment !== 'storeClient';
 export const notificationChannel = Platform.OS === 'android' ? SILENT_PUSH_CHANNEL : null;
+export async function notificationAccess(): Promise<NotificationAccess> {
+  if (!nativePushAvailable) return 'unsupported';
+  const permission = await Notifications.getPermissionsAsync();
+  if (!permission.granted && permission.ios?.status !== Notifications.IosAuthorizationStatus.PROVISIONAL)
+    return permission.canAskAgain ? 'permission' : 'settings';
+  return Constants.expoConfig?.extra?.eas?.projectId || Constants.easConfig?.projectId ? 'ready' : 'unconfigured';
+}
 export async function pushToken(requestPermission: boolean) {
   if (!nativePushAvailable) {
     if (requestPermission) throw new Error('Push reminders need an installed native build on a physical phone, not Expo Go or a simulator.');
@@ -23,12 +30,12 @@ export async function pushToken(requestPermission: boolean) {
     ios: { allowAlert: true, allowBadge: false, allowSound: false },
   });
   if (!permission.granted && permission.ios?.status !== Notifications.IosAuthorizationStatus.PROVISIONAL) {
-    if (requestPermission) throw new Error('Notifications are not allowed. You can allow them in your phone settings, then connect this phone again.');
+    if (requestPermission) throw new Error('Notifications are not allowed. You can allow them in your phone settings.');
     return null;
   }
   const projectId = Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
   if (!projectId) {
-    if (requestPermission) throw new Error('This native build still needs its Expo project ID and push credentials configured. Your account setting has not been changed.');
+    if (requestPermission) throw new Error('This native build still needs its Expo project ID and push credentials configured. Your account preference is separate from notification delivery.');
     return null;
   }
   return (await Notifications.getExpoPushTokenAsync({ projectId })).data;

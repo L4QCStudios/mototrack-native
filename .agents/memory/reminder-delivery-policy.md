@@ -57,3 +57,5 @@ independent Garage consent.
 offline backups as internal safety mechanisms, not a manual phone-management
 workflow. Do not describe an unsynced route as already available in the account
 on another phone. Do not silently couple Garage consent to ride encouragement.
+An unavailable build, missing push setup or denied OS permission must not block
+saving the account preference; report notification delivery separately.
