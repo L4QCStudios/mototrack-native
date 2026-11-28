@@ -15,7 +15,7 @@ import { eventFieldErrors, type EventFieldErrors } from '@/lib/event-form';
 import { BIKE_TYPES, DEFAULT_RIDE_TYPE, DIFFICULTIES, PACES, RIDE_TYPES, type Motorcycle } from '@/lib/types';
 import { space } from '@workspace/mototrack-ui/components/native/theme';
 
-export function BikeForm({ open, onClose, bike }: { open: boolean; onClose: () => void; bike: Motorcycle | null }) {
+export function BikeForm({ open, onClose, bike, willLock = false }: { open: boolean; onClose: () => void; bike: Motorcycle | null; willLock?: boolean }) {
   const st = useRedline();
   const { create, update } = useWrite();
   const [f, setF] = useState(() => init(bike));
@@ -46,6 +46,7 @@ export function BikeForm({ open, onClose, bike }: { open: boolean; onClose: () =
   const set = (k2: keyof typeof f) => (v: string) => setF((p) => ({ ...p, [k2]: v }));
   return (
     <Sheet open={open} onClose={onClose} title={bike ? 'Edit motorcycle' : 'Add motorcycle'} eyebrow="Garage">
+      <Message tone="warn" text={!bike && willLock ? 'This bike will be saved as a locked Garage card. Your current free bike stays usable. Pro unlocks the extra bike’s details and features.' : null} />
       <Field label="Nickname" value={f.nickname} onChangeText={set('nickname')} placeholder="Night Owl" testID="bike-nickname" />
       <View style={{ flexDirection: 'row', gap: space['3'] }}>
         <View style={{ flex: 1 }}><Field label="Make" value={f.make} onChangeText={set('make')} placeholder="Triumph" testID="bike-make" /></View>
@@ -59,7 +60,7 @@ export function BikeForm({ open, onClose, bike }: { open: boolean; onClose: () =
       <Field label="Notes" value={f.notes} onChangeText={set('notes')} multiline placeholder="Mods, quirks, the good stuff" />
       <PhotoField value={f.photo} onChange={(u) => setF((p) => ({ ...p, photo: u }))} onError={setErr} />
       <Message text={err} />
-      <Button label={busy ? 'Saving…' : 'Save bike'} icon="check" size="lg" onPress={save} loading={busy} testID="bike-save" />
+      <Button label={busy ? 'Saving…' : !bike && willLock ? 'Save locked bike' : 'Save bike'} icon="check" size="lg" onPress={save} loading={busy} testID="bike-save" />
     </Sheet>
   );
 }

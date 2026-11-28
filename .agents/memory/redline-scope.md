@@ -120,16 +120,29 @@ achievement-based unlocks.
 
 ## Garage limits and statistics
 
-The user wants free accounts limited to one motorcycle, and selectable
+The user wants free accounts limited to one usable motorcycle, and selectable
 month-by-month or season-by-season statistics.
 
 **Why:** The user explicitly requested both account-based limits and alternative
 stats views.
 
-**How to apply:** Apply the limit to additions across the whole account, not per
-phone. Preserve existing motorcycles and editing/deletion access when an account
-already exceeds the free limit; do not introduce destructive cleanup or a new
-payment system as part of this rule.
+**How to apply:** Apply the usable-bike allowance across the whole account, not per
+phone. Free users may add other motorcycles as locked Garage cards to preview the
+expanded library; adding extras must not replace or change the usable free bike.
+After Pro expires, keep one primary motorcycle usable and lock extras
+without deleting their information. Locked bikes remain identifiable in Garage;
+deletion stays available, but their details, editing, primary switching, ride
+selection and service features are unavailable. Restoring Pro restores access.
+If the primary is removed, the oldest remaining motorcycle becomes usable.
+
+**Why:** The user explicitly chose to lock only extra bikes to prevent a brief
+subscription from permanently bypassing the one-bike free allowance, then asked
+to let free users add locked extras so they can see the benefit of upgrading.
+
+**How to apply:** Enforce access on the server, not just with a visual cover.
+Cancelling renewal must not revoke a still-valid paid period. Retain mileage,
+service baselines and history; pause locked-bike service alerts. Do not add
+automatic deletion or a new payment system as part of this policy.
 
 Seasonal stats use calendar seasons: winter December–February, spring
 March–May, summer June–August and fall September–November. Label winter with

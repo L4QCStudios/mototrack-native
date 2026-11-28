@@ -31,7 +31,7 @@ function find(node, predicate) {
     return find(node.props?.children, predicate);
   }
 }
-function harness(create = async () => ({ id: 'fixture' })) {
+function harness(create = async () => ({ id: 'fixture' }), kind = 'EventForm', options = {}) {
   let active = [], cursor = 0, tree, closed = 0, open = true;
   const cells = [], requests = [];
   function cell(initial) {
@@ -47,7 +47,7 @@ function harness(create = async () => ({ id: 'fixture' })) {
   const ports = {
     react, 'react/jsx-runtime': jsxRuntime, 'react-native': { View: 'View' }, 'expo-router': { router: {} },
     '@/components/Sheet': { Sheet: 'Sheet', PhotoField: 'PhotoField' },
-    '@/lib/data': { useRedline: () => ({ me: { display_name: 'Fixture' } }),
+    '@/lib/data': { useRedline: () => ({ me: { display_name: 'Fixture' }, myBikes: options.willLock ? [{ id: 'existing' }] : [] }),
       useWrite: () => ({ async create(entity, data) { requests.push({ entity, data: plain(data) }); return create(entity, data); } }),
       errMsg: (error, fallback) => error?.data?.error || fallback },
     '@/lib/geo': {}, '@/lib/event-time': time, '@/lib/event-form': validation,
@@ -60,23 +60,36 @@ function harness(create = async () => ({ id: 'fixture' })) {
     '@workspace/mototrack-ui/components/native/typography': { Caps: 'Caps' },
     '@workspace/mototrack-ui/components/native/theme': theme,
   };
-  const { EventForm } = load(path.join(root, 'components/forms.tsx'), ports);
+  const forms = load(path.join(root, 'components/forms.tsx'), ports);
   const h = {
     requests, get closed() { return closed; },
-    render() { active = cells; cursor = 0; tree = EventForm({ open, onClose() { closed++; open = false; } }); return tree; },
+    render() { active = cells; cursor = 0; tree = forms[kind]({ open, bike: null, ...options, onClose() { closed++; open = false; } }); return tree; },
     node(id) { return find(tree, n => n.props?.testID === id); },
     field(id) {
       active = []; cursor = 0;
       return find(Field(h.node(id).props, null), n => n.type === 'TextInput');
     },
     edit(id, value, render = true) { h.field(id).props.onChangeText(value); if (render) h.render(); },
-    save() { return h.node('event-save').props.onPress(); },
+    save() { return h.node(kind === 'BikeForm' ? 'bike-save' : 'event-save').props.onPress(); },
     close() { tree.props.onClose(); }, reopen() { open = true; h.render(); },
     message() { return find(tree, n => n.type === 'Message').props.text; },
   };
   h.render(); return h;
 }
 const valid = h => { h.edit('event-title', 'Sunrise coffee loop'); h.edit('event-date', '2027-06-01'); };
+test('adding a free extra explicitly warns it will lock and preserves the entered information', async () => {
+  const h = harness(async () => ({ id: 'extra', locked: true }), 'BikeForm', { willLock: true });
+  assert.match(h.message(), /saved as a locked Garage card/);
+  assert.equal(h.node('bike-save').props.label, 'Save locked bike');
+  h.edit('bike-nickname', 'Future tourer'); h.edit('bike-make', 'Honda'); h.edit('bike-model', 'Gold Wing');
+  await h.save();
+  assert.equal(h.closed, 1); assert.equal(h.requests.length, 1);
+  assert.equal(h.requests[0].entity, 'Motorcycle');
+  assert.equal(h.requests[0].data.nickname, 'Future tourer');
+  assert.equal(h.requests[0].data.make, 'Honda');
+  assert.equal(h.requests[0].data.model, 'Gold Wing');
+  assert.equal(h.requests[0].data.is_primary, false);
+});
 test('real shared Field forwards text and keyboard blur without dropping parent values', async () => {
   const h = harness(); valid(h);
   const title = h.field('event-title'), date = h.field('event-date');

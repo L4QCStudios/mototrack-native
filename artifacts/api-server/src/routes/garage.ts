@@ -3,7 +3,8 @@ import { randomUUID } from "node:crypto";
 import { GetGarageResponse, MarkGarageServiceBody, MarkGarageServiceParams, MarkGarageServiceResponse } from "@workspace/api-zod";
 import { identity } from "../lib/redline-identity";
 import { inAccount } from "../lib/ride-reminders/store";
-import { garageMileage, cancelServiceAlerts } from "../lib/garage";
+import { garageMileage, garageOverview, cancelServiceAlerts } from "../lib/garage";
+import { requireBikeAccess } from "../lib/garage-access";
 
 const router = Router();
 router.use((req, res, next) => {
@@ -15,7 +16,7 @@ router.use((req, res, next) => {
 });
 router.get("/", async (req, res) => {
   const user = (await identity(req, true))!;
-  const bikes = await inAccount(user.id, c => garageMileage(c, user.id));
+  const bikes = await inAccount(user.id, c => garageOverview(c, user.id));
   res.json(GetGarageResponse.parse({ owner_id: user.id, bikes }));
 });
 router.post("/:id/service", async (req, res) => {
@@ -23,7 +24,9 @@ router.post("/:id/service", async (req, res) => {
   const input = MarkGarageServiceBody.parse(req.body);
   const { id } = MarkGarageServiceParams.parse(req.params);
   const result = await inAccount(user.id, async c => {
-    await c.query("SELECT id FROM motorcycles WHERE id=$1 AND created_by_id=$2 FOR UPDATE", [id, user.id]);
+    if (!(await c.query("SELECT id FROM motorcycles WHERE id=$1 AND created_by_id=$2 FOR UPDATE", [id, user.id])).rowCount)
+      throw Object.assign(new Error("Motorcycle not found in your garage."), { status: 404 });
+    await requireBikeAccess(c, user.id, id);
     const bike = (await garageMileage(c, user.id)).find(b => b.id === id);
     if (!bike) throw Object.assign(new Error("Motorcycle not found in your garage."), { status: 404 });
     if (bike[input.service].cycle !== input.expected_cycle)

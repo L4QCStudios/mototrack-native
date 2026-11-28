@@ -1,7 +1,8 @@
 import { useAuth } from '@clerk/expo';
 import { useQueryClient } from '@tanstack/react-query';
 import {
-  getGetRideUsageQueryKey, useCheckRideEligibility, useGetRideUsage, type RideUsage,
+  getGetRideUsageQueryKey, getGetGarageQueryKey, getGetRedlineDataQueryKey, getListRedlineEntitiesQueryKey,
+  useCheckRideEligibility, useGetRideUsage, type RideUsage,
 } from '@workspace/api-client-react';
 import { router } from 'expo-router';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
@@ -114,6 +115,18 @@ export function UsageProvider({ children }: { children: React.ReactNode }) {
   }, [refetchUsage, userId]);
 
   const isPro = proActive(usage, skew);
+  const garageEntitlement = useRef<string | null>(null);
+  useEffect(() => {
+    const key = usage && userId ? `${userId}:${isPro}` : null;
+    if (!key) return;
+    const previous = garageEntitlement.current;
+    garageEntitlement.current = key;
+    if (!previous || key === previous) return;
+    // Expiry and restoration refresh server-owned bike details on every screen.
+    void qc.invalidateQueries({ queryKey: getGetGarageQueryKey() });
+    void qc.invalidateQueries({ queryKey: getGetRedlineDataQueryKey() });
+    void qc.invalidateQueries({ queryKey: getListRedlineEntitiesQueryKey('Motorcycle') });
+  }, [usage, userId, isPro, qc]);
   const showAds = !!usage && !isPro && recPhase !== 'live';
   // Close an open placeholder the moment the rider is Pro, live, signed out or switched.
   useEffect(() => { if (!showAds) setInterstitialOpen(false); }, [showAds, userId]);

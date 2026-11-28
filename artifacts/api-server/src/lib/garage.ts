@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { PoolClient } from "pg";
 import type { MarkGarageServiceResponse } from "@workspace/api-zod";
+import { lockedBikeIdentity, unlockedBikeSql } from "./garage-access";
 type GarageBikeMileage = ReturnType<typeof MarkGarageServiceResponse.parse>;
 
 export const SERVICES = ["oil", "tire"] as const;
@@ -22,8 +23,18 @@ export async function garageMileage(c: Pick<PoolClient, "query">, owner: string)
     LEFT JOIN (SELECT motorcycle_id,SUM(distance_mi) AS miles FROM rides
       WHERE created_by_id=$1 AND is_deleted=false AND distance_mi>=0 AND distance_mi<'Infinity'::float8
       GROUP BY motorcycle_id) r ON r.motorcycle_id=b.id
-    WHERE b.created_by_id=$1 ORDER BY b.created_date,b.id`, [owner])).rows;
+    WHERE b.created_by_id=$1 AND ${unlockedBikeSql("b")} ORDER BY b.created_date,b.id`, [owner])).rows;
   return bikes.map(b => ({ ...serviceMileage(b, b.tracked_mi), nickname: b.nickname as string }));
+}
+export async function garageOverview(c: Pick<PoolClient, "query">, owner: string) {
+  const bikes = (await c.query("SELECT * FROM motorcycles WHERE created_by_id=$1 ORDER BY is_primary DESC,created_date,id", [owner])).rows;
+  const available = new Map((await garageMileage(c, owner)).map(b => [b.id, b]));
+  return bikes.map(b => {
+    const mileage = available.get(b.id);
+    return mileage
+      ? { ...mileage, nickname: b.nickname, locked: false, motorcycle: Object.fromEntries(Object.entries({ ...b, locked: false }).filter(([, value]) => value != null)) }
+      : { id: b.id, nickname: b.nickname, locked: true, motorcycle: lockedBikeIdentity(b) };
+  });
 }
 export async function cancelServiceAlerts(c: PoolClient, owner: string, bike?: string, service?: Service) {
   await c.query(`UPDATE ride_reminder_deliveries d SET state='cancelled'

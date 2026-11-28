@@ -1,4 +1,5 @@
 import type { Entity } from "./redline-models";
+import { unlockedBikeSql } from "./garage-access";
 
 export type Viewer = { id: string; role?: string } | null;
 export type Bind = (value: unknown) => string;
@@ -53,7 +54,7 @@ export function entityAccessSql(entity: Entity, viewer: Viewer, bind: Bind): str
     return `((created_by_id=${id} OR recipient_id=${id}) AND ${notBlockedSql(viewer, bind, "friendships.requester_id")} AND ${notBlockedSql(viewer, bind, "friendships.recipient_id")})`;
   }
   if (entity === "Rider") return profileAccessSql(viewer, bind, "riders.created_by_id");
-  if (entity === "Motorcycle") return profileAccessSql(viewer, bind, "motorcycles.created_by_id");
+  if (entity === "Motorcycle") return `(${profileAccessSql(viewer, bind, "motorcycles.created_by_id")} AND ${unlockedBikeSql()})`;
   if (entity === "Event") return profileAccessSql(viewer, bind, "events.created_by_id");
   if (entity === "EventRsvp") return `(${profileAccessSql(viewer, bind, "event_rsvps.created_by_id")} AND EXISTS(
     SELECT 1 FROM events e WHERE e.id=event_rsvps.event_id AND ${profileAccessSql(viewer, bind, "e.created_by_id")}))`;

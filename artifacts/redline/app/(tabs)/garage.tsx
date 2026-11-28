@@ -1,4 +1,6 @@
 import { Feather } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import { usableGarageBikes } from '@/lib/garage-access';
 import { MediaImage } from '@/components/media';
 import React, { useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
@@ -24,6 +26,35 @@ import type { Motorcycle } from '@/lib/types';
 import { useUsage } from '@/lib/usage';
 
 type ServiceKey = 'oil' | 'tire';
+
+function LockedBike({ bike, onDelete }: { bike: Motorcycle; onDelete: () => Promise<unknown> }) {
+  const [confirm, setConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const remove = async () => {
+    if (busy) return;
+    setBusy(true); setError(null);
+    try { await onDelete(); success(); }
+    catch { warn(); setError('Could not confirm deletion. Refresh Garage before trying again.'); }
+    finally { setBusy(false); }
+  };
+  return <Panel style={{ gap: space['3'] }} testID={'locked-bike-' + bike.id}>
+    <Heading level={3}>{bike.nickname}</Heading>
+    <View style={{ minHeight: M.mapHeight, alignItems: 'center', justifyContent: 'center', gap: space['3'], backgroundColor: C.asphalt, padding: space['4'] }}>
+      <Feather name="lock" size={M.icon} color={C.orange} />
+      <Heading level={3}>Motorcycle locked</Heading>
+      <Body muted style={{ textAlign: 'center' }}>Extra motorcycles need Pro. Your details, recorded mileage and service information are saved, but unavailable while locked.</Body>
+      <Body muted style={{ textAlign: 'center' }}>Your primary bike stays available for free. Pro unlocks this bike and its saved information.</Body>
+    </View>
+    <Button label="View Pro options" variant="outline" disabled={busy} onPress={() => router.navigate('/upgrade')} testID={'bike-pro-' + bike.id} />
+    <Message tone="error" text={error} />
+    {confirm ? <View style={{ gap: space['2'] }}>
+      <Body>Delete {bike.nickname} permanently? Its Garage information will be removed. Your saved rides will stay.</Body>
+      <Button label={busy ? 'Deleting…' : 'Delete permanently'} variant="danger" disabled={busy} onPress={remove} testID={'confirm-delete-' + bike.id} />
+      <Button label="Keep motorcycle" variant="ghost" disabled={busy} onPress={() => setConfirm(false)} />
+    </View> : <Button label="Delete motorcycle" icon="trash-2" variant="ghost" onPress={() => setConfirm(true)} testID={'delete-locked-' + bike.id} />}
+  </Panel>;
+}
 
 function ServiceAlerts({ bikes, garage, uid, onRefresh }: { bikes: Motorcycle[]; garage: GarageBikeMileage[]; uid: string; onRefresh: () => Promise<unknown> }) {
   const [busy, setBusy] = useState<string | null>(null);
@@ -88,7 +119,12 @@ export default function Garage() {
   const garageQ = useGetGarage({ query: { queryKey: [...getGetGarageQueryKey(), st.uid], enabled: !!st.uid } });
   const garage = st.uid && garageQ.data && garageQ.data.owner_id === st.uid && !garageQ.isError ? garageQ.data : null;
   const bikeCount = garage?.bikes.length ?? st.myBikes.length;
-  const atLimit = !!usage && !isPro && bikeCount >= 1;
+  const bikes: Motorcycle[] = garage ? garage.bikes.map(g => ({ ...g.motorcycle, locked: g.locked })) : st.myBikes;
+  const usableBikes = usableGarageBikes(bikes, isPro && !checkingPlan);
+  const usableIds = new Set(usableBikes.map(b => b.id));
+  const serviceRows: GarageBikeMileage[] = (garage?.bikes ?? [])
+    .flatMap(g => !g.locked && usableIds.has(g.id) && g.oil && g.tire && typeof g.tracked_mi === 'number'
+      ? [{ id: g.id, tracked_mi: g.tracked_mi, oil: g.oil, tire: g.tire }] : []);
   const miles = new Map((garage?.bikes ?? []).map((g) => [g.id, g.tracked_mi] as const));
   const refreshAll = () => Promise.all([garageQ.refetch(), st.refetch()]);
   const garageBusy = !!st.uid && !garageQ.data && (garageQ.isLoading || garageQ.isFetching) && !garageQ.isError;
@@ -98,19 +134,19 @@ export default function Garage() {
       <ScreenTop brand right={<TopActions />} />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={content} refreshControl={<RefreshControl tintColor={C.orange} refreshing={st.isRefetching || garageQ.isRefetching} onRefresh={() => { refreshAll(); }} />}>
         <PageHeader eyebrow="My Garage" title="Your Stable" description="Your bikes show on your rider profile, so event hosts know what kind of rides to invite you on."
-          actions={st.uid ? <Button label={atLimit ? 'One-bike limit reached' : 'Add motorcycle'} icon="plus" size="sm" disabled={atLimit || checkingPlan || st.isLoading || st.isError} onPress={() => setForm({ open: true, bike: null })} testID="add-bike" /> : undefined} />
-        {st.uid && usage && !isPro ? <Body muted>{bikeCount} / 1 free garage space used.{atLimit ? ' Edit or remove a bike to make room. Existing bikes stay on your account.' : ' Free accounts can save one motorcycle.'}</Body> : null}
-        {st.uid && !usage && !usageLoading ? <View style={{ gap: space['2'] }}><Body muted>Could not check your garage limit. Retry before adding a motorcycle.</Body><Button label="Retry account check" variant="ghost" size="sm" onPress={() => { void refetchUsage(); }} /></View> : null}
+          actions={st.uid ? <Button label="Add motorcycle" icon="plus" size="sm" disabled={checkingPlan || st.isLoading || st.isError} onPress={() => setForm({ open: true, bike: null })} testID="add-bike" /> : undefined} />
+        {st.uid && usage && !isPro ? <Body muted>One motorcycle is usable for free. Add your other bikes to see them in your Garage as locked cards. Pro unlocks their details and features. You can still delete locked bikes.</Body> : null}
+        {st.uid && !usage && !usageLoading ? <View style={{ gap: space['2'] }}><Body muted>Could not check Garage access. Retry to confirm how your bike will be saved.</Body><Button label="Retry account check" variant="ghost" size="sm" onPress={() => { void refetchUsage(); }} /></View> : null}
         {st.uid ? <GarageReminderSettings /> : null}
-        {st.isError ? <ErrorState onRetry={() => st.refetch()} error={st.error} /> : st.isLoading ? <LoadingBlock label="Opening the garage…" /> : !st.uid ? <SignInCTA text="Sign in to build your garage" /> : st.myBikes.length === 0 ? (
+        {st.isError ? <ErrorState onRetry={() => st.refetch()} error={st.error} /> : st.isLoading ? <LoadingBlock label="Opening the garage…" /> : !st.uid ? <SignInCTA text="Sign in to build your garage" /> : bikes.length === 0 ? (
           <EmptyState icon="tool" title="Your garage is empty" description="Add your bike so other riders know what you ride — and what events to invite you to."
-            action={<Button label="Add your first motorcycle" icon="plus" disabled={checkingPlan || atLimit} onPress={() => setForm({ open: true, bike: null })} />} />
+            action={<Button label="Add your first motorcycle" icon="plus" disabled={checkingPlan} onPress={() => setForm({ open: true, bike: null })} />} />
         ) : (
           <>
-            {garage ? <ServiceAlerts bikes={st.myBikes} garage={garage.bikes} uid={st.uid} onRefresh={refreshAll} />
+            {garage ? <ServiceAlerts bikes={usableBikes} garage={serviceRows} uid={st.uid} onRefresh={refreshAll} />
               : garageBusy ? <LoadingBlock label="Loading recorded mileage…" />
               : <ErrorState onRetry={() => { garageQ.refetch(); }} error={garageQ.error ?? new Error('Mileage did not match this account.')} />}
-            {st.myBikes.map((b) => (
+            {bikes.map((b) => !usableIds.has(b.id) ? <LockedBike key={b.id} bike={b} onDelete={async () => { await remove('Motorcycle', b.id); await refreshAll(); }} /> : (
               <Panel key={b.id} padded={false} glow={b.is_primary}>
                 {b.photo_url ? <MediaImage uri={b.photo_url} style={{ height: M.mapHeight, margin: space['1'] }} contentFit="cover" /> : (
                   <View style={{ height: M.mapHeight, margin: space['1'], backgroundColor: C.asphalt, alignItems: 'center', justifyContent: 'center' }}>
@@ -141,7 +177,7 @@ export default function Garage() {
           </>
         )}
       </ScrollView>
-      <BikeForm open={form.open} bike={form.bike} onClose={() => setForm({ open: false, bike: null })} />
+      <BikeForm open={form.open && (!form.bike || usableIds.has(form.bike.id))} bike={form.bike} willLock={!isPro && bikeCount >= 1} onClose={() => setForm({ open: false, bike: null })} />
     </View>
   );
 }

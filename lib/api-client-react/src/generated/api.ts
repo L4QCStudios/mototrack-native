@@ -1098,7 +1098,7 @@ return customFetch<GarageBikeMileage>(getMarkGarageServiceUrl(id),
 
 export const getMarkGarageServiceMutationKey = () => ['markGarageService'] as const;
 
-export const getMarkGarageServiceMutationOptions = <TError = ErrorType<unknown>,
+export const getMarkGarageServiceMutationOptions = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markGarageService>>, TError,MarkGarageServiceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof markGarageService>>, TError,MarkGarageServiceMutationVariables, TContext> => {
 
@@ -1127,10 +1127,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type MarkGarageServiceMutationResult = NonNullable<Awaited<ReturnType<typeof markGarageService>>>
     export type MarkGarageServiceMutationBody = BodyType<GarageServiceInput>
-    export type MarkGarageServiceMutationError = ErrorType<unknown>
+    export type MarkGarageServiceMutationError = ErrorType<void>
     export type MarkGarageServiceMutationVariables = {id: string;data: BodyType<GarageServiceInput>}
 
-    export const useMarkGarageService = <TError = ErrorType<unknown>,
+    export const useMarkGarageService = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markGarageService>>, TError,MarkGarageServiceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof markGarageService>>,
@@ -2745,7 +2745,7 @@ return customFetch<EntityRecord>(getUpdateRedlineEntityUrl(entity,id),
 
 export const getUpdateRedlineEntityMutationKey = () => ['updateRedlineEntity'] as const;
 
-export const getUpdateRedlineEntityMutationOptions = <TError = ErrorType<unknown>,
+export const getUpdateRedlineEntityMutationOptions = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRedlineEntity>>, TError,UpdateRedlineEntityMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateRedlineEntity>>, TError,UpdateRedlineEntityMutationVariables, TContext> => {
 
@@ -2774,10 +2774,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type UpdateRedlineEntityMutationResult = NonNullable<Awaited<ReturnType<typeof updateRedlineEntity>>>
     export type UpdateRedlineEntityMutationBody = BodyType<NonReadonly<EntityRecord>>
-    export type UpdateRedlineEntityMutationError = ErrorType<unknown>
+    export type UpdateRedlineEntityMutationError = ErrorType<void>
     export type UpdateRedlineEntityMutationVariables = {entity: string;id: string;data: BodyType<NonReadonly<EntityRecord>>}
 
-    export const useUpdateRedlineEntity = <TError = ErrorType<unknown>,
+    export const useUpdateRedlineEntity = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRedlineEntity>>, TError,UpdateRedlineEntityMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateRedlineEntity>>,

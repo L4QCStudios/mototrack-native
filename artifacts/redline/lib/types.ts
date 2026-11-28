@@ -28,7 +28,8 @@ export const VISIBILITY: { key: Visibility; label: string; icon: 'globe' | 'user
   { key: 'private', label: 'Private', icon: 'lock', desc: 'Only you. Hidden from feeds, counts and crossings.' },
 ];
 export type Motorcycle = Base & {
-  nickname: string; make: string; model: string; year?: number; engine_cc?: number; bike_type?: string;
+  locked?: boolean;
+  nickname: string; make?: string; model?: string; year?: number; engine_cc?: number; bike_type?: string;
   photo_url?: string; oil_change_mi?: number; tire_change_mi?: number; is_primary?: boolean; notes?: string;
 };
 export type Road = Base & {

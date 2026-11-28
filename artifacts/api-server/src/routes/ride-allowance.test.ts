@@ -66,32 +66,118 @@ test("monthly allowances, rewards and soft deletion are authoritative", async t 
     return result.body;
   };
   try {
-    await t.test("free garages enforce one bike atomically and leave existing bikes editable", async () => {
+    await t.test("free garages accept concurrent locked extras without replacing the usable bike", async () => {
       const uid = await owner();
       const add = (extra = {}) => request("/entities/Motorcycle", uid, "POST", { nickname: "Fixture bike", make: "Fixture", model: "Fixture", ...extra });
       const results = await Promise.all([add({ is_primary: true }), add({ is_primary: true })]);
-      assert.deepEqual(results.map(r => r.status).sort(), [201, 409]);
+      assert.deepEqual(results.map(r => r.status), [201, 201]);
       const bikes = (await pool.query("SELECT * FROM motorcycles WHERE created_by_id=$1", [uid])).rows;
-      assert.equal(bikes.length, 1);
+      assert.equal(bikes.length, 2);
+      assert.equal(bikes.filter(b => b.is_primary).length, 1);
+      assert.equal(results.filter(r => !r.body.locked).length, 1);
       const primary = bikes.find(b => b.is_primary);
       assert.ok(primary);
-      const rejected = await add({ is_primary: true, subscription_status: "pro", pro_expires_at: "2099-01-01" });
-      assert.equal(rejected.status, 409);
-      assert.match(rejected.body.error, /one motorcycle/);
+      const locked = await add({ is_primary: true, subscription_status: "pro", pro_expires_at: "2099-01-01" });
+      assert.equal(locked.status, 201);
+      assert.equal(locked.body.locked, true);
+      assert.equal(locked.body.is_primary, false);
+      assert.equal(locked.body.make, undefined);
+      assert.equal((await request(`/entities/Motorcycle/${locked.body.id}`, uid)).status, 404);
+      assert.equal((await request(`/entities/Motorcycle/${locked.body.id}`, uid, "PATCH", { is_primary: true })).status, 403);
+      assert.equal((await request("/entities/Ride", uid, "POST", input({ motorcycle_id: locked.body.id }))).status, 403);
       assert.equal((await pool.query("SELECT is_primary FROM motorcycles WHERE id=$1", [primary.id])).rows[0].is_primary, true);
       assert.equal((await request(`/entities/Motorcycle/${primary.id}`, uid, "PATCH", { nickname: "Updated at limit" })).status, 200);
       assert.equal((await request(`/entities/Motorcycle/${primary.id}`, uid, "DELETE")).status, 204);
-      assert.equal((await add()).status, 201);
+      const another = await add({ notes: "Retained free extra", engine_cc: 1234 });
+      assert.equal(another.status, 201); assert.equal(another.body.locked, true);
+      const entries = (await request("/garage", uid)).body.bikes;
+      assert.equal(entries.length, 3); assert.equal(entries.filter((b: any) => !b.locked).length, 1);
+      assert.equal((await request(`/entities/Motorcycle/${locked.body.id}`, uid, "DELETE")).status, 204);
+      await pool.query("UPDATE redline_users SET subscription_status='pro',pro_expires_at=clock_timestamp()+interval '1 day' WHERE id=$1", [uid]);
+      const upgraded = (await request("/garage", uid)).body.bikes;
+      assert.equal(upgraded.filter((b: any) => !b.locked).length, 2);
+      assert.equal(upgraded.find((b: any) => b.id === another.body.id).motorcycle.notes, "Retained free extra");
+      assert.equal(upgraded.find((b: any) => b.id === another.body.id).motorcycle.engine_cc, 1234);
       const other = await owner();
       assert.equal((await request("/entities/Motorcycle", other, "POST", { nickname: "Other account", make: "Fixture", model: "Fixture" })).status, 201);
     });
-    await t.test("active Pro garages can exceed one; expired Pro keeps bikes but cannot add above the free limit", async () => {
+    await t.test("active Pro additions are usable while expired Pro additions are retained but locked", async () => {
       const uid = await owner();
       await pool.query("UPDATE redline_users SET subscription_status='pro',pro_expires_at=now()+interval '1 day' WHERE id=$1", [uid]);
       for (let i = 0; i < 3; i++) assert.equal((await request("/entities/Motorcycle", uid, "POST", { nickname: "Pro fixture", make: "Fixture", model: "Fixture" })).status, 201);
       await pool.query("UPDATE redline_users SET pro_expires_at=now()-interval '1 day' WHERE id=$1", [uid]);
-      assert.equal((await request("/entities/Motorcycle", uid, "POST", { nickname: "Expired fixture", make: "Fixture", model: "Fixture" })).status, 409);
-      assert.equal((await pool.query("SELECT count(*)::int AS n FROM motorcycles WHERE created_by_id=$1", [uid])).rows[0].n, 3);
+      const extra = await request("/entities/Motorcycle", uid, "POST", { nickname: "Expired fixture", make: "Fixture", model: "Fixture", is_primary: true });
+      assert.equal(extra.status, 201); assert.equal(extra.body.locked, true);
+      assert.equal((await pool.query("SELECT count(*)::int AS n FROM motorcycles WHERE created_by_id=$1", [uid])).rows[0].n, 4);
+    });
+    await t.test("free additions pin the existing fallback even with future-dated legacy bikes", async () => {
+      const uid = await owner();
+      const first = await request("/entities/Motorcycle", uid, "POST", { nickname: "Legacy fixture", make: "Fixture", model: "Fixture" });
+      await pool.query("UPDATE motorcycles SET is_primary=false,created_date='2099-01-01' WHERE id=$1", [first.body.id]);
+      const next = await request("/entities/Motorcycle", uid, "POST", { nickname: "New fixture", make: "Fixture", model: "Fixture", is_primary: true });
+      assert.equal(next.status, 201); assert.equal(next.body.locked, true);
+      assert.deepEqual((await request("/garage", uid)).body.bikes.filter((b: any) => !b.locked).map((b: any) => b.id), [first.body.id]);
+    });
+    await t.test("expired extras are retained but unreadable and unusable, renewal restores them and deletion stays available", async () => {
+      const uid = await owner(), stranger = await owner();
+      const plan = async (active: boolean) => pool.query("UPDATE redline_users SET subscription_status='pro',pro_expires_at=clock_timestamp()+$2::interval WHERE id=$1", [uid, active ? '1 day' : '-1 second']);
+      await plan(true);
+      const ids: string[] = [];
+      for (let n = 0; n < 3; n++) {
+        const made = await request("/entities/Motorcycle", uid, "POST", {
+          nickname: `Retained ${n}`, make: `SecretMake${n}`, model: `SecretModel${n}`, notes: `SecretNotes${n}`,
+          engine_cc: 100 + n, oil_change_mi: 23 + n, tire_change_mi: 45 + n, is_primary: n === 2,
+        });
+        assert.equal(made.status, 201); ids.push(made.body.id);
+      }
+      const before = (await pool.query("SELECT * FROM motorcycles WHERE created_by_id=$1 ORDER BY id", [uid])).rows;
+      const garage = async () => {
+        const response = await request("/garage", uid); assert.equal(response.status, 200); return response.body.bikes as any[];
+      };
+      // Cancelling renewal does not revoke a still-active paid entitlement.
+      assert.equal((await garage()).filter(b => !b.locked).length, 3);
+      await plan(false);
+      const expired = await garage();
+      assert.equal(expired.length, 3);
+      assert.deepEqual(expired.filter(b => !b.locked).map(b => b.id), [ids[2]]);
+      for (const b of expired.filter(b => b.locked)) {
+        assert.equal(b.tracked_mi, undefined); assert.equal(b.oil, undefined); assert.equal(b.tire, undefined);
+        assert.deepEqual(Object.keys(b.motorcycle).sort(), ['created_by_id', 'created_date', 'id', 'is_primary', 'locked', 'nickname']);
+        assert.equal((await request(`/entities/Motorcycle/${b.id}`, uid)).status, 404);
+        assert.equal((await request(`/entities/Motorcycle/${b.id}`, undefined)).status, 404);
+        assert.equal((await request(`/entities/Motorcycle/${b.id}`, uid, "PATCH", { notes: "bypass", is_primary: true })).status, 403);
+        assert.equal((await request(`/garage/${b.id}/service`, uid, "POST", { service: "oil", expected_cycle: "forged" })).status, 403);
+        assert.equal((await request("/entities/Ride", uid, "POST", input({ motorcycle_id: b.id }))).status, 403);
+      }
+      assert.equal((await request(`/entities/Motorcycle/${ids[2]}`, uid, "PATCH", { is_primary: false })).status, 403);
+      const list = await request(`/entities/Motorcycle?query=${encodeURIComponent(JSON.stringify({ created_by_id: uid }))}`, uid);
+      assert.deepEqual(list.body.items.map((b: any) => b.id), [ids[2]]);
+      assert.equal((await request(`/entities/Motorcycle/count?query=${encodeURIComponent(JSON.stringify({ id: ids[0] }))}`, uid)).body, 0);
+      const aggregate = await request("/entities/Motorcycle/aggregate", uid, "POST", { query: { created_by_id: uid }, groupBy: "model", sum: ["engine_cc"] });
+      assert.deepEqual(aggregate.body.rows, [{ model: "SecretModel2", count: 1, sum_engine_cc: 102 }]);
+      const bootstrap = await request("/data", uid);
+      assert.deepEqual(bootstrap.body.collections.Motorcycle.filter((b: any) => b.created_by_id === uid).map((b: any) => b.id), [ids[2]]);
+      assert.equal((await request(`/entities/Motorcycle/${ids[0]}`, stranger, "DELETE")).status, 403);
+      const historic = await seed(uid, 12, { motorcycle_id: ids[0] });
+      assert.equal((await request(`/entities/Ride/${historic}`, uid, "PATCH", { notes: "History stays editable" })).status, 200);
+      assert.equal((await request(`/entities/Ride/${historic}`, uid, "PATCH", { motorcycle_id: ids[1] })).status, 403);
+      assert.deepEqual((await pool.query("SELECT * FROM motorcycles WHERE created_by_id=$1 ORDER BY id", [uid])).rows, before);
+      await plan(true);
+      const renewed = await garage();
+      assert.equal(renewed.filter(b => !b.locked).length, 3);
+      for (const b of renewed) {
+        const n = ids.indexOf(b.id);
+        assert.equal(b.motorcycle.notes, `SecretNotes${n}`);
+        assert.equal(b.motorcycle.engine_cc, 100 + n);
+        assert.equal(b.oil.baseline_mi, 23 + n);
+      }
+      await plan(false);
+      assert.equal((await request(`/entities/Motorcycle/${ids[1]}`, uid, "DELETE")).status, 204);
+      assert.deepEqual((await garage()).filter(b => b.locked).map(b => b.id), [ids[0]]);
+      assert.equal((await request(`/entities/Motorcycle/${ids[2]}`, uid, "DELETE")).status, 204);
+      assert.deepEqual((await garage()).map(b => [b.id, b.locked]), [[ids[0], false]]);
+      assert.equal((await pool.query("SELECT motorcycle_id FROM rides WHERE id=$1", [historic])).rows[0].motorcycle_id, ids[0]);
+      assert.equal((await request(`/entities/Motorcycle/${ids[0]}`, uid, "PATCH", { notes: "Remaining free bike" })).status, 200);
     });
     await t.test("legacy defaults are additive and new endpoints require sign-in", async () => {
       const uid = await owner(), id = await seed(uid);

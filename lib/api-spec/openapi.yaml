@@ -139,7 +139,7 @@ paths:
       operationId: getGarage
       responses:
         "200":
-          description: Owner-only full-history tracked service mileage
+          description: Owner-only Garage. Extra motorcycles remain identifiable but their details and service mileage are omitted after Pro expires.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/GarageMileage" }
@@ -162,6 +162,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/GarageBikeMileage" }
+        "403":
+          description: Motorcycle is locked after Pro expiry
   /redline/reminders:
     get:
       operationId: getRideReminders
@@ -377,7 +379,7 @@ paths:
               $ref: "#/components/schemas/EntityRecord"
       responses:
         "409":
-          description: Account limit reached, including ride allowance or one motorcycle for free accounts
+          description: Account limit reached, including ride allowance. Free accounts may add extra motorcycles, which remain locked.
         "200":
           description: Recording auto-discarded because all three minimum thresholds were unmet
           content:
@@ -423,6 +425,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/EntityRecord"
+        "403":
+          description: Record is not writable, including a locked extra motorcycle
     delete:
       operationId: deleteRedlineEntity
       responses:
@@ -753,7 +757,42 @@ components:
         owner_id: { type: string }
         bikes:
           type: array
-          items: { $ref: "#/components/schemas/GarageBikeMileage" }
+          items: { $ref: "#/components/schemas/GarageBikeEntry" }
+    GarageBikeEntry:
+      type: object
+      required: [id, nickname, locked, motorcycle]
+      properties:
+        id: { type: string }
+        nickname: { type: string }
+        locked: { type: boolean }
+        motorcycle:
+          $ref: "#/components/schemas/GarageBikeDetails"
+        tracked_mi: { type: number }
+        oil: { $ref: "#/components/schemas/GarageServiceMileage" }
+        tire: { $ref: "#/components/schemas/GarageServiceMileage" }
+    GarageBikeDetails:
+      description: Locked bikes expose identity only. Protected fields are omitted, not erased.
+      type: object
+      required: [id, nickname, created_by_id, created_date, is_primary, locked]
+      properties:
+        id: { type: string }
+        nickname: { type: string }
+        created_by_id: { type: string }
+        created_date: { type: string, format: date-time }
+        updated_date: { type: string, format: date-time }
+        is_primary: { type: boolean }
+        locked: { type: boolean }
+        make: { type: string }
+        model: { type: string }
+        year: { type: integer }
+        engine_cc: { type: number }
+        bike_type: { type: string }
+        photo_url: { type: string }
+        notes: { type: string }
+        oil_change_mi: { type: number }
+        tire_change_mi: { type: number }
+        oil_service_cycle: { type: string }
+        tire_service_cycle: { type: string }
     RideReminderInstallationProof:
       type: object
       required: [installation_id, installation_secret]

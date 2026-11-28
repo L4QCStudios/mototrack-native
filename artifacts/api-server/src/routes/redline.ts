@@ -7,12 +7,13 @@ import { models, entities, getModel, haversine, type Entity, type Row } from "..
 import { entityAccessSql, rideAccessSql, mediaAccessSql, notBlockedSql, profileAccessSql } from "../lib/ride-access";
 import { prepareMedia } from "../lib/ride-media";
 import { CompleteSimulatedRideRewardBody, CompleteSimulatedRideRewardResponse } from "@workspace/api-zod";
-import { readUsage, requireRideCredit, requireGarageSlot, discardRecording, completeReward, SHORT_RIDE_MESSAGE } from "../lib/ride-allowance";
+import { readUsage, requireRideCredit, discardRecording, completeReward, SHORT_RIDE_MESSAGE } from "../lib/ride-allowance";
 import { identity, type User } from "../lib/redline-identity";
 import rideReminders from "./ride-reminders";
 import appTourRouter from "./app-tour";
 import garageRouter from "./garage";
 import { baselineCycles, cancelServiceAlerts } from "../lib/garage";
+import { requireBikeAccess, prepareGarageAddition, unlockedBikeSql, lockedBikeIdentity } from "../lib/garage-access";
 import { recordSuccessfulRide } from "../lib/ride-reminders/store";
 import socialRouter from "./ride-social";
 import { serializeEntity, indexRide, isBlocked, invalidatePerson } from "../lib/social/store";
@@ -226,7 +227,7 @@ router.post("/entities/:entity", asyncRoute(async (req, res) => {
   const data: Row = model.schema.parse(req.body);
   const created = await transaction(async client => {
     await lockActiveUser(client, user.id, entity === "Ride" || entity === "Motorcycle");
-    if (entity === "Motorcycle") await requireGarageSlot(client, user.id);
+    if (entity === "Motorcycle") await prepareGarageAddition(client, user.id, data);
     const rider = await ensureRider(user, client);
     if (entity === "Rider") fail(409, "Your rider profile already exists. Edit your profile instead.");
     if (entity === "Ride") {
@@ -264,6 +265,7 @@ router.post("/entities/:entity", asyncRoute(async (req, res) => {
       data.rider_name = rider.display_name;
       data.rider_avatar = rider.avatar_url || "";
       if (data.motorcycle_id) {
+        await requireBikeAccess(client, user.id, data.motorcycle_id);
         const bike = (await client.query("SELECT * FROM motorcycles WHERE id=$1 AND created_by_id=$2", [data.motorcycle_id, user.id])).rows[0];
         if (!bike) fail(400, "Motorcycle not found in your garage.");
         data.motorcycle_label = `${bike.nickname} · ${bike.make} ${bike.model}`;
@@ -332,7 +334,11 @@ router.post("/entities/:entity", asyncRoute(async (req, res) => {
     }
     return record;
   });
-  res.status(created.discarded ? 200 : 201).json(normalizeRead(await serializeEntity(entity, created, user)));
+  const response = entity === "Motorcycle"
+    ? (await pool.query(`SELECT ${unlockedBikeSql()} AS unlocked FROM motorcycles WHERE id=$1`, [created.id])).rows[0]?.unlocked
+      ? { ...created, locked: false } : lockedBikeIdentity(created)
+    : await serializeEntity(entity, created, user);
+  res.status(created.discarded ? 200 : 201).json(normalizeRead(response));
   if (entity === "Ride" && process.env.NODE_ENV !== "test") void runSocialJobs().catch(() => {});
 }));
 
@@ -354,6 +360,14 @@ router.patch("/entities/:entity/:id", asyncRoute(async (req, res) => {
     const record = (await client.query(`SELECT * FROM "${model.table}" WHERE id=$1 FOR UPDATE`, [req.params.id])).rows[0];
     if (!record || entity === "Ride" && record.is_deleted) fail(404, "Record not found");
     if (!canWrite(entity, record, user)) fail(403, "You can only edit your own records.");
+    if (entity === "Motorcycle") {
+      const access = await requireBikeAccess(client, record.created_by_id, record.id);
+      // Unsetting the free primary cannot be used to rotate through locked bikes.
+      if (record.is_primary && data.is_primary === false && !access.is_pro)
+        fail(403, "Restore Pro to change which motorcycle is primary.");
+    }
+    if (entity === "Ride" && data.motorcycle_id && data.motorcycle_id !== record.motorcycle_id)
+      await requireBikeAccess(client, record.created_by_id, data.motorcycle_id);
     if (entity === "Event") validateEventWindow(data, record);
     if (entity === "Friendship") {
       // Only the recipient can accept, and neither side may rewrite the relationship.

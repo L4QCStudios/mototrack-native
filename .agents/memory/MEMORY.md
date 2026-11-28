@@ -3,6 +3,7 @@
 - [Event time policy](event-time-policy.md) — reject ambiguous DST times until the form offers an explicit offset choice; do not guess ride-event intervals.
 - [Mutation failure checks](mutation-failure-checks.md) — an aborted browser request does not prove a failed write; verify UI and server outcome before retrying.
 - [Generated validation exports](validation-exports.md) — automatic barrels can collide between operation schemas and TypeScript model names.
+- [Generated response validation](generated-response-validation.md) — generated Zod objects can strip undeclared fields despite OpenAPI additionalProperties; explicitly declare response models.
 - [Shared ride photos](ride-privacy.md) — reused uploads intentionally inherit the most restrictive linked ride audience, even through public references.
 - [Road data provider policy](road-data-policy.md) — OSM licensing, endpoint usage permission and actual road coverage require separate checks.
 - [Native map credentials](native-map-credentials.md) — the Google Maps server connection cannot replace Android's separate app-restricted SDK key.

@@ -1,5 +1,6 @@
 import { randomUUID, createHash } from "node:crypto";
 import { pool } from "@workspace/db";
+import { unlockedBikeSql } from "../garage-access";
 import type { PoolClient } from "pg";
 import type { Row } from "../redline-models";
 import type { Viewer } from "../ride-access";
@@ -49,7 +50,7 @@ export async function isBlocked(c: Sql, a: string, b: string) {
 }
 export async function rider(c: Sql, id: string, bike?: string) {
   const r = (await c.query(`SELECT r.display_name,r.handle,r.avatar_url,
-    (SELECT nickname||' · '||make||' '||model FROM motorcycles WHERE created_by_id=r.created_by_id ORDER BY is_primary DESC,created_date DESC LIMIT 1) AS bike
+    (SELECT nickname||' · '||make||' '||model FROM motorcycles WHERE created_by_id=r.created_by_id AND ${unlockedBikeSql()} ORDER BY is_primary DESC,created_date ASC,id ASC LIMIT 1) AS bike
     FROM riders r WHERE created_by_id=$1`, [id])).rows[0];
   return { user_id: id, name: r?.display_name ?? "Rider", handle: r?.handle || "rider",
     avatar: r?.avatar_url || null, bike: bike || r?.bike || null };

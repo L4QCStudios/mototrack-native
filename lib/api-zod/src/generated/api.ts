@@ -596,21 +596,43 @@ export const GetGarageResponse = zod.object({
   "owner_id": zod.string(),
   "bikes": zod.array(zod.object({
   "id": zod.string(),
-  "tracked_mi": zod.number(),
+  "nickname": zod.string(),
+  "locked": zod.boolean(),
+  "motorcycle": zod.object({
+  "id": zod.string(),
+  "nickname": zod.string(),
+  "created_by_id": zod.string(),
+  "created_date": zod.coerce.date(),
+  "updated_date": zod.coerce.date().optional(),
+  "is_primary": zod.boolean(),
+  "locked": zod.boolean(),
+  "make": zod.string().optional(),
+  "model": zod.string().optional(),
+  "year": zod.int().optional(),
+  "engine_cc": zod.number().optional(),
+  "bike_type": zod.string().optional(),
+  "photo_url": zod.string().optional(),
+  "notes": zod.string().optional(),
+  "oil_change_mi": zod.number().optional(),
+  "tire_change_mi": zod.number().optional(),
+  "oil_service_cycle": zod.string().optional(),
+  "tire_service_cycle": zod.string().optional()
+}).describe('Locked bikes expose identity only. Protected fields are omitted, not erased.'),
+  "tracked_mi": zod.number().optional(),
   "oil": zod.object({
   "baseline_mi": zod.number(),
   "since_mi": zod.number(),
   "interval_mi": zod.number(),
   "due": zod.boolean(),
   "cycle": zod.string()
-}),
+}).optional(),
   "tire": zod.object({
   "baseline_mi": zod.number(),
   "since_mi": zod.number(),
   "interval_mi": zod.number(),
   "due": zod.boolean(),
   "cycle": zod.string()
-})
+}).optional()
 }))
 })
 

@@ -341,9 +341,43 @@ export interface GarageBikeMileage {
   tire: GarageServiceMileage;
 }
 
+/**
+ * Locked bikes expose identity only. Protected fields are omitted, not erased.
+ */
+export interface GarageBikeDetails {
+  id: string;
+  nickname: string;
+  created_by_id: string;
+  created_date: string;
+  updated_date?: string;
+  is_primary: boolean;
+  locked: boolean;
+  make?: string;
+  model?: string;
+  year?: number;
+  engine_cc?: number;
+  bike_type?: string;
+  photo_url?: string;
+  notes?: string;
+  oil_change_mi?: number;
+  tire_change_mi?: number;
+  oil_service_cycle?: string;
+  tire_service_cycle?: string;
+}
+
+export interface GarageBikeEntry {
+  id: string;
+  nickname: string;
+  locked: boolean;
+  motorcycle: GarageBikeDetails;
+  tracked_mi?: number;
+  oil?: GarageServiceMileage;
+  tire?: GarageServiceMileage;
+}
+
 export interface GarageMileage {
   owner_id: string;
-  bikes: GarageBikeMileage[];
+  bikes: GarageBikeEntry[];
 }
 
 export interface RideReminderInstallationProof {

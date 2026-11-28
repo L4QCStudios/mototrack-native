@@ -5,9 +5,9 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import type { GarageBikeMileage } from './garageBikeMileage';
+import type { GarageBikeEntry } from './garageBikeEntry';
 
 export interface GarageMileage {
   owner_id: string;
-  bikes: GarageBikeMileage[];
+  bikes: GarageBikeEntry[];
 }

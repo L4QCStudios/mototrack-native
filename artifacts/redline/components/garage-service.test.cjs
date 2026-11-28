@@ -5,8 +5,9 @@ const vm=require('node:vm');
 const path=require('node:path');
 const ts=require('typescript');
 const jsx=(type,props)=>({type,props});
-function harness({owner='owner',responseOwner=owner,failed=false,loading=false,reject=false,reportedCount=1,pro=false,planReady=true}={}){
-  const calls={marks:[],refresh:0,errors:[]};
+function harness({owner='owner',responseOwner=owner,failed=false,loading=false,reject=false,reportedCount=1,pro=false,planReady=true,lockedExtras=false}={}){
+  const calls={marks:[],refresh:0,errors:[],deletes:[],navigation:[]};
+  const hookState=[];let hookIndex=0;
   const service={cycle:'server-oil-cycle',baseline_mi:6000,since_mi:3000,interval_mi:3000,due:true};
   const bike={id:'bike',nickname:'Fixture',make:'Fixture',model:'Fixture'};
   const mileage={id:'bike',tracked_mi:9000,oil:service,tire:{...service,cycle:'server-tire-cycle',interval_mi:6000}};
@@ -14,19 +15,24 @@ function harness({owner='owner',responseOwner=owner,failed=false,loading=false,r
   Object.defineProperty(state,'myRides',{get(){throw Error('Garage must not calculate from the feed');}});
   const ui=new Proxy({}, {get:(_,name)=>name});
   const ports={
-    react:{useState:initial=>[initial,v=>{if(typeof v==='string')calls.errors.push(v);}]},
+    react:{useState:initial=>{const index=hookIndex++;if(!(index in hookState))hookState[index]=initial;return [hookState[index],v=>{hookState[index]=typeof v==='function'?v(hookState[index]):v;if(typeof v==='string')calls.errors.push(v);}];}},
+    'expo-router':{router:{navigate:p=>calls.navigation.push(p)}},
     'react/jsx-runtime':{jsx,jsxs:jsx},
     'react-native':{Text:'Text',View:'View',ScrollView:'ScrollView',Pressable:'Pressable',RefreshControl:'RefreshControl'},
     '@expo/vector-icons':{Feather:'Feather'},'@/components/media':{MediaImage:'MediaImage'},
     '@/components/chrome':{TopActions:'TopActions'},'@/components/forms':{BikeForm:'BikeForm'},
     '@/components/ui':{...ui,ScreenTop:'ScreenTop',ErrorState:'ErrorState',SignInCTA:'SignInCTA',content:{}},
     '@/components/GarageReminderSettings':{GarageReminderSettings:'GarageReminderSettings'},
-    '@/lib/data':{useRedline:()=>state,useWrite:()=>({update:async()=>{},remove:async()=>{}})},
+    '@/lib/data':{useRedline:()=>state,useWrite:()=>({update:async()=>{},remove:async(...args)=>{calls.deletes.push(args);}})},
     '@/lib/usage':{useUsage:()=>({usage:planReady?{}:null,isPro:pro,usageLoading:!planReady,refetchUsage:async()=>{}})},
     '@/lib/geo':{fmtNum:v=>String(v)},
     '@workspace/api-client-react':{
       getGetGarageQueryKey:()=>['/api/redline/garage'],
-      useGetGarage:options=>{calls.query=options;return {data:loading?undefined:{owner_id:responseOwner,bikes:Array.from({length:reportedCount},(_,i)=>({...mileage,id:i?'bike-'+i:'bike'}))},
+      useGetGarage:options=>{calls.query=options;return {data:loading?undefined:{owner_id:responseOwner,bikes:Array.from({length:reportedCount},(_,i)=>{
+        const id=i?'bike-'+i:'bike',locked=lockedExtras&&i>0;
+        return {id,nickname:'Fixture '+i,locked,motorcycle:{...bike,id,nickname:'Fixture '+i,is_primary:i===0,created_date:'2026-01-0'+(i+1),notes:'Protected notes '+i},
+          ...(locked?{}:{...mileage,id})};
+      })},
         isError:failed,isLoading:loading,isFetching:loading,error:failed?Error('fixture'):null,async refetch(){calls.refresh++;}};},
       markGarageService:async(...args)=>{calls.marks.push(args);if(reject)throw Error('ambiguous response');return mileage;},
     },
@@ -36,6 +42,10 @@ function harness({owner='owner',responseOwner=owner,failed=false,loading=false,r
   for(const name of ['button','card','chip','empty-state','layout','loading','typography','alert'])
     ports['@workspace/mototrack-ui/components/native/'+name]=ui;
   const exports={};
+  const accessExports={};
+  const access=ts.transpileModule(fs.readFileSync(path.resolve(__dirname,'../lib/garage-access.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
+  vm.runInNewContext(access,{exports:accessExports});
+  ports['@/lib/garage-access']=accessExports;
   const file=path.resolve(__dirname,'../app/(tabs)/garage.tsx');
   const source=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText;
   vm.runInNewContext(source,{exports,require(name){if(name in ports)return ports[name];throw Error(name);}});
@@ -50,14 +60,40 @@ function harness({owner='owner',responseOwner=owner,failed=false,loading=false,r
     if(Array.isArray(node))return node.flatMap(n=>nodes(n,predicate));
     return [...(predicate(node)?[node]:[]),...nodes(node.props?.children,predicate)];
   }
-  const tree=expand(exports.default());
-  return {tree,calls,nodes:(p)=>nodes(tree,p)};
+  let tree;
+  const render=()=>{hookIndex=0;tree=expand(exports.default());};
+  render();
+  return {calls,render,nodes:(p)=>nodes(tree,p)};
 }
-test('Garage blocks adding at the authoritative free limit, preserves Pro access and waits for the account check',()=>{
-  for(const [args,disabled] of [[{reportedCount:1},true],[{reportedCount:2},true],[{reportedCount:3},true],[{reportedCount:1,pro:true},false],[{reportedCount:2,pro:true},false],[{planReady:false},true],[{reportedCount:0},false]]){
+test('expired extras have locked covers, no edit or service actions, and confirmable deletion',async()=>{
+  for(const lockedExtras of [false,true]){
+    const h=harness({reportedCount:3,lockedExtras});
+    assert.equal(h.nodes(n=>String(n.props?.testID).startsWith('locked-bike-')).length,2);
+    assert.equal(h.nodes(n=>n.props?.accessibilityLabel==='Edit').length,1);
+    assert.equal(h.nodes(n=>n.props?.accessibilityLabel==='Set as primary').length,1);
+    assert.equal(h.nodes(n=>String(n.props?.testID).startsWith('mark-')).length,2);
+    assert.ok(!JSON.stringify(h.nodes(n=>n.type==='Panel')).includes('Protected notes 1'));
+    await h.nodes(n=>n.props?.testID==='bike-pro-bike-1')[0].props.onPress();
+    assert.deepEqual(h.calls.navigation,['/upgrade']);
+    await h.nodes(n=>n.props?.testID==='delete-locked-bike-1')[0].props.onPress();
+    assert.equal(h.calls.deletes.length,0);h.render();
+    await h.nodes(n=>n.props?.testID==='confirm-delete-bike-1')[0].props.onPress();
+    assert.deepEqual(h.calls.deletes,[['Motorcycle','bike-1']]);
+  }
+});
+test('active Pro displays every saved bike without a locked cover',()=>{
+  const h=harness({reportedCount:3,pro:true});
+  assert.equal(h.nodes(n=>String(n.props?.testID).startsWith('locked-bike-')).length,0);
+  assert.equal(h.nodes(n=>n.props?.accessibilityLabel==='Edit').length,3);
+});
+test('Garage allows free users to add locked extras and waits only for the account check',()=>{
+  for(const [args,disabled] of [[{reportedCount:1},false],[{reportedCount:2},false],[{reportedCount:3},false],[{reportedCount:1,pro:true},false],[{reportedCount:2,pro:true},false],[{planReady:false},true],[{reportedCount:0},false]]){
     const h=harness(args);
     const header=h.nodes(n=>n.type==='PageHeader')[0];
     assert.equal(header.props.actions.props.disabled,disabled);
+    assert.equal(header.props.actions.props.label,'Add motorcycle');
+    const form=h.nodes(n=>n.type==='BikeForm')[0];
+    assert.equal(form.props.willLock,!args.pro && (args.reportedCount??1)>=1);
     assert.equal(header.props.eyebrow,'My Garage');assert.equal(header.props.title,'Your Stable');
   }
 });

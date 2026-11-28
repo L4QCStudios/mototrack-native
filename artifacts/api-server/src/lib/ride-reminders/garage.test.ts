@@ -125,6 +125,20 @@ test("Garage account API and real dispatcher use complete owned mileage and dura
       await consent(a);outcome={status:"ok",id:randomUUID()};await run(a);assert.equal(messages.length,2);
       await run(a);assert.equal(messages.length,2);
     });
+    await t.test("Pro expiry cancels extra-bike alerts and renewal resumes the preserved service cycle",async()=>{
+      const a=await owner(),primary=await bike(a),extra=await bike(a);
+      await pool.query("UPDATE motorcycles SET is_primary=true WHERE id=$1",[primary]);
+      const plan=(active:boolean)=>pool.query("UPDATE redline_users SET subscription_status='pro',pro_expires_at=clock_timestamp()+$2::interval WHERE id=$1",[a,active?'1 day':'-1 second']);
+      await plan(true);await ride(a,primary);await ride(a,extra);await device(a);await consent(a);
+      reset();outcome={status:"error",details:{error:"MessageRateExceeded"}};await run(a);
+      assert.equal(messages.length,2);
+      await plan(false);messages=[];clock=new Date(clock.getTime()+300000);outcome={status:"ok",id:randomUUID()};await run(a);
+      assert.equal(messages.length,1);
+      assert.equal((await ledger(a)).find(d=>d.motorcycle_id===extra).state,"cancelled");
+      assert.equal((await snapshot(a)).bikes.find((b:any)=>b.id===extra).oil,undefined);
+      await plan(true);await run(a);assert.equal(messages.length,2);
+      assert.equal((await snapshot(a)).bikes.find((b:any)=>b.id===extra).oil.since_mi,3500);
+    });
     await t.test("deleted bikes and no-longer-due mileage cancel retries at preflight",async()=>{
       for(const deletion of [false,true]){
         const a=await owner(),bid=await bike(a),rid=await ride(a,bid);await device(a);await consent(a);

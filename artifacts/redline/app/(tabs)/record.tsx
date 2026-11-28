@@ -1,3 +1,4 @@
+import { usableGarageBikes } from '@/lib/garage-access';
 import { Feather } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
@@ -64,7 +65,8 @@ export default function Record() {
   const [primer, setPrimer] = useState(false);
   const [queuedMsg, setQueuedMsg] = useState<string | null>(null);
 
-  const primary = st.myBikes.find((b) => b.is_primary) ?? st.myBikes[0];
+  const usableBikes = usableGarageBikes(st.myBikes, usage.isPro);
+  const primary = usableBikes.find((b) => b.is_primary) ?? usableBikes[0];
   const bikeId = bikeSel ?? primary?.id ?? '';
   const label = rec.status === 'recording' ? 'Recording' : rec.status === 'paused' ? 'Paused' : rec.status === 'finished' ? 'Finished' : 'Standby';
   const started = rec.status !== 'idle' || rec.points.length > 0;
@@ -113,7 +115,11 @@ export default function Record() {
     if (savingRef.current || !finished || !rec.ready || rec.busy) return;
     savingRef.current = true;
     setSaving(true); setErr(null); setLimitHit(false); setConfirmDiscard(false);
-    const bike = st.myBikes.find((b) => b.id === bikeId);
+    const bike = usableBikes.find((b) => b.id === bikeId);
+    if (bikeId && !bike && !rec.draft?.savePayload) {
+      setErr('That motorcycle is locked or unavailable. Choose your available bike or No motorcycle before saving.');
+      savingRef.current = false; setSaving(false); return;
+    }
     const hours = rec.seconds / 3600;
     const recordingOwner = st.uid;
     let r: { id?: string; discarded?: boolean; message?: string } | undefined;
@@ -218,9 +224,11 @@ export default function Record() {
           </View>
           <View style={{ gap: space['2'] }}>
             <Caps>Motorcycle</Caps>
-            {st.myBikes.length === 0 ? (
+            {bikeId && !usableBikes.some(b => b.id === bikeId) ? <Body muted>Your selected motorcycle is locked or unavailable. Choose an available bike or save without a motorcycle.</Body> : null}
+            {usableBikes.length === 0 ? (
               <View style={[s.row, { justifyContent: 'space-between' }]}><Body muted>No bikes in garage</Body><Button size="sm" variant="outline" label="Add bike" onPress={() => router.navigate('/garage')} /></View>
-            ) : <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space['2'] }}>{st.myBikes.map((b) => <Chip key={b.id} label={b.nickname} active={bikeId === b.id} onPress={() => setBike(b.id)} />)}</View>}
+            ) : <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space['2'] }}>{usableBikes.map((b) => <Chip key={b.id} label={b.nickname} active={bikeId === b.id} disabled={detailsLocked} onPress={() => setBike(b.id)} />)}</View>}
+            <Chip label="No motorcycle" active={!bikeId} disabled={detailsLocked} onPress={() => setBike('')} testID="ride-no-motorcycle" />
           </View>
           <View style={{ flexDirection: 'row', gap: space['3'] }}>
             <View style={{ flex: 1 }}><Field label="Weather" value={weather} editable={!detailsLocked} onChangeText={setWeather} /></View>
