@@ -134,6 +134,34 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/EntityRecord" }
+  /redline/garage:
+    get:
+      operationId: getGarage
+      responses:
+        "200":
+          description: Owner-only full-history tracked service mileage
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GarageMileage" }
+  /redline/garage/{id}/service:
+    post:
+      operationId: markGarageService
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GarageServiceInput" }
+      responses:
+        "200":
+          description: Service baseline set to authoritative current tracked mileage
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GarageBikeMileage" }
   /redline/reminders:
     get:
       operationId: getRideReminders
@@ -677,14 +705,15 @@ components:
         message: { type: string }
     RideReminderPreferenceInput:
       type: object
-      required: [enabled]
       properties:
         enabled: { type: boolean }
+        garage_enabled: { type: boolean }
     RideReminderSettings:
       type: object
-      required: [enabled, registered_devices, calendar_timezone, inactivity_hours, excluded_months, summer_kickoff]
+      required: [enabled, garage_enabled, registered_devices, calendar_timezone, inactivity_hours, excluded_months, summer_kickoff]
       properties:
         enabled: { type: boolean }
+        garage_enabled: { type: boolean }
         registered_devices: { type: integer }
         calendar_timezone: { type: string }
         inactivity_hours: { type: integer }
@@ -692,6 +721,37 @@ components:
           type: array
           items: { type: integer }
         summer_kickoff: { type: string }
+    GarageServiceInput:
+      type: object
+      required: [service, expected_cycle]
+      properties:
+        service: { type: string, enum: [oil, tire] }
+        expected_cycle: { type: string, minLength: 1, maxLength: 128 }
+    GarageServiceMileage:
+      type: object
+      required: [baseline_mi, since_mi, interval_mi, due, cycle]
+      properties:
+        baseline_mi: { type: number }
+        since_mi: { type: number }
+        interval_mi: { type: number }
+        due: { type: boolean }
+        cycle: { type: string }
+    GarageBikeMileage:
+      type: object
+      required: [id, tracked_mi, oil, tire]
+      properties:
+        id: { type: string }
+        tracked_mi: { type: number }
+        oil: { $ref: "#/components/schemas/GarageServiceMileage" }
+        tire: { $ref: "#/components/schemas/GarageServiceMileage" }
+    GarageMileage:
+      type: object
+      required: [owner_id, bikes]
+      properties:
+        owner_id: { type: string }
+        bikes:
+          type: array
+          items: { $ref: "#/components/schemas/GarageBikeMileage" }
     RideReminderInstallationProof:
       type: object
       required: [installation_id, installation_secret]

@@ -7,5 +7,6 @@
  */
 
 export interface RideReminderPreferenceInput {
-  enabled: boolean;
+  enabled?: boolean;
+  garage_enabled?: boolean;
 }

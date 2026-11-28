@@ -203,7 +203,7 @@ for (const [zone, now, expected] of [
 }
 test('create does not finish until existing collection refresh is requested and completed', async () => {
   const keys = [], api = { getGetCrossedRidersQueryKey: () => ['/crossed/'], getGetRideUsageQueryKey: () => ['/usage'],
-    getGetRedlineDataQueryKey: () => ['/data'], useCreateRedlineEntity: () => ({ mutateAsync: async () => ({ id: 'fixture' }) }),
+    getGetRedlineDataQueryKey: () => ['/data'], getGetGarageQueryKey: () => ['/garage'], useCreateRedlineEntity: () => ({ mutateAsync: async () => ({ id: 'fixture' }) }),
     useUpdateRedlineEntity: () => ({}), useDeleteRedlineEntity: () => ({}), useUploadRedlinePhoto: () => ({}) };
   let finishRefresh;
   const refresh = new Promise(resolve => { finishRefresh = resolve; });

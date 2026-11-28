@@ -37,8 +37,8 @@ export async function recordSuccessfulRide(client: PoolClient, owner: string) {
     AND d.state IN ('pending','retry')`, [owner]);
 }
 export async function settings(client: PoolClient, owner: string) {
-  const state = (await client.query("SELECT enabled FROM ride_reminder_accounts WHERE owner_id=$1", [owner])).rows[0];
+  const state = (await client.query("SELECT enabled,garage_enabled FROM ride_reminder_accounts WHERE owner_id=$1", [owner])).rows[0];
   const devices = (await client.query("SELECT count(*)::int AS n FROM ride_reminder_installations WHERE owner_id=$1 AND token IS NOT NULL", [owner])).rows[0].n;
-  return { enabled: state.enabled, registered_devices: devices, calendar_timezone: "UTC", inactivity_hours: 252,
+  return { enabled: state.enabled, garage_enabled: state.garage_enabled, registered_devices: devices, calendar_timezone: "UTC", inactivity_hours: 252,
     excluded_months: [12, 1, 2], summer_kickoff: "06-01" };
 }

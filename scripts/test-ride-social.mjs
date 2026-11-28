@@ -15,7 +15,7 @@ run('pnpm', ['--filter', '@workspace/api-server', 'exec', 'esbuild',
   '../redline/lib/recording/outbox-model.test.ts', '../redline/lib/recording/engine.test.ts',
   '../redline/lib/power-policy.test.ts', '../redline/lib/recording/quality.test.ts',
   '../redline/lib/social-client.test.ts',
-  'src/lib/ride-reminders/reminders.test.ts', '../redline/lib/reminders/revocation.test.ts',
+  'src/lib/ride-reminders/reminders.test.ts', 'src/lib/ride-reminders/garage.test.ts', '../redline/lib/reminders/revocation.test.ts',
   '--bundle', '--platform=node', '--format=cjs',
   '--external:pg', '--external:pino', '--external:pino-http', '--external:@clerk/express',
   '--out-extension:.js=.cjs', '--outdir=' + out]);
@@ -29,6 +29,7 @@ run(process.execPath, ['--test', '--test-concurrency=1', ...tests(out),
   path.resolve('artifacts/redline/components/auth-navigation.test.cjs'),
   path.resolve('artifacts/redline/components/event-form.test.cjs'),
   path.resolve('artifacts/redline/components/ride-categories.test.cjs'),
+  path.resolve('artifacts/redline/components/garage-service.test.cjs'),
   path.resolve('artifacts/redline/lib/app-tour.test.cjs')], {
   ...process.env, NODE_ENV: 'test', NODE_PATH: path.resolve('artifacts/api-server/node_modules'),
 });

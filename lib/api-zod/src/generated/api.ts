@@ -592,8 +592,69 @@ export const GetRideEventSuggestionsResponseItem = zod.object({
 export const GetRideEventSuggestionsResponse = zod.array(GetRideEventSuggestionsResponseItem)
 
 
+export const GetGarageResponse = zod.object({
+  "owner_id": zod.string(),
+  "bikes": zod.array(zod.object({
+  "id": zod.string(),
+  "tracked_mi": zod.number(),
+  "oil": zod.object({
+  "baseline_mi": zod.number(),
+  "since_mi": zod.number(),
+  "interval_mi": zod.number(),
+  "due": zod.boolean(),
+  "cycle": zod.string()
+}),
+  "tire": zod.object({
+  "baseline_mi": zod.number(),
+  "since_mi": zod.number(),
+  "interval_mi": zod.number(),
+  "due": zod.boolean(),
+  "cycle": zod.string()
+})
+}))
+})
+
+
+export const markGarageServicePathIdMax = 128;
+
+
+
+export const MarkGarageServiceParams = zod.object({
+  "id": zod.coerce.string().max(markGarageServicePathIdMax)
+})
+
+export const markGarageServiceBodyExpectedCycleMax = 128;
+
+
+
+export const MarkGarageServiceBody = zod.object({
+  "service": zod.enum(['oil', 'tire']),
+  "expected_cycle": zod.string().min(1).max(markGarageServiceBodyExpectedCycleMax)
+})
+
+export const MarkGarageServiceResponse = zod.object({
+  "id": zod.string(),
+  "tracked_mi": zod.number(),
+  "oil": zod.object({
+  "baseline_mi": zod.number(),
+  "since_mi": zod.number(),
+  "interval_mi": zod.number(),
+  "due": zod.boolean(),
+  "cycle": zod.string()
+}),
+  "tire": zod.object({
+  "baseline_mi": zod.number(),
+  "since_mi": zod.number(),
+  "interval_mi": zod.number(),
+  "due": zod.boolean(),
+  "cycle": zod.string()
+})
+})
+
+
 export const GetRideRemindersResponse = zod.object({
   "enabled": zod.boolean(),
+  "garage_enabled": zod.boolean(),
   "registered_devices": zod.int(),
   "calendar_timezone": zod.string(),
   "inactivity_hours": zod.int(),
@@ -603,11 +664,13 @@ export const GetRideRemindersResponse = zod.object({
 
 
 export const UpdateRideRemindersBody = zod.object({
-  "enabled": zod.boolean()
+  "enabled": zod.boolean().optional(),
+  "garage_enabled": zod.boolean().optional()
 })
 
 export const UpdateRideRemindersResponse = zod.object({
   "enabled": zod.boolean(),
+  "garage_enabled": zod.boolean(),
   "registered_devices": zod.int(),
   "calendar_timezone": zod.string(),
   "inactivity_hours": zod.int(),

@@ -19,7 +19,7 @@ function load(file, ports = {}) {
 }
 const policy = load(path.join(__dirname, 'notification-policy.ts'));
 const serverPolicy = load(path.join(root, '../api-server/src/lib/ride-reminders/push-policy.ts'));
-function native({ os = 'android', permitted = true, channel = {}, storeClient = false } = {}) {
+function native({ os = 'android', permitted = true, channel = {}, storeClient = false, shown = [] } = {}) {
   const calls = [];
   let handler;
   const n = {
@@ -32,6 +32,8 @@ function native({ os = 'android', permitted = true, channel = {}, storeClient = 
     addNotificationResponseReceivedListener() { return { remove() {} }; },
     async getLastNotificationResponseAsync() { return null; },
     addPushTokenListener() { return { remove() {} }; },
+    async getPresentedNotificationsAsync(){ return shown; },
+    async dismissNotificationAsync(id){calls.push({dismiss:id});},
   };
   const platform = load(path.join(__dirname, 'platform.native.ts'), {
     'expo-notifications': n, 'expo-device': { isDevice: true },
@@ -43,7 +45,7 @@ function native({ os = 'android', permitted = true, channel = {}, storeClient = 
 test('foreground alerts stay visible for the correct owner but never request sound', async () => {
   const h = native();
   h.platform.listenForReminder(() => 'owner', () => true, () => {}, () => {});
-  for (const kind of ['ride-reminder', 'group', 'follow']) {
+  for (const kind of ['ride-reminder', 'garage-service', 'group', 'follow']) {
     for (const owner_id of ['owner', 'other']) {
       const result = await h.handler.handleNotification({ request: { content: { data: { kind, owner_id } } } });
       assert.equal(result.shouldShowBanner, owner_id === 'owner');
@@ -52,6 +54,17 @@ test('foreground alerts stay visible for the correct owner but never request sou
       assert.equal(result.shouldSetBadge, false);
     }
   }
+});
+test('Garage foreground presentation honors independent consent and remains silent; cleanup removes Garage alerts', async()=>{
+  const h=native({shown:['ride-reminder','garage-service','group'].map((kind,i)=>({request:{identifier:String(i),content:{data:{kind}}}}))});
+  h.platform.listenForReminder(()=>'owner',kind=>kind!=='garage-service',()=>{},()=>{});
+  const result=await h.handler.handleNotification({request:{content:{data:{kind:'garage-service',owner_id:'owner'}}}});
+  assert.equal(result.shouldShowBanner,false);assert.equal(result.shouldPlaySound,false);
+  h.platform.listenForReminder(()=>null,()=>true,()=>{},()=>{});
+  const guest=await h.handler.handleNotification({request:{content:{data:{kind:'garage-service',owner_id:null}}}});
+  assert.equal(guest.shouldShowBanner,false);
+  await h.platform.clearDisplayedReminders();
+  assert.deepEqual(h.calls.filter(c=>c.dismiss).map(c=>c.dismiss),['0','1']);
 });
 test('an existing installation creates the new silent channel before obtaining a token', async () => {
   const h = native();

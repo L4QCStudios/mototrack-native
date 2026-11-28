@@ -23,6 +23,7 @@ function harness(options = {}) {
   const installation = { installation_id: 'fixture', installation_secret: 'fixture-proof', owner: null, ...options.installation };
   const calls = { get: [], patch: [], tokens: [], access: 0, registrations: [], presence: [], detach: [], order: [] };
   const accounts = new Map([['account-a', env.enabled], ['account-b', false]]);
+  const garageAccounts = new Map([['account-a', options.garage ?? false], ['account-b', false]]);
   let cells = [], cleanups = [], deps = [], effects = [], cursor = 0, dirty = false, serial = Promise.resolve(), tree, scopeKey;
   const states = new Set(), networks = new Set();
   const react = {
@@ -41,11 +42,11 @@ function harness(options = {}) {
     },
   };
   const detach = async value => { calls.detach.push(value.owner); if (env.detach) await env.detach(); value.owner = null; value.pushOwner = null; };
-  const settings = enabled => ({ enabled, registered_devices: 8, inactivity_hours: 252, excluded_months: [12, 1, 2], summer_kickoff: '06-01', calendar_timezone: 'UTC' });
+  const settings = (enabled, garage_enabled = garageAccounts.get(env.owner) ?? false) => ({ enabled, garage_enabled, registered_devices: 8, inactivity_hours: 252, excluded_months: [12, 1, 2], summer_kickoff: '06-01', calendar_timezone: 'UTC' });
   const ports = {
     react, 'react/jsx-runtime': { jsx, jsxs: jsx },
     '@clerk/expo': { useAuth: () => ({ userId: env.owner }) },
-    'expo-router': { router: { push() {}, replace() {} } },
+    'expo-router': { router: { push(route) { (calls.routes ??= []).push(['push',route]); }, replace(route) { (calls.routes ??= []).push(['replace',route]); } } },
     'react-native': { Platform: { OS: env.os ?? 'ios' }, AppState: { currentState: 'active', addEventListener: (_, fn) => { states.add(fn); return { remove: () => states.delete(fn) }; } } },
     '@react-native-community/netinfo': { __esModule: true, default: { addEventListener: fn => { networks.add(fn); return () => networks.delete(fn); } } },
     '@/lib/recording/provider': { useRecording: () => env.rec },
@@ -57,14 +58,16 @@ function harness(options = {}) {
       notificationChannel: 'mototrack-silent-v1',
       notificationAccess: async () => { calls.access++; return env.access; },
       pushToken: async ask => { calls.tokens.push(ask); calls.order.push('token'); return env.push ? env.push(ask) : env.token; },
-      listenForReminder: (owner, show, tap, rotated) => { env.rotated = rotated; env.show = show; return () => {}; },
+      listenForReminder: (owner, show, tap, rotated) => { env.rotated = rotated; env.show = show; env.tap = tap; return () => {}; },
     },
     '@workspace/api-client-react': {
       getRideReminders: async request => { const owner = request.headers['X-Reminder-Account']; calls.get.push(owner); return env.get ? env.get(owner) : settings(accounts.get(owner)); },
       updateRideReminders: async (input, request) => {
-        const owner = request.headers['X-Reminder-Account']; calls.patch.push({ owner, enabled: input.enabled }); calls.order.push('preference');
+        const owner = request.headers['X-Reminder-Account']; calls.patch.push({ owner, ...input }); calls.order.push('preference');
         if (env.update) return env.update(input, owner);
-        accounts.set(owner, input.enabled); return settings(input.enabled);
+        if (input.enabled !== undefined) accounts.set(owner, input.enabled);
+        if (input.garage_enabled !== undefined) garageAccounts.set(owner, input.garage_enabled);
+        return settings(accounts.get(owner), garageAccounts.get(owner));
       },
       registerRideReminderInstallation: async (input, request) => {
         assert.equal(request.headers['X-Reminder-Account'], env.owner, 'late old-owner registration must never use the next account');
@@ -95,7 +98,7 @@ function harness(options = {}) {
     return tree.props.value;
   }
   render();
-  return { env, calls, accounts, installation, settings, context: render, render,
+  return { env, calls, accounts, garageAccounts, installation, settings, context: render, render,
     expireSetup() { const pending = [...timers.values()]; timers.clear(); pending.forEach(fn => fn()); },
     state(value) { states.forEach(fn => fn(value)); },
     network(value) { networks.forEach(fn => fn({ isConnected: value, isInternetReachable: value })); },
@@ -103,6 +106,44 @@ function harness(options = {}) {
     async settle() { for (let i = 0; i < 6; i++) { await new Promise(setImmediate); render(); } },
   };
 }
+test('Garage consent automatically registers independently, and ride opt-out leaves it active', async () => {
+  const h=harness({enabled:false,garage:true});await h.settle();
+  assert.equal(h.context().delivery,'off');assert.equal(h.context().garageDelivery,'ready');
+  assert.ok(h.calls.registrations.some(r=>r.token===h.env.token));
+  assert.equal(h.env.show('garage-service'),true);assert.equal(h.env.show('ride-reminder'),false);
+  await h.context().toggle();await h.settle();await h.context().toggle();await h.settle();
+  assert.equal(h.context().settings.enabled,false);assert.equal(h.context().settings.garage_enabled,true);
+  assert.equal(h.context().garageDelivery,'ready');
+  h.env.rec={ready:true,status:'paused'};h.render();await h.settle();
+  assert.equal(h.env.show('garage-service'),false);
+});
+test('Garage opt-in saves without OS support; explicit permission and opt-out preserve ride consent', async () => {
+  const h=harness({enabled:true,access:'permission'});await h.settle();
+  await h.context().toggleGarage();await h.settle();
+  assert.equal(h.context().settings.garage_enabled,true);assert.equal(h.context().settings.enabled,true);
+  assert.equal(h.context().garageDelivery,'permission');assert.equal(h.calls.tokens.length,0);
+  h.env.push=async ask=>{assert.equal(ask,true);h.env.access='ready';return h.env.token;};
+  await h.context().allowNotifications();await h.settle();assert.equal(h.context().garageDelivery,'ready');
+  h.env.push=undefined;
+  await h.context().toggleGarage();await h.settle();
+  assert.equal(h.context().settings.garage_enabled,false);assert.equal(h.context().delivery,'ready');
+  const preview=harness({enabled:false,access:'unsupported'});await preview.settle();
+  await preview.context().toggleGarage();await preview.settle();
+  assert.equal(preview.context().settings.garage_enabled,true);assert.equal(preview.context().garageDelivery,'unsupported');
+});
+test('Garage taps route only the owning signed-in rider and defer safely across login', async () => {
+  const h=harness({enabled:false,garage:true});await h.settle();
+  h.env.tap({kind:'garage-service',owner_id:'account-b',route:'/garage'});assert.equal(h.calls.routes,undefined);
+  h.env.tap({kind:'garage-service',owner_id:'account-a',route:'/garage'});
+  assert.deepEqual(h.calls.routes,[['push','/garage']]);
+  for(const nextOwner of ['account-a','account-b']){
+    const guest=harness({owner:null});await guest.settle();
+    guest.env.tap({kind:'garage-service',owner_id:'account-a',route:'/garage'});
+    assert.deepEqual(guest.calls.routes,[['push','/login']]);
+    guest.env.owner=nextOwner;guest.render();await guest.settle();
+    assert.deepEqual(guest.calls.routes,nextOwner==='account-a'?[['push','/login'],['replace','/garage']]:[['push','/login']]);
+  }
+});
 test('fresh-phone login automatically registers an opted-in account with existing permission', async () => {
   const h = harness(); await h.settle();
   assert.equal(h.context().settings.enabled, true); assert.equal(h.context().delivery, 'ready');
@@ -303,6 +344,17 @@ test('Profile renders explicit unavailable/configuration/settings/retry/loading 
     if (delivery === 'error') assert.match(text(tree), /Retry notification delivery/);
   }
   assert.match(text(ui('../../components/RideReminderSettings.tsx', {}).RideReminderSettings()), /Load reminder settings/);
+});
+test('Garage settings have a separate account control and explicit delivery states', () => {
+  for(const garageDelivery of ['off','ready','unsupported','unconfigured','permission','settings','checking','error']){
+    const env={settings:{enabled:false,garage_enabled:garageDelivery!=='off'},garageDelivery};
+    const tree=ui('../../components/GarageReminderSettings.tsx',env).GarageReminderSettings();
+    assert.match(text(tree),/service/i);
+    assert.ok(nodes(tree,n=>n.props?.testID==='garage-reminders-toggle').length);
+    if(garageDelivery==='permission')assert.match(text(tree),/Allow notifications/);
+    if(garageDelivery==='settings')assert.match(text(tree),/Open notification settings/);
+    if(garageDelivery==='error')assert.match(text(tree),/Retry notification delivery/);
+  }
 });
 test('sync summaries label only confirmed non-discarded rides as saved to the account', () => {
   const env = { online: false, rows: ['pending','uploading','failed','expired','synced'].map((state, i) => ({ key: String(i), state, title: state })),

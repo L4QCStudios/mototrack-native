@@ -295,16 +295,55 @@ export interface SocialResult {
 }
 
 export interface RideReminderPreferenceInput {
-  enabled: boolean;
+  enabled?: boolean;
+  garage_enabled?: boolean;
 }
 
 export interface RideReminderSettings {
   enabled: boolean;
+  garage_enabled: boolean;
   registered_devices: number;
   calendar_timezone: string;
   inactivity_hours: number;
   excluded_months: number[];
   summer_kickoff: string;
+}
+
+export type GarageServiceInputService = typeof GarageServiceInputService[keyof typeof GarageServiceInputService];
+
+
+export const GarageServiceInputService = {
+  oil: 'oil',
+  tire: 'tire',
+} as const;
+
+export interface GarageServiceInput {
+  service: GarageServiceInputService;
+  /**
+     * @minLength 1
+     * @maxLength 128
+     */
+  expected_cycle: string;
+}
+
+export interface GarageServiceMileage {
+  baseline_mi: number;
+  since_mi: number;
+  interval_mi: number;
+  due: boolean;
+  cycle: string;
+}
+
+export interface GarageBikeMileage {
+  id: string;
+  tracked_mi: number;
+  oil: GarageServiceMileage;
+  tire: GarageServiceMileage;
+}
+
+export interface GarageMileage {
+  owner_id: string;
+  bikes: GarageBikeMileage[];
 }
 
 export interface RideReminderInstallationProof {

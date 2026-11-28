@@ -15,34 +15,45 @@ import { C, M, radii, s, space, T } from '@workspace/mototrack-ui/components/nat
 import { Body, Caps, Mono, Heading } from '@workspace/mototrack-ui/components/native/typography';
 import { ErrorState, ScreenTop, SignInCTA, content } from '@/components/ui';
 import { useRedline, useWrite } from '@/lib/data';
+import { GarageReminderSettings } from '@/components/GarageReminderSettings';
+import { getGetGarageQueryKey, markGarageService, useGetGarage } from '@workspace/api-client-react';
+import type { GarageBikeMileage, GarageServiceMileage } from '@workspace/api-client-react';
+import { Message } from '@workspace/mototrack-ui/components/native/alert';
 import { fmtNum } from '@/lib/geo';
 import type { Motorcycle } from '@/lib/types';
 
-const OIL = 3000, TIRE = 6000;
+type ServiceKey = 'oil' | 'tire';
 
-function ServiceAlerts({ bikes, miles }: { bikes: Motorcycle[]; miles: Map<string, number> }) {
-  const { update } = useWrite();
+function ServiceAlerts({ bikes, garage, uid, onRefresh }: { bikes: Motorcycle[]; garage: GarageBikeMileage[]; uid: string; onRefresh: () => Promise<unknown> }) {
   const [busy, setBusy] = useState<string | null>(null);
-  const rows = bikes.map((b) => {
-    const tracked = miles.get(b.id) ?? 0;
-    return { b, tracked, oil: Math.max(0, tracked - (b.oil_change_mi ?? 0)), tire: Math.max(0, tracked - (b.tire_change_mi ?? 0)) };
-  });
-  const due = rows.filter((r) => r.oil >= OIL || r.tire >= TIRE).length;
-  const mark = async (b: Motorcycle, field: 'oil_change_mi' | 'tire_change_mi', tracked: number) => {
-    setBusy(b.id + field);
-    try { await update('Motorcycle', b.id, { [field]: tracked }); success(); } catch { warn(); } finally { setBusy(null); }
+  const [failure, setFailure] = useState<string | null>(null);
+  const byId = new Map(garage.map((g) => [g.id, g] as const));
+  const rows = bikes.map((b) => ({ b, g: byId.get(b.id) })).filter((r): r is { b: Motorcycle; g: GarageBikeMileage } => !!r.g);
+  const due = rows.filter(({ g }) => g.oil.due || g.tire.due).length;
+  const mark = async (g: GarageBikeMileage, service: ServiceKey) => {
+    if (busy) return;
+    const row = g[service];
+    setBusy(g.id + service); setFailure(null);
+    try {
+      await markGarageService(g.id, { service, expected_cycle: row.cycle }, { headers: { 'X-Reminder-Account': uid } });
+      success();
+    } catch {
+      warn();
+      setFailure('Could not confirm that service was marked done. Mileage has been refreshed; check it before trying again.');
+    } finally {
+      try { await onRefresh(); } finally { setBusy(null); }
+    }
   };
-  const Bar = ({ label, since, interval, onDone, k }: { label: string; since: number; interval: number; onDone: () => void; k: string }) => {
-    const isDue = since >= interval;
-    const col = isDue ? C.warning : C.orange;
+  const Bar = ({ label, row, onDone, k }: { label: string; row: GarageServiceMileage; onDone: () => void; k: string }) => {
+    const col = row.due ? C.warning : C.orange;
     return (
       <View style={{ gap: space['2'] }}>
         <View style={[s.row, { justifyContent: 'space-between' }]}>
           <Caps>{label}</Caps>
-          <Text><Mono size={T.h3.size} style={{ color: isDue ? C.warning : C.chalk }}>{fmtNum(since, 0)} / {fmtNum(interval)}</Mono><Text style={s.unit}> mi</Text></Text>
+          <Text><Mono size={T.h3.size} style={{ color: row.due ? C.warning : C.chalk }}>{fmtNum(row.since_mi, 0)} / {fmtNum(row.interval_mi)}</Mono><Text style={s.unit}> mi</Text></Text>
         </View>
-        <View style={{ height: space['2'], backgroundColor: C.border }}><View style={{ height: space['2'], width: Math.min(100, (since / interval) * 100) + '%', backgroundColor: col }} /></View>
-        {since > 0 ? <Button size="sm" variant={isDue ? 'soft' : 'ghost'} label={'Mark ' + label.toLowerCase() + ' done'} icon="check" loading={busy === k} onPress={onDone} style={{ alignSelf: 'flex-start' }} /> : null}
+        <View style={{ height: space['2'], backgroundColor: C.border }}><View style={{ height: space['2'], width: Math.min(100, row.interval_mi > 0 ? (row.since_mi / row.interval_mi) * 100 : 0) + '%', backgroundColor: col }} /></View>
+        {row.since_mi > 0 ? <Button size="sm" variant={row.due ? 'soft' : 'ghost'} label={'Mark ' + label.toLowerCase() + ' done'} icon="check" loading={busy === k} disabled={!!busy} onPress={onDone} style={{ alignSelf: 'flex-start' }} testID={'mark-' + k} /> : null}
       </View>
     );
   };
@@ -50,15 +61,17 @@ function ServiceAlerts({ bikes, miles }: { bikes: Motorcycle[]; miles: Map<strin
     <Panel style={{ gap: space['4'] }}>
       <View style={[s.row, { justifyContent: 'space-between' }]}>
         <Caps style={{ color: C.chalk }}>Service watch</Caps>
-        <View style={{ borderWidth: M.border, borderColor: due ? C.warning : C.success, borderRadius: radii.pill, paddingHorizontal: space['3'], paddingVertical: space['1'] }}>
-          <Text style={[s.caps, { color: due ? C.warning : C.success }]}>{due ? due + ' due' : 'All good'}</Text>
+        <View style={{ borderWidth: M.border, borderColor: due ? C.warning : C.border, borderRadius: radii.pill, paddingHorizontal: space['3'], paddingVertical: space['1'] }}>
+          <Text style={[s.caps, { color: due ? C.warning : C.chalk }]}>{due ? due + ' at preset' : 'Below presets'}</Text>
         </View>
       </View>
-      {rows.map(({ b, tracked, oil, tire }) => (
+      <Body muted>Counts only rides recorded on this account. Unrecorded rides and odometer miles are not included. The 3,000 mi oil and 6,000 mi tyre intervals are MotoTrack presets, not manufacturer recommendations, and say nothing about tyre condition.</Body>
+      <Message text={failure} />
+      {rows.map(({ b, g }) => (
         <View key={b.id} style={{ gap: space['3'], borderTopWidth: M.border, borderTopColor: C.border, paddingTop: space['3'] }}>
           <Text style={s.label}>{b.nickname}</Text>
-          <Bar k={b.id + 'oil_change_mi'} label="Oil" since={oil} interval={OIL} onDone={() => mark(b, 'oil_change_mi', tracked)} />
-          <Bar k={b.id + 'tire_change_mi'} label="Tyres" since={tire} interval={TIRE} onDone={() => mark(b, 'tire_change_mi', tracked)} />
+          <Bar k={g.id + 'oil'} label="Oil" row={g.oil} onDone={() => mark(g, 'oil')} />
+          <Bar k={g.id + 'tire'} label="Tyres" row={g.tire} onDone={() => mark(g, 'tire')} />
         </View>
       ))}
     </Panel>
@@ -69,20 +82,27 @@ export default function Garage() {
   const st = useRedline();
   const { update, remove } = useWrite();
   const [form, setForm] = useState<{ open: boolean; bike: Motorcycle | null }>({ open: false, bike: null });
-  const miles = st.myRides.slice(0, 300).reduce((m, r) => (r.motorcycle_id ? m.set(r.motorcycle_id, (m.get(r.motorcycle_id) ?? 0) + (r.distance_mi ?? 0)) : m), new Map<string, number>());
-  const setPrimary = async (b: Motorcycle) => { try { await update('Motorcycle', b.id, { is_primary: true }); success(); } catch { warn(); } };
+  const garageQ = useGetGarage({ query: { queryKey: [...getGetGarageQueryKey(), st.uid], enabled: !!st.uid } });
+  const garage = st.uid && garageQ.data && garageQ.data.owner_id === st.uid && !garageQ.isError ? garageQ.data : null;
+  const miles = new Map((garage?.bikes ?? []).map((g) => [g.id, g.tracked_mi] as const));
+  const refreshAll = () => Promise.all([garageQ.refetch(), st.refetch()]);
+  const garageBusy = !!st.uid && !garageQ.data && (garageQ.isLoading || garageQ.isFetching) && !garageQ.isError;
+  const setPrimary = async (b: Motorcycle) => { try { await update('Motorcycle', b.id, { is_primary: true }); success(); refreshAll(); } catch { warn(); } };
   return (
     <View style={s.screen}>
       <ScreenTop brand right={<TopActions />} />
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={content} refreshControl={<RefreshControl tintColor={C.orange} refreshing={st.isRefetching} onRefresh={() => st.refetch()} />}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={content} refreshControl={<RefreshControl tintColor={C.orange} refreshing={st.isRefetching || garageQ.isRefetching} onRefresh={() => { refreshAll(); }} />}>
         <PageHeader eyebrow="My garage" title="The machines" description="Your bikes show on your rider profile, so event hosts know what kind of rides to invite you on."
           actions={st.uid ? <Button label="Add motorcycle" icon="plus" size="sm" onPress={() => setForm({ open: true, bike: null })} testID="add-bike" /> : undefined} />
+        {st.uid ? <GarageReminderSettings /> : null}
         {st.isError ? <ErrorState onRetry={() => st.refetch()} error={st.error} /> : st.isLoading ? <LoadingBlock label="Opening the garage…" /> : !st.uid ? <SignInCTA text="Sign in to build your garage" /> : st.myBikes.length === 0 ? (
           <EmptyState icon="tool" title="Your garage is empty" description="Add your bike so other riders know what you ride — and what events to invite you to."
             action={<Button label="Add your first motorcycle" icon="plus" onPress={() => setForm({ open: true, bike: null })} />} />
         ) : (
           <>
-            <ServiceAlerts bikes={st.myBikes} miles={miles} />
+            {garage ? <ServiceAlerts bikes={st.myBikes} garage={garage.bikes} uid={st.uid} onRefresh={refreshAll} />
+              : garageBusy ? <LoadingBlock label="Loading recorded mileage…" />
+              : <ErrorState onRetry={() => { garageQ.refetch(); }} error={garageQ.error ?? new Error('Mileage did not match this account.')} />}
             {st.myBikes.map((b) => (
               <Panel key={b.id} padded={false} glow={b.is_primary}>
                 {b.photo_url ? <MediaImage uri={b.photo_url} style={{ height: M.mapHeight, margin: space['1'] }} contentFit="cover" /> : (
@@ -96,7 +116,7 @@ export default function Garage() {
                     {b.bike_type ? <Chip small label={b.bike_type} /> : null}
                   </View>
                   <Text style={s.hint}>{[b.year, b.make, b.model].filter(Boolean).join(' ').toUpperCase()}{b.engine_cc ? ' · ' + b.engine_cc : ''}</Text>
-                  <Text><Mono size={T.h3.size} accent>{fmtNum(miles.get(b.id) ?? 0, 1)}</Mono><Text style={s.unit}> mi logged</Text></Text>
+                  <Text><Mono size={T.h3.size} accent>{miles.has(b.id) ? fmtNum(miles.get(b.id) ?? 0, 1) : '--'}</Mono><Text style={s.unit}> mi recorded</Text></Text>
                   {b.notes ? <Body muted>{b.notes}</Body> : null}
                   <View style={{ flexDirection: 'row', gap: space['2'], marginTop: space['2'] }}>
                     <Pressable accessibilityLabel="Edit" onPress={() => { tap(); setForm({ open: true, bike: b }); }} style={s.iconBtn}><Feather name="edit-2" size={M.icon} color={C.chalk} /></Pressable>
@@ -104,7 +124,7 @@ export default function Garage() {
                       <Feather name="star" size={M.icon} color={b.is_primary ? C.warning : C.chalk} />
                     </Pressable>
                     <View style={{ flex: 1 }} />
-                    <Pressable accessibilityLabel="Delete" onPress={async () => { tap(); try { await remove('Motorcycle', b.id); } catch { warn(); } }} style={[s.iconBtn, { borderColor: C.danger }]}>
+                    <Pressable accessibilityLabel="Delete" onPress={async () => { tap(); try { await remove('Motorcycle', b.id); refreshAll(); } catch { warn(); } }} style={[s.iconBtn, { borderColor: C.danger }]}>
                       <Feather name="trash-2" size={M.icon} color={C.danger} />
                     </Pressable>
                   </View>

@@ -6,6 +6,8 @@ import { users as usersTable } from "./redline";
 export const rideReminderAccounts = pgTable("ride_reminder_accounts", {
   ownerId: text("owner_id").primaryKey().references(() => usersTable.id, { onDelete: "cascade" }),
   enabled: boolean("enabled").notNull().default(false),
+  garageEnabled: boolean("garage_enabled").notNull().default(false),
+  garageConsentKey: text("garage_consent_key").notNull().default(""),
   optedInAt: timestamp("opted_in_at", { withTimezone: true }),
   lastSavedAt: timestamp("last_saved_at", { withTimezone: true }),
   periodKey: text("period_key").notNull(),
@@ -27,6 +29,7 @@ export const rideReminderCampaigns = pgTable("ride_reminder_campaigns", {
   id: text("id").primaryKey(),
   ownerId: text("owner_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
   kind: text("kind").notNull(),
+  motorcycleId: text("motorcycle_id"),
   campaignKey: text("campaign_key").notNull(),
   periodKey: text("period_key").notNull(),
   consentKey: text("consent_key").notNull(),

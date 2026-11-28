@@ -3,6 +3,8 @@ import { pool } from "@workspace/db";
 import { calendar, chooseMessage, due } from "./policy";
 import { inAccount } from "./store";
 import { silentPushOptions } from "./push-policy";
+import { planGarage } from "./garage-planner";
+import { garageMileage } from "../garage";
 
 export type Ticket = { status: "ok"; id: string } | { status: "error"; details?: { error?: string } };
 export type PushMessage = {
@@ -89,13 +91,22 @@ async function dispatch(id: string, owner: string, options: Required<Pick<Dispat
   await inAccount(owner, async (c, account) => {
     const now = options.now();
     const date = calendar(now);
-    const row = (await c.query(`SELECT d.*,p.kind,p.period_key,p.consent_key,p.message,p.expires_at,p.owner_id
+    const row = (await c.query(`SELECT d.*,p.kind,p.motorcycle_id,p.period_key,p.consent_key,p.message,p.expires_at,p.owner_id
       FROM ride_reminder_deliveries d JOIN ride_reminder_campaigns p ON p.id=d.campaign_id WHERE d.id=$1`, [id])).rows[0];
     const device = (await c.query("SELECT * FROM ride_reminder_installations WHERE id=$1 AND owner_id=$2", [row.installation_id, owner])).rows[0];
-    const invalid = !account.enabled || account.consent_key !== row.consent_key || date.winter
-      || now >= row.expires_at || !device || device.token !== row.token
+    const service = row.kind === "oil" || row.kind === "tire" ? row.kind as "oil" | "tire" : null;
+    let invalidService = false;
+    if (service) {
+      // Also serialize legacy/admin bike edits and deletion against the bounded send.
+      await c.query("SELECT id FROM motorcycles WHERE id=$1 AND created_by_id=$2 FOR SHARE", [row.motorcycle_id, owner]);
+      const bike = (await garageMileage(c, owner)).find(b => b.id === row.motorcycle_id);
+      invalidService = !account.garage_enabled || account.garage_consent_key !== row.consent_key
+        || !bike || !bike[service].due || bike[service].cycle !== row.period_key;
+    }
+    const invalid = now >= row.expires_at || !device || device.token !== row.token || (service ? invalidService :
+      !account.enabled || account.consent_key !== row.consent_key || date.winter
       || row.kind === "summer" && !date.kickoff
-      || row.kind === "inactivity" && (date.kickoff || row.period_key !== account.period_key || !due(now, account.last_saved_at ?? account.opted_in_at));
+      || row.kind === "inactivity" && (date.kickoff || row.period_key !== account.period_key || !due(now, account.last_saved_at ?? account.opted_in_at)));
     if (invalid) { await c.query("UPDATE ride_reminder_deliveries SET state='cancelled' WHERE id=$1", [id]); return; }
     const busy = await c.query("SELECT 1 FROM ride_reminder_installations WHERE owner_id=$1 AND phase IN ('recording','paused')", [owner]);
     if (busy.rowCount) {
@@ -109,11 +120,11 @@ async function dispatch(id: string, owner: string, options: Required<Pick<Dispat
     try {
       // Same user lock serializes opt-out, save, presence, detach and this bounded request.
       const ticket = await options.transport.send({
-        to: row.token, title: row.kind === "summer" ? "Hello, riding season" : "Ready when you are",
+        to: row.token, title: service ? "Garage service watch" : row.kind === "summer" ? "Hello, riding season" : "Ready when you are",
         body: row.message, ...silentPushOptions(device),
-        expiration: Math.floor(Math.min(date.dayEnd, now.getTime() + 3600000) / 1000),
+        expiration: Math.floor((service ? now.getTime() + 3600000 : Math.min(date.dayEnd, now.getTime() + 3600000)) / 1000),
         collapseId: row.campaign_id,
-        data: { kind: "ride-reminder", owner_id: owner, route: "/record" },
+        data: { kind: service ? "garage-service" : "ride-reminder", owner_id: owner, route: service ? "/garage" : "/record" },
       });
       if (ticket.status === "ok") {
         await c.query(`UPDATE ride_reminder_deliveries SET state='accepted',ticket_id=$2,dispatched_at=$3,next_attempt_at=$4
@@ -156,9 +167,12 @@ async function checkReceipts(options: Required<Pick<DispatcherOptions, "now" | "
 export async function runReminders(options: DispatcherOptions = {}) {
   const runtime = { now: options.now ?? (() => new Date()), transport: options.transport ?? expoTransport };
   const limit = Math.max(1, Math.min(options.limit ?? 500, 5000));
-  const owners = (await pool.query(`SELECT owner_id FROM ride_reminder_accounts WHERE enabled=true
+   const owners = (await pool.query(`SELECT owner_id FROM ride_reminder_accounts WHERE (enabled=true OR garage_enabled=true)
     AND ($1::text[] IS NULL OR owner_id=ANY($1)) ORDER BY owner_id`, [options.onlyOwners ?? null])).rows;
-  for (const account of owners) await plan(account.owner_id, runtime.now());
+  for (const account of owners) {
+    await plan(account.owner_id, runtime.now());
+    await planGarage(account.owner_id, runtime.now());
+  }
   const pending = (await pool.query(`SELECT d.id,p.owner_id FROM ride_reminder_deliveries d
     JOIN ride_reminder_campaigns p ON p.id=d.campaign_id
     WHERE d.state IN ('pending','retry') AND d.next_attempt_at<=$1

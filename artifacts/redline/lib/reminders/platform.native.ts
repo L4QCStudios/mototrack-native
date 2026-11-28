@@ -40,17 +40,19 @@ export async function pushToken(requestPermission: boolean) {
   }
   return (await Notifications.getExpoPushTokenAsync({ projectId })).data;
 }
-export function listenForReminder(owner: () => string | null, show: () => boolean, tap: (data: Record<string, unknown>) => void, rotated: () => void) {
+export function listenForReminder(owner: () => string | null, show: (kind?: string) => boolean, tap: (data: Record<string, unknown>) => void, rotated: () => void) {
   Notifications.setNotificationHandler({
     handleNotification: async notification => {
       const data = notification.request.content.data;
-      const allowed = data?.owner_id === owner() && (data.kind === 'ride-reminder' ? show() : data.kind === 'group' || data.kind === 'follow');
+      const activeOwner = owner();
+      const allowed = !!activeOwner && data?.owner_id === activeOwner && (data.kind === 'ride-reminder' || data.kind === 'garage-service'
+        ? show(String(data.kind)) : data.kind === 'group' || data.kind === 'follow');
       return silentPresentation(allowed);
     },
   });
   const handle = (response: Notifications.NotificationResponse | null) => {
     const data = response?.notification.request.content.data;
-    if (data && ['ride-reminder', 'group', 'follow'].includes(String(data.kind))) {
+    if (data && ['ride-reminder', 'garage-service', 'group', 'follow'].includes(String(data.kind))) {
       tap(data);
       void Notifications.clearLastNotificationResponseAsync();
     }
@@ -63,6 +65,6 @@ export function listenForReminder(owner: () => string | null, show: () => boolea
 }
 export async function clearDisplayedReminders() {
   const shown = await Notifications.getPresentedNotificationsAsync();
-  await Promise.all(shown.filter(n => n.request.content.data?.kind === 'ride-reminder')
+  await Promise.all(shown.filter(n => ['ride-reminder', 'garage-service'].includes(String(n.request.content.data?.kind)))
     .map(n => Notifications.dismissNotificationAsync(n.request.identifier)));
 }

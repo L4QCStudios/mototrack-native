@@ -61,8 +61,8 @@ cannot be visible on another phone before upload.
 - Silent notification presentation and per-installation channel acknowledgements.
 - Existing authentication configuration, API contracts and database schema.
 
-Garage service-alert consent/dispatch is separate queued work, not implemented
-by this change.
+Garage service-alert consent/dispatch was implemented separately; see
+`MOTOTRACK_GARAGE_ALERTS.md` for behavior and release-verification limits.
 
 ## Verification
 

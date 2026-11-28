@@ -59,3 +59,16 @@ workflow. Do not describe an unsynced route as already available in the account
 on another phone. Do not silently couple Garage consent to ride encouragement.
 An unavailable build, missing push setup or denied OS permission must not block
 saving the account preference; report notification delivery separately.
+
+Garage alerts are independent of the seasonal encouragement calendar. A service
+campaign belongs to one bike/service cycle, not a consent revision or inactivity
+period. Re-enabling consent must not replay accepted or uncertain deliveries;
+only known-unsent cancellation may be revived for a still-valid cycle.
+
+**Why:** The accepted scope requires at most one service alert per installation
+per cycle, including opt-out/re-opt-in and delayed delivery during recording.
+
+**How to apply:** Preserve cycle history across unrelated edits, preference
+changes, token rotation and worker restarts. A service mark resets only that
+service. Keep existing cumulative tracked-mile baselines distinct from odometer
+readings or manufacturer service advice.

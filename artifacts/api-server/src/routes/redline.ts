@@ -11,6 +11,8 @@ import { readUsage, requireRideCredit, discardRecording, completeReward, SHORT_R
 import { identity, type User } from "../lib/redline-identity";
 import rideReminders from "./ride-reminders";
 import appTourRouter from "./app-tour";
+import garageRouter from "./garage";
+import { baselineCycles, cancelServiceAlerts } from "../lib/garage";
 import { recordSuccessfulRide } from "../lib/ride-reminders/store";
 import socialRouter from "./ride-social";
 import { serializeEntity, indexRide, isBlocked, invalidatePerson } from "../lib/social/store";
@@ -29,6 +31,7 @@ router.use((_req, res, next) => {
 });
 router.use("/reminders", rideReminders);
 router.use("/app-tour", appTourRouter);
+router.use("/garage", garageRouter);
 router.use("/social", socialRouter);
 // Road discovery is a later phase. Retain its data without exposing it or starting provider work.
 router.use("/discovery", (_req, res) => {
@@ -222,7 +225,7 @@ router.post("/entities/:entity", asyncRoute(async (req, res) => {
   // Schema strips system fields. Ownership and names are never trusted from the client.
   const data: Row = model.schema.parse(req.body);
   const created = await transaction(async client => {
-    await lockActiveUser(client, user.id, entity === "Ride");
+    await lockActiveUser(client, user.id, entity === "Ride" || entity === "Motorcycle");
     const rider = await ensureRider(user, client);
     if (entity === "Rider") fail(409, "Your rider profile already exists. Edit your profile instead.");
     if (entity === "Ride") {
@@ -337,7 +340,7 @@ router.patch("/entities/:entity/:id", asyncRoute(async (req, res) => {
   const entity = String(req.params.entity) as Entity, model = getModel(entity);
   let data: Row = model.schema.partial().parse(req.body);
   const updated = await transaction(async client => {
-    await lockActiveUser(client, user.id, entity === "Ride");
+    await lockActiveUser(client, user.id, entity === "Ride" || entity === "Motorcycle");
     // Lock the owner's garage before any row lock, consistent with create.
     if (entity === "Motorcycle" && data.is_primary) await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", ["garage:" + user.id]);
     let usage: Awaited<ReturnType<typeof readUsage>> | undefined;
@@ -358,6 +361,7 @@ router.patch("/entities/:entity/:id", asyncRoute(async (req, res) => {
       data = { status: "accepted" };
     }
     if (entity === "Rider") delete data.friend_code;
+    if (entity === "Motorcycle") baselineCycles(data, record);
     if (entity === "Ride") {
       delete data.idempotency_key;
       delete data.upload_id;
@@ -407,7 +411,7 @@ router.delete("/entities/:entity/:id", asyncRoute(async (req, res) => {
   const user = (await identity(req, true))!;
   const entity = String(req.params.entity), model = getModel(entity);
   await transaction(async client => {
-    await lockActiveUser(client, user.id, entity === "Ride");
+    await lockActiveUser(client, user.id, entity === "Ride" || entity === "Motorcycle");
     if (entity === "Ride") {
       const owner = (await client.query("SELECT created_by_id FROM rides WHERE id=$1", [req.params.id])).rows[0];
       if (!owner) fail(404, "Record not found");
@@ -417,6 +421,7 @@ router.delete("/entities/:entity/:id", asyncRoute(async (req, res) => {
     const record = (await client.query(`SELECT * FROM "${model.table}" WHERE id=$1 FOR UPDATE`, [req.params.id])).rows[0];
     if (!record) fail(404, "Record not found");
     if (!canWrite(entity, record, user)) fail(403, "You can only delete your own records.");
+    if (entity === "Motorcycle") await cancelServiceAlerts(client, record.created_by_id, record.id);
     if (entity === "Ride") {
       await client.query("UPDATE rides SET is_deleted=true,updated_date=clock_timestamp() WHERE id=$1", [req.params.id]);
       await client.query("DELETE FROM ride_points WHERE ride_id=$1", [record.id]);

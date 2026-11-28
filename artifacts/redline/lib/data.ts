@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import {
   getGetRedlineDataQueryKey,
+  getGetGarageQueryKey,
   useCreateRedlineEntity,
   useDeleteRedlineEntity,
   useGetRedlineData,
@@ -120,6 +121,7 @@ export function useWrite() {
   const inval = () => Promise.all([
     qc.invalidateQueries({ queryKey: getGetRideUsageQueryKey() }),
     qc.invalidateQueries({ queryKey: getGetRedlineDataQueryKey() }),
+    qc.invalidateQueries({ queryKey: getGetGarageQueryKey() }),
     qc.invalidateQueries({ predicate: (x) => String(x.queryKey[0] ?? '').startsWith(CROSSED) }),
   ]);
   return {

@@ -7,6 +7,7 @@ import {
 import { pool } from "@workspace/db";
 import { identity } from "../lib/redline-identity";
 import { hashProof, inAccount, settings, validProof } from "../lib/ride-reminders/store";
+import { cancelServiceAlerts } from "../lib/garage";
 
 const router = Router();
 const fail = (status: number, message: string): never => { throw Object.assign(new Error(message), { status }); };
@@ -32,13 +33,20 @@ router.get("/", route(async (req, res) => {
 router.patch("/", route(async (req, res) => {
   const user = (await identity(req, true))!;
   const data = UpdateRideRemindersBody.parse(req.body);
+  if (data.enabled === undefined && data.garage_enabled === undefined) fail(400, "Choose a reminder preference.");
   res.json(await inAccount(user.id, async (c, state) => {
-    if (data.enabled !== state.enabled) {
+    if (data.enabled !== undefined && data.enabled !== state.enabled) {
       await c.query(`UPDATE ride_reminder_accounts SET enabled=$2,consent_key=$3,
         opted_in_at=CASE WHEN $2 THEN COALESCE(opted_in_at,clock_timestamp()) ELSE opted_in_at END WHERE owner_id=$1`,
       [user.id, data.enabled, randomUUID()]);
       await c.query(`UPDATE ride_reminder_deliveries d SET state='cancelled' FROM ride_reminder_campaigns p
-        WHERE p.id=d.campaign_id AND p.owner_id=$1 AND d.state IN ('pending','retry')`, [user.id]);
+        WHERE p.id=d.campaign_id AND p.owner_id=$1 AND p.kind IN ('inactivity','summer')
+        AND d.state IN ('pending','retry')`, [user.id]);
+    }
+    if (data.garage_enabled !== undefined && data.garage_enabled !== state.garage_enabled) {
+      await c.query("UPDATE ride_reminder_accounts SET garage_enabled=$2,garage_consent_key=$3 WHERE owner_id=$1",
+        [user.id, data.garage_enabled, randomUUID()]);
+      await cancelServiceAlerts(c, user.id);
     }
     return settings(c, user.id);
   }));

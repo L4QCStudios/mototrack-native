@@ -32,6 +32,7 @@ export const motorcycles = pgTable("motorcycles", {
   photo_url: text("photo_url"), oil_change_mi: doublePrecision("oil_change_mi").default(0).notNull(),
   tire_change_mi: doublePrecision("tire_change_mi").default(0).notNull(), is_primary: boolean("is_primary").default(false).notNull(),
   notes: text("notes"),
+  oil_service_cycle: text("oil_service_cycle"), tire_service_cycle: text("tire_service_cycle"),
 });
 export const roads = pgTable("roads", {
   ...base(), name: text("name").notNull(), region: text("region").notNull(), distance_mi: doublePrecision("distance_mi"),
