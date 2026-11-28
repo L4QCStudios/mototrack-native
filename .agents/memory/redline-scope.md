@@ -117,3 +117,26 @@ how the app works and how features become available.
 **How to apply:** Explain the current Events-first app and its actual feature
 requirements. Do not treat this as permission to restore Roads or invent
 achievement-based unlocks.
+
+## Garage limits and statistics
+
+The user wants free accounts limited to one motorcycle, and selectable
+month-by-month or season-by-season statistics.
+
+**Why:** The user explicitly requested both account-based limits and alternative
+stats views.
+
+**How to apply:** Apply the limit to additions across the whole account, not per
+phone. Preserve existing motorcycles and editing/deletion access when an account
+already exceeds the free limit; do not introduce destructive cleanup or a new
+payment system as part of this rule.
+
+Seasonal stats use calendar seasons: winter December–February, spring
+March–May, summer June–August and fall September–November. Label winter with
+both calendar years.
+
+**Why:** This aligns with the existing globally shared winter months and June
+summer start, without inferring a rider's hemisphere.
+
+**How to apply:** Keep month/season grouping and labels consistent at year
+boundaries; changing notification scheduling is a separate request.

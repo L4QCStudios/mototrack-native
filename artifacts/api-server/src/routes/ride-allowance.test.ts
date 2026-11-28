@@ -66,6 +66,33 @@ test("monthly allowances, rewards and soft deletion are authoritative", async t 
     return result.body;
   };
   try {
+    await t.test("free garages enforce one bike atomically and leave existing bikes editable", async () => {
+      const uid = await owner();
+      const add = (extra = {}) => request("/entities/Motorcycle", uid, "POST", { nickname: "Fixture bike", make: "Fixture", model: "Fixture", ...extra });
+      const results = await Promise.all([add({ is_primary: true }), add({ is_primary: true })]);
+      assert.deepEqual(results.map(r => r.status).sort(), [201, 409]);
+      const bikes = (await pool.query("SELECT * FROM motorcycles WHERE created_by_id=$1", [uid])).rows;
+      assert.equal(bikes.length, 1);
+      const primary = bikes.find(b => b.is_primary);
+      assert.ok(primary);
+      const rejected = await add({ is_primary: true, subscription_status: "pro", pro_expires_at: "2099-01-01" });
+      assert.equal(rejected.status, 409);
+      assert.match(rejected.body.error, /one motorcycle/);
+      assert.equal((await pool.query("SELECT is_primary FROM motorcycles WHERE id=$1", [primary.id])).rows[0].is_primary, true);
+      assert.equal((await request(`/entities/Motorcycle/${primary.id}`, uid, "PATCH", { nickname: "Updated at limit" })).status, 200);
+      assert.equal((await request(`/entities/Motorcycle/${primary.id}`, uid, "DELETE")).status, 204);
+      assert.equal((await add()).status, 201);
+      const other = await owner();
+      assert.equal((await request("/entities/Motorcycle", other, "POST", { nickname: "Other account", make: "Fixture", model: "Fixture" })).status, 201);
+    });
+    await t.test("active Pro garages can exceed one; expired Pro keeps bikes but cannot add above the free limit", async () => {
+      const uid = await owner();
+      await pool.query("UPDATE redline_users SET subscription_status='pro',pro_expires_at=now()+interval '1 day' WHERE id=$1", [uid]);
+      for (let i = 0; i < 3; i++) assert.equal((await request("/entities/Motorcycle", uid, "POST", { nickname: "Pro fixture", make: "Fixture", model: "Fixture" })).status, 201);
+      await pool.query("UPDATE redline_users SET pro_expires_at=now()-interval '1 day' WHERE id=$1", [uid]);
+      assert.equal((await request("/entities/Motorcycle", uid, "POST", { nickname: "Expired fixture", make: "Fixture", model: "Fixture" })).status, 409);
+      assert.equal((await pool.query("SELECT count(*)::int AS n FROM motorcycles WHERE created_by_id=$1", [uid])).rows[0].n, 3);
+    });
     await t.test("legacy defaults are additive and new endpoints require sign-in", async () => {
       const uid = await owner(), id = await seed(uid);
       const row = (await pool.query("SELECT * FROM rides WHERE id=$1", [id])).rows[0];
@@ -251,6 +278,7 @@ test("monthly allowances, rewards and soft deletion are authoritative", async t 
       assert.equal((await request(`/entities/Ride/${short.body.id}`, uid)).body.distance_mi, .3);
     });
   } finally {
+    await pool.query("DELETE FROM motorcycles WHERE created_by_id=ANY($1::text[])", [owners]);
     await pool.query("DELETE FROM discovery_jobs WHERE user_id=ANY($1::text[])", [owners]);
     for (const table of ["ride_comments", "ride_kudos", "rides", "riders", "redline_media"]) await pool.query(`DELETE FROM ${table} WHERE created_by_id=ANY($1::text[])`, [owners]);
     await pool.query("DELETE FROM ride_reward_completions WHERE user_id=ANY($1::text[])", [owners]);

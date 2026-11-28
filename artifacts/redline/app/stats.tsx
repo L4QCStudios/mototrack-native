@@ -9,23 +9,32 @@ import { PageHeader } from '@workspace/mototrack-ui/components/native/layout';
 import { LoadingBlock } from '@workspace/mototrack-ui/components/native/loading';
 import { C, M, radii, s, space, T } from '@workspace/mototrack-ui/components/native/theme';
 import { Body, Caps, Mono, StatBlock, Heading } from '@workspace/mototrack-ui/components/native/typography';
-import { ScreenTop, SignInCTA, content } from '@/components/ui';
+import { ErrorState, ScreenTop, SignInCTA, content } from '@/components/ui';
 import { useRedline } from '@/lib/data';
-import { duration, fmtNum, lastMonths, monthLabel, monthShort } from '@/lib/geo';
+import { duration, fmtNum } from '@/lib/geo';
+import { statPeriod, statPeriodLabel, statPeriods, type StatsMode } from '@/lib/stat-periods';
+import { useListRedlineEntities } from '@workspace/api-client-react';
+import type { Ride } from '@/lib/types';
 
 
 export default function Stats() {
   const st = useRedline();
-  const months = lastMonths(6);
-  const [sel, setSel] = useState(months[0]);
-  const rides = st.myRides.slice(0, 300);
-  const key = (r: (typeof rides)[number]) => (r.ride_date || r.created_date || '').slice(0, 7);
+  const rideQ = useListRedlineEntities('Ride', { query: JSON.stringify({ created_by_id: st.uid }), sort: '-ride_date', limit: 1000 }, { query: { enabled: !!st.uid, staleTime: 15000, refetchOnWindowFocus: true } });
+  const rides = ((rideQ.isError ? [] : rideQ.data?.items ?? []) as unknown as Ride[]).filter(r => r.created_by_id === st.uid);
+  const [mode, setMode] = useState<StatsMode>('month');
+  const [selected, setSelected] = useState<Partial<Record<StatsMode, string>>>({});
+  const months = statPeriods(rides, mode);
+  const sel = months.includes(selected[mode] ?? '') ? selected[mode]! : months[0];
+  const setSel = (value: string) => setSelected(old => ({ ...old, [mode]: value }));
+  const monthLabel = (value: string) => statPeriodLabel(value, mode);
+  const monthShort = (value: string) => statPeriodLabel(value, mode, true);
+  const key = (r: Ride) => statPeriod(r, mode);
   const inMonth = rides.filter((r) => key(r) === sel);
   const miles = inMonth.reduce((a, r) => a + (r.distance_mi ?? 0), 0);
   const minutes = inMonth.reduce((a, r) => a + (r.duration_min ?? 0), 0);
   const avg = inMonth.length ? inMonth.reduce((a, r) => a + (r.avg_speed_mph ?? 0), 0) / inMonth.length : 0;
   const longest = inMonth.reduce<(typeof rides)[number] | null>((m, r) => (!m || (r.distance_mi ?? 0) > (m.distance_mi ?? 0) ? r : m), null);
-  const chart = [...months].reverse().map((m) => ({ m, miles: Math.round(rides.filter((r) => key(r) === m).reduce((a, r) => a + (r.distance_mi ?? 0), 0)) }));
+  const chart = months.slice(0, mode === 'month' ? 6 : 4).reverse().map((m) => ({ m, miles: Math.round(rides.filter((r) => key(r) === m).reduce((a, r) => a + (r.distance_mi ?? 0), 0)) }));
   const maxChart = Math.max(1, ...chart.map((c) => c.miles));
   const allMiles = rides.reduce((a, r) => a + (r.distance_mi ?? 0), 0);
   const types = Array.from(inMonth.reduce((m, r) => m.set(r.ride_type ?? 'Other', (m.get(r.ride_type ?? 'Other') ?? 0) + (r.distance_mi ?? 0)), new Map<string, number>())).sort((a, b) => b[1] - a[1]);
@@ -33,12 +42,18 @@ export default function Stats() {
     <View style={s.screen}>
       <ScreenTop back backLabel="Home" />
       <ScrollView contentContainerStyle={content}>
-        <PageHeader eyebrow="Personal stats" title="Your season" description="Month-by-month miles, time and pace from the rides you log. Only you can see this page." />
-        {st.isLoading ? <LoadingBlock label="Reading your season…" /> : !st.uid ? <SignInCTA /> : rides.length === 0 ? (
-          <EmptyState icon="bar-chart-2" title="No miles yet" description="Record your first ride and your monthly stats will start building here." action={<Button label="Record a ride" icon="radio" onPress={() => router.navigate('/record')} />} />
+        <PageHeader eyebrow="Personal Stats" title="Your Riding Stats" description="Explore your miles, time and pace month by month or season by season. Only you can see this page." />
+        {st.uid ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space['2'] }}>
+          <Chip label="Month by Month" active={mode === 'month'} onPress={() => setMode('month')} testID="stats-month" />
+          <Chip label="Season by Season" active={mode === 'season'} onPress={() => setMode('season')} testID="stats-season" />
+        </View> : null}
+        {st.isError ? <ErrorState error={st.error} onRetry={() => st.refetch()} /> : st.isLoading || (st.uid && rideQ.isLoading) ? <LoadingBlock label="Reading your riding stats…" /> : !st.uid ? <SignInCTA /> : rideQ.isError ? <ErrorState error={rideQ.error} onRetry={() => { void rideQ.refetch(); }} /> : rides.length === 0 ? (
+          <EmptyState icon="bar-chart-2" title="No miles yet" description="Record your first ride and your monthly and seasonal stats will start building here." action={<Button label="Record a ride" icon="radio" onPress={() => router.navigate('/record')} />} />
         ) : (
           <>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space['2'] }}>{months.map((m) => <Chip key={m} label={monthShort(m)} active={m === sel} onPress={() => setSel(m)} />)}</View>
+            {mode === 'season' ? <Body muted>Winter: Dec–Feb · Spring: Mar–May · Summer: Jun–Aug · Fall: Sep–Nov. Winter spans both calendar years.</Body> : null}
+            {rideQ.data?.has_more ? <Body muted>Showing your 1,000 most recent rides. Older rides are not included in these totals.</Body> : null}
+            <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={{ gap: space['2'] }}>{months.map((m) => <Chip key={m} label={monthLabel(m)} active={m === sel} onPress={() => setSel(m)} />)}</ScrollView>
             <Panel glow style={{ gap: space['4'] }}>
               <View style={[s.row, { justifyContent: 'space-between' }]}><Heading level={3}>{monthLabel(sel)}</Heading><Caps>{inMonth.length} rides</Caps></View>
               <View style={{ flexDirection: 'row', gap: space['2'] }}>
@@ -52,7 +67,7 @@ export default function Stats() {
               {longest ? <Text style={s.hint}>Biggest day: {longest.title}</Text> : null}
             </Panel>
             <Panel style={{ gap: space['3'] }}>
-              <View style={[s.row, { justifyContent: 'space-between' }]}><Caps style={{ color: C.chalk }}>Last 6 months</Caps><Text><Mono size={T.h3.size} accent>{fmtNum(allMiles, 0)}</Mono><Text style={s.unit}> mi all time</Text></Text></View>
+              <View style={[s.row, { justifyContent: 'space-between', flexWrap: 'wrap', gap: space['2'] }]}><Caps style={{ color: C.chalk }}>{mode === 'month' ? 'Recent Months' : 'Recent Seasons'}</Caps><Text><Mono size={T.h3.size} accent>{fmtNum(allMiles, 0)}</Mono><Text style={s.unit}>{rideQ.data?.has_more ? ' mi shown' : ' mi total'}</Text></Text></View>
               <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: M.mapHeight, gap: space['3'] }}>
                 {chart.map((c) => (
                   <View key={c.m} style={{ flex: 1, alignItems: 'center', gap: space['2'], justifyContent: 'flex-end', height: '100%' }}>

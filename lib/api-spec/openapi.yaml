@@ -376,6 +376,8 @@ paths:
             schema:
               $ref: "#/components/schemas/EntityRecord"
       responses:
+        "409":
+          description: Account limit reached, including ride allowance or one motorcycle for free accounts
         "200":
           description: Recording auto-discarded because all three minimum thresholds were unmet
           content:

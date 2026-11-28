@@ -5,6 +5,17 @@ import { GetRideUsageResponse } from "@workspace/api-zod";
 export type RideUsage = z.infer<typeof GetRideUsageResponse>;
 export const SHORT_RIDE_MESSAGE = "Ride too short - not counted. Rides under 0.5 miles don't use a free ride.";
 export const REWARD_MESSAGE = "Extra ride unlocked! You now have 1 extra ride.";
+export const FREE_GARAGE_LIMIT = 1;
+
+/** Account-row lock in readUsage serializes concurrent garage additions. */
+export async function requireGarageSlot(client: PoolClient, userId: string) {
+  const usage = await readUsage(client, userId);
+  if (usage.is_pro) return;
+  const result = await client.query("SELECT count(*)::int AS count FROM motorcycles WHERE created_by_id=$1", [userId]);
+  if (result.rows[0].count >= FREE_GARAGE_LIMIT) {
+    throw Object.assign(new Error("Free accounts can save one motorcycle. Remove your current bike before adding another."), { status: 409 });
+  }
+}
 
 /** One UTC half-open calendar interval is used for counting, resets and UI labels. */
 export function utcMonth(at: Date) {

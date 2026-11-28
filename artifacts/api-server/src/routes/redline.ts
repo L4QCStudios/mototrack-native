@@ -7,7 +7,7 @@ import { models, entities, getModel, haversine, type Entity, type Row } from "..
 import { entityAccessSql, rideAccessSql, mediaAccessSql, notBlockedSql, profileAccessSql } from "../lib/ride-access";
 import { prepareMedia } from "../lib/ride-media";
 import { CompleteSimulatedRideRewardBody, CompleteSimulatedRideRewardResponse } from "@workspace/api-zod";
-import { readUsage, requireRideCredit, discardRecording, completeReward, SHORT_RIDE_MESSAGE } from "../lib/ride-allowance";
+import { readUsage, requireRideCredit, requireGarageSlot, discardRecording, completeReward, SHORT_RIDE_MESSAGE } from "../lib/ride-allowance";
 import { identity, type User } from "../lib/redline-identity";
 import rideReminders from "./ride-reminders";
 import appTourRouter from "./app-tour";
@@ -226,6 +226,7 @@ router.post("/entities/:entity", asyncRoute(async (req, res) => {
   const data: Row = model.schema.parse(req.body);
   const created = await transaction(async client => {
     await lockActiveUser(client, user.id, entity === "Ride" || entity === "Motorcycle");
+    if (entity === "Motorcycle") await requireGarageSlot(client, user.id);
     const rider = await ensureRider(user, client);
     if (entity === "Rider") fail(409, "Your rider profile already exists. Edit your profile instead.");
     if (entity === "Ride") {

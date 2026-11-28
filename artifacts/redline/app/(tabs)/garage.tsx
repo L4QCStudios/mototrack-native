@@ -21,6 +21,7 @@ import type { GarageBikeMileage, GarageServiceMileage } from '@workspace/api-cli
 import { Message } from '@workspace/mototrack-ui/components/native/alert';
 import { fmtNum } from '@/lib/geo';
 import type { Motorcycle } from '@/lib/types';
+import { useUsage } from '@/lib/usage';
 
 type ServiceKey = 'oil' | 'tire';
 
@@ -80,10 +81,14 @@ function ServiceAlerts({ bikes, garage, uid, onRefresh }: { bikes: Motorcycle[];
 
 export default function Garage() {
   const st = useRedline();
+  const { usage, isPro, usageLoading, refetchUsage } = useUsage();
+  const checkingPlan = usageLoading || !usage;
   const { update, remove } = useWrite();
   const [form, setForm] = useState<{ open: boolean; bike: Motorcycle | null }>({ open: false, bike: null });
   const garageQ = useGetGarage({ query: { queryKey: [...getGetGarageQueryKey(), st.uid], enabled: !!st.uid } });
   const garage = st.uid && garageQ.data && garageQ.data.owner_id === st.uid && !garageQ.isError ? garageQ.data : null;
+  const bikeCount = garage?.bikes.length ?? st.myBikes.length;
+  const atLimit = !!usage && !isPro && bikeCount >= 1;
   const miles = new Map((garage?.bikes ?? []).map((g) => [g.id, g.tracked_mi] as const));
   const refreshAll = () => Promise.all([garageQ.refetch(), st.refetch()]);
   const garageBusy = !!st.uid && !garageQ.data && (garageQ.isLoading || garageQ.isFetching) && !garageQ.isError;
@@ -92,12 +97,14 @@ export default function Garage() {
     <View style={s.screen}>
       <ScreenTop brand right={<TopActions />} />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={content} refreshControl={<RefreshControl tintColor={C.orange} refreshing={st.isRefetching || garageQ.isRefetching} onRefresh={() => { refreshAll(); }} />}>
-        <PageHeader eyebrow="My garage" title="The machines" description="Your bikes show on your rider profile, so event hosts know what kind of rides to invite you on."
-          actions={st.uid ? <Button label="Add motorcycle" icon="plus" size="sm" onPress={() => setForm({ open: true, bike: null })} testID="add-bike" /> : undefined} />
+        <PageHeader eyebrow="My Garage" title="Your Stable" description="Your bikes show on your rider profile, so event hosts know what kind of rides to invite you on."
+          actions={st.uid ? <Button label={atLimit ? 'One-bike limit reached' : 'Add motorcycle'} icon="plus" size="sm" disabled={atLimit || checkingPlan || st.isLoading || st.isError} onPress={() => setForm({ open: true, bike: null })} testID="add-bike" /> : undefined} />
+        {st.uid && usage && !isPro ? <Body muted>{bikeCount} / 1 free garage space used.{atLimit ? ' Edit or remove a bike to make room. Existing bikes stay on your account.' : ' Free accounts can save one motorcycle.'}</Body> : null}
+        {st.uid && !usage && !usageLoading ? <View style={{ gap: space['2'] }}><Body muted>Could not check your garage limit. Retry before adding a motorcycle.</Body><Button label="Retry account check" variant="ghost" size="sm" onPress={() => { void refetchUsage(); }} /></View> : null}
         {st.uid ? <GarageReminderSettings /> : null}
         {st.isError ? <ErrorState onRetry={() => st.refetch()} error={st.error} /> : st.isLoading ? <LoadingBlock label="Opening the garage…" /> : !st.uid ? <SignInCTA text="Sign in to build your garage" /> : st.myBikes.length === 0 ? (
           <EmptyState icon="tool" title="Your garage is empty" description="Add your bike so other riders know what you ride — and what events to invite you to."
-            action={<Button label="Add your first motorcycle" icon="plus" onPress={() => setForm({ open: true, bike: null })} />} />
+            action={<Button label="Add your first motorcycle" icon="plus" disabled={checkingPlan || atLimit} onPress={() => setForm({ open: true, bike: null })} />} />
         ) : (
           <>
             {garage ? <ServiceAlerts bikes={st.myBikes} garage={garage.bikes} uid={st.uid} onRefresh={refreshAll} />

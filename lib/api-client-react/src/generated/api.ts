@@ -2557,7 +2557,7 @@ return customFetch<DiscardedRide | EntityRecord>(getCreateRedlineEntityUrl(entit
 
 export const getCreateRedlineEntityMutationKey = () => ['createRedlineEntity'] as const;
 
-export const getCreateRedlineEntityMutationOptions = <TError = ErrorType<unknown>,
+export const getCreateRedlineEntityMutationOptions = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRedlineEntity>>, TError,CreateRedlineEntityMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createRedlineEntity>>, TError,CreateRedlineEntityMutationVariables, TContext> => {
 
@@ -2586,10 +2586,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type CreateRedlineEntityMutationResult = NonNullable<Awaited<ReturnType<typeof createRedlineEntity>>>
     export type CreateRedlineEntityMutationBody = BodyType<NonReadonly<EntityRecord>>
-    export type CreateRedlineEntityMutationError = ErrorType<unknown>
+    export type CreateRedlineEntityMutationError = ErrorType<void>
     export type CreateRedlineEntityMutationVariables = {entity: string;data: BodyType<NonReadonly<EntityRecord>>}
 
-    export const useCreateRedlineEntity = <TError = ErrorType<unknown>,
+    export const useCreateRedlineEntity = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRedlineEntity>>, TError,CreateRedlineEntityMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createRedlineEntity>>,
