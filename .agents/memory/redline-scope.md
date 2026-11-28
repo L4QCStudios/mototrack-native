@@ -134,10 +134,13 @@ without deleting their information. Locked bikes remain identifiable in Garage;
 deletion stays available, but their details, editing, primary switching, ride
 selection and service features are unavailable. Restoring Pro restores access.
 If the primary is removed, the oldest remaining motorcycle becomes usable.
+Active Pro unlocks all motorcycles on the account with no bike-count limit or
+per-bike feature restrictions.
 
 **Why:** The user explicitly chose to lock only extra bikes to prevent a brief
 subscription from permanently bypassing the one-bike free allowance, then asked
 to let free users add locked extras so they can see the benefit of upgrading.
+The user explicitly confirmed: "Pro unlocks all bikes no restrictions."
 
 **How to apply:** Enforce access on the server, not just with a visual cover.
 Cancelling renewal must not revoke a still-valid paid period. Retain mileage,
