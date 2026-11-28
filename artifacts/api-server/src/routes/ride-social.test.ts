@@ -128,9 +128,15 @@ test("saved rides, privacy, shared groups, events and staged uploads stay owner-
       assert.equal((await action(stranger, { kind: "upload.points", target_id: id, offset: 0, points: pts })).status, 404);
       for (let i = 0; i < 2; i++) assert.equal((await action(owner, { kind: "upload.points", target_id: id, offset: 0, points: pts })).status, 200);
       assert.equal((await action(owner, { kind: "upload.points", target_id: id, offset: 0, points: [{ ...pts[0], lat: 41 }] })).status, 409);
-      const input = { idempotency_key: key, upload_id: id, title: prefix, ride_date: new Date().toISOString().slice(0, 10), distance_mi: .5, duration_min: 1, visibility: "private" };
+      const distance = .512345, minutes = 1.125, average = distance * 60 / minutes, peak = 15 * 3600 / 1609.344;
+      const input = { idempotency_key: key, upload_id: id, title: prefix, ride_date: new Date().toISOString().slice(0, 10),
+        distance_mi: distance, duration_min: minutes, avg_speed_mph: average, max_speed_mph: peak, visibility: "private" };
       const first = await request("/entities/Ride", owner, "POST", input), replay = await request("/entities/Ride", owner, "POST", input);
       assert.ok(first.body.id, failures.join()); assert.equal(first.body.id, replay.body.id);
+      const persisted = (await pool.query("SELECT avg_speed_mph, max_speed_mph FROM rides WHERE id=$1", [first.body.id])).rows[0];
+      assert.equal(persisted.avg_speed_mph, average); assert.equal(persisted.max_speed_mph, peak);
+      const detail = await request("/entities/Ride/" + first.body.id, owner);
+      assert.equal(detail.body.avg_speed_mph, average); assert.equal(detail.body.max_speed_mph, peak);
       assert.equal((await pool.query("SELECT 1 FROM rides WHERE created_by_id=$1 AND idempotency_key=$2", [owner, key])).rowCount, 1);
       assert.equal((await pool.query("SELECT ts FROM ride_points WHERE ride_id=$1 ORDER BY n DESC LIMIT 1", [first.body.id])).rows[0].ts, ended);
       assert.equal((await request("/usage", owner)).body.used, 2);

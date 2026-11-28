@@ -358,12 +358,14 @@ test('Garage settings have a separate account control and explicit delivery stat
   }
 });
 test('sync summaries label only confirmed non-discarded rides as saved to the account', () => {
-  const env = { online: false, rows: ['pending','uploading','failed','expired','synced'].map((state, i) => ({ key: String(i), state, title: state })),
+  const env = { online: false, rows: ['pending','uploading','failed','expired','synced'].map((state, i) => ({
+    key: String(i), state, title: state, ...(state === 'synced' ? { remoteId: 'confirmed-ride' } : {}),
+  })),
     retry: async () => {} };
   const { RideOutboxStatus } = ui('../../components/ride-outbox.tsx', env);
   const tree = RideOutboxStatus(); const copy = text(tree);
   assert.match(copy, /Waiting to sync to your account/); assert.match(copy, /Syncing to your account/);
-  assert.match(copy, /backed up here/); assert.doesNotMatch(copy, /Saved on this device/);
+  assert.match(copy, /Keep the app and its storage/); assert.match(copy, /Saved on this device/);
   assert.equal(nodes(tree, node => node.props?.label === 'Saved to your account').length, 1);
   env.rows = [{ key: 'discarded', state: 'synced', discarded: true }];
   assert.doesNotMatch(text(RideOutboxStatus()), /Saved to your account/);

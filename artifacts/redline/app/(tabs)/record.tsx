@@ -23,7 +23,8 @@ import { errMsg, useRedline } from '@/lib/data';
 import { rideLimitUsage, useUsage } from '@/lib/usage';
 import { clock, fmtNum, normalizeTrace } from '@/lib/geo';
 import { RIDE_TYPES, type Visibility } from '@/lib/types';
-import { defaultDetails, elapsedSeconds, type RideDetails } from '@/lib/recording/model';
+import { defaultDetails, elapsedSeconds, recordedPeakMph, type RideDetails } from '@/lib/recording/model';
+import { averageMph, formatSpeed } from '@/lib/ride-metrics';
 import { getRecordingSnapshot, locationPrimerRequired } from '@/lib/recording/runtime';
 import { useRideOutbox } from '@/lib/recording/outbox-provider';
 import { uploadStore } from '@/lib/recording/outbox-store';
@@ -71,6 +72,7 @@ export default function Record() {
   const started = rec.status !== 'idle' || rec.points.length > 0;
   const statusCol = rec.status === 'recording' ? C.danger : rec.status === 'paused' ? C.warning : C.orange;
   const detailsLocked = saving || !!rec.draft?.savePayload || !rec.ready || rec.busy;
+  const peakSpeed = recordedPeakMph(rec.draft);
 
   if (!st.isLoading && !st.uid) {
     return (
@@ -119,7 +121,6 @@ export default function Record() {
       setErr('That motorcycle is locked or unavailable. Choose your available bike or No motorcycle before saving.');
       savingRef.current = false; setSaving(false); return;
     }
-    const hours = rec.seconds / 3600;
     const recordingOwner = st.uid;
     let r: { id?: string; discarded?: boolean; message?: string } | undefined;
     try {
@@ -131,8 +132,8 @@ export default function Record() {
         ride_type: type,
         distance_mi: rec.distance,
         duration_min: rec.seconds / 60,
-        avg_speed_mph: hours > 0 ? Math.round(rec.distance / hours) : 0,
-        max_speed_mph: Math.round(rec.maxSpeed),
+        avg_speed_mph: averageMph(rec.distance, rec.seconds) ?? undefined,
+        max_speed_mph: peakSpeed ?? undefined,
         motorcycle_id: bike?.id ?? '',
         motorcycle_label: bike ? bike.nickname + ' · ' + bike.make + ' ' + bike.model : '',
         weather, road_conditions: cond, notes: notes.trim(), photos,
@@ -181,7 +182,7 @@ export default function Record() {
           <Text style={s.hint}>{rec.points.length} GPS points</Text>
           <View style={{ flexDirection: 'row', gap: space['3'] }}>
             <StatBlock label="Distance" value={fmtNum(rec.distance, 2)} unit="mi" accent />
-            <StatBlock label="Top" value={Math.round(rec.maxSpeed)} unit="mph" />
+            <StatBlock label="Top" value={formatSpeed(peakSpeed)} unit="mph" />
             <StatBlock label="Points" value={rec.points.length} />
           </View>
           <Message text={rec.error} />

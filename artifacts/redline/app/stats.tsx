@@ -11,7 +11,8 @@ import { C, M, radii, s, space, T } from '@workspace/mototrack-ui/components/nat
 import { Body, Caps, Mono, StatBlock, Heading } from '@workspace/mototrack-ui/components/native/typography';
 import { ErrorState, ScreenTop, SignInCTA, content } from '@/components/ui';
 import { useRedline } from '@/lib/data';
-import { duration, fmtNum } from '@/lib/geo';
+import { fmtNum } from '@/lib/geo';
+import { formatRideTime, formatSpeed, periodAverageMph } from '@/lib/ride-metrics';
 import { statPeriod, statPeriodLabel, statPeriods, type StatsMode } from '@/lib/stat-periods';
 import { useListRedlineEntities } from '@workspace/api-client-react';
 import type { Ride } from '@/lib/types';
@@ -32,7 +33,7 @@ export default function Stats() {
   const inMonth = rides.filter((r) => key(r) === sel);
   const miles = inMonth.reduce((a, r) => a + (r.distance_mi ?? 0), 0);
   const minutes = inMonth.reduce((a, r) => a + (r.duration_min ?? 0), 0);
-  const avg = inMonth.length ? inMonth.reduce((a, r) => a + (r.avg_speed_mph ?? 0), 0) / inMonth.length : 0;
+  const avg = periodAverageMph(inMonth);
   const longest = inMonth.reduce<(typeof rides)[number] | null>((m, r) => (!m || (r.distance_mi ?? 0) > (m.distance_mi ?? 0) ? r : m), null);
   const chart = months.slice(0, mode === 'month' ? 6 : 4).reverse().map((m) => ({ m, miles: Math.round(rides.filter((r) => key(r) === m).reduce((a, r) => a + (r.distance_mi ?? 0), 0)) }));
   const maxChart = Math.max(1, ...chart.map((c) => c.miles));
@@ -58,13 +59,14 @@ export default function Stats() {
               <View style={[s.row, { justifyContent: 'space-between' }]}><Heading level={3}>{monthLabel(sel)}</Heading><Caps>{inMonth.length} rides</Caps></View>
               <View style={{ flexDirection: 'row', gap: space['2'] }}>
                 <StatBlock label="Miles" value={fmtNum(miles, 0)} accent size={M.rideStat} />
-                <StatBlock label="Time" value={duration(minutes)} size={M.rideStat} />
+                <StatBlock label="Time" value={formatRideTime(minutes)} size={M.rideStat} />
               </View>
               <View style={{ flexDirection: 'row', gap: space['2'] }}>
-                <StatBlock label="Avg" value={Math.round(avg)} unit="mph" size={M.rideStat} />
+                <StatBlock label="Avg" value={formatSpeed(avg)} unit="mph" size={M.rideStat} />
                 <StatBlock label="Longest" value={fmtNum(longest?.distance_mi ?? 0, 1)} unit="mi" size={M.rideStat} />
               </View>
               {longest ? <Text style={s.hint}>Biggest day: {longest.title}</Text> : null}
+              <Text style={s.hint}>Average = total miles ÷ total recording time, using rides with distance and a nonzero duration. Stops count; manual pauses do not.</Text>
             </Panel>
             <Panel style={{ gap: space['3'] }}>
               <View style={[s.row, { justifyContent: 'space-between', flexWrap: 'wrap', gap: space['2'] }]}><Caps style={{ color: C.chalk }}>{mode === 'month' ? 'Recent Months' : 'Recent Seasons'}</Caps><Text><Mono size={T.h3.size} accent>{fmtNum(allMiles, 0)}</Mono><Text style={s.unit}>{rideQ.data?.has_more ? ' mi shown' : ' mi total'}</Text></Text></View>

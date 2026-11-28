@@ -22,7 +22,8 @@ import { ErrorState, SignInCTA, ScreenTop, content } from '@/components/ui';
 import { AdBanner } from '@/components/usage';
 import { useRedline } from '@/lib/data';
 import { useStartRide } from '@/lib/usage';
-import { daysAgoISO, duration, fmtNum, isDemo, shortDate } from '@/lib/geo';
+import { daysAgoISO, fmtNum, isDemo, shortDate } from '@/lib/geo';
+import { formatRideTime, formatSpeed } from '@/lib/ride-metrics';
 
 const DENVER = { lat: 39.7392, lng: -104.9903 };
 
@@ -141,9 +142,11 @@ export default function Home() {
               : <Text style={s.hint}>{signedIn ? 'Your first trace will draw here.' : 'No public rides yet.'}</Text>}
             <View style={{ flexDirection: 'row', gap: space['2'] }}>
               <StatBlock label="Distance" value={fmtNum(last?.distance_mi ?? 0, 1)} unit="mi" accent size={M.rideStat} />
-              <StatBlock label="Moving" value={duration(last?.duration_min)} size={M.rideStat} />
-              <StatBlock label="Avg" value={Math.round(last?.avg_speed_mph ?? 0)} unit="mph" size={M.rideStat} />
-              <StatBlock label="Max" value={Math.round(last?.max_speed_mph ?? 0)} unit="mph" size={M.rideStat} />
+              <StatBlock label="Time" value={formatRideTime(last?.duration_min)} size={M.rideStat} />
+            </View>
+            <View style={{ flexDirection: 'row', gap: space['2'] }}>
+              <StatBlock label="Avg" value={formatSpeed(last?.avg_speed_mph)} unit="mph" size={M.rideStat} />
+              <StatBlock label="Max" value={formatSpeed(last?.max_speed_mph)} unit="mph" size={M.rideStat} />
             </View>
             <Button label={signedIn ? 'Start ride' : 'Sign in to log your rides'} icon={signedIn ? 'play' : 'log-in'} size="lg" loading={startRide.checking} disabled={startRide.checking} onPress={() => { if (signedIn) void startRide.start(); else router.navigate('/login'); }} testID="start-ride" />
             {startRide.error ? <View style={{ gap: space['2'] }}><Message text={startRide.error} /><Button label="Retry" icon="refresh-cw" variant="outline" size="sm" onPress={() => { void startRide.start(); }} testID="start-retry" /></View> : null}

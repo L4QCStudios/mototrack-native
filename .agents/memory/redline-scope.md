@@ -172,3 +172,12 @@ reasons these statistics must be correct.
 **How to apply:** Treat ride-stat changes as correctness-sensitive. Verify units,
 time denominators and pause handling, and distinguish arithmetic checks from
 real-world GPS accuracy verification.
+
+The user approved accuracy improvements while keeping historical ride records
+untouched and retaining recording-time averages: stops count, manual pauses do
+not. Do not silently switch these statistics to moving-time averages.
+
+**Why:** The user accepted these explicit boundaries when approving the fixes.
+
+**How to apply:** Preserve that definition in future track-day work; any different
+speed metric should be clearly distinguished rather than replacing it.

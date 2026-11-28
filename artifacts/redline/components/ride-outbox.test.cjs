@@ -5,6 +5,20 @@ const path = require('node:path');
 const vm = require('node:vm');
 const ts = require('typescript');
 const jsx = (type, props) => ({ type, props });
+function pureModule(file, ports = {}) {
+  const exports = {};
+  const code = ts.transpileModule(fs.readFileSync(path.join(__dirname, file), 'utf8'),
+    { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
+  vm.runInNewContext(code, { exports, require(name) {
+    if (name in ports) return ports[name];
+    throw Error('Unexpected import: ' + name);
+  } });
+  return exports;
+}
+const metrics = pureModule('../lib/ride-metrics.ts');
+const recordingModel = pureModule('../lib/recording/model.ts', {
+  '../types': { DEFAULT_RIDE_TYPE: 'Cruise' }, '../ride-metrics': metrics,
+});
 function render(rows = [], options = {}) {
   const calls = { routes: [], retries: [] };
   const ui = new Proxy({}, { get: (_, name) => name });
@@ -83,13 +97,13 @@ test('loading, storage errors and empty queues do not falsely claim rides were l
   assert.equal(render([row('pending')], { online: false }).nodes(n => n.props?.label === 'Retry sync')[0].props.disabled, true);
 });
 
-function recording({ diskFailure = false, synced = false } = {}) {
-  const calls = [], routes = [];
+function recording({ diskFailure = false, synced = false, speedAvailable = true } = {}) {
+  const calls = [], routes = [], payloads = [];
   const details = () => ({ title: 'Fixture ride', type: 'Cruise', bikeSel: '', weather: '', cond: '',
     notes: '', photos: [], visibility: 'private', groupId: null, eventId: null });
-  const rec = { status: 'finished', ready: true, busy: false, points: [], seconds: 120, distance: 1, maxSpeed: 20,
-    draft: { startedAt: Date.now() - 120000, details: details() },
-    prepareSave: async value => { calls.push('prepare'); return { ...value, idempotency_key: 'original-key' }; },
+  const rec = { status: 'finished', ready: true, busy: false, points: [], seconds: 123, distance: 1.234567, maxSpeed: 20.123456,
+    draft: { startedAt: Date.now() - 123000, details: details(), maxSpeed: speedAvailable ? 20.123456 : 0, hasSpeedSamples: speedAvailable },
+    prepareSave: async value => { calls.push('prepare'); payloads.push(value); return { ...value, idempotency_key: 'original-key' }; },
     reset: async () => { calls.push('reset'); rec.draft = null; rec.status = 'idle'; return true; },
   };
   const outbox = { ready: true, enqueue: async () => {
@@ -112,7 +126,8 @@ function recording({ diskFailure = false, synced = false } = {}) {
     '@/lib/geo': { clock: () => '', fmtNum: String, normalizeTrace: () => [] },
     '@/lib/types': { RIDE_TYPES: [] },
     '@/lib/garage-access': { usableGarageBikes: () => [] },
-    '@/lib/recording/model': { defaultDetails: details },
+    '@/lib/recording/model': { defaultDetails: details, recordedPeakMph: recordingModel.recordedPeakMph },
+    '@/lib/ride-metrics': metrics,
     '@/lib/recording/runtime': { getRecordingSnapshot: () => ({ owner: 'owner' }) },
     '@/lib/recording/outbox-provider': { useRideOutbox: () => outbox },
     '@/lib/recording/outbox-store': { uploadStore: { get: async () => synced
@@ -141,7 +156,7 @@ function recording({ diskFailure = false, synced = false } = {}) {
   const tree = exports.default();
   const scroll = find(tree, node => node.type === 'KeyboardAwareScrollViewCompat');
   assert.equal(scroll.props.children[0].type, 'RideOutboxStatus');
-  return { calls, routes, rec, save: () => find(tree, node => node.props?.testID === 'save-ride').props.onPress() };
+  return { calls, routes, rec, payloads, save: () => find(tree, node => node.props?.testID === 'save-ride').props.onPress() };
 }
 test('Save clears the recorder only after device persistence and opens details only after account confirmation', async () => {
   for (const synced of [false, true]) {
@@ -159,4 +174,15 @@ test('failed device persistence keeps the finished draft and never navigates or 
   assert.equal(h.rec.status, 'finished');
   assert.ok(h.rec.draft);
   assert.equal(h.routes.length, 0);
+});
+test('the actual Save handler retains decimal speeds and omits an unavailable sensor peak', async () => {
+  for (const speedAvailable of [true, false]) {
+    const h = recording({ speedAvailable });
+    await h.save();
+    const payload = JSON.parse(JSON.stringify(h.payloads[0]));
+    assert.equal(payload.avg_speed_mph, 1.234567 * 3600 / 123);
+    assert.equal(payload.duration_min, 123 / 60);
+    if (speedAvailable) assert.equal(payload.max_speed_mph, 20.123456);
+    else assert.equal('max_speed_mph' in payload, false);
+  }
 });

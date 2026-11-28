@@ -24,7 +24,7 @@ function load(relative, ports) {
 }
 const client = load('lib/types.ts', {});
 const server = load('../api-server/src/lib/redline-models.ts', { 'zod/v4': apiRequire('zod/v4') });
-const model = load('lib/recording/model.ts', { '../types': client });
+const model = load('lib/recording/model.ts', { '../types': client, '../ride-metrics': load('lib/ride-metrics.ts', {}) });
 const fresh = ['Leisure', 'Scenic', 'Coffee / food', 'Errands', 'Group / social', 'Charity', 'Practice'];
 const legacy = ['Commute', 'Twisties', 'Touring', 'Track day', 'Off-road', 'City cruise'];
 test('client and backend agree on every new and historical category', () => {

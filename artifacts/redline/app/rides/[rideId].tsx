@@ -20,7 +20,8 @@ import { getGetRedlineEntityQueryKey, useGetRedlineEntity } from '@workspace/api
 import { useRedline, useWrite } from '@/lib/data';
 import type { Ride } from '@/lib/types';
 import { useUsage } from '@/lib/usage';
-import { duration, fmtNum, isDemo, longDate } from '@/lib/geo';
+import { fmtNum, isDemo, longDate } from '@/lib/geo';
+import { formatRideTime, formatSpeed } from '@/lib/ride-metrics';
 
 
 export default function RideDetail() {
@@ -85,10 +86,14 @@ export default function RideDetail() {
           {ridePoints(ride, own ? 'full' : 'simplified').length > 1 ? <RideMap points={ridePoints(ride, own ? 'full' : 'simplified')} /> : <RoutePreview points={ride.trace} />}
           <View style={{ flexDirection: 'row', gap: space['2'] }}>
             <StatBlock label="Distance" value={fmtNum(ride.distance_mi ?? 0, 1)} unit="mi" accent size={M.rideStat} />
-            <StatBlock label="Time" value={duration(ride.duration_min)} size={M.rideStat} />
-            <StatBlock label="Avg" value={Math.round(ride.avg_speed_mph ?? 0)} unit="mph" size={M.rideStat} />
-            <StatBlock label="Top" value={Math.round(ride.max_speed_mph ?? 0)} unit="mph" size={M.rideStat} />
+            <StatBlock label="Time" value={formatRideTime(ride.duration_min)} size={M.rideStat} />
           </View>
+          <View style={{ flexDirection: 'row', gap: space['2'] }}>
+            <StatBlock label="Avg" value={formatSpeed(ride.avg_speed_mph)} unit="mph" size={M.rideStat} />
+            <StatBlock label="Top" value={formatSpeed(ride.max_speed_mph)} unit="mph" size={M.rideStat} />
+          </View>
+          <Text style={s.hint}>Time includes stops and excludes manual pauses. Average speed uses this recording time.</Text>
+          {ride.max_speed_mph == null ? <Body muted>Top speed unavailable: no GPS speed reading was saved.</Body> : null}
         </Panel>
         <Button testID="ride-cheer" label={kudos.length + ' cheers'} icon="zap" variant={liked ? 'primary' : 'neutral'} disabled={!!busy} onPress={() => toggle(ride)} />
         {ride.notes ? <Panel style={{ gap: space['2'] }}><Caps>Notes</Caps><Body>{ride.notes}</Body></Panel> : null}

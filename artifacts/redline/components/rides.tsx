@@ -18,7 +18,8 @@ import { Avatar } from '@/components/ui';
 import { RideMap } from '@/components/ride-map';
 import { EncounterCard, EventChip, GroupChip, ridePoints, useFollowToggle } from '@/components/social';
 import { errMsg, useRedline, useWrite } from '@/lib/data';
-import { duration, fmtNum, isDemo, shortDate } from '@/lib/geo';
+import { fmtNum, isDemo, shortDate } from '@/lib/geo';
+import { formatRideTime, formatSpeed } from '@/lib/ride-metrics';
 import { VISIBILITY, type Ride, type Visibility } from '@/lib/types';
 
 
@@ -69,8 +70,8 @@ export function RideCard({ ride }: { ride: Ride }) {
       </View>
       <RideStats stats={[
         { label: 'Distance', value: fmtNum(ride.distance_mi ?? 0, 1), unit: 'mi' },
-        { label: 'Time', value: duration(ride.duration_min) },
-        { label: 'Top speed', value: Math.round(ride.max_speed_mph ?? 0), unit: 'mph' },
+        { label: 'Time', value: formatRideTime(ride.duration_min) },
+        { label: 'Top speed', value: formatSpeed(ride.max_speed_mph), unit: 'mph' },
       ]} />
       <View style={{ flexDirection: 'row', gap: space['3'], borderTopWidth: M.border, borderTopColor: C.border, paddingTop: space['3'] }}>
         <Pressable testID={'cheer-' + ride.id} accessibilityRole="button" accessibilityState={{ selected: liked }} accessibilityLabel={kudos.length + ' cheers'} onPress={() => toggle(ride)}
