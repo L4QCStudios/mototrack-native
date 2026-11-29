@@ -1,4 +1,6 @@
 import { queueLeaderboardEvent } from "../leaderboard/queue";
+import { resolveLanguage, translateFromCatalog, type MessageParameters } from "@workspace/i18n";
+import { catalogs } from "@workspace/i18n/catalogs";
 import { randomUUID, createHash } from "node:crypto";
 import { pool } from "@workspace/db";
 import { unlockedBikeSql } from "../garage-access";
@@ -127,7 +129,12 @@ export async function invalidatePerson(c: Sql, id: string) {
     WHERE (created_by_id=$1 OR id=ANY($2::text[])) AND social_eligible=true AND is_deleted=false AND ended_at>=now()-interval '48 hours'
     ON CONFLICT(ride_id) DO UPDATE SET cursor='',due_at=now(),locked_until=NULL,generation=ride_social_jobs.generation+1`, [id, affectedRides]);
 }
-export async function notify(c: Sql, owner: string, actor: string, kind: string, message: string, target: string, dedupe: string) {
+export async function notify(c: Sql, owner: string, actor: string, kind: string, message: string, target: string, dedupe: string, parameters?: MessageParameters) {
+  if (parameters) {
+    const recipient = (await c.query("SELECT language,locale FROM redline_users WHERE id=$1", [owner])).rows[0];
+    const language = resolveLanguage([recipient?.language === "auto" ? recipient.locale : recipient?.language ?? "en"]);
+    message = translateFromCatalog(catalogs[language] ?? catalogs.en!, message, parameters);
+  }
   await c.query(`INSERT INTO social_notifications(id,owner_id,actor_id,kind,message,target_id,dedupe_key)
     VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(dedupe_key) DO NOTHING`,
     [randomUUID(), owner, actor, kind, message, target, dedupe]);

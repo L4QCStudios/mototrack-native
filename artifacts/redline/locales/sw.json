@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "MotoTrack inatumia kamera kuchanganua misimbo ya QR ya mpanda farasi na kupiga picha unazochagua kuambatanisha na safari na baiskeli.",
+    "NSPhotoLibraryUsageDescription": "MotoTrack inafikia picha unazochagua kuambatanisha na safari na baiskeli.",
+    "NSPhotoLibraryAddUsageDescription": "Ruhusu MotoTrack kuhifadhi picha zako za safari kwenye Picha.",
+    "NSLocationWhenInUseUsageDescription": "MotoTrack inatumia eneo lako kurekodi safari unayoanza na kuonyesha matukio ya karibu na hali ya kuendesha.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "MotoTrack inarekodi safari unazoanza wakati simu yako imefungwa au programu nyingine iko wazi. Sitisha au maliza safari ili kusimamisha ufuatiliaji."
+  }
+}

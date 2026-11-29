@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "MotoTrack משתמש במצלמה כדי לסרוק קודי QR של רוכבים ולצלם תמונות שאתה בוחר לצרף לרכיבות ולאופנועים.",
+    "NSPhotoLibraryUsageDescription": "MotoTrack ניגש לתמונות שאתה בוחר לצרף לרכיבות ולאופנועים.",
+    "NSPhotoLibraryAddUsageDescription": "אפשר ל-MotoTrack לשמור את תמונות שכבת-העל של הרכיבה שלך בתמונות.",
+    "NSLocationWhenInUseUsageDescription": "MotoTrack משתמש במיקום שלך כדי להקליט רכיבה שאתה מתחיל ולהציג אירועים ותנאי רכיבה בקרבת מקום.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "MotoTrack מקליט רכיבות שאתה מתחיל בזמן שהטלפון נעול או שאפליקציה אחרת פתוחה. השהה או סיים את הרכיבה כדי להפסיק את המעקב."
+  }
+}

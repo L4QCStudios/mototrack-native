@@ -27,6 +27,7 @@ import { ActivityPanel, DiscoveryCta } from '@/components/social';
 import { useRideReminders } from '@/lib/reminders/provider';
 import { useAppTour } from '@/lib/app-tour';
 import { usePresentationBlocker } from '@/lib/presentation';
+import { LanguageSettings } from '@/components/LanguageSettings';
 
 
 function ProfileForm({ me }: { me: Rider }) {
@@ -88,7 +89,7 @@ export default function Profile() {
           <>
             <View style={{ flexDirection: 'row', gap: space['3'] }}>
               <Panel style={{ flex: 1 }}><StatBlock label="Rides logged" value={st.myRides.length} size={M.rideStat} /></Panel>
-              <Panel style={{ flex: 1 }}><StatBlock label="Total miles" value={fmtNum(total, 0)} accent size={M.rideStat} /></Panel>
+              <Panel style={{ flex: 1 }}><StatBlock label="Total distance" value={fmtNum(total, 1)} unit="mi" accent size={M.rideStat} /></Panel>
             </View>
             <Button label="Monthly stats" icon="bar-chart-2" variant="outline" onPress={() => router.push('/stats')} />
             <DiscoveryCta />
@@ -105,6 +106,7 @@ export default function Profile() {
             {st.me ? <ProfileForm key={st.me.id} me={st.me} /> : <Panel><Caps>Your rider profile is still loading.</Caps></Panel>}
           </>
         )}
+        <LanguageSettings />
         <Panel style={{ gap: space['3'] }}>
           <Caps style={{ color: C.chalk }}>App settings</Caps>
           <Body muted>MotoTrack uses one fixed look so every screen reads the same on the road.</Body>

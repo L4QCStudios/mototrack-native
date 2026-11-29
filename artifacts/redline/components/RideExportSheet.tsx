@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, Linking, Platform, Text, View } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
 import { useCreateRideOverlay } from '@workspace/api-client-react';
 import type { RideOverlayImage, RideOverlayOptions, RideOverlayOptionsStatsItem } from '@workspace/api-client-react';
 import { Alert } from '@workspace/mototrack-ui/components/native/alert';
@@ -15,10 +16,10 @@ import { errMsg, useRedline } from '@/lib/data';
 import { ExportPhotoPermissionError, deliverRideOverlay } from '@/lib/ride-export/delivery';
 
 const STAT_OPTIONS: ReadonlyArray<[RideOverlayOptionsStatsItem, string]> = [['distance', 'Distance'], ['time', 'Time'], ['average', 'Average'], ['top', 'Top speed']];
-const DEFAULTS: RideOverlayOptions = { layout: 'strip', ink: 'light', units: 'mi', stats: ['distance', 'time', 'average'], include_route: false, include_title: false };
+const DEFAULTS: RideOverlayOptions = { layout: 'card', ink: 'light', units: 'mi', stats: ['distance', 'time', 'average'], include_route: false, include_title: false };
 
 type Busy = null | 'preview' | 'photos' | 'share';
-type Outcome = null | { kind: 'saved' | 'share-closed' | 'download' } | { kind: 'error'; message: string; retry: Exclude<Busy, null> } | { kind: 'denied'; canAskAgain: boolean };
+type Outcome = null | { kind: 'saved' | 'share-closed' | 'download' | 'copied' } | { kind: 'copy-error'; message: string; caption: boolean } | { kind: 'error'; message: string; retry: Exclude<Busy, null> } | { kind: 'denied'; canAskAgain: boolean };
 
 class StaleExportError extends Error { constructor() { super('stale'); this.name = 'StaleExportError'; } }
 
@@ -132,31 +133,50 @@ export function RideExportSheet({ open, onClose, rideId }: { open: boolean; onCl
   };
 
   const close = () => { invalidate(); onClose(); };
+  const copyPromotion = async (caption: boolean) => {
+    if (busyRef.current || !preview?.app_download_url) return;
+    const text = caption ? preview.share_text : preview.app_download_url;
+    if (!text) return;
+    const { assertCurrent } = makeGuard();
+    try {
+      assertCurrent();
+      await Clipboard.setStringAsync(text);
+      assertCurrent();
+      success(); setOutcome({ kind: 'copied' });
+    } catch (e) {
+      if (e instanceof StaleExportError) return;
+      try { assertCurrent(); } catch { return; }
+      warn();
+      setOutcome({ kind: 'copy-error', caption, message: errMsg(e, 'The text could not be copied. Try again.') });
+    }
+  };
   const isWeb = Platform.OS === 'web';
   const disabled = !ack || !!busy;
-  const previewRatio = opts.layout === 'stamp' ? 1 : 4;
+  const isCard = opts.layout === 'card';
+  const previewRatio = isCard ? 4 / 5 : opts.layout === 'stamp' ? 1 : 4;
 
   return (
-    <Sheet open={open} onClose={close} title="Export overlay" eyebrow="Transparent PNG">
-      <Body muted>A transparent graphic to lay over your ride photos and videos. It carries the MotoTrack mark and name, plus only the stats and extras you pick below.</Body>
+    <Sheet open={open} onClose={close} title="Share ride" eyebrow="MotoTrack PNG">
+      <Body muted>Share a branded ride card, or choose a transparent overlay for your photos and videos. Only the stats and extras you select are included.</Body>
 
       <View style={{ gap: space['2'] }}>
         <Caps>Layout</Caps>
         <View style={{ flexDirection: 'row', gap: space['2'], flexWrap: 'wrap' }}>
+          <Chip label="Share card" active={isCard} onPress={() => update({ layout: 'card' })} testID="export-layout-card" />
           <Chip label="Strip" active={opts.layout === 'strip'} onPress={() => update({ layout: 'strip' })} testID="export-layout-strip" />
           <Chip label="Stamp" active={opts.layout === 'stamp'} onPress={() => update({ layout: 'stamp' })} testID="export-layout-stamp" />
         </View>
-        <Text style={s.hint}>{opts.layout === 'strip' ? 'Wide lower-third band for video and landscape photos.' : 'Square badge for corners and stories.'}</Text>
+        <Text style={s.hint}>{isCard ? 'A standalone portrait image with MotoTrack branding. The app download link and QR appear when a public destination is configured.' : opts.layout === 'strip' ? 'Wide lower-third band for video and landscape photos.' : 'Square badge for corners and stories.'}</Text>
       </View>
 
-      <View style={{ gap: space['2'] }}>
+      {!isCard ? <View style={{ gap: space['2'] }}>
         <Caps>Text colour</Caps>
         <View style={{ flexDirection: 'row', gap: space['2'], flexWrap: 'wrap' }}>
           <Chip label="Light text" active={opts.ink === 'light'} onPress={() => update({ ink: 'light' })} testID="export-ink-light" />
           <Chip label="Dark text" active={opts.ink === 'dark'} onPress={() => update({ ink: 'dark' })} testID="export-ink-dark" />
         </View>
         <Text style={s.hint}>Light text suits dark footage, dark text suits bright scenes. The background stays transparent either way.</Text>
-      </View>
+      </View> : null}
 
       <View style={{ gap: space['2'] }}>
         <Caps>Units</Caps>
@@ -208,9 +228,23 @@ export function RideExportSheet({ open, onClose, rideId }: { open: boolean; onCl
             </View>
           )}
         </Checker>
-        {preview ? <Text style={s.hint}>Checkerboard shows transparency only. {preview.width} x {preview.height} px{opts.include_route && !preview.route_included ? '. Route left out: too little shareable GPS after trimming.' : ''}</Text> : null}
+        {preview ? <Text style={s.hint}>{isCard ? 'Portrait PNG.' : 'Checkerboard shows transparency only.'} {preview.width} x {preview.height} px{opts.include_route && !preview.route_included ? '. Route left out: not enough shareable GPS or room in this layout.' : ''}</Text> : null}
       </Panel>
 
+      {preview && !preview.app_download_url ? (
+        <Alert variant="info" title="App download link not configured" testID="export-link-unavailable">The image still carries MotoTrack branding. A public app download URL is needed before a download link, QR code or sharing caption can be included.</Alert>
+      ) : null}
+      {preview?.app_download_url ? (
+        <Panel style={{ gap: space['2'] }} testID="export-promotion">
+          <Caps>Get MotoTrack</Caps>
+          <Text selectable style={s.hint}>{preview.app_download_url}</Text>
+          <Text style={s.hint}>The share card includes a QR for the app download page. Links printed on an image are not clickable. Paste the sharing text wherever your social app supports links.</Text>
+          <Button variant="outline" icon="copy" label="Copy link" disabled={!!busy} onPress={() => copyPromotion(false)} testID="export-copy-app-link" />
+          <Button variant="outline" icon="copy" label="Copy sharing text" disabled={!!busy || !preview.share_text} onPress={() => copyPromotion(true)} testID="export-copy-caption" />
+        </Panel>
+      ) : null}
+      {outcome?.kind === 'copied' ? <Alert variant="success" title="Copied" testID="export-copied" /> : null}
+      {outcome?.kind === 'copy-error' ? <Alert variant="warning" title={outcome.caption ? 'Copy sharing text' : 'Copy link'} actionLabel="Retry" onAction={() => copyPromotion(outcome.caption)} testID="export-copy-error">{outcome.message}</Alert> : null}
       {outcome?.kind === 'saved' ? <Alert variant="success" title="Saved to Photos" testID="export-saved">The PNG is in your photo library.</Alert> : null}
       {outcome?.kind === 'share-closed' ? <Alert variant="info" title="Share sheet closed" testID="export-share-closed">Check the app you picked to confirm it was sent.</Alert> : null}
       {outcome?.kind === 'download' ? <Alert variant="info" title="Download started" testID="export-download">Check your browser downloads for the PNG.</Alert> : null}

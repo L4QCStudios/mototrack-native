@@ -4,6 +4,9 @@
   "files": [],
   "references": [
     {
+      "path": "./lib/i18n"
+    },
+    {
       "path": "./lib/db"
     },
     {

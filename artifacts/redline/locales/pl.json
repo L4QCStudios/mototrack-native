@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "MotoTrack używa aparatu do skanowania kodów QR motocyklistów i robienia zdjęć, które wybierzesz do załączenia do tras i motocykli.",
+    "NSPhotoLibraryUsageDescription": "MotoTrack uzyskuje dostęp do zdjęć, które wybierzesz do załączenia do tras i motocykli.",
+    "NSPhotoLibraryAddUsageDescription": "Zezwól MotoTrack na zapisywanie zdjęć nakładek tras w Zdjęciach.",
+    "NSLocationWhenInUseUsageDescription": "MotoTrack wykorzystuje Twoją lokalizację, aby zarejestrować rozpoczętą trasę oraz pokazać pobliskie wydarzenia i warunki drogowe.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "MotoTrack rejestruje trasy rozpoczęte, gdy telefon jest zablokowany lub inna aplikacja jest otwarta. Wstrzymaj lub zakończ trasę, aby zatrzymać śledzenie."
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "A MotoTrack a kamerát használja motoros QR-kódok beolvasására és olyan fényképek készítésére, amelyeket te csatolsz a motorozásokhoz és motorokhoz.",
+    "NSPhotoLibraryUsageDescription": "A MotoTrack hozzáfér azokhoz a fényképekhez, amelyeket te csatolsz a motorozásokhoz és motorokhoz.",
+    "NSPhotoLibraryAddUsageDescription": "Engedélyezze a MotoTrack számára, hogy elmentse a motorozásról készült képeket a Fotókba.",
+    "NSLocationWhenInUseUsageDescription": "A MotoTrack a helyszínedet használja az általad indított motorozás rögzítésére, valamint a közeli események és útviszonyok megjelenítésére.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "A MotoTrack rögzíti a motorozásokat, amelyeket akkor indítasz, amikor a telefonod le van zárva vagy egy másik alkalmazás van megnyitva. Szüneteltesd vagy fejezd be a motorozást a követés leállításához."
+  }
+}

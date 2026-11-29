@@ -14,4 +14,14 @@ export interface RideOverlayImage {
   width: number;
   height: number;
   route_included: boolean;
+  /**
+     * Public MotoTrack app-download destination, or null until configured. Never a private preview URL.
+     * @nullable
+     */
+  app_download_url?: string | null;
+  /**
+     * Optional promotional caption containing the configured app-download URL, never a public ride link.
+     * @nullable
+     */
+  share_text?: string | null;
 }

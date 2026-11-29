@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "MotoTrack राइडर QR कोड स्कैन करने और उन फोटोज को लेने के लिए कैमरे का उपयोग करता है जिन्हें आप राइड्स और बाइक्स के साथ संलग्न करना चुनते हैं।",
+    "NSPhotoLibraryUsageDescription": "MotoTrack उन फोटोज तक पहुँचता है जिन्हें आप राइड्स और बाइक्स के साथ संलग्न करना चुनते हैं।",
+    "NSPhotoLibraryAddUsageDescription": "MotoTrack को अपनी राइड ओवरले इमेज Photos में सेव करने की अनुमति दें।",
+    "NSLocationWhenInUseUsageDescription": "MotoTrack आपके स्थान का उपयोग उस राइड को रिकॉर्ड करने के लिए करता है जिसे आप शुरू करते हैं और नजदीकी इवेंट्स और राइडिंग स्थितियों को दिखाता है।",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "MotoTrack उन राइड्स को रिकॉर्ड करता है जिन्हें आप तब शुरू करते हैं जब आपका फोन लॉक होता है या कोई अन्य ऐप खुला होता है। ट्रैकिंग रोकने के लिए राइड को पॉज़ या समाप्त करें।"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "MotoTrack রাইডার কিউআর কোড স্ক্যান করতে এবং আপনার রাইড ও বাইকের সাথে যুক্ত করার জন্য আপনার বেছে নেওয়া ছবি তুলতে ক্যামেরা ব্যবহার করে।",
+    "NSPhotoLibraryUsageDescription": "MotoTrack আপনার রাইড এবং বাইকের সাথে যুক্ত করার জন্য আপনার বেছে নেওয়া ফটোগুলি অ্যাক্সেস করে।",
+    "NSPhotoLibraryAddUsageDescription": "আপনার রাইড ওভারলে ছবি ফটোতে সেভ করার অনুমতি MotoTrack-কে দিন।",
+    "NSLocationWhenInUseUsageDescription": "আপনার শুরু করা রাইড রেকর্ড করতে এবং কাছাকাছি ইভেন্ট ও রাইডিংয়ের অবস্থা দেখাতে MotoTrack আপনার লোকেশন ব্যবহার করে।",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "ফোন লক থাকা অবস্থায় বা অন্য অ্যাপ খোলা থাকলেও MotoTrack আপনার রাইড রেকর্ড করে। ট্র্যাকিং বন্ধ করতে রাইড পজ বা ফিনিশ করুন।"
+  }
+}

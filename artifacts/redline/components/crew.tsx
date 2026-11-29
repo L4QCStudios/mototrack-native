@@ -1,6 +1,7 @@
 import { Feather } from '@expo/vector-icons';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as Clipboard from 'expo-clipboard';
+import { createURL } from 'expo-linking';
 import { Image } from 'expo-image';
 import React, { useRef, useState } from 'react';
 import { Platform, Share, Text, View } from 'react-native';
@@ -12,21 +13,30 @@ import { success, tap } from '@workspace/mototrack-ui/components/native/haptics'
 import { Field } from '@workspace/mototrack-ui/components/native/input';
 import { C, M, T, s, space } from '@workspace/mototrack-ui/components/native/theme';
 import { Body, Caps, Mono } from '@workspace/mototrack-ui/components/native/typography';
-import { extractCode, qrUrl, shareLink } from '@/lib/geo';
+import { extractCode, qrUrl } from '@/lib/geo';
 import type { Rider } from '@/lib/types';
 
 
 export function FriendQrCard({ rider, compact }: { rider: Rider; compact?: boolean }) {
   const [copied, setCopied] = useState(false);
-  const link = shareLink(rider.friend_code);
+  const [error, setError] = useState<string | null>(null);
+  const [sharing, setSharing] = useState(false);
+  const sharingLock = useRef(false);
+  const link = rider.friend_code ? createURL('/riders/add', { queryParams: { code: rider.friend_code } }) : '';
   const copy = async () => {
-    await Clipboard.setStringAsync(link).catch(() => {});
-    success(); setCopied(true); setTimeout(() => setCopied(false), 2000);
+    if (!link) return;
+    setError(null); setCopied(false);
+    try {
+      await Clipboard.setStringAsync(link);
+      success(); setCopied(true); setTimeout(() => setCopied(false), 2000);
+    } catch { setError('The text could not be copied. Try again.'); }
   };
   const share = async () => {
-    tap();
-    try { await Share.share({ title: 'Ride with me on MotoTrack', message: 'Add me to your crew on MotoTrack: ' + link, url: link }); }
+    if (!link || sharingLock.current) return;
+    sharingLock.current = true; setSharing(true); setError(null); setCopied(false); tap();
+    try { await Share.share({ title: 'Ride with me on MotoTrack', message: 'Add me to your crew on MotoTrack: ' + link }); }
     catch { await copy(); }
+    finally { sharingLock.current = false; setSharing(false); }
   };
   const size = compact ? 120 : 220;
   return (
@@ -43,12 +53,9 @@ export function FriendQrCard({ rider, compact }: { rider: Rider; compact?: boole
           </Body>
         </View>
       </View>
-      {!compact && (
-        <View style={{ flexDirection: 'row', gap: space['3'], alignSelf: 'stretch' }}>
-          <Button label={copied ? 'Copied' : 'Copy link'} icon={copied ? 'check' : 'copy'} variant="outline" onPress={copy} style={{ flex: 1 }} testID="copy-link" />
-          <Button label="Share" icon="share" variant="soft" onPress={share} style={{ flex: 1 }} testID="share-link" />
-        </View>
-      )}
+      <Button label="Invite your riding buddy" icon="user-plus" onPress={share} loading={sharing} disabled={!link || sharing} style={{ alignSelf: 'stretch' }} testID="invite-buddy" />
+      {!compact ? <Button label={copied ? 'Copied' : 'Copy link'} icon={copied ? 'check' : 'copy'} variant="outline" onPress={copy} disabled={!link || sharing} style={{ alignSelf: 'stretch' }} testID="copy-link" /> : copied ? <Message tone="ok" text="Copied" /> : null}
+      <Message text={error} />
     </Panel>
   );
 }

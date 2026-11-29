@@ -9,6 +9,35 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Read the signed-in rider's language and measurement preferences
+ */
+export const GetAccountPreferencesResponse = zod.object({
+  "owner_id": zod.string(),
+  "language": zod.enum(['auto', 'en', 'es', 'pt', 'fr', 'de', 'it', 'nl', 'pl', 'cs', 'ro', 'hu', 'el', 'sv', 'da', 'nb', 'fi', 'tr', 'ru', 'uk', 'ar', 'he', 'fa', 'hi', 'bn', 'ur', 'id', 'ms', 'th', 'vi', 'ja', 'ko', 'zh-Hans', 'zh-Hant', 'fil', 'sw']),
+  "units": zod.enum(['auto', 'imperial', 'metric'])
+})
+
+
+/**
+ * @summary Save language and measurement choices without changing timezone or event discovery
+ */
+
+
+
+export const UpdateAccountPreferencesBody = zod.object({
+  "owner_id": zod.string().min(1),
+  "language": zod.enum(['auto', 'en', 'es', 'pt', 'fr', 'de', 'it', 'nl', 'pl', 'cs', 'ro', 'hu', 'el', 'sv', 'da', 'nb', 'fi', 'tr', 'ru', 'uk', 'ar', 'he', 'fa', 'hi', 'bn', 'ur', 'id', 'ms', 'th', 'vi', 'ja', 'ko', 'zh-Hans', 'zh-Hant', 'fil', 'sw']),
+  "units": zod.enum(['auto', 'imperial', 'metric'])
+})
+
+export const UpdateAccountPreferencesResponse = zod.object({
+  "owner_id": zod.string(),
+  "language": zod.enum(['auto', 'en', 'es', 'pt', 'fr', 'de', 'it', 'nl', 'pl', 'cs', 'ro', 'hu', 'el', 'sv', 'da', 'nb', 'fi', 'tr', 'ru', 'uk', 'ar', 'he', 'fa', 'hi', 'bn', 'ur', 'id', 'ms', 'th', 'vi', 'ja', 'ko', 'zh-Hans', 'zh-Hant', 'fil', 'sw']),
+  "units": zod.enum(['auto', 'imperial', 'metric'])
+})
+
+
+/**
  * @summary Render an owner-only MotoTrack PNG with optional privacy-trimmed route
  */
 export const CreateRideOverlayParams = zod.object({
@@ -20,7 +49,7 @@ export const createRideOverlayBodyStatsMax = 4;
 
 
 export const CreateRideOverlayBody = zod.object({
-  "layout": zod.enum(['strip', 'stamp']),
+  "layout": zod.enum(['card', 'strip', 'stamp']),
   "ink": zod.enum(['light', 'dark']),
   "units": zod.enum(['mi', 'km']),
   "stats": zod.array(zod.enum(['distance', 'time', 'average', 'top'])).min(1).max(createRideOverlayBodyStatsMax),
@@ -34,7 +63,9 @@ export const CreateRideOverlayResponse = zod.object({
   "filename": zod.string(),
   "width": zod.int(),
   "height": zod.int(),
-  "route_included": zod.boolean()
+  "route_included": zod.boolean(),
+  "app_download_url": zod.url().nullish().describe('Public MotoTrack app-download destination, or null until configured. Never a private preview URL.'),
+  "share_text": zod.string().nullish().describe('Optional promotional caption containing the configured app-download URL, never a public ride link.')
 })
 
 
@@ -911,6 +942,9 @@ export const registerRideReminderInstallationBodyOneInstallationSecretMax = 128;
 
 export const registerRideReminderInstallationBodyTwoTokenMax = 256;
 
+export const registerRideReminderInstallationBodyTwoLocaleMin = 2;
+export const registerRideReminderInstallationBodyTwoLocaleMax = 64;
+
 
 
 export const RegisterRideReminderInstallationBody = zod.object({
@@ -920,6 +954,7 @@ export const RegisterRideReminderInstallationBody = zod.object({
   "platform": zod.enum(['ios', 'android', 'web']),
   "token": zod.string().max(registerRideReminderInstallationBodyTwoTokenMax).nullable(),
   "timezone": zod.string().nullish().describe('Current device IANA timezone. Unknown legacy devices receive no event reminder until refreshed.'),
+  "locale": zod.string().min(registerRideReminderInstallationBodyTwoLocaleMin).max(registerRideReminderInstallationBodyTwoLocaleMax).optional().describe('Actual phone BCP47 locale, independent of account language override and timezone.'),
   "notification_channel": zod.union([zod.literal('mototrack-silent-v1'),zod.literal(null)]).nullish().describe('Android channel created successfully by this installation. Omit for legacy clients.')
 }))
 

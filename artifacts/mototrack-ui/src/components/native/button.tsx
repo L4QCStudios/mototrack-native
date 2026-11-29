@@ -3,6 +3,7 @@ import React from "react";
 import { ActivityIndicator, Pressable, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { tap, thud } from "./haptics";
 import { C, FONTS, M, T, radii, s, space, useFocusRing } from "./theme";
+import { useScriptStyle } from "./localization";
 
 /** Legacy app variants plus web names. primary=default, outline=secondary(web outline), soft/neutral=secondary, danger=destructive. */
 export type ButtonVariant = "primary" | "outline" | "ghost" | "danger" | "soft" | "default" | "secondary" | "neutral" | "destructive" | "link";
@@ -22,6 +23,7 @@ function look(v: ButtonVariant) {
 }
 /** Inter 16/600, min 48, horizontal 28, radius 12. Primary keeps the heavy haptic. Disabled = border fill/muted, no activation. */
 export function Button({ label, onPress, variant = "primary", icon, disabled, loading, size = "md", style, testID, full, accessibilityLabel, children }: ButtonProps) {
+  const script = useScriptStyle({ fontFamily: FONTS.bodySemi });
   const off = !!disabled || !!loading;
   const v = off ? { bg: C.border, border: C.border, fg: C.muted, bw: 0 } : look(variant);
   const iconOnly = size === "icon" || (!label && !children);
@@ -40,8 +42,8 @@ export function Button({ label, onPress, variant = "primary", icon, disabled, lo
           transform: [{ translateY: pressed ? M.border : 0 }], ...ring,
         })}>
         {loading ? <ActivityIndicator size="small" color={v.fg} /> : icon ? <Feather name={icon} size={M.icon} color={v.fg} /> : null}
-        {label ? <Text style={{ fontFamily: FONTS.bodySemi, fontSize: T.body.size, lineHeight: T.body.line, color: v.fg,
-          textDecorationLine: variant === "link" ? "underline" : "none" }}>{label}</Text> : null}
+        {label ? <Text style={[{ fontFamily: FONTS.bodySemi, fontSize: T.body.size, lineHeight: T.body.line, color: v.fg,
+          textDecorationLine: variant === "link" ? "underline" : "none" }, script]}>{label}</Text> : null}
         {children}
       </Pressable>
     </View>

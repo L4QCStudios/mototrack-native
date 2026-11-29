@@ -25,6 +25,8 @@ import { useDesignSystemFonts } from '@workspace/mototrack-ui/hooks/use-fonts';
 import { bindNativeQueryFocus } from '@/lib/power-policy';
 import { PresentationProvider } from '@/lib/presentation';
 import { AppTourProvider } from '@/lib/app-tour';
+import { LocalizationProvider } from '@/lib/localization/provider';
+import { useLocaleSnapshot } from '@/lib/localization/runtime';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -78,13 +80,14 @@ function AuthBridge({ children }: { children: React.ReactNode }) {
 }
 
 function RootLayoutNav() {
+  const locale = useLocaleSnapshot();
   const { isSignedIn } = useAuth();
   const { session } = useSession();
   // Remove completed auth screens from history even for reset/MFA/deep-link
   // chains whose return destination was never in the stack. Keep pending tasks.
   const completingAuth = !isSignedIn || !session || !!session.currentTask;
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.asphalt }, animation: 'slide_from_right' }}>
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.asphalt }, animation: locale.direction === 'rtl' ? 'slide_from_left' : 'slide_from_right' }}>
       <Stack.Screen name="(tabs)" />
       <Stack.Protected guard={completingAuth}>
         <Stack.Screen name="login" options={{ animation: 'fade_from_bottom' }} />
@@ -105,6 +108,7 @@ export function SuspenseFallback() {
 }
 
 export default function RootLayout() {
+  const locale = useLocaleSnapshot();
   const { fontsLoaded, fontError } = useDesignSystemFonts();
   const [startupReady, setStartupReady] = useState(false);
   const finishStartup = useCallback(() => setStartupReady(true), []);
@@ -123,12 +127,13 @@ export default function RootLayout() {
           <QueryClientProvider client={queryClient}>
             <SettingsProvider>
               <AuthBridge>
+               <LocalizationProvider>
                <RecordingProvider>
                <OutboxProvider>
                <RevokedAccountGuard>
                <RideRemindersProvider>
               <UsageProvider>
-              <GestureHandlerRootView style={{ flex: 1, backgroundColor: C.asphalt }}>
+              <GestureHandlerRootView style={{ flex: 1, backgroundColor: C.asphalt, direction: locale.direction }}>
                 <KeyboardProvider>
                   <StatusBar style="light" />
                   <ThemeProvider value={navTheme}>
@@ -146,6 +151,7 @@ export default function RootLayout() {
                </RevokedAccountGuard>
                </OutboxProvider>
                </RecordingProvider>
+               </LocalizationProvider>
               </AuthBridge>
             </SettingsProvider>
           </QueryClientProvider>

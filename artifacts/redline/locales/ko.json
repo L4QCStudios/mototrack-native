@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "MotoTrack은 카메라를 사용하여 라이더 QR 코드를 스캔하고 라이딩 및 바이크에 첨부할 사진을 촬영합니다.",
+    "NSPhotoLibraryUsageDescription": "MotoTrack은 라이딩 및 바이크에 첨부할 사진을 선택할 때 사진에 접근합니다.",
+    "NSPhotoLibraryAddUsageDescription": "MotoTrack이 라이딩 오버레이 이미지를 사진에 저장하도록 허용하세요.",
+    "NSLocationWhenInUseUsageDescription": "MotoTrack은 회원님의 위치를 사용하여 시작한 라이딩을 기록하고 인근 이벤트 및 라이딩 조건을 보여줍니다.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "MotoTrack은 폰이 잠겨 있거나 다른 앱이 열려 있을 때 시작한 라이딩을 기록합니다. 기록을 멈추려면 라이딩을 일시정지하거나 종료하세요."
+  }
+}

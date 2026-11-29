@@ -13,6 +13,8 @@ import router from "../../routes/redline";
 import { overlayModel, exportRoute } from "./model";
 import { buildOverlaySvg } from "./art";
 import { renderOverlay } from "./render";
+import { downloadDestination, ridePromotion } from "./promotion";
+import jsQR from "jsqr";
 
 const options = { layout: "strip" as const, ink: "light" as const, units: "mi" as const,
   stats: ["distance", "time", "average"] as Array<"distance" | "time" | "average" | "top">, include_route: false, include_title: false };
@@ -107,11 +109,13 @@ test("PNG endpoint is owner-only, validates options and never changes ride visib
   app.use("/api/redline", router);
   const server = createServer(app).listen(0, "127.0.0.1"); await once(server, "listening");
   const url = `http://127.0.0.1:${(server.address() as { port: number }).port}/api/redline/rides/${rideId}/overlay`;
-  const call = async (owner?: string, data = options, expected?: string) => {
+  const call = async (owner?: string, data: unknown = options, expected?: string) => {
     const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...(owner ? { "x-test-viewer": owner } : {}),
       ...(expected ? { "X-Overlay-Account": expected } : {}) }, body: JSON.stringify(data) });
-    return { status: r.status, body: await r.json() as any };
+    return { status: r.status, body: await r.json() as any, cache: r.headers.get("Cache-Control") };
   };
+  const previousDownloadUrl = process.env.MOTOTRACK_DOWNLOAD_URL;
+  delete process.env.MOTOTRACK_DOWNLOAD_URL;
   try {
     for (const id of [uid, other]) await pool.query("INSERT INTO redline_users(id,email,full_name) VALUES($1,$2,'Overlay test')", [id, id + "@example.invalid"]);
     await pool.query(`INSERT INTO rides(id,created_by_id,title,ride_date,distance_mi,duration_min,avg_speed_mph,visibility)
@@ -123,11 +127,65 @@ test("PNG endpoint is owner-only, validates options and never changes ride visib
     const result = await call(uid); assert.equal(result.status, 200, JSON.stringify(result.body));
     assert.equal(result.body.mime_type, "image/png"); assert.match(result.body.filename, /\.png$/);
     assert.equal(result.body.route_included, false); assert.ok(!result.body.filename.includes("2026-11-28"));
+    assert.equal(result.body.app_download_url, null); assert.equal(result.body.share_text, null);
     decodePng(Buffer.from(result.body.png_base64, "base64"));
+    process.env.MOTOTRACK_DOWNLOAD_URL = "https://example.com/mototrack";
+    const card = await call(uid, { ...options, layout: "card", app_download_url: "https://attacker.invalid/app" });
+    assert.equal(card.status, 200); assert.equal(card.body.app_download_url, process.env.MOTOTRACK_DOWNLOAD_URL);
+    assert.equal(card.cache, "private, no-store");
+    assert.ok(card.body.share_text.includes(process.env.MOTOTRACK_DOWNLOAD_URL));
+    const decoded = decodePng(Buffer.from(card.body.png_base64, "base64"));
+    assert.equal(decoded.width, 1080); assert.equal(decoded.height, 1350);
+    assert.equal(jsQR(new Uint8ClampedArray(decoded.pixels), decoded.width, decoded.height)?.data, process.env.MOTOTRACK_DOWNLOAD_URL);
+    await pool.query("UPDATE redline_users SET language='es' WHERE id=$1", [uid]);
+    const spanish = await call(uid, { ...options, layout: "card" });
+    assert.equal(spanish.status, 200);
+    assert.notEqual(spanish.body.share_text, card.body.share_text);
+    assert.ok(spanish.body.share_text.includes(process.env.MOTOTRACK_DOWNLOAD_URL));
     assert.equal((await pool.query("SELECT visibility FROM rides WHERE id=$1", [rideId])).rows[0].visibility, "private");
     await pool.query("UPDATE rides SET is_deleted=true WHERE id=$1", [rideId]); assert.equal((await call(uid)).status, 404);
   } finally {
+    if (previousDownloadUrl === undefined) delete process.env.MOTOTRACK_DOWNLOAD_URL;
+    else process.env.MOTOTRACK_DOWNLOAD_URL = previousDownloadUrl;
     await pool.query("DELETE FROM rides WHERE id=$1", [rideId]); await pool.query("DELETE FROM redline_users WHERE id=ANY($1::text[])", [[uid, other]]);
     await new Promise<void>(resolve => server.close(() => resolve()));
   }
+});
+test("app promotion refuses preview addresses, credentials and tokens rather than inventing a destination", () => {
+  assert.equal(downloadDestination(""), null);
+  assert.equal(downloadDestination(" https://example.com/mototrack "), "https://example.com/mototrack");
+  for (const value of ["http://example.com/app", "https://localhost/app", "https://127.0.0.1/app",
+    "https://private.example.replit.dev/app", "https://user:password@example.com/app",
+    "https://example.com/app?access_token=private", "https://example.com/app#session=private",
+    "https://example.com/" + "x".repeat(200)]) assert.throws(() => downloadDestination(value));
+});
+test("standalone PNG is opaque, branded, scannable and omits private ride extras by default", async () => {
+  const model = { title: "Private address <script>", date: "2026-11-28",
+    stats: [{ label: "DISTANCE", value: "42.8", unit: "mi" }, { label: "RIDE TIME", value: "1:03:33", unit: "" },
+      { label: "AVG SPEED", value: "40.4", unit: "mph" }],
+    route: [{ x: 0, y: 0 }, { x: 1, y: 1 }] };
+  const config = { ...options, layout: "card" as const };
+  const promotion = ridePromotion("https://example.com/mototrack");
+  const art = buildOverlaySvg(model, config, promotion);
+  assert.ok(art.svg.includes("Moto")); assert.ok(art.svg.includes("Track"));
+  assert.ok(!art.svg.includes(model.date)); assert.ok(!art.svg.includes("Private address"));
+  assert.equal(art.route_included, false); assert.ok(!art.svg.includes("<image"));
+  const image = await renderOverlay(model, config, promotion), decoded = decodePng(image.png);
+  assert.equal(decoded.width, 1080); assert.equal(decoded.height, 1350);
+  for (let p = 3; p < decoded.pixels.length; p += 4) assert.equal(decoded.pixels[p], 255);
+  assert.equal(jsQR(new Uint8ClampedArray(decoded.pixels), decoded.width, decoded.height)?.data, promotion.url);
+  const enabled = buildOverlaySvg(model, { ...config, include_route: true, include_title: true }, promotion);
+  assert.equal(enabled.route_included, true); assert.ok(enabled.svg.includes("&lt;script&gt;"));
+  const withoutLink = ridePromotion("");
+  const unconfigured = buildOverlaySvg(model, config, withoutLink);
+  assert.equal(withoutLink.qrSvg, null); assert.equal(withoutLink.shareText, null);
+  assert.ok(!unconfigured.svg.includes("https://")); assert.ok(!unconfigured.svg.includes("Get MotoTrack"));
+  const dir = resolve("generated-artifacts/overlay-checks"); await mkdir(dir, { recursive: true });
+  await writeFile(resolve(dir, "card-link-test.png"), image.png);
+  await writeFile(resolve(dir, "card-preview.png"), (await renderOverlay(model, config, withoutLink)).png);
+  const long = ridePromotion("https://example.com/" + "x".repeat(175));
+  const longArt = buildOverlaySvg(model, config, long);
+  assert.ok(!longArt.svg.includes("..."), "the printed destination must not become a truncated false link");
+  const longImage = decodePng((await renderOverlay(model, config, long)).png);
+  assert.equal(jsQR(new Uint8ClampedArray(longImage.pixels), longImage.width, longImage.height)?.data, long.url);
 });

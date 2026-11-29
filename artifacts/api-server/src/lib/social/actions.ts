@@ -187,7 +187,7 @@ export async function act(userId: string, input: unknown) {
       const created = await c.query("INSERT INTO rider_follows(owner_id,target_id) VALUES($1,$2) ON CONFLICT DO NOTHING RETURNING owner_id", [userId, id]);
       if (created.rowCount) {
         const me = await rider(c, userId);
-        await notify(c, id, userId, "follow", "@" + me.handle + " followed you.", userId, `follow:${userId}:${id}`);
+        await notify(c, id, userId, "follow", "@{handle} followed you.", userId, `follow:${userId}:${id}`, { handle: me.handle });
       }
       return { ok: true };
     }

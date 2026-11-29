@@ -28,3 +28,17 @@ mtime_ms = 1795927100433
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:3b86f13e-79c9-42f7-bcd2-82dc4aaa2c83/196047e2-64db-4241-bd0e-ef62ea074152/c0d8e1f0-c4f2-4b85-a5c7-fc73d75f3650"
 storage_version_token = "1795927204020196"
 content_type = "text/html"
+
+[[outputs]]
+id = "Kv4i_2_EtNnSLENnOPsWe"
+uri = "file://generated-artifacts/overlay-checks/card-preview.png"
+type = "image"
+title = "MotoTrack share card — sample preview"
+description = "1080 × 1350 PNG with sample ride statistics, not account data. This example has no app-download URL configured."
+logical_id = "c0a4e3ad-2154-45ff-ae6c-48d743898e22"
+content_hash = "sha256:340b18fd99c0726d5f1119108dd90d29157ed8a7535a322a853993f4a19819fe"
+size = 70852
+mtime_ms = 1795976761458
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:3b86f13e-79c9-42f7-bcd2-82dc4aaa2c83/c0a4e3ad-2154-45ff-ae6c-48d743898e22/5ba02124-5527-45f8-bab2-3a3bdbb87f66"
+storage_version_token = "1795977719882844"
+content_type = "image/png"

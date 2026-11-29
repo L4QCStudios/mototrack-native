@@ -10,6 +10,7 @@ export type RideOverlayOptionsLayout = typeof RideOverlayOptionsLayout[keyof typ
 
 
 export const RideOverlayOptionsLayout = {
+  card: 'card',
   strip: 'strip',
   stamp: 'stamp',
 } as const;

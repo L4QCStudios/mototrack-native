@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "MotoTrack ใช้กล้องเพื่อสแกนคิวอาร์โค้ดของผู้ขี่และถ่ายรูปที่คุณเลือกเพื่อแนบไปกับการขี่และรถจักรยานยนต์",
+    "NSPhotoLibraryUsageDescription": "MotoTrack เข้าถึงรูปภาพที่คุณเลือกเพื่อแนบไปกับการขี่และรถจักรยานยนต์",
+    "NSPhotoLibraryAddUsageDescription": "อนุญาตให้ MotoTrack บันทึกภาพซ้อนทับของการขี่ของคุณไปยังคลังรูปภาพ",
+    "NSLocationWhenInUseUsageDescription": "MotoTrack ใช้ตำแหน่งของคุณเพื่อบันทึกการขี่ที่คุณเริ่มต้นและแสดงกิจกรรมและสภาพการขี่ในบริเวณใกล้เคียง",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "MotoTrack บันทึกการขี่ที่คุณเริ่มต้นในขณะที่โทรศัพท์ของคุณถูกล็อคหรือแอปอื่นเปิดอยู่ กดหยุดชั่วคราวหรือเสร็จสิ้นการขี่เพื่อหยุดการติดตาม"
+  }
+}

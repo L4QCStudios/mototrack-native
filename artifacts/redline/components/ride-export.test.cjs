@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const ts = require('typescript');
 function harness(os = 'ios') {
-  const h = { uid: 'owner-a', requests: [], saved: 0, closed: false, settings: 0 };
+  const h = { uid: 'owner-a', requests: [], saved: 0, closed: false, settings: 0, copied: [] };
   const cells = [], effects = []; let index = 0;
   const same = (a, b) => a && b && a.length === b.length && a.every((x, i) => Object.is(x, b[i]));
   const React = {
@@ -18,16 +18,18 @@ function harness(os = 'ios') {
   };
   class PhotoError extends Error { constructor() { super('Denied'); this.canAskAgain = false; } }
   const png = { png_base64: 'test-png', width: 1600, height: 400, route_included: false };
+  h.image = png;
   const ports = {
     react: React, 'react/jsx-runtime': { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }) },
     'react-native': { Platform: { OS: os }, Image: 'Image', View: 'View', Text: 'Text', Linking: { openSettings: async () => { h.settings++; } } },
     '@workspace/api-client-react': { useCreateRideOverlay: config => { h.config = config; return {
-      mutateAsync: async args => { h.requests.push(JSON.parse(JSON.stringify(args))); return h.pending ? h.pending : png; }, reset() {},
+      mutateAsync: async args => { h.requests.push(JSON.parse(JSON.stringify(args))); return h.pending ? h.pending : h.image; }, reset() {},
     }; } },
   };
   const source = fs.readFileSync(path.join(__dirname, 'RideExportSheet.tsx'), 'utf8');
   const exports = {}, code = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
   vm.runInNewContext(code, { exports, require: id => {
+    if (id === 'expo-clipboard') return { setStringAsync: async text => { if (h.copyFail) throw Error('Clipboard unavailable'); h.copied.push(text); } };
     if (ports[id]) return ports[id];
     if (id.endsWith('/delivery')) return { ExportPhotoPermissionError: PhotoError, deliverRideOverlay: async (target, generate, guard) => {
       if (h.denied) throw new PhotoError(); await generate(); guard(); h.saved++; return os === 'web' ? 'download-started' : target === 'photos' ? 'saved' : 'share-sheet-closed';
@@ -60,11 +62,41 @@ test('overlay sheet makes no automatic request and requires the external-copy ac
   await h.press('export-save-photos'); assert.equal(h.requests.length, 0);
   await h.press('export-ack'); await h.press('export-preview');
   assert.equal(h.requests.length, 1); assert.equal(h.requests[0].data.include_route, false);
+  assert.equal(h.requests[0].data.layout, 'card');
   assert.equal(h.requests[0].data.include_title, false);
   assert.deepEqual(h.requests[0].data.stats, ['distance', 'time', 'average']);
   assert.equal(h.config.request.headers['X-Overlay-Account'], 'owner-a');
   await h.press('export-save-photos'); assert.equal(h.requests.length, 2); assert.equal(h.saved, 1);
   assert.ok(h.find('export-saved'));
+});
+test('share card explains missing app download links without exposing dummy links', async () => {
+  const h = harness();
+  await h.press('export-ack'); await h.press('export-preview');
+  assert.equal(h.find('export-layout-card').active, true);
+  assert.ok(h.find('export-link-unavailable'));
+  assert.equal(h.find('export-copy-app-link'), undefined);
+  assert.equal(h.find('export-copy-caption'), undefined);
+});
+test('configured app link and sharing caption copy exactly without changing the ride audience', async () => {
+  const h = harness();
+  h.image = { ...h.image, app_download_url: 'https://example.com/mototrack', share_text: 'Ride with MotoTrack: https://example.com/mototrack' };
+  await h.press('export-ack'); await h.press('export-preview');
+  assert.equal(h.find('export-link-unavailable'), undefined);
+  await h.press('export-copy-app-link'); await h.press('export-copy-caption');
+  assert.deepEqual(h.copied, [h.image.app_download_url, h.image.share_text]);
+  assert.ok(h.find('export-copied'));
+  assert.equal(h.requests.length, 1, 'copying public promotional text does not post or mutate a ride');
+  assert.equal(h.requests[0].data.include_route, false);
+});
+test('a clipboard failure retries the copy instead of claiming success or re-rendering the PNG', async () => {
+  const h = harness();
+  h.image = { ...h.image, app_download_url: 'https://example.com/mototrack', share_text: 'Ride with MotoTrack: https://example.com/mototrack' };
+  await h.press('export-ack'); await h.press('export-preview');
+  h.copyFail = true; await h.press('export-copy-caption');
+  assert.ok(h.find('export-copy-error')); assert.equal(h.find('export-copied'), undefined);
+  h.copyFail = false; await h.find('export-copy-error').onAction();
+  assert.deepEqual(h.copied, [h.image.share_text]);
+  assert.equal(h.requests.length, 1);
 });
 test('changing layout/units is sent to a fresh export, and the last selected statistic cannot be removed', async () => {
   const h = harness(); await h.press('export-ack'); await h.press('export-layout-stamp'); await h.press('export-units-km');

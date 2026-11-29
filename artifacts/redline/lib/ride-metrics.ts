@@ -22,7 +22,8 @@ export function periodAverageMph(rides: readonly { distance_mi?: Measurement; du
 }
 
 /** Round only for presentation, never before saving. A measured zero is valid. */
-export const formatSpeed = (speed: Measurement) => measured(speed) ? speed.toFixed(1) : 'N/A';
+export const formatSpeed = (speed: Measurement, locale = 'en-US') => measured(speed)
+  ? new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(speed) : 'N/A';
 
 /** m:ss below an hour, h:mm:ss above; stored duration remains fractional minutes. */
 export function formatRideTime(minutes: Measurement, shared = false) {

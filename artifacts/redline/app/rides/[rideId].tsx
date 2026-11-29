@@ -101,7 +101,7 @@ export default function RideDetail() {
         </Panel>
         <Button testID="ride-cheer" label={kudos.length + ' cheers'} icon="zap" variant={liked ? 'primary' : 'neutral'} disabled={!!busy} onPress={() => toggle(ride)} />
         {ride.notes ? <Panel style={{ gap: space['2'] }}><Caps>Notes</Caps><Body>{ride.notes}</Body></Panel> : null}
-        {own ? <Button testID="export-overlay" variant="outline" icon="image" label="Export overlay" onPress={() => { tap(); setExportOpen(true); }} /> : null}
+        {own ? <Button testID="export-overlay" variant="outline" icon="image" label="Share ride" onPress={() => { tap(); setExportOpen(true); }} /> : null}
         {own ? <RideVisibilityEditor ride={ride} /> : null}
         <View style={{ flexDirection: 'row', gap: space['2'] }}>
           {([['Type', ride.ride_type], ['Weather', ride.weather], ['Road', ride.road_conditions]] as const).map(([l, v]) => (

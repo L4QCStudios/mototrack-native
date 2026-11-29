@@ -6,6 +6,8 @@ import { silentPushOptions } from "./push-policy";
 import { planGarage } from "./garage-planner";
 import { garageMileage } from "../garage";
 import { currentEventReminder, eventMessage, planEvents } from "./event-planner";
+import { formattingLocale, notificationCopy, resolveLanguage } from "@workspace/i18n";
+import { garageNotification, notificationText } from "./localization";
 
 export type Ticket = { status: "ok"; id: string } | { status: "error"; details?: { error?: string } };
 export type PushMessage = {
@@ -126,10 +128,17 @@ async function dispatch(id: string, owner: string, options: Required<Pick<Dispat
     let retry = false;
     let error = "UnknownAcceptance";
     try {
+      const preference = (await c.query("SELECT language FROM redline_users WHERE id=$1", [owner])).rows[0]?.language;
+      const language = preference && preference !== "auto" ? preference : device.locale || "en-US";
+      const title = event ? notificationCopy.eventTitle : service ? notificationCopy.garageTitle :
+        row.kind === "summer" ? notificationCopy.summerTitle : notificationCopy.inactivityTitle;
+      const timeLocale = formattingLocale(resolveLanguage([language]), new Intl.Locale(device.locale || language).region);
+      const body = event ? eventMessage(event, language, timeLocale) :
+        service ? garageNotification(service, row.message, language) : notificationText(language, row.message);
       // Same user lock serializes opt-out, save, presence, detach and this bounded request.
       const ticket = await options.transport.send({
-        to: row.token, title: event ? "Your event is tomorrow" : service ? "Garage service watch" : row.kind === "summer" ? "Hello, riding season" : "Ready when you are",
-        body: event ? eventMessage(event) : row.message, ...silentPushOptions(device),
+        to: row.token, title: notificationText(language, title),
+        body, ...silentPushOptions(device),
         expiration: Math.floor(Math.min(event?.expires_at.getTime() ?? row.expires_at.getTime(), event || service ? now.getTime() + 3600000 : Math.min(date.dayEnd, now.getTime() + 3600000)) / 1000),
         collapseId: row.campaign_id,
         data: { kind: event ? "event-reminder" : service ? "garage-service" : "ride-reminder", owner_id: owner, route: event ? `/events/${event.id}` : service ? "/garage" : "/record" },

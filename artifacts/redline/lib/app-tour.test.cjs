@@ -184,6 +184,10 @@ test('content describes samples, real prerequisites and no invented event gate',
 test('the real native tour surface is scrollable, labelled, motion-free and busy-safe', () => {
   const jsx = (type, props) => ({ type, props });
   const view = load('../components/AppTourView.tsx', {
+    '@/lib/localization/runtime': {
+      useLocaleSnapshot: () => ({ direction: 'ltr' }),
+      tr: (message, parameters = {}) => message.replace(/\{(\w+)\}/g, (token, key) => String(parameters[key] ?? token)),
+    },
     react: { useEffect() {} }, 'react/jsx-runtime': { jsx, jsxs: jsx },
     'react-native': { Modal: 'Modal', Platform: { OS: 'ios' }, ScrollView: 'ScrollView', Text: 'Text', View: 'View' },
     'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 20, bottom: 34 }) },
@@ -207,6 +211,7 @@ test('iOS sheet presence blocks the tour until native dismissal finishes', () =>
   let presented = false, blocked;
   const jsx = (type, props) => ({ type, props });
   const { Sheet } = load('../components/Sheet.tsx', {
+    '@/lib/localization/runtime': { useLocaleSnapshot: () => ({ direction: 'ltr' }) },
     react: { useState: () => [presented, value => { presented = value; }] },
     'react/jsx-runtime': { jsx, jsxs: jsx },
     '@expo/vector-icons': {}, '@workspace/mototrack-ui/components/native/button': { IconButton: 'IconButton' },

@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "MotoTrack gebruikt de camera om QR-codes van rijders te scannen en foto's te maken die je kiest om aan ritten en motoren toe te voegen.",
+    "NSPhotoLibraryUsageDescription": "MotoTrack heeft toegang tot foto's die je kiest om aan ritten en motoren toe te voegen.",
+    "NSPhotoLibraryAddUsageDescription": "Sta MotoTrack toe om je rit-overlay-afbeeldingen op te slaan in Foto's.",
+    "NSLocationWhenInUseUsageDescription": "MotoTrack gebruikt je locatie om een rit vast te leggen die je start en om evenementen en rijomstandigheden in de buurt te tonen.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "MotoTrack neemt ritten op die je start terwijl je telefoon is vergrendeld of een andere app open is. Pauzeer of beëindig de rit om het volgen te stoppen."
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "MotoTrack 使用相机扫描骑手二维码，并拍摄你选择附加到骑行和摩托车的照片。",
+    "NSPhotoLibraryUsageDescription": "MotoTrack 访问你选择附加到骑行和摩托车的照片。",
+    "NSPhotoLibraryAddUsageDescription": "允许 MotoTrack 将你的骑行叠加图片保存到“照片”。",
+    "NSLocationWhenInUseUsageDescription": "MotoTrack 使用你的位置记录你开始的骑行，并显示附近的活动和骑行条件。",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "MotoTrack 会记录你在手机锁定或使用其他应用时开始的骑行。暂停或完成骑行以停止追踪。"
+  }
+}

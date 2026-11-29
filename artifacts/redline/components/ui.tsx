@@ -13,6 +13,7 @@ import { C, M, radii, s, space } from '@workspace/mototrack-ui/components/native
 import { Body, Caps, Heading } from '@workspace/mototrack-ui/components/native/typography';
 import { MediaImage } from '@/components/media';
 import { errKind, type ErrKind } from '@/lib/data';
+import { tr, useLocaleSnapshot } from '@/lib/localization/runtime';
 
 /* App-specific compositions only: router, auth, error copy and protected media. */
 
@@ -34,7 +35,7 @@ const ERR_COPY: Record<ErrKind, { title: string; desc: string }> = {
 export function ErrorState({ onRetry, error }: { onRetry: () => void; error?: unknown }) {
   const k = error === undefined ? 'offline' : errKind(error);
   const c = ERR_COPY[k];
-  return <EmptyState title={c.title} description={c.desc} action={k === 'session'
+  return <EmptyState title={tr(c.title)} description={tr(c.desc)} action={k === 'session'
     ? <Button label="Sign in" icon="log-in" onPress={() => router.push('/login')} />
     : <Button label="Try again" icon="refresh-cw" onPress={onRetry} />} />;
 }
@@ -46,7 +47,7 @@ export function SignInCTA({ text = 'Sign in to log your rides' }: { text?: strin
         <Feather name="lock" size={M.icon} color={C.orange} />
         <Caps color={C.chalk}>Guest mode</Caps>
       </View>
-      <Heading level={2}>{text}</Heading>
+      <Heading level={2}>{tr(text)}</Heading>
       <Body muted>Browse rides freely. An account lets you record, cheer your crew and keep a garage.</Body>
       <View style={{ flexDirection: 'row', gap: space['3'], flexWrap: 'wrap' }}>
         <Button label="Sign in" icon="log-in" onPress={() => router.push('/login')} style={{ flex: 1 }} testID="cta-signin" />
@@ -64,13 +65,14 @@ export function useTopInset() {
 /** Scroll content style: shared s.content plus clearance for the floating tab bar. */
 export const content = [s.content, { paddingBottom: M.tabBar + space['8'] * 2 }];
 export function ScreenTop({ back, backLabel, right, brand }: { back?: boolean; backLabel?: string; right?: React.ReactNode; brand?: boolean }) {
+  const locale = useLocaleSnapshot();
   const top = useTopInset();
   return (
     <View style={[s.top, { paddingTop: top + space['2'] }]}>
       {back ? (
         <Pressable accessibilityRole="button" accessibilityLabel={backLabel ?? 'Back'} onPress={() => { tick(); if (router.canGoBack()) router.back(); else router.replace('/'); }}
           style={{ flexDirection: 'row', alignItems: 'center', gap: space['1'], minHeight: M.touch, minWidth: M.touch }} testID="back">
-          <Feather name="chevron-left" size={M.icon} color={C.orange} />
+          <Feather name={locale.direction === 'rtl' ? 'chevron-right' : 'chevron-left'} size={M.icon} color={C.orange} />
           <Text style={s.label}>{backLabel ?? 'Back'}</Text>
         </Pressable>
       ) : brand ? (

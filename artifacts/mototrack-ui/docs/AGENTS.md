@@ -7,6 +7,11 @@ on it and import its theme and components directly.
 
 ## What's here
 
+Native `localization` supplies an optional consumer-owned language context and
+script-aware typography fallback. It has no app or sibling-library dependency.
+Non-Latin scripts use platform shaping/fonts instead of Latin-only brand faces;
+connected scripts omit letter spacing. App copy and locale catalogs stay in the consumer.
+
 Current readiness: **all three web chunks implemented**. Implemented:
 Logo, Buttons, Chips, Cards, Inputs (chunk 1); RideCard, TabBar, RoutePreview/
 RouteLine (SVG geometry, `src/lib/route-geometry.tsx`) and TelemetryChart (chunk 2);

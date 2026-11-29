@@ -22,6 +22,12 @@ export type RideReminderInstallationInput = RideReminderInstallationProof & ({
      */
   timezone?: string | null;
   /**
+     * Actual phone BCP47 locale, independent of account language override and timezone.
+     * @minLength 2
+     * @maxLength 64
+     */
+  locale?: string;
+  /**
      * Android channel created successfully by this installation. Omit for legacy clients.
      * @nullable
      */

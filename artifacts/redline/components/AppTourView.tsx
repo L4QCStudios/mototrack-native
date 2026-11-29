@@ -7,6 +7,7 @@ import { Panel } from '@workspace/mototrack-ui/components/native/card';
 import { C, M, radii, s, space } from '@workspace/mototrack-ui/components/native/theme';
 import { Body, Caps, Heading } from '@workspace/mototrack-ui/components/native/typography';
 import { TOUR_STEPS } from '@/lib/tour-content';
+import { tr, useLocaleSnapshot } from '@/lib/localization/runtime';
 
 export type AppTourViewProps = {
   visible: boolean;
@@ -25,23 +26,26 @@ const WEB_TOP = 67;
 const WEB_BOTTOM = 34;
 
 export function AppTourView({ visible, step, busy, error, onBack, onNext, onSkip, onFinish, onExplore, onCloseForNow }: AppTourViewProps) {
+  const locale = useLocaleSnapshot();
   const insets = useSafeAreaInsets();
   const total = TOUR_STEPS.length;
   const index = Math.min(Math.max(step, 0), total - 1);
-  const current = TOUR_STEPS[index];
+  const source = TOUR_STEPS[index];
+  const current = { ...source, section: tr(source.section), title: tr(source.title),
+    body: source.body.map(line => tr(line)), note: source.note ? tr(source.note) : source.note };
   const first = index === 0;
   const last = index === total - 1;
   const web = Platform.OS === 'web';
   const top = (web ? WEB_TOP : insets.top) + space['3'];
   const bottom = (web ? WEB_BOTTOM : insets.bottom) + space['4'];
-  const progress = `Step ${index + 1} of ${total}`;
+  const progress = tr('Step {p0} of {p1}', { p0: index + 1, p1: total });
   useEffect(() => {
     if (visible && Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(`${progress}. ${current.section}. ${current.title}`);
   }, [visible, progress, current.section, current.title]);
 
   return (
     <Modal visible={visible} animationType="none" presentationStyle="fullScreen" onRequestClose={() => { if (!busy) onSkip(); }} statusBarTranslucent>
-      <View style={s.screen} testID="app-tour" accessibilityViewIsModal onAccessibilityEscape={() => { if (!busy) onSkip(); }}>
+      <View style={[s.screen, { direction: locale.direction }]} testID="app-tour" accessibilityViewIsModal onAccessibilityEscape={() => { if (!busy) onSkip(); }}>
         <ScrollView contentContainerStyle={[s.content, { paddingTop: top, paddingBottom: bottom }]} keyboardShouldPersistTaps="handled">
           <View style={[s.row, { justifyContent: 'space-between' }]}>
             <Caps color={C.teal}>App tour</Caps>

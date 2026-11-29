@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "MotoTrack از دوربین برای اسکن کدهای QR موتورسواران و گرفتن عکس‌هایی که انتخاب می‌کنید تا به سواری‌ها و موتورها پیوست کنید، استفاده می‌کند.",
+    "NSPhotoLibraryUsageDescription": "MotoTrack به عکس‌هایی که انتخاب می‌کنید تا به سواری‌ها و موتورها پیوست کنید، دسترسی دارد.",
+    "NSPhotoLibraryAddUsageDescription": "به MotoTrack اجازه دهید تصاویر هم‌پوشانی سواری شما را در عکس‌ها ذخیره کند.",
+    "NSLocationWhenInUseUsageDescription": "MotoTrack از موقعیت مکانی شما برای ثبت سواری‌ای که شروع می‌کنید و نمایش رویدادها و شرایط سواری اطراف استفاده می‌کند.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "MotoTrack سواری‌هایی را که وقتی گوشی قفل است یا برنامه دیگری باز است شروع می‌کنید، ضبط می‌کند. برای توقف ردیابی، سواری را متوقف یا تمام کنید."
+  }
+}

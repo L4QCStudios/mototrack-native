@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "MotoTrack nutzt die Kamera, um QR-Codes von Fahrern zu scannen und Fotos zu machen, die du für Fahrten und Bikes auswählst.",
+    "NSPhotoLibraryUsageDescription": "MotoTrack greift auf Fotos zu, die du für Fahrten und Bikes auswählst.",
+    "NSPhotoLibraryAddUsageDescription": "Erlaube MotoTrack, deine Fahrt-Overlay-Bilder in Fotos zu speichern.",
+    "NSLocationWhenInUseUsageDescription": "MotoTrack nutzt deinen Standort, um eine von dir gestartete Fahrt aufzuzeichnen und nahegelegene Ereignisse sowie Fahrbedingungen anzuzeigen.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "MotoTrack zeichnet Fahrten auf, die du startest, während dein Telefon gesperrt oder eine andere App geöffnet ist. Pausiere oder beende die Fahrt, um das Tracking zu stoppen."
+  }
+}

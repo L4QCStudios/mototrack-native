@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "MotoTrack menggunakan kamera untuk memindai kode QR pengendara dan mengambil foto yang Anda pilih untuk dilampirkan ke perjalanan dan sepeda motor.",
+    "NSPhotoLibraryUsageDescription": "MotoTrack mengakses foto yang Anda pilih untuk dilampirkan ke perjalanan dan sepeda motor.",
+    "NSPhotoLibraryAddUsageDescription": "Izinkan MotoTrack untuk menyimpan gambar overlay perjalanan Anda ke Foto.",
+    "NSLocationWhenInUseUsageDescription": "MotoTrack menggunakan lokasi Anda untuk merekam perjalanan yang Anda mulai dan menampilkan acara terdekat serta kondisi berkendara.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "MotoTrack merekam perjalanan yang Anda mulai saat ponsel terkunci atau aplikasi lain terbuka. Jeda atau selesaikan perjalanan untuk menghentikan pelacakan."
+  }
+}

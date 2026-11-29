@@ -25,6 +25,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AccountPreferences,
+  AccountPreferencesInput,
   AggregateRedlineEntities200,
   AppTourState,
   AppTourUpdate,
@@ -132,6 +134,195 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetAccountPreferencesUrl = () => {
+
+
+
+
+  return `/api/redline/preferences`
+}
+
+/**
+ * @summary Read the signed-in rider's language and measurement preferences
+ */
+export const getAccountPreferences = async ( options?: Parameters<typeof customFetch>[1]): Promise<AccountPreferences> => {
+
+  return customFetch<AccountPreferences>(getGetAccountPreferencesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAccountPreferencesQueryKey = () => {
+    return [
+    `/api/redline/preferences`
+    ] as const;
+    }
+
+
+export const getGetAccountPreferencesQueryOptions = <TData = Awaited<ReturnType<typeof getAccountPreferences>>, TError = ErrorType<void>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAccountPreferences>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAccountPreferencesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAccountPreferences>>> = ({ signal }) => getAccountPreferences({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAccountPreferences>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAccountPreferencesQueryResult = NonNullable<Awaited<ReturnType<typeof getAccountPreferences>>>
+export type GetAccountPreferencesQueryError = ErrorType<void>
+
+
+export function useGetAccountPreferences<TData = Awaited<ReturnType<typeof getAccountPreferences>>, TError = ErrorType<void>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAccountPreferences>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAccountPreferences>>,
+          TError,
+          Awaited<ReturnType<typeof getAccountPreferences>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAccountPreferences<TData = Awaited<ReturnType<typeof getAccountPreferences>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAccountPreferences>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAccountPreferences>>,
+          TError,
+          Awaited<ReturnType<typeof getAccountPreferences>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAccountPreferences<TData = Awaited<ReturnType<typeof getAccountPreferences>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAccountPreferences>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Read the signed-in rider's language and measurement preferences
+ */
+
+export function useGetAccountPreferences<TData = Awaited<ReturnType<typeof getAccountPreferences>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAccountPreferences>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAccountPreferencesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateAccountPreferencesUrl = () => {
+
+
+
+
+  return `/api/redline/preferences`
+}
+
+/**
+ * @summary Save language and measurement choices without changing timezone or event discovery
+ */
+export const updateAccountPreferences = async (accountPreferencesInput: AccountPreferencesInput, options?: Parameters<typeof customFetch>[1]): Promise<AccountPreferences> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AccountPreferences>(getUpdateAccountPreferencesUrl(),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(accountPreferencesInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateAccountPreferencesMutationKey = () => ['updateAccountPreferences'] as const;
+
+export const getUpdateAccountPreferencesMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAccountPreferences>>, TError,UpdateAccountPreferencesMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAccountPreferences>>, TError,UpdateAccountPreferencesMutationVariables, TContext> => {
+
+const mutationKey = getUpdateAccountPreferencesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAccountPreferences>>, UpdateAccountPreferencesMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateAccountPreferences(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAccountPreferencesMutationResult = NonNullable<Awaited<ReturnType<typeof updateAccountPreferences>>>
+    export type UpdateAccountPreferencesMutationBody = BodyType<AccountPreferencesInput>
+    export type UpdateAccountPreferencesMutationError = ErrorType<void>
+    export type UpdateAccountPreferencesMutationVariables = {data: BodyType<AccountPreferencesInput>}
+
+    /**
+ * @summary Save language and measurement choices without changing timezone or event discovery
+ */
+export const useUpdateAccountPreferences = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAccountPreferences>>, TError,UpdateAccountPreferencesMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateAccountPreferences>>,
+        TError,
+        UpdateAccountPreferencesMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateAccountPreferencesMutationOptions(options), queryClient);
+    }
 
 export const getCreateRideOverlayUrl = (rideId: string,) => {
 

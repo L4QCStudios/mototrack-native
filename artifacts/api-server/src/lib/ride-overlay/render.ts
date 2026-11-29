@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { initWasm, Resvg } from "@resvg/resvg-wasm";
-import { buildOverlaySvg, type OverlayArtModel, type OverlayArtOptions } from "./art";
+import { buildOverlaySvg, type OverlayArtModel, type OverlayArtOptions, type OverlayPromotion } from "./art";
 
 const requireAsset = createRequire(resolve(process.cwd(), "package.json"));
 const asset = (id: string) => requireAsset.resolve(id, { paths: [process.cwd(), resolve(process.cwd(), "artifacts/api-server")] });
@@ -18,8 +18,8 @@ function fonts() {
     return buffers.slice(1);
   })().catch(e => { resources = undefined; throw e; });
 }
-export async function renderOverlay(model: OverlayArtModel, options: OverlayArtOptions) {
-  const fontBuffers = await fonts(), art = buildOverlaySvg(model, options);
+export async function renderOverlay(model: OverlayArtModel, options: OverlayArtOptions, promotion?: OverlayPromotion) {
+  const fontBuffers = await fonts(), art = buildOverlaySvg(model, options, promotion);
   const renderer = new Resvg(art.svg, { font: { fontBuffers, defaultFontFamily: "Space Grotesk" } });
   try {
     const image = renderer.render();

@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Ginagamit ng MotoTrack ang camera para mag-scan ng mga QR code ng rider at kumuha ng mga larawan na pinili mong ikabit sa mga ride at bike.",
+    "NSPhotoLibraryUsageDescription": "Ina-access ng MotoTrack ang mga larawan na pinili mong ikabit sa mga ride at bike.",
+    "NSPhotoLibraryAddUsageDescription": "Payagan ang MotoTrack na i-save ang mga larawan ng iyong ride overlay sa Photos.",
+    "NSLocationWhenInUseUsageDescription": "Ginagamit ng MotoTrack ang iyong lokasyon para i-record ang ride na sinisimulan mo at magpakita ng mga malapit na event at kundisyon ng pagmomotorsiklo.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "Ang MotoTrack ay nagre-record ng mga ride na sinisimulan mo habang naka-lock ang iyong telepono o may ibang app na bukas. I-pause o tapusin ang ride para itigil ang pag-track."
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "O MotoTrack usa a câmera para digitalizar códigos QR de pilotos e tirar fotos que você escolhe anexar aos trajetos e motos.",
+    "NSPhotoLibraryUsageDescription": "O MotoTrack acessa fotos que você escolhe anexar aos trajetos e motos.",
+    "NSPhotoLibraryAddUsageDescription": "Permitir que o MotoTrack salve as imagens da sobreposição do seu trajeto em Fotos.",
+    "NSLocationWhenInUseUsageDescription": "O MotoTrack usa sua localização para gravar um trajeto que você inicia e mostrar eventos próximos e condições de pilotagem.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "O MotoTrack grava trajetos que você inicia enquanto seu telefone está bloqueado ou outro aplicativo está aberto. Pause ou finalize o trajeto para parar o rastreamento."
+  }
+}

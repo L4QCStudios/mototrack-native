@@ -11,15 +11,17 @@ import { C, M, T, radii, s, space } from '@workspace/mototrack-ui/components/nat
 import { Caps, Heading } from '@workspace/mototrack-ui/components/native/typography';
 import { useWrite } from '@/lib/data';
 import { usePresentationBlocker } from '@/lib/presentation';
+import { useLocaleSnapshot } from '@/lib/localization/runtime';
 
 
 export function Sheet({ open, onClose, title, eyebrow, children }: { open: boolean; onClose: () => void; title: string; eyebrow?: string; children: React.ReactNode }) {
+  const locale = useLocaleSnapshot();
   const insets = useSafeAreaInsets();
   const [presented, setPresented] = useState(false);
   usePresentationBlocker(open || (Platform.OS === 'ios' && presented));
   return (
     <Modal visible={open} onShow={() => setPresented(true)} onDismiss={() => setPresented(false)} animationType="slide" presentationStyle={Platform.OS === 'ios' ? 'pageSheet' : 'fullScreen'} onRequestClose={onClose} transparent={false}>
-      <View style={{ flex: 1, backgroundColor: C.garage }}>
+      <View style={{ flex: 1, backgroundColor: C.garage, direction: locale.direction }}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', paddingHorizontal: space['6'], paddingTop: Platform.OS === 'ios' ? space['6'] : insets.top + space['4'], paddingBottom: space['3'], borderBottomWidth: M.border, borderBottomColor: C.border }}>
           <View style={{ flex: 1, gap: space['1'] }}>
             {eyebrow ? <Caps>{eyebrow}</Caps> : null}

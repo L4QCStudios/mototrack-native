@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "يستخدم MotoTrack الكاميرا لمسح رموز QR الخاصة بالدراجين والتقاط الصور التي تختار إرفاقها بالرحلات والدراجات.",
+    "NSPhotoLibraryUsageDescription": "يصل MotoTrack إلى الصور التي تختار إرفاقها بالرحلات والدراجات.",
+    "NSPhotoLibraryAddUsageDescription": "اسمح لـ MotoTrack بحفظ صور تراكب رحلتك في الصور.",
+    "NSLocationWhenInUseUsageDescription": "يستخدم MotoTrack موقعك لتسجيل رحلة تبدأها وإظهار الأحداث القريبة وظروف الركوب.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "يسجل MotoTrack الرحلات التي تبدأها أثناء قفل هاتفك أو فتح تطبيق آخر. أوقف الرحلة مؤقتاً أو أنهها لإيقاف التتبع."
+  }
+}

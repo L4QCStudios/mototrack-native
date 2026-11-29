@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "MotoTrack, sürücü QR kodlarını taramak ve sürüşlere ve motosikletlere eklemeyi seçtiğiniz fotoğrafları çekmek için kamerayı kullanır.",
+    "NSPhotoLibraryUsageDescription": "MotoTrack, sürüşlere ve motosikletlere eklemeyi seçtiğiniz fotoğraflara erişir.",
+    "NSPhotoLibraryAddUsageDescription": "Sürüş kaplama görsellerinizi Fotoğraflar'a kaydetmesi için MotoTrack'e izin verin.",
+    "NSLocationWhenInUseUsageDescription": "MotoTrack, başlattığınız sürüşü kaydetmek ve yakındaki etkinlikleri ve sürüş koşullarını göstermek için konumunuzu kullanır.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "MotoTrack, telefonunuz kilitliyken veya başka bir uygulama açıkken başlattığınız sürüşleri kaydeder. Takibi durdurmak için sürüşü duraklatın veya bitirin."
+  }
+}

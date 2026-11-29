@@ -51,7 +51,7 @@ export async function matchSavedPair(a: Row, b: Row) {
     const nameA = await rider(c, a.created_by_id), nameB = await rider(c, b.created_by_id);
     for (const [own, other, handle] of [[a.created_by_id, b.created_by_id, nameB.handle], [b.created_by_id, a.created_by_id, nameA.handle]]) {
       const member = (await c.query("SELECT status FROM ride_group_members WHERE group_id=$1 AND user_id=$2", [group.id, own])).rows[0];
-      if (member?.status === "suggested") await notify(c, own!, other!, "group", `Looks like you rode with @${handle}. Confirm?`, group.id, `group:${group.id}:${own}`);
+      if (member?.status === "suggested") await notify(c, own!, other!, "group", "Looks like you rode with @{handle}. Confirm?", group.id, `group:${group.id}:${own}`, { handle });
     }
   });
 }

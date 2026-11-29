@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "MotoTrack 使用相機掃描騎士 QR 碼，並拍攝您選擇附加到騎乘和摩托車的照片。",
+    "NSPhotoLibraryUsageDescription": "MotoTrack 會存取您選擇附加到騎乘和摩托車的照片。",
+    "NSPhotoLibraryAddUsageDescription": "允許 MotoTrack 將您的騎乘疊加影像儲存至照片。",
+    "NSLocationWhenInUseUsageDescription": "MotoTrack 使用您的位置來記錄您開始的騎乘，並顯示附近的活動和騎乘狀況。",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "MotoTrack 會在您手機鎖定或開啟其他應用程式時記錄騎乘。請暫停或結束騎乘以停止追蹤。"
+  }
+}

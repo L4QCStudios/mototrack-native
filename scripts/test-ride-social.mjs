@@ -7,11 +7,13 @@ function run(command, args, env = process.env) {
   if (result.error) throw result.error;
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
+run(process.execPath, ['scripts/extract-i18n.cjs']);
 run('pnpm', ['--filter', '@workspace/api-server', 'exec', 'esbuild',
   'src/lib/social/geometry.test.ts', 'src/routes/ride-social.test.ts',
   'src/routes/redline.test.ts', 'src/routes/ride-allowance.test.ts',
   'src/routes/ride-categories.test.ts',
   'src/routes/app-tour.test.ts', '../redline/lib/garage-access.test.ts',
+  'src/routes/account-preferences.test.ts',
   '../redline/lib/recording/outbox-model.test.ts', '../redline/lib/recording/engine.test.ts',
   '../redline/lib/power-policy.test.ts', '../redline/lib/recording/quality.test.ts',
   '../redline/lib/stat-periods.test.ts',
@@ -29,6 +31,7 @@ function tests(dir) { return readdirSync(dir, { withFileTypes: true }).flatMap(e
   entry.isDirectory() ? tests(path.join(dir, entry.name)) : entry.name.endsWith('.test.cjs') ? [path.join(dir, entry.name)] : []); }
 // DB suites assert preservation of pre-existing rows: never race their fixtures.
 run(process.execPath, ['--test', '--test-concurrency=1', ...tests(out),
+  path.resolve('scripts/i18n.test.cjs'),
   path.resolve('artifacts/redline/plugins/with-mototrack-maps.test.cjs'),
   path.resolve('artifacts/redline/server/static-path.test.cjs'),
   path.resolve('artifacts/redline/lib/reminders/music-compatibility.test.cjs'),
@@ -42,6 +45,7 @@ run(process.execPath, ['--test', '--test-concurrency=1', ...tests(out),
   path.resolve('artifacts/redline/components/usage-leaderboard.test.cjs'),
   path.resolve('artifacts/redline/lib/ride-export/delivery.test.cjs'),
   path.resolve('artifacts/redline/components/ride-export.test.cjs'),
+  path.resolve('artifacts/redline/components/crew-invite.test.cjs'),
   path.resolve('artifacts/redline/lib/event-location.test.cjs'),
   path.resolve('artifacts/redline/components/ride-categories.test.cjs'),
   path.resolve('artifacts/redline/components/garage-service.test.cjs'),

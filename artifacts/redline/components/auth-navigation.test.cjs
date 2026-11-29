@@ -29,7 +29,7 @@ assert.ok(navFunction, 'Test the actual root navigator declaration, not a copied
 function declaredRoutes(signedIn, session) {
   const { RootLayoutNav } = evaluate('export ' + navFunction.getText(parsed), rootFile,
     { 'react/jsx-runtime': { jsx, jsxs: jsx } },
-    { Stack, C: {}, useAuth: () => ({ isSignedIn: signedIn }), useSession: () => ({ session }) });
+    { Stack, C: {}, useLocaleSnapshot: () => ({ direction: 'ltr' }), useAuth: () => ({ isSignedIn: signedIn }), useSession: () => ({ session }) });
   function visit(node) {
     if (!node) return [];
     if (Array.isArray(node)) return node.flatMap(visit);

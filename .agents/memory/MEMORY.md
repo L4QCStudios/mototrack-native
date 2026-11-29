@@ -18,3 +18,4 @@
 - [App tour policy](app-tour-policy.md) — new-account learning is optional, account-scoped and separate from consent; recordings and unsaved work take priority.
 - [Usage leaderboard](usage-leaderboard.md) — app-wide participation, never racing; existing ride rules and corroborated completed events, not creation spam.
 - [Ride overlay exports](ride-overlay-exports.md) — PNG-first phone-compatible artwork; external copies cannot be revoked, and sharing can outlive the Android chooser.
+- [Worldwide language support](global-language-policy.md) — approved 35-language target; account language and display units must not change event regions, timezones or ride rules.

@@ -45,6 +45,7 @@ function harness(options = {}) {
   const detach = async value => { calls.detach.push(value.owner); if (env.detach) await env.detach(); value.owner = null; value.pushOwner = null; };
   const settings = (enabled, garage_enabled = garageAccounts.get(env.owner) ?? false, event_enabled = eventAccounts.get(env.owner) ?? false) => ({ enabled, garage_enabled, event_enabled, registered_devices: 8, inactivity_hours: 420, excluded_months: [12, 1, 2], summer_kickoff: '06-01', calendar_timezone: 'UTC' });
   const ports = {
+    'expo-localization': { getLocales: () => [{ languageTag: 'en-US' }] },
     './device-timezone': { deviceTimezone: () => env.timezone ?? 'America/Denver' },
     react, 'react/jsx-runtime': { jsx, jsxs: jsx },
     '@clerk/expo': { useAuth: () => ({ userId: env.owner }) },

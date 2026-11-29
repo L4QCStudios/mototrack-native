@@ -52,20 +52,20 @@ export function duration(min?: number) {
   const h = Math.floor(m / 60);
   return h > 0 ? h + 'h ' + (m % 60) + 'm' : (m % 60) + 'm';
 }
-export const fmtNum = (n: number, d = 0) =>
-  (Math.round(n * 10 ** d) / 10 ** d).toFixed(d).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+export const fmtNum = (n: number, d = 0, locale = 'en-US') =>
+  new Intl.NumberFormat(locale, { minimumFractionDigits: d, maximumFractionDigits: d }).format(n);
 
-const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 function utc(d?: string) {
   if (!d) return new Date();
   return new Date(d.length === 10 ? d + 'T00:00:00Z' : d);
 }
-export const shortDate = (d?: string) => { const x = utc(d); return MONTHS[x.getUTCMonth()].slice(0, 3) + ' ' + x.getUTCDate(); };
-export const longDate = (d?: string) => { const x = utc(d); return MONTHS[x.getUTCMonth()] + ' ' + x.getUTCDate() + ', ' + x.getUTCFullYear(); };
-export const eventDate = (d?: string) => { const x = utc(d); return DAYS[x.getUTCDay()] + ', ' + MONTHS[x.getUTCMonth()].slice(0, 3) + ' ' + x.getUTCDate(); };
-export const monthLabel = (key: string) => { const [y, m] = key.split('-').map(Number); return MONTHS[m - 1] + ' ' + y; };
-export const monthShort = (key: string) => MONTHS[Number(key.split('-')[1]) - 1].slice(0, 3).toUpperCase();
+const displayDate = (date: Date, locale: string, options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC', calendar: 'gregory' }).format(date);
+export const shortDate = (d?: string, locale = 'en-US') => displayDate(utc(d), locale, { month: 'short', day: 'numeric' });
+export const longDate = (d?: string, locale = 'en-US') => displayDate(utc(d), locale, { month: 'long', day: 'numeric', year: 'numeric' });
+export const eventDate = (d?: string, locale = 'en-US') => displayDate(utc(d), locale, { weekday: 'short', month: 'short', day: 'numeric' });
+export const monthLabel = (key: string, locale = 'en-US') => displayDate(utc(`${key}-01`), locale, { month: 'long', year: 'numeric' });
+export const monthShort = (key: string, locale = 'en-US') => displayDate(utc(`${key}-01`), locale, { month: 'short' }).toLocaleUpperCase(locale);
 export const todayISO = () => new Date().toISOString().slice(0, 10);
 export const daysAgoISO = (n: number) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
 export function lastMonths(n: number) {

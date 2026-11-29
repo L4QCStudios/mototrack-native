@@ -20,7 +20,9 @@ export type OverlayArtModel = {
   stats: Array<{ label: string; value: string; unit: string }>;
   route: Array<{ x: number; y: number; breakBefore?: boolean }>;
 };
-export type OverlayArtOptions = { layout: 'strip' | 'stamp'; ink: 'light' | 'dark'; include_route: boolean; include_title: boolean };
+export type OverlayArtOptions = { layout: 'strip' | 'stamp' | 'card'; ink: 'light' | 'dark'; include_route: boolean; include_title: boolean };
+
+export type OverlayPromotion = { url: string | null; qrSvg: string | null };
 
 const B = tokens.foundation.brand;
 const DISPLAY = 'Space Grotesk';
@@ -254,9 +256,99 @@ function buildStamp(model: OverlayArtModel, o: OverlayArtOptions, ink: Ink) {
   return { W, H, body: parts.join(''), routeIncluded };
 }
 
-export function buildOverlaySvg(model: OverlayArtModel, options: OverlayArtOptions): { svg: string; width: number; height: number; route_included: boolean } {
+/** Hard-wrap a URL (no spaces) into lines of maxChars, never truncating. */
+function wrapUrl(url: string, maxChars: number): string[] {
+  const chars = Array.from(url);
+  const out: string[] = [];
+  for (let i = 0; i < chars.length; i += maxChars) out.push(chars.slice(i, i + maxChars).join(''));
+  return out;
+}
+
+/**
+ * card: opaque 1080x1350 portrait share image. Asphalt ground, brand header,
+ * a bold orange "tank panel" carrying title/date and the route in asphalt,
+ * stats as readouts over a redline rail, and a garage footer that either
+ * invites a download (real URL + QR) or simply signs off with the brand.
+ */
+function buildCard(model: OverlayArtModel, o: OverlayArtOptions, promo: OverlayPromotion | undefined) {
+  const W = 1080, H = 1350, PAD = 64;
+  const ink = inkFor('light');
+  const onOrange: Ink = { text: B.asphalt, soft: B.garage, accent: B.asphalt, route: B.asphalt, halo: B.orange };
+  const stats = normStats(model);
+  const inner = W - PAD * 2;
+  const parts: string[] = [`<rect width="${W}" height="${H}" fill="${B.asphalt}"/>`];
+  // Header: approved mark + wordmark.
+  parts.push(logoMark(PAD, PAD - 8, 72, ink));
+  parts.push(wordmark(PAD + 92, PAD + 50, 44, ink, 'start'));
+  // Footer geometry first so the middle can flex.
+  const url = promo?.url ? clean(promo.url) : '';
+  if (url.length > 200) throw new Error('App download URL is too long for a share card.');
+  const qr = url && promo?.qrSvg ? promo.qrSvg : null;
+  const footH = url ? 300 : 120;
+  const footY = H - PAD - footH;
+  // Stats block above the footer.
+  const rows = stats.length <= 2 ? 1 : 2, cols = stats.length === 1 ? 1 : 2;
+  const rowH = 150, gap = 40;
+  const statsTop = footY - 40 - rows * rowH;
+  const railY = statsTop - 24;
+  // Orange panel.
+  const panelY = PAD + 104, panelB = railY - 48;
+  parts.push(`<rect x="${PAD}" y="${panelY}" width="${inner}" height="${panelB - panelY}" rx="20" fill="${B.orange}"/>`);
+  let y = panelY + 40;
+  const tw = inner - 96;
+  if (o.include_title) {
+    const date = truncate(clean(model.date).toUpperCase(), fitChars(tw, 26, 'mono'));
+    if (date) { parts.push(text(PAD + 48, y + 26, date, { size: 26, face: 'mono', fill: onOrange.soft, halo: onOrange.halo, spacing: 3 })); y += 44; }
+    const t = clean(model.title) || 'Ride';
+    const size = Array.from(t).length > 20 ? 50 : 64;
+    for (const ln of wrap(t, fitChars(tw, size, 'display'), 2)) { y += size * 1.1; parts.push(text(PAD + 48, y, ln, { size, face: 'display', fill: onOrange.text, halo: onOrange.halo })); }
+    y += 24;
+  }
+  let routeIncluded = false;
+  if (o.include_route) {
+    const top = y + 16, bottom = panelB - 48;
+    if (bottom - top > 120) {
+      const d = routePath(model.route, PAD + 48, top, tw, bottom - top);
+      if (d) { parts.push(routeSvg(d, onOrange, 14)); routeIncluded = true; }
+    }
+  }
+  if (!routeIncluded) {
+    // Quiet panel fill: oversized mark, kept tone-on-tone.
+    const sz = Math.min(tw, panelB - y - 48);
+    if (sz > 120) parts.push(`<g opacity="0.18">${logoMark(PAD + (inner - sz) / 2, y + (panelB - y - sz) / 2, sz, onOrange)}</g>`);
+  }
+  parts.push(tickRail(PAD, railY, inner, ink, 24, 22));
+  const colW = (inner - gap * (cols - 1)) / cols;
+  const valueSize = cols === 1 ? 112 : Math.min(88, Math.floor(colW / (6 * EM.mono)));
+  stats.forEach((st, i) => {
+    const r = Math.floor(i / cols), c = i % cols;
+    parts.push(readout(PAD + c * (colW + gap), statsTop + (r + 1) * rowH - 16, colW, st, valueSize, ink));
+  });
+  // Footer.
+  parts.push(`<rect x="${PAD}" y="${footY}" width="${inner}" height="${footH}" rx="20" fill="${B.garage}" stroke="${B.border}" stroke-width="2"/>`);
+  if (url) {
+    const qs = footH - 48;
+    let tx = PAD + 40;
+    if (qr) {
+      const qx = PAD + inner - 24 - qs, qy = footY + 24;
+      parts.push(`<rect x="${qx}" y="${qy}" width="${qs}" height="${qs}" rx="12" fill="${B.chalk}"/><g transform="translate(${qx} ${qy}) scale(${qs})">${qr}</g>`);
+    }
+    const textW = inner - 80 - (qr ? qs + 24 : 0);
+    parts.push(text(tx, footY + 76, 'Get MotoTrack', { size: 48, face: 'display', fill: ink.text, halo: ink.halo }));
+    parts.push(text(tx, footY + 116, 'Record the rides you are proud of', { size: 24, face: 'mono', fill: ink.soft, halo: ink.halo }));
+    const lines = wrapUrl(url, fitChars(textW, 22, 'mono'));
+    const size = lines.length > 4 ? Math.max(14, Math.floor(textW / (Math.ceil(Array.from(url).length / 4) * EM.mono))) : 22;
+    const finalLines = wrapUrl(url, fitChars(textW, size, 'mono'));
+    finalLines.forEach((ln, i) => parts.push(text(tx, footY + 164 + i * size * 1.35, ln, { size, face: 'mono', fill: B.teal, halo: ink.halo })));
+  } else {
+    parts.push(text(PAD + 40, footY + 72, 'Ridden and recorded with MotoTrack', { size: 30, face: 'display', fill: ink.text, halo: ink.halo }));
+  }
+  return { W, H, body: parts.join(''), routeIncluded };
+}
+
+export function buildOverlaySvg(model: OverlayArtModel, options: OverlayArtOptions, promotion?: OverlayPromotion): { svg: string; width: number; height: number; route_included: boolean } {
   const ink = inkFor(options.ink === 'dark' ? 'dark' : 'light');
-  const r = options.layout === 'stamp' ? buildStamp(model, options, ink) : buildStrip(model, options, ink);
+  const r = options.layout === 'card' ? buildCard(model, options, promotion) : options.layout === 'stamp' ? buildStamp(model, options, ink) : buildStrip(model, options, ink);
   const width = Math.min(MAX_EDGE, r.W), height = Math.min(MAX_EDGE, r.H);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${r.W} ${r.H}">${r.body}</svg>`;
   return { svg, width, height, route_included: r.routeIncluded };

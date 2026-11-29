@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "MotoTrack sử dụng máy ảnh để quét mã QR của người lái và chụp ảnh bạn chọn để đính kèm vào các chuyến đi và xe máy.",
+    "NSPhotoLibraryUsageDescription": "MotoTrack truy cập vào các bức ảnh bạn chọn để đính kèm vào các chuyến đi và xe máy.",
+    "NSPhotoLibraryAddUsageDescription": "Cho phép MotoTrack lưu hình ảnh lớp phủ chuyến đi của bạn vào Ảnh.",
+    "NSLocationWhenInUseUsageDescription": "MotoTrack sử dụng vị trí của bạn để ghi lại chuyến đi bạn bắt đầu và hiển thị các sự kiện lân cận và điều kiện lái xe.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "MotoTrack ghi lại các chuyến đi bạn bắt đầu trong khi điện thoại của bạn bị khóa hoặc một ứng dụng khác đang mở. Tạm dừng hoặc kết thúc chuyến đi để ngừng theo dõi."
+  }
+}

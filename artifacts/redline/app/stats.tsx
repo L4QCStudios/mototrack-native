@@ -16,9 +16,11 @@ import { formatRideTime, formatSpeed, periodAverageMph } from '@/lib/ride-metric
 import { statPeriod, statPeriodLabel, statPeriods, type StatsMode } from '@/lib/stat-periods';
 import { useListRedlineEntities } from '@workspace/api-client-react';
 import type { Ride } from '@/lib/types';
+import { convertDisplayMeasurement, tr, useLocaleSnapshot } from '@/lib/localization/runtime';
 
 
 export default function Stats() {
+  const locale = useLocaleSnapshot();
   const st = useRedline();
   const rideQ = useListRedlineEntities('Ride', { query: JSON.stringify({ created_by_id: st.uid }), sort: '-ride_date', limit: 1000 }, { query: { enabled: !!st.uid, staleTime: 15000, refetchOnWindowFocus: true } });
   const rides = ((rideQ.isError ? [] : rideQ.data?.items ?? []) as unknown as Ride[]).filter(r => r.created_by_id === st.uid);
@@ -58,7 +60,7 @@ export default function Stats() {
             <Panel glow style={{ gap: space['4'] }}>
               <View style={[s.row, { justifyContent: 'space-between' }]}><Heading level={3}>{monthLabel(sel)}</Heading><Caps>{inMonth.length} rides</Caps></View>
               <View style={{ flexDirection: 'row', gap: space['2'] }}>
-                <StatBlock label="Miles" value={fmtNum(miles, 1)} accent size={M.rideStat} />
+                <StatBlock label="Distance" value={fmtNum(miles, 1)} unit="mi" accent size={M.rideStat} />
                 <StatBlock label="Time" value={formatRideTime(minutes)} size={M.rideStat} />
               </View>
               <View style={{ flexDirection: 'row', gap: space['2'] }}>
@@ -66,14 +68,14 @@ export default function Stats() {
                 <StatBlock label="Longest" value={fmtNum(longest?.distance_mi ?? 0, 1)} unit="mi" size={M.rideStat} />
               </View>
               {longest ? <Text style={s.hint}>Biggest day: {longest.title}</Text> : null}
-              <Text style={s.hint}>Average = total miles ÷ total recording time, using rides with distance and a nonzero duration. Stops count; manual pauses do not.</Text>
+              <Text style={s.hint}>Average = total distance ÷ total recording time, using rides with distance and a nonzero duration. Stops count; manual pauses do not.</Text>
             </Panel>
             <Panel style={{ gap: space['3'] }}>
               <View style={[s.row, { justifyContent: 'space-between', flexWrap: 'wrap', gap: space['2'] }]}><Caps style={{ color: C.chalk }}>{mode === 'month' ? 'Recent Months' : 'Recent Seasons'}</Caps><Text><Mono size={T.h3.size} accent>{fmtNum(allMiles, 1)}</Mono><Text style={s.unit}>{rideQ.data?.has_more ? ' mi shown' : ' mi total'}</Text></Text></View>
               <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: M.mapHeight, gap: space['3'] }}>
                 {chart.map((c) => (
                   <View key={c.m} style={{ flex: 1, alignItems: 'center', gap: space['2'], justifyContent: 'flex-end', height: '100%' }}>
-                    <Text style={[s.hint, s.mono]}>{fmtNum(c.miles, 1)}</Text>
+                    <Text style={[s.hint, s.mono]}>{fmtNum(convertDisplayMeasurement(c.miles, 'mi', locale.units), 1)}</Text>
                     <View style={{ width: '100%', height: Math.max(3, (c.miles / maxChart) * (M.mapHeight - M.touch)), borderRadius: radii.control, backgroundColor: c.m === sel ? C.teal : C.border }} />
                     <Text style={[s.caps, { color: c.m === sel ? C.chalk : C.muted }]}>{monthShort(c.m)}</Text>
                   </View>
@@ -84,7 +86,7 @@ export default function Stats() {
               <Caps style={{ color: C.chalk }}>By ride type</Caps>
               {types.length === 0 ? <Body muted>No rides logged in {monthLabel(sel)}.</Body> : types.map(([ty, mi]) => (
                 <View key={ty} style={{ gap: space['1'] }}>
-                  <View style={[s.row, { justifyContent: 'space-between' }]}><Text style={s.body}>{ty}</Text><Text><Mono size={T.h3.size}>{fmtNum(mi, 1)}</Mono><Text style={s.unit}> mi</Text></Text></View>
+                  <View style={[s.row, { justifyContent: 'space-between' }]}><Text style={s.body}>{tr(ty)}</Text><Text><Mono size={T.h3.size}>{fmtNum(mi, 1)}</Mono><Text style={s.unit}> mi</Text></Text></View>
                   <View style={{ height: space['1'], backgroundColor: C.border, borderRadius: radii.pill, overflow: 'hidden' }}><View style={{ height: space['1'], width: Math.max(4, miles ? (mi / miles) * 100 : 0) + '%', backgroundColor: C.teal, borderRadius: radii.pill }} /></View>
                 </View>
               ))}

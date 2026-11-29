@@ -11,6 +11,7 @@ import { readUsage, requireRideCredit, discardRecording, completeReward, SHORT_R
 import { identity, type User } from "../lib/redline-identity";
 import rideReminders from "./ride-reminders";
 import appTourRouter from "./app-tour";
+import accountPreferencesRouter from "./account-preferences";
 import garageRouter from "./garage";
 import { baselineCycles, cancelServiceAlerts } from "../lib/garage";
 import { requireBikeAccess, prepareGarageAddition, unlockedBikeSql, lockedBikeIdentity } from "../lib/garage-access";
@@ -37,6 +38,7 @@ router.use((_req, res, next) => {
 });
 router.use("/reminders", rideReminders);
 router.use("/app-tour", appTourRouter);
+router.use("/preferences", accountPreferencesRouter);
 router.use("/garage", garageRouter);
 router.use("/social", socialRouter);
 router.use(nearbyEvents);

@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "MotoTrack käyttää kameraa ajajan QR-koodien skannaamiseen ja valokuvien ottamiseen, jotka haluat liittää ajoihin ja pyöriin.",
+    "NSPhotoLibraryUsageDescription": "MotoTrack käyttää valokuvia, jotka päätät liittää ajoihin ja pyöriin.",
+    "NSPhotoLibraryAddUsageDescription": "Salli MotoTrackin tallentaa ajosi peittokuvia Kuvat-sovellukseen.",
+    "NSLocationWhenInUseUsageDescription": "MotoTrack käyttää sijaintiasi aloittaman ajon tallentamiseen sekä läheisten tapahtumien ja ajo-olosuhteiden näyttämiseen.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "MotoTrack tallentaa ajot, jotka aloitat puhelimen ollessa lukittuna tai toisen sovelluksen ollessa auki. Keskeytä tai lopeta ajo seurannan lopettamiseksi."
+  }
+}

@@ -26,3 +26,9 @@ Expo SDK 58 keeps some legacy media-library signatures in the root type declarat
 **Why:** Type-checking alone does not establish that a media-save method still works. File-based asset creation also avoids a UIKit-image conversion that could change the exported format.
 
 **How to apply:** Use the installed SDK's supported file-URL asset creation API when preserving the original PNG, and verify its permission scope in native source rather than assuming legacy examples still apply.
+
+Standalone share cards promote MotoTrack app downloads, not downloads of a public ride image. Keep the existing transparent overlays available.
+
+**Why:** The user wants shared rider posts to advertise MotoTrack and selected the app-download destination.
+
+**How to apply:** Use only an owner-configured public app/store/landing URL. Never substitute the private preview address or invent a store listing. Leave the URL and QR absent, with an explicit unavailable state, until a real destination exists. A PNG cannot carry a clickable link, so pair its printed URL/QR with copyable sharing text.

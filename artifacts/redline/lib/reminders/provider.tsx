@@ -3,6 +3,7 @@ import { useAuth } from '@clerk/expo';
 import { router } from 'expo-router';
 import { AppState, Platform } from 'react-native';
 import { deviceTimezone } from './device-timezone';
+import { getLocales } from 'expo-localization';
 import NetInfo from '@react-native-community/netinfo';
 import {
   getRideReminders, updateRideReminders, registerRideReminderInstallation, updateRideReminderPresence,
@@ -96,7 +97,8 @@ function SessionReminders({ owner, children }: { owner: string | null; children:
         await persistInstallation(installation);
         if (!alive()) return;
         await registerRideReminderInstallation({ ...installation, platform: Platform.OS as 'ios' | 'android' | 'web', token,
-          notification_channel: token ? notificationChannel : null, timezone: deviceTimezone() }, request());
+          notification_channel: token ? notificationChannel : null, timezone: deviceTimezone(),
+          locale: getLocales()[0]?.languageTag ?? 'en-US' }, request());
         if (!alive()) return;
         await updateRideReminderPresence({ ...installation, phase: current.current.phase as 'idle' | 'recording' | 'paused' }, request());
         if (alive()) setDelivery(token ? 'ready' : access === 'ready' ? 'error' : access);

@@ -11,6 +11,34 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /redline/preferences:
+    get:
+      operationId: getAccountPreferences
+      summary: Read the signed-in rider's language and measurement preferences
+      responses:
+        "200":
+          description: Account-scoped preferences; auto uses the current phone
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AccountPreferences" }
+        "401": { description: Sign-in required }
+    patch:
+      operationId: updateAccountPreferences
+      summary: Save language and measurement choices without changing timezone or event discovery
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AccountPreferencesInput" }
+      responses:
+        "200":
+          description: Saved preferences
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AccountPreferences" }
+        "400": { description: Unsupported language or units }
+        "401": { description: Sign-in required }
+        "409": { description: Account changed before the choice was saved }
   /redline/rides/{rideId}/overlay:
     post:
       operationId: createRideOverlay
@@ -638,11 +666,31 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    AccountPreferencesInput:
+      type: object
+      additionalProperties: false
+      required: [owner_id, language, units]
+      properties:
+        owner_id: { type: string, minLength: 1 }
+        language:
+          type: string
+          enum: [auto, en, es, pt, fr, de, it, nl, pl, cs, ro, hu, el, sv, da, nb, fi, tr, ru, uk, ar, he, fa, hi, bn, ur, id, ms, th, vi, ja, ko, zh-Hans, zh-Hant, fil, sw]
+        units: { type: string, enum: [auto, imperial, metric] }
+    AccountPreferences:
+      type: object
+      additionalProperties: false
+      required: [owner_id, language, units]
+      properties:
+        owner_id: { type: string }
+        language:
+          type: string
+          enum: [auto, en, es, pt, fr, de, it, nl, pl, cs, ro, hu, el, sv, da, nb, fi, tr, ru, uk, ar, he, fa, hi, bn, ur, id, ms, th, vi, ja, ko, zh-Hans, zh-Hant, fil, sw]
+        units: { type: string, enum: [auto, imperial, metric] }
     RideOverlayOptions:
       type: object
       required: [layout, ink, units, stats, include_route, include_title]
       properties:
-        layout: { type: string, enum: [strip, stamp] }
+        layout: { type: string, enum: [card, strip, stamp] }
         ink: { type: string, enum: [light, dark] }
         units: { type: string, enum: [mi, km] }
         stats:
@@ -663,6 +711,13 @@ components:
         width: { type: integer }
         height: { type: integer }
         route_included: { type: boolean }
+        app_download_url:
+          type: [string, "null"]
+          format: uri
+          description: Public MotoTrack app-download destination, or null until configured. Never a private preview URL.
+        share_text:
+          type: [string, "null"]
+          description: Optional promotional caption containing the configured app-download URL, never a public ride link.
     LeaderboardConsent:
       type: object
       required: [opt_in]
@@ -1016,6 +1071,11 @@ components:
             timezone:
               type: [string, "null"]
               description: Current device IANA timezone. Unknown legacy devices receive no event reminder until refreshed.
+            locale:
+              type: string
+              minLength: 2
+              maxLength: 64
+              description: Actual phone BCP47 locale, independent of account language override and timezone.
             notification_channel:
               type: [string, "null"]
               enum: [mototrack-silent-v1, null]

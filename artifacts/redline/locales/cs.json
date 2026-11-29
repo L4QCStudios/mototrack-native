@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "MotoTrack používá fotoaparát ke skenování QR kódů jezdců a pořizování fotografií, které se rozhodnete připojit k jízdám a motorkám.",
+    "NSPhotoLibraryUsageDescription": "MotoTrack přistupuje k fotografiím, které se rozhodnete připojit k jízdám a motorkám.",
+    "NSPhotoLibraryAddUsageDescription": "Povolte MotoTrack ukládat obrázky překryvů vašich jízd do Fotek.",
+    "NSLocationWhenInUseUsageDescription": "MotoTrack používá vaši polohu k záznamu jízdy, kterou zahájíte, a k zobrazení blízkých událostí a podmínek pro jízdu.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "MotoTrack zaznamenává jízdy, které zahájíte, zatímco je telefon zamknutý nebo je otevřená jiná aplikace. Zastavte sledování pozastavením nebo ukončením jízdy."
+  }
+}

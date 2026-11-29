@@ -42,7 +42,8 @@ function harness(create = async () => ({ id: 'fixture' }), kind = 'EventForm', o
   const react = { useState: cell, useRef: value => cell({ current: value })[0], forwardRef: fn => fn };
   const theme = { C: {}, M: {}, s: {}, space: {} };
   const fieldPorts = { react, 'react/jsx-runtime': jsxRuntime, 'react-native': { TextInput: 'TextInput', View: 'View', Text: 'Text' },
-    './typography': { Label: 'Label' }, './theme': theme };
+    './typography': { Label: 'Label' }, './theme': theme,
+    './localization': { useNativeLocalization: () => ({ translate: value => value, normalizeNumberInput: value => value }), useScriptStyle: () => ({}) } };
   const { Field } = load(path.resolve(root, '../mototrack-ui/src/components/native/input.tsx'), fieldPorts);
   const ports = {
     react, 'react/jsx-runtime': jsxRuntime, 'react-native': { View: 'View' }, 'expo-router': { router: {} },
@@ -53,6 +54,7 @@ function harness(create = async () => ({ id: 'fixture' }), kind = 'EventForm', o
       errMsg: (error, fallback) => error?.data?.error || fallback },
     '@/lib/geo': {}, '@/lib/event-time': time, '@/lib/event-form': validation,
     '@/lib/types': rideTypes,
+    '@/lib/localization/runtime': { numberInput: Number },
     '@workspace/mototrack-ui/components/native/alert': { Message: 'Message' },
     '@workspace/mototrack-ui/components/native/button': { Button: 'Button' },
     '@workspace/mototrack-ui/components/native/chip': { Chip: 'Chip', ChipSelect: 'ChipSelect' },

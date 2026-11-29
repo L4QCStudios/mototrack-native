@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto";
 import type { PoolClient } from "pg";
 import { inAccount } from "./store";
 import { isBlocked } from "../social/store";
+import { notificationCopy } from "@workspace/i18n";
+import { notificationText } from "./localization";
 
 export type EventReminder = {
   id: string; created_by_id: string; title: string; timezone: string;
@@ -38,11 +40,12 @@ export async function currentEventReminder(c: PoolClient, owner: string, eventId
   return event && event.occurrence_day === day && !await isBlocked(c, owner, event.created_by_id) ? event : null;
 }
 
-export function eventMessage(event: EventReminder) {
-  const time = event.starts_at ? " at " + new Intl.DateTimeFormat("en-US", {
+export function eventMessage(event: EventReminder, language = "en", locale = "en-US") {
+  const time = event.starts_at ? new Intl.DateTimeFormat(locale, {
     timeZone: event.recipient_timezone, hour: "numeric", minute: "2-digit", timeZoneName: "short",
   }).format(event.starts_at) : "";
-  return `You're going tomorrow: ${event.title.slice(0, 120)}${time}. Open the event for details.`;
+  return notificationText(language, time ? notificationCopy.eventTimed : notificationCopy.eventUntimed,
+    { title: event.title.slice(0, 120), time });
 }
 
 export async function planEvents(owner: string, now: Date) {

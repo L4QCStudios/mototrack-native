@@ -66,9 +66,9 @@ export function inviteLink(path: string, code: string) {
   return Linking.createURL(path, { queryParams: { code } });
 }
 
-export const when = (iso: string) => {
+export const when = (iso: string, locale = 'en-US') => {
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '' : d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleString(locale, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', calendar: 'gregory' });
 };
 
 /** Uppercase EVENT chip used on event compositions (chalk fill, asphalt text). */

@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "MotoTrackはカメラを使用してライダーのQRコードをスキャンし、走行記録やバイクに添付することを選択した写真を撮影します。",
+    "NSPhotoLibraryUsageDescription": "MotoTrackは、走行記録やバイクに添付することを選択した写真にアクセスします。",
+    "NSPhotoLibraryAddUsageDescription": "MotoTrackが走行オーバーレイ画像を写真に保存することを許可してください。",
+    "NSLocationWhenInUseUsageDescription": "MotoTrackは、開始したツーリングの記録や、近隣のイベントや走行条件を表示するために位置情報を使用します。",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "MotoTrackは、スマートフォンがロックされているか、他のアプリが開いている間に開始した走行を記録します。追跡を停止するには、走行を一時停止または終了してください。"
+  }
+}

@@ -176,7 +176,7 @@ test('installed location SDK uses a low-importance service notification and no a
   assert.doesNotMatch(android, /requestAudioFocus|setSound\(/);
   const runtime = fs.readFileSync(path.join(root, 'lib/recording/runtime.ts'), 'utf8');
   assert.match(runtime, /startLocationUpdatesAsync/);
-  assert.match(runtime, /notificationTitle: 'MotoTrack is recording your ride'/);
+  assert.match(runtime, /notificationTitle: tr\('MotoTrack is recording your ride'\)/);
   assert.doesNotMatch(runtime, /AVAudioSession|requestAudioFocus|setAudioMode|expo-audio|expo-av/);
 });
 test('application source has no playback, microphone recording or audio keepalive integration', () => {

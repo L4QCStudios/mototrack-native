@@ -1,3 +1,4 @@
+import { tr } from '@/lib/localization/runtime';
 import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
@@ -153,8 +154,8 @@ async function beginCapture(who: string, token: number, mode: Draft['mode']) {
       activityType: Location.ActivityType.AutomotiveNavigation, pausesUpdatesAutomatically: false,
       showsBackgroundLocationIndicator: true, deferredUpdatesInterval: RECORDING_POWER.backgroundDeliveryMs,
       foregroundService: {
-        notificationTitle: 'MotoTrack is recording your ride',
-        notificationBody: 'Location is being recorded. Open MotoTrack to pause or finish.',
+        notificationTitle: tr('MotoTrack is recording your ride'),
+        notificationBody: tr('Location is being recorded. Open MotoTrack to pause or finish.'),
         killServiceOnDestroy: true,
       },
     });

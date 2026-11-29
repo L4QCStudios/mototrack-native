@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Easing, Platform, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 import { C, M, radii, s, space } from "./theme";
+import { useNativeLocalization, useScriptStyle } from "./localization";
 
 const native = Platform.OS !== "web";
 export function useReducedMotion() {
@@ -32,6 +33,9 @@ export function Skeleton({ h = 80, style, shape = "card" }: { h?: number; style?
 }
 /** Orange-stroke spinner with an announced label. */
 export function Spinner({ label = "Loading", showLabel = false, size = M.spinner }: { label?: string; showLabel?: boolean; size?: number }) {
+  const { translate } = useNativeLocalization();
+  const scriptStyle = useScriptStyle(s.hint);
+  label = translate(label);
   const reduced = useReducedMotion();
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -45,7 +49,7 @@ export function Spinner({ label = "Loading", showLabel = false, size = M.spinner
       <Animated.View style={{ width: size, height: size, transform: [{ rotate }] }}>
         <Svg width={size} height={size} viewBox="0 0 24 24"><Circle cx={12} cy={12} r={10} fill="none" stroke={C.orange} strokeWidth={M.iconStroke} strokeLinecap="round" strokeDasharray={[44, 20]} /></Svg>
       </Animated.View>
-      {showLabel ? <Text style={s.hint}>{label}</Text> : null}
+      {showLabel ? <Text style={[s.hint, scriptStyle, { flexShrink: 1 }]}>{label}</Text> : null}
     </View>
   );
 }
@@ -69,9 +73,12 @@ export function PulseDot({ size = 10 }: { size?: number }) {
 
 /** Labelled skeleton stack for list/detail loading. */
 export function LoadingBlock({ label }: { label: string }) {
+  const { translate } = useNativeLocalization();
+  const scriptStyle = useScriptStyle(s.caps);
+  label = translate(label);
   return (
     <View style={{ gap: space["3"] }} accessible accessibilityLabel={label} accessibilityLiveRegion="polite">
-      <Text style={s.caps}>{label}</Text>
+      <Text style={[s.caps, scriptStyle]}>{label}</Text>
       <Skeleton h={M.rideRoute + space["8"] + space["3"]} />
       <Skeleton h={M.rideRoute} />
       <Skeleton h={M.rideRoute} />

@@ -4,6 +4,7 @@ import { Pressable, Text, View } from "react-native";
 import { Button } from "./button";
 import { tick } from "./haptics";
 import { C, M, radii, s, space } from "./theme";
+import { useNativeLocalization, useScriptStyle } from "./localization";
 
 export type AlertVariant = "info" | "success" | "warning" | "danger";
 const meta = {
@@ -15,6 +16,8 @@ export function Alert({ variant = "info", title, children, actionLabel, onAction
   variant?: AlertVariant; title: string; children?: React.ReactNode; actionLabel?: string; onAction?: () => void;
   actionLoading?: boolean; onDismiss?: () => void; testID?: string;
 }) {
+  const { translate } = useNativeLocalization();
+  const script = useScriptStyle(s.label);
   const m = meta[variant];
   const urgent = variant === "danger" || variant === "warning";
   return (
@@ -22,8 +25,8 @@ export function Alert({ variant = "info", title, children, actionLabel, onAction
       style={{ flexDirection: "row", gap: space["3"], padding: space["4"], backgroundColor: C.garage, borderWidth: M.border, borderColor: C.border, borderRadius: radii.card }}>
       <Feather name={m.icon} size={M.icon} color={m.color} />
       <View style={{ flex: 1, gap: space["1"] }}>
-        <Text style={s.label}>{title}</Text>
-        {typeof children === "string" ? <Text style={s.hint}>{children}</Text> : children}
+        <Text style={[s.label, script]}>{translate(title)}</Text>
+        {typeof children === "string" ? <Text style={[s.hint, script]}>{translate(children)}</Text> : children}
         {actionLabel && onAction ? <View style={{ marginTop: space["2"], alignSelf: "flex-start" }}><Button variant="neutral" label={actionLabel} onPress={onAction} loading={actionLoading} /></View> : null}
       </View>
       {onDismiss ? <Pressable accessibilityRole="button" accessibilityLabel={`Dismiss: ${title}`} onPress={() => { tick(); onDismiss(); }}

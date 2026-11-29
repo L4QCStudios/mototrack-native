@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "MotoTrack bruger kameraet til at scanne kører-QR-koder og tage billeder som du vælger at vedhæfte køreture og cykler.",
+    "NSPhotoLibraryUsageDescription": "MotoTrack tilgår billeder som du vælger at vedhæfte køreture og cykler.",
+    "NSPhotoLibraryAddUsageDescription": "Giv MotoTrack tilladelse til at gemme dine køreturs-overlaybilleder i Fotos.",
+    "NSLocationWhenInUseUsageDescription": "MotoTrack bruger din lokation til at optage en køretur du starter og vise nærliggende begivenheder og kørselsforhold.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "MotoTrack optager køreture du starter mens din telefon er låst eller en anden app er åben. Sæt på pause eller afslut køreturen for at stoppe sporing."
+  }
+}

@@ -5,10 +5,126 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export type AccountPreferencesInputLanguage = typeof AccountPreferencesInputLanguage[keyof typeof AccountPreferencesInputLanguage];
+
+
+export const AccountPreferencesInputLanguage = {
+  auto: 'auto',
+  en: 'en',
+  es: 'es',
+  pt: 'pt',
+  fr: 'fr',
+  de: 'de',
+  it: 'it',
+  nl: 'nl',
+  pl: 'pl',
+  cs: 'cs',
+  ro: 'ro',
+  hu: 'hu',
+  el: 'el',
+  sv: 'sv',
+  da: 'da',
+  nb: 'nb',
+  fi: 'fi',
+  tr: 'tr',
+  ru: 'ru',
+  uk: 'uk',
+  ar: 'ar',
+  he: 'he',
+  fa: 'fa',
+  hi: 'hi',
+  bn: 'bn',
+  ur: 'ur',
+  id: 'id',
+  ms: 'ms',
+  th: 'th',
+  vi: 'vi',
+  ja: 'ja',
+  ko: 'ko',
+  'zh-Hans': 'zh-Hans',
+  'zh-Hant': 'zh-Hant',
+  fil: 'fil',
+  sw: 'sw',
+} as const;
+
+export type AccountPreferencesInputUnits = typeof AccountPreferencesInputUnits[keyof typeof AccountPreferencesInputUnits];
+
+
+export const AccountPreferencesInputUnits = {
+  auto: 'auto',
+  imperial: 'imperial',
+  metric: 'metric',
+} as const;
+
+export interface AccountPreferencesInput {
+  /** @minLength 1 */
+  owner_id: string;
+  language: AccountPreferencesInputLanguage;
+  units: AccountPreferencesInputUnits;
+}
+
+export type AccountPreferencesLanguage = typeof AccountPreferencesLanguage[keyof typeof AccountPreferencesLanguage];
+
+
+export const AccountPreferencesLanguage = {
+  auto: 'auto',
+  en: 'en',
+  es: 'es',
+  pt: 'pt',
+  fr: 'fr',
+  de: 'de',
+  it: 'it',
+  nl: 'nl',
+  pl: 'pl',
+  cs: 'cs',
+  ro: 'ro',
+  hu: 'hu',
+  el: 'el',
+  sv: 'sv',
+  da: 'da',
+  nb: 'nb',
+  fi: 'fi',
+  tr: 'tr',
+  ru: 'ru',
+  uk: 'uk',
+  ar: 'ar',
+  he: 'he',
+  fa: 'fa',
+  hi: 'hi',
+  bn: 'bn',
+  ur: 'ur',
+  id: 'id',
+  ms: 'ms',
+  th: 'th',
+  vi: 'vi',
+  ja: 'ja',
+  ko: 'ko',
+  'zh-Hans': 'zh-Hans',
+  'zh-Hant': 'zh-Hant',
+  fil: 'fil',
+  sw: 'sw',
+} as const;
+
+export type AccountPreferencesUnits = typeof AccountPreferencesUnits[keyof typeof AccountPreferencesUnits];
+
+
+export const AccountPreferencesUnits = {
+  auto: 'auto',
+  imperial: 'imperial',
+  metric: 'metric',
+} as const;
+
+export interface AccountPreferences {
+  owner_id: string;
+  language: AccountPreferencesLanguage;
+  units: AccountPreferencesUnits;
+}
+
 export type RideOverlayOptionsLayout = typeof RideOverlayOptionsLayout[keyof typeof RideOverlayOptionsLayout];
 
 
 export const RideOverlayOptionsLayout = {
+  card: 'card',
   strip: 'strip',
   stamp: 'stamp',
 } as const;
@@ -66,6 +182,16 @@ export interface RideOverlayImage {
   width: number;
   height: number;
   route_included: boolean;
+  /**
+     * Public MotoTrack app-download destination, or null until configured. Never a private preview URL.
+     * @nullable
+     */
+  app_download_url?: string | null;
+  /**
+     * Optional promotional caption containing the configured app-download URL, never a public ride link.
+     * @nullable
+     */
+  share_text?: string | null;
 }
 
 export interface LeaderboardConsent {
@@ -612,6 +738,12 @@ export type RideReminderInstallationInput = RideReminderInstallationProof & ({
      * @nullable
      */
   timezone?: string | null;
+  /**
+     * Actual phone BCP47 locale, independent of account language override and timezone.
+     * @minLength 2
+     * @maxLength 64
+     */
+  locale?: string;
   /**
      * Android channel created successfully by this installation. Omit for legacy clients.
      * @nullable

@@ -1,3 +1,4 @@
+import { numberInput } from '@/lib/localization/runtime';
 import { router } from 'expo-router';
 import React, { useRef, useState } from 'react';
 import { View } from 'react-native';
@@ -37,8 +38,8 @@ export function BikeForm({ open, onClose, bike, willLock = false }: { open: bool
       nickname: f.nickname.trim(), make: f.make.trim(), model: f.model.trim(), bike_type: f.bike_type, notes: f.notes.trim(),
       photo_url: f.photo[0] ?? '',
     };
-    if (f.year) payload.year = Number(f.year);
-    if (f.engine_cc) payload.engine_cc = Number(f.engine_cc);
+    if (f.year) payload.year = numberInput(f.year);
+    if (f.engine_cc) payload.engine_cc = numberInput(f.engine_cc);
     try {
       if (bike) await update('Motorcycle', bike.id, payload);
       else await create('Motorcycle', { ...payload, oil_change_mi: 0, tire_change_mi: 0, is_primary: st.myBikes.length === 0 });

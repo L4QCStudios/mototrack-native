@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "MotoTrack usa la fotocamera per scansionare i codici QR dei piloti e scattare foto che scegli di allegare a giri e moto.",
+    "NSPhotoLibraryUsageDescription": "MotoTrack accede alle foto che scegli di allegare a giri e moto.",
+    "NSPhotoLibraryAddUsageDescription": "Consenti a MotoTrack di salvare le immagini overlay dei tuoi giri in Foto.",
+    "NSLocationWhenInUseUsageDescription": "MotoTrack usa la tua posizione per registrare un giro che inizi e per mostrare eventi e condizioni di guida nelle vicinanze.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "MotoTrack registra i giri che inizi mentre il telefono è bloccato o un'altra app è aperta. Metti in pausa o termina il giro per interrompere il tracciamento."
+  }
+}

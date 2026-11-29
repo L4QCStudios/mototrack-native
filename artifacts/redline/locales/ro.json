@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "MotoTrack folosește camera pentru a scana codurile QR ale motocicliștilor și pentru a face fotografii pe care alegi să le atașezi plimbărilor și motocicletelor.",
+    "NSPhotoLibraryUsageDescription": "MotoTrack accesează fotografiile pe care alegi să le atașezi plimbărilor și motocicletelor.",
+    "NSPhotoLibraryAddUsageDescription": "Permite MotoTrack să salveze imaginile de suprapunere a plimbării în Fotografii.",
+    "NSLocationWhenInUseUsageDescription": "MotoTrack folosește locația ta pentru a înregistra o plimbare pe care o începi și pentru a arăta evenimente din apropiere și condiții de condus.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "MotoTrack înregistrează plimbările pe care le începi în timp ce telefonul este blocat sau o altă aplicație este deschisă. Întrerupe sau finalizează plimbarea pentru a opri urmărirea."
+  }
+}
