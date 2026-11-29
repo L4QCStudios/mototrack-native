@@ -75,6 +75,20 @@ test("ride audiences protect every HTTP read and linked media", async t => {
       assert.equal(legacy.rows[0].visibility, "public");
       await pool.query("DELETE FROM rides WHERE id=$1", [legacyId]);
     });
+    await t.test("a known rider code resolves without publishing codes in bootstrap or lookup responses", async () => {
+      const code = (await pool.query("SELECT friend_code FROM riders WHERE created_by_id=$1", [owner])).rows[0].friend_code;
+      const bootstrap = await request("/data", crew);
+      const profile = bootstrap.body.collections.Rider.find((r: any) => r.created_by_id === owner);
+      assert.ok(profile);
+      assert.equal(profile.friend_code, undefined);
+      const exact = await request("/entities/Rider?query=" + encodeURIComponent(JSON.stringify({ friend_code: code })), stranger);
+      assert.equal(exact.status, 200);
+      assert.equal(exact.body.items.length, 1);
+      assert.equal(exact.body.items[0].created_by_id, owner);
+      assert.equal(exact.body.items[0].friend_code, undefined);
+      const missing = await request("/entities/Rider?query=" + encodeURIComponent(JSON.stringify({ friend_code: prefix + "-unknown" })), stranger);
+      assert.equal(missing.body.items.length, 0);
+    });
     for (const [label, viewer, visible] of [
       ["owner", owner, 3], ["accepted crew", crew, 2], ["pending crew", pending, 1],
       ["stranger", stranger, 1], ["guest", null, 1],

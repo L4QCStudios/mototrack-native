@@ -1,6 +1,6 @@
 ---
 name: Expo native verification
-description: Avoid concurrent platform bundle builds while a browser test is using Metro.
+description: Isolate native compilation from browser testing and memory-intensive scans.
 ---
 
 Request iOS and Android verification bundles sequentially, outside a running
@@ -13,3 +13,14 @@ one at a time. This was not evidence of an app import or permission bug.
 **How to apply:** Finish browser testing before heavy native compilation. Use the
 existing managed workflow, not a duplicate Metro process. Native JavaScript
 compilation still does not prove native signing, map keys or physical tracking.
+
+If browser checks must resume after native compilation, restart the managed Expo
+workflow first to discard the native graphs, and keep heavy security scans separate.
+
+**Why:** Even sequential native bundles left the development server vulnerable to
+SIGKILL when web testing and scanning resumed. Successful native compilation is
+not evidence that retaining all platform graphs is safe under combined audit load.
+
+**How to apply:** Prefer browser checks first and native checks last. If the order
+must change, restart between those phases rather than repeating passed native builds
+or starting another Metro process.

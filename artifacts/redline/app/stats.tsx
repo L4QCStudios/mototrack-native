@@ -35,7 +35,7 @@ export default function Stats() {
   const minutes = inMonth.reduce((a, r) => a + (r.duration_min ?? 0), 0);
   const avg = periodAverageMph(inMonth);
   const longest = inMonth.reduce<(typeof rides)[number] | null>((m, r) => (!m || (r.distance_mi ?? 0) > (m.distance_mi ?? 0) ? r : m), null);
-  const chart = months.slice(0, mode === 'month' ? 6 : 4).reverse().map((m) => ({ m, miles: Math.round(rides.filter((r) => key(r) === m).reduce((a, r) => a + (r.distance_mi ?? 0), 0)) }));
+  const chart = months.slice(0, mode === 'month' ? 6 : 4).reverse().map((m) => ({ m, miles: rides.filter((r) => key(r) === m).reduce((a, r) => a + (r.distance_mi ?? 0), 0) }));
   const maxChart = Math.max(1, ...chart.map((c) => c.miles));
   const allMiles = rides.reduce((a, r) => a + (r.distance_mi ?? 0), 0);
   const types = Array.from(inMonth.reduce((m, r) => m.set(r.ride_type ?? 'Other', (m.get(r.ride_type ?? 'Other') ?? 0) + (r.distance_mi ?? 0)), new Map<string, number>())).sort((a, b) => b[1] - a[1]);
@@ -58,7 +58,7 @@ export default function Stats() {
             <Panel glow style={{ gap: space['4'] }}>
               <View style={[s.row, { justifyContent: 'space-between' }]}><Heading level={3}>{monthLabel(sel)}</Heading><Caps>{inMonth.length} rides</Caps></View>
               <View style={{ flexDirection: 'row', gap: space['2'] }}>
-                <StatBlock label="Miles" value={fmtNum(miles, 0)} accent size={M.rideStat} />
+                <StatBlock label="Miles" value={fmtNum(miles, 1)} accent size={M.rideStat} />
                 <StatBlock label="Time" value={formatRideTime(minutes)} size={M.rideStat} />
               </View>
               <View style={{ flexDirection: 'row', gap: space['2'] }}>
@@ -69,11 +69,11 @@ export default function Stats() {
               <Text style={s.hint}>Average = total miles ÷ total recording time, using rides with distance and a nonzero duration. Stops count; manual pauses do not.</Text>
             </Panel>
             <Panel style={{ gap: space['3'] }}>
-              <View style={[s.row, { justifyContent: 'space-between', flexWrap: 'wrap', gap: space['2'] }]}><Caps style={{ color: C.chalk }}>{mode === 'month' ? 'Recent Months' : 'Recent Seasons'}</Caps><Text><Mono size={T.h3.size} accent>{fmtNum(allMiles, 0)}</Mono><Text style={s.unit}>{rideQ.data?.has_more ? ' mi shown' : ' mi total'}</Text></Text></View>
+              <View style={[s.row, { justifyContent: 'space-between', flexWrap: 'wrap', gap: space['2'] }]}><Caps style={{ color: C.chalk }}>{mode === 'month' ? 'Recent Months' : 'Recent Seasons'}</Caps><Text><Mono size={T.h3.size} accent>{fmtNum(allMiles, 1)}</Mono><Text style={s.unit}>{rideQ.data?.has_more ? ' mi shown' : ' mi total'}</Text></Text></View>
               <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: M.mapHeight, gap: space['3'] }}>
                 {chart.map((c) => (
                   <View key={c.m} style={{ flex: 1, alignItems: 'center', gap: space['2'], justifyContent: 'flex-end', height: '100%' }}>
-                    <Text style={[s.hint, s.mono]}>{c.miles}</Text>
+                    <Text style={[s.hint, s.mono]}>{fmtNum(c.miles, 1)}</Text>
                     <View style={{ width: '100%', height: Math.max(3, (c.miles / maxChart) * (M.mapHeight - M.touch)), borderRadius: radii.control, backgroundColor: c.m === sel ? C.teal : C.border }} />
                     <Text style={[s.caps, { color: c.m === sel ? C.chalk : C.muted }]}>{monthShort(c.m)}</Text>
                   </View>

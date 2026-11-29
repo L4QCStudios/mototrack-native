@@ -14,3 +14,17 @@ mtime_ms = 1795917481436
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:3b86f13e-79c9-42f7-bcd2-82dc4aaa2c83/e90715b5-f73a-46fc-b745-418cb52a1189/b150c894-6543-420e-9c14-0026e25ba69b"
 storage_version_token = "1795918698820089"
 content_type = "image/png"
+
+[[outputs]]
+id = "3CGKw2OuH6h8ywyd2HhLt"
+uri = "file://generated-artifacts/mototrack-release-readiness.html"
+type = "html"
+title = "MotoTrack release-readiness audit"
+description = "Verified flows, fixes, security results, and the remaining native-device and live-service release gaps."
+logical_id = "196047e2-64db-4241-bd0e-ef62ea074152"
+content_hash = "sha256:44358cc85bf7ca40d2c6ad98fbaa72f59a54de4784e541ea4bb12ea1b830cf6c"
+size = 15136
+mtime_ms = 1795927100433
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:3b86f13e-79c9-42f7-bcd2-82dc4aaa2c83/196047e2-64db-4241-bd0e-ef62ea074152/c0d8e1f0-c4f2-4b85-a5c7-fc73d75f3650"
+storage_version_token = "1795927204020196"
+content_type = "text/html"

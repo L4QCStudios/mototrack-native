@@ -1,6 +1,6 @@
 import { useAuth, useSignIn, useUser } from '@clerk/expo';
 import * as Clipboard from 'expo-clipboard';
-import { Image } from 'expo-image';
+import QRCode from 'react-native-qrcode-svg';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
@@ -12,7 +12,6 @@ import { success, warn } from '@workspace/mototrack-ui/components/native/haptics
 import { Field } from '@workspace/mototrack-ui/components/native/input';
 import { C, M, T, s, space } from '@workspace/mototrack-ui/components/native/theme';
 import { Body, Caps, Mono } from '@workspace/mototrack-ui/components/native/typography';
-import { qrUrl } from '@/lib/geo';
 
 type Method = 'totp' | 'email_code' | 'phone_code' | 'backup_code';
 const LABEL: Record<Method, string> = { totp: 'Authenticator', email_code: 'Email code', phone_code: 'SMS', backup_code: 'Backup code' };
@@ -81,8 +80,13 @@ function Manage() {
         </>
       ) : totp ? (
         <>
-          {totp.uri ? <View style={{ alignItems: 'center' }}><Image source={{ uri: qrUrl(totp.uri, 300, C.orange) }} style={{ width: M.mapHeight, height: M.mapHeight }} /></View> : null}
-          <Body muted>Scan with your authenticator, or enter this key:</Body>
+          {totp.uri ? <View style={{ alignItems: 'center' }}>
+            <QRCode value={totp.uri} size={M.mapHeight} color={C.asphalt} backgroundColor={C.chalk}
+              // Four quiet modules even for the smallest (21-module) symbol.
+              quietZone={M.mapHeight * 4 / 21} ecl="M" testID="totp-qr"
+              onError={() => queueMicrotask(() => setErr('QR code unavailable. Enter the setup key below.'))} />
+          </View> : null}
+          <Body muted>QR generated on this device. Scan with your authenticator, or enter this key:</Body>
           <Mono size={T.h3.size} accent>{totp.secret}</Mono>
           <Button label="Copy key" variant="ghost" icon="copy" onPress={() => Clipboard.setStringAsync(totp.secret ?? '')} />
           <Field label="6-digit code" value={code} onChangeText={setCode} keyboardType="number-pad" testID="totp-code" />

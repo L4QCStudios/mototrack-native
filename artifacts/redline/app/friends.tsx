@@ -1,6 +1,6 @@
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
 import { FriendQrCard, ScanSheet } from '@/components/crew';
@@ -28,16 +28,26 @@ export default function Friends() {
   const [scan, setScan] = useState(false);
   const [search, setSearch] = useState('');
   const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
+  const lookup = useRef<AbortController | null>(null);
+  useEffect(() => () => lookup.current?.abort(), [st.uid]);
 
-  const send = async (target: Rider | null) => {
+  const send = async (targetOrCode: Rider | null | string) => {
+    lookup.current?.abort();
+    const controller = new AbortController();
+    lookup.current = controller;
     setBusy(true); setMsg(null);
     try {
+      const target = typeof targetOrCode === 'string'
+        ? await findByCode(st, extractCode(targetOrCode), controller.signal) : targetOrCode;
+      if (controller.signal.aborted) return;
       const r = await sendCrewRequest(st, create, target);
+      if (controller.signal.aborted) return;
       setMsg({ text: r.message, ok: r.ok }); r.ok ? success() : warn();
       if (r.ok) setCode('');
-    } catch (e) { warn(); setMsg({ text: errMsg(e, 'Could not send that request.'), ok: false }); } finally { setBusy(false); }
+    } catch (e) { if (!controller.signal.aborted) { warn(); setMsg({ text: errMsg(e, 'Could not send that request.'), ok: false }); } }
+    finally { if (!controller.signal.aborted) setBusy(false); }
   };
-  const byCode = (raw: string) => send(findByCode(st, extractCode(raw)));
+  const byCode = (raw: string) => send(raw);
   const crew = st.crewIds.map((id) => st.riderByUser.get(id)).filter((r): r is Rider => !!r);
   const needle = search.trim().toLowerCase();
   const known = st.riders.filter((r) => r.created_by_id !== st.uid && !st.relation(r.created_by_id))

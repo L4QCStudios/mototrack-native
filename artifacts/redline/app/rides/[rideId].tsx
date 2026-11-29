@@ -23,6 +23,7 @@ import type { Ride } from '@/lib/types';
 import { useUsage } from '@/lib/usage';
 import { fmtNum, isDemo, longDate } from '@/lib/geo';
 import { formatRideTime, formatSpeed } from '@/lib/ride-metrics';
+import { rideReadDenied, retryRideRead } from '@/lib/ride-read';
 
 
 export default function RideDetail() {
@@ -35,8 +36,8 @@ export default function RideDetail() {
   const [tab, setTab] = useState<'ride' | 'passed'>('ride');
   const [exportOpen, setExportOpen] = useState(false);
   // Full individual response (owner raw route / others' full sanitized line); bootstrap is a bounded overview.
-  const full = useGetRedlineEntity('Ride', rideId ?? '', { query: { enabled: !!rideId && !st.isLoading, queryKey: [...getGetRedlineEntityQueryKey('Ride', rideId ?? ''), st.uid ?? 'guest'] } });
-  const ride = (full.data as unknown as Ride | undefined) ?? st.rides.find((r) => r.id === rideId);
+  const full = useGetRedlineEntity('Ride', rideId ?? '', { query: { enabled: !!rideId && !st.isLoading, retry: retryRideRead, queryKey: [...getGetRedlineEntityQueryKey('Ride', rideId ?? ''), st.uid ?? 'guest'] } });
+  const ride = rideReadDenied(full.error) ? undefined : (full.data as unknown as Ride | undefined) ?? st.rides.find((r) => r.id === rideId);
   if (st.isLoading || (full.isLoading && !ride)) return <View style={s.screen}><ScreenTop back backLabel="Feed" /><View style={content}><LoadingBlock label="Loading ride…" /></View></View>;
   if (st.isError) return <View style={s.screen}><ScreenTop back backLabel="Feed" /><View style={content}><ErrorState onRetry={() => st.refetch()} error={st.error} /></View></View>;
   if (!ride) return (
@@ -88,13 +89,14 @@ export default function RideDetail() {
           {ridePoints(ride, own ? 'full' : 'simplified').length > 1 ? <RideMap points={ridePoints(ride, own ? 'full' : 'simplified')} /> : <RoutePreview points={ride.trace} />}
           <View style={{ flexDirection: 'row', gap: space['2'] }}>
             <StatBlock label="Distance" value={fmtNum(ride.distance_mi ?? 0, 1)} unit="mi" accent size={M.rideStat} />
-            <StatBlock label="Time" value={formatRideTime(ride.duration_min)} size={M.rideStat} />
+            <StatBlock label={own ? 'Time' : 'Time (approx.)'} value={formatRideTime(ride.duration_min, !own)} size={M.rideStat} />
           </View>
           <View style={{ flexDirection: 'row', gap: space['2'] }}>
             <StatBlock label="Avg" value={formatSpeed(ride.avg_speed_mph)} unit="mph" size={M.rideStat} />
             <StatBlock label="Top" value={formatSpeed(ride.max_speed_mph)} unit="mph" size={M.rideStat} />
           </View>
           <Text style={s.hint}>Time includes stops and excludes manual pauses. Average speed uses this recording time.</Text>
+          {!own ? <Body muted>Shared statistics are rounded for privacy. Your own ride keeps its full recorded precision.</Body> : null}
           {ride.max_speed_mph == null ? <Body muted>Top speed unavailable: no GPS speed reading was saved.</Body> : null}
         </Panel>
         <Button testID="ride-cheer" label={kudos.length + ' cheers'} icon="zap" variant={liked ? 'primary' : 'neutral'} disabled={!!busy} onPress={() => toggle(ride)} />

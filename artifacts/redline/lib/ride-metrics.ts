@@ -25,8 +25,10 @@ export function periodAverageMph(rides: readonly { distance_mi?: Measurement; du
 export const formatSpeed = (speed: Measurement) => measured(speed) ? speed.toFixed(1) : 'N/A';
 
 /** m:ss below an hour, h:mm:ss above; stored duration remains fractional minutes. */
-export function formatRideTime(minutes: Measurement) {
+export function formatRideTime(minutes: Measurement, shared = false) {
   if (!measured(minutes)) return 'N/A';
+  // The server intentionally coarsens non-owner summaries; do not imply exact seconds.
+  if (shared) return `~${Math.round(minutes)}m`;
   const seconds = Math.round(minutes * 60);
   const pad = (value: number) => String(value).padStart(2, '0');
   const hours = Math.floor(seconds / 3600);

@@ -12,7 +12,7 @@ import { Panel } from '@workspace/mototrack-ui/components/native/card';
 import { Chip } from '@workspace/mototrack-ui/components/native/chip';
 import { success, tap, warn } from '@workspace/mototrack-ui/components/native/haptics';
 import { Field } from '@workspace/mototrack-ui/components/native/input';
-import { C, M, T, radii, s, space } from '@workspace/mototrack-ui/components/native/theme';
+import { C, M, T, radii, s, space, useFocusRing } from '@workspace/mototrack-ui/components/native/theme';
 import { Body, Caps, Mono } from '@workspace/mototrack-ui/components/native/typography';
 import { Avatar } from '@/components/ui';
 import { RideMap } from '@/components/ride-map';
@@ -48,9 +48,13 @@ export function RideCard({ ride }: { ride: Ride }) {
   const comments = st.commentsByRide.get(ride.id)?.length ?? 0;
   const rider = st.riderByUser.get(ride.created_by_id);
   const photo = ride.photos?.[0];
+  const { focusProps, ring } = useFocusRing();
+  const own = st.uid === ride.created_by_id;
   const open = () => router.push({ pathname: '/rides/[rideId]', params: { rideId: ride.id } });
   return (
-    <RideCardFrame testID={'ride-' + ride.id} onPress={open} accessibilityLabel={'Open ride ' + ride.title}>
+    <RideCardFrame testID={'ride-' + ride.id}>
+      <Pressable accessibilityRole="link" accessibilityLabel={'Open ride ' + ride.title} {...focusProps}
+        onPress={() => { tap(); open(); }} style={[{ gap: space['4'] }, ring]} testID={'open-ride-' + ride.id}>
       <View style={s.row}>
         <Avatar name={ride.rider_name ?? rider?.display_name} url={ride.rider_avatar || rider?.avatar_url} />
         <View style={{ flex: 1 }}>
@@ -70,9 +74,10 @@ export function RideCard({ ride }: { ride: Ride }) {
       </View>
       <RideStats stats={[
         { label: 'Distance', value: fmtNum(ride.distance_mi ?? 0, 1), unit: 'mi' },
-        { label: 'Time', value: formatRideTime(ride.duration_min) },
+        { label: own ? 'Time' : 'Time (approx.)', value: formatRideTime(ride.duration_min, !own) },
         { label: 'Top speed', value: formatSpeed(ride.max_speed_mph), unit: 'mph' },
       ]} />
+      </Pressable>
       <View style={{ flexDirection: 'row', gap: space['3'], borderTopWidth: M.border, borderTopColor: C.border, paddingTop: space['3'] }}>
         <Pressable testID={'cheer-' + ride.id} accessibilityRole="button" accessibilityState={{ selected: liked }} accessibilityLabel={kudos.length + ' cheers'} onPress={() => toggle(ride)}
           style={[s.row, { gap: space['2'], minHeight: M.touch, paddingHorizontal: space['4'], borderRadius: radii.pill, borderWidth: M.border, borderColor: liked ? C.orange : C.border }]}>

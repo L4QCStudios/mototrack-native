@@ -32,6 +32,9 @@ test('presentation keeps seconds, rolls over correctly, and distinguishes missin
   assert.equal(formatRideTime(59.999), '1:00:00');
   assert.equal(formatRideTime(70), '1:10:00');
   assert.equal(formatRideTime(0), '0:00');
+  assert.equal(formatRideTime(1.45), '1:27');
+  assert.equal(formatRideTime(1, true), '~1m');
+  assert.equal(formatRideTime(null, true), 'N/A');
   assert.equal(formatSpeed(33.142448103078024), '33.1');
   assert.equal(formatSpeed(0), '0.0');
   for (const invalid of [undefined, null, NaN, Infinity, -1]) {

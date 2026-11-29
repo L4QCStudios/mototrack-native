@@ -12,6 +12,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const { staticFile } = require('./static-path.cjs');
 
 const STATIC_ROOT = path.resolve(__dirname, '..', 'static-build');
 const TEMPLATE_PATH = path.resolve(__dirname, 'templates', 'landing-page.html');
@@ -63,10 +64,11 @@ function toScriptString(value) {
     .replaceAll('&', '\\u0026');
 }
 
-function serveManifest(platform, res) {
-  const manifestPath = path.join(STATIC_ROOT, platform, 'manifest.json');
-
-  if (!fs.existsSync(manifestPath)) {
+function serveManifest(platform, res, staticRoot) {
+  // Literal allowlist: a platform header must never become a filesystem path.
+  const relative = platform === 'ios' ? '/ios/manifest.json' : platform === 'android' ? '/android/manifest.json' : null;
+  const resolved = relative ? staticFile(staticRoot, relative) : { status: 400 };
+  if (resolved.status !== 200) {
     res.writeHead(404, { 'content-type': 'application/json' });
     res.end(
       JSON.stringify({ error: `Manifest not found for platform: ${platform}` }),
@@ -74,7 +76,7 @@ function serveManifest(platform, res) {
     return;
   }
 
-  const manifest = fs.readFileSync(manifestPath, 'utf-8');
+  const manifest = fs.readFileSync(resolved.file, 'utf-8');
   res.writeHead(200, {
     'content-type': 'application/json',
     'expo-protocol-version': '1',
@@ -83,12 +85,12 @@ function serveManifest(platform, res) {
   res.end(manifest);
 }
 
-function serveLandingPage(req, res, landingPageTemplate, appName) {
+function serveLandingPage(req, res, landingPageTemplate, appName, mountPath) {
   const forwardedProto = req.headers['x-forwarded-proto'];
   const protocol = forwardedProto || 'https';
   const host = req.headers['x-forwarded-host'] || req.headers['host'];
   const baseUrl = `${protocol}://${host}`;
-  const expsUrl = `exps://${host}${basePath}`;
+  const expsUrl = `exps://${host}${mountPath}`;
 
   const html = landingPageTemplate
     .replace(/BASE_URL_PLACEHOLDER/g, baseUrl)
@@ -100,22 +102,14 @@ function serveLandingPage(req, res, landingPageTemplate, appName) {
   res.end(html);
 }
 
-function serveStaticFile(urlPath, res) {
-  const safePath = path.normalize(urlPath).replace(/^(\.\.(\/|\\|$))+/, '');
-  const filePath = path.join(STATIC_ROOT, safePath);
-
-  if (!filePath.startsWith(STATIC_ROOT)) {
-    res.writeHead(403);
-    res.end('Forbidden');
+function serveStaticFile(urlPath, res, staticRoot) {
+  const resolved = staticFile(staticRoot, urlPath);
+  if (resolved.status !== 200) {
+    res.writeHead(resolved.status);
+    res.end(resolved.status === 403 ? 'Forbidden' : resolved.status === 400 ? 'Bad Request' : 'Not Found');
     return;
   }
-
-  if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
-    res.writeHead(404);
-    res.end('Not Found');
-    return;
-  }
-
+  const filePath = resolved.file;
   const ext = path.extname(filePath).toLowerCase();
   const contentType = MIME_TYPES[ext] || 'application/octet-stream';
   const content = fs.readFileSync(filePath);
@@ -126,29 +120,43 @@ function serveStaticFile(urlPath, res) {
 const landingPageTemplate = fs.readFileSync(TEMPLATE_PATH, 'utf-8');
 const appName = getAppName();
 
-const server = http.createServer((req, res) => {
-  const url = new URL(req.url || '/', `http://${req.headers.host}`);
-  let pathname = url.pathname;
+function createStaticServer(options = {}) {
+  const staticRoot = options.staticRoot || STATIC_ROOT;
+  const mountPath = (options.basePath ?? basePath).replace(/\/+$/, '');
+  return http.createServer((req, res) => {
+    try {
+      // The Host header is not needed to parse a path and can contain an invalid URL.
+      const url = new URL(req.url || '/', 'http://localhost');
+      let pathname = url.pathname;
 
-  if (basePath && pathname.startsWith(basePath)) {
-    pathname = pathname.slice(basePath.length) || '/';
-  }
+      if (mountPath && (pathname === mountPath || pathname.startsWith(mountPath + '/'))) {
+        pathname = pathname.slice(mountPath.length) || '/';
+      }
 
-  if (pathname === '/' || pathname === '/manifest') {
-    const platform = req.headers['expo-platform'];
-    if (platform === 'ios' || platform === 'android') {
-      return serveManifest(platform, res);
+      if (pathname === '/' || pathname === '/manifest') {
+        const platform = req.headers['expo-platform'];
+        if (platform === 'ios' || platform === 'android') {
+          return serveManifest(platform, res, staticRoot);
+        }
+
+        if (pathname === '/') {
+          return serveLandingPage(req, res, landingPageTemplate, appName, mountPath);
+        }
+      }
+
+      serveStaticFile(pathname, res, staticRoot);
+    } catch {
+      if (!res.headersSent) res.writeHead(400);
+      res.end('Unable to serve this request');
     }
+  });
+}
 
-    if (pathname === '/') {
-      return serveLandingPage(req, res, landingPageTemplate, appName);
-    }
-  }
-
-  serveStaticFile(pathname, res);
-});
-
-const port = parseInt(process.env.PORT || '3000', 10);
-server.listen(port, '0.0.0.0', () => {
-  console.log(`Serving static Expo build on port ${port}`);
-});
+if (require.main === module) {
+  const server = createStaticServer();
+  const port = parseInt(process.env.PORT || '3000', 10);
+  server.listen(port, '0.0.0.0', () => {
+    console.log(`Serving static Expo build on port ${port}`);
+  });
+}
+module.exports = { createStaticServer };

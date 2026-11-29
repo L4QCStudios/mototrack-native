@@ -34,7 +34,7 @@ test('stats switches the actual screen totals, breakdowns and chart labels betwe
     'expo-router': { router:{ navigate(){} } },
     '@/components/ui': { ...ui, ScreenTop:'ScreenTop', SignInCTA:'SignInCTA', ErrorState:'ErrorState', content:{} },
     '@/lib/data': { useRedline:()=>({ uid:'owner', isLoading:false, isError:false, get myRides(){throw Error('Stats must not use the capped public feed');} }) },
-    '@/lib/geo': { duration:v=>String(v), fmtNum:v=>String(v) },
+    '@/lib/geo': load(path.resolve(__dirname,'../lib/geo.ts'), { 'react-native': { Platform: { OS: 'web' } } }),
     '@/lib/stat-periods': load(path.resolve(__dirname,'../lib/stat-periods.ts'),{}),
     '@/lib/ride-metrics': load(path.resolve(__dirname,'../lib/ride-metrics.ts'),{}),
     '@workspace/api-client-react': { useListRedlineEntities(...args){calls.push(args);return { data:{items:rides,has_more:false},isLoading:false,isError:false };} },
@@ -50,17 +50,24 @@ test('stats switches the actual screen totals, breakdowns and chart labels betwe
   const render=()=>{cursor=0;return nodes(screen());};
   let tree=render();
   assert.equal(JSON.parse(calls[0][1].query).created_by_id,'owner');
-  assert.equal(tree.find(n=>n.type==='StatBlock'&&n.props.label==='Miles').props.value,'30');
+  assert.equal(tree.find(n=>n.type==='StatBlock'&&n.props.label==='Miles').props.value,'30.0');
   assert.equal(tree.find(n=>n.type==='StatBlock'&&n.props.label==='Avg').props.value,'45.0');
   assert.equal(tree.find(n=>n.type==='StatBlock'&&n.props.label==='Time').props.value,'40:00');
   tree.find(n=>n.props?.testID==='stats-season').props.onPress();
   tree=render();
-  assert.equal(tree.find(n=>n.type==='StatBlock'&&n.props.label==='Miles').props.value,'50');
+  assert.equal(tree.find(n=>n.type==='StatBlock'&&n.props.label==='Miles').props.value,'50.0');
   assert.equal(tree.find(n=>n.type==='StatBlock'&&n.props.label==='Avg').props.value,'42.9');
   assert.equal(tree.find(n=>n.type==='StatBlock'&&n.props.label==='Time').props.value,'1:10:00');
   assert.ok(tree.some(n=>n.type==='Heading'&&n.props.children==='Summer 2026'));
   assert.ok(tree.some(n=>n.type==='Caps'&&n.props.children==='Recent Seasons'));
   tree.find(n=>n.props?.testID==='stats-month').props.onPress();
   tree=render();
-  assert.equal(tree.find(n=>n.type==='StatBlock'&&n.props.label==='Miles').props.value,'30');
+  assert.equal(tree.find(n=>n.type==='StatBlock'&&n.props.label==='Miles').props.value,'30.0');
+  rides.splice(0, rides.length, { ...rides[1], distance_mi:0.32647, duration_min:1.45, title:'Short ride' });
+  tree=render();
+  assert.equal(tree.find(n=>n.type==='StatBlock'&&n.props.label==='Miles').props.value,'0.3');
+  assert.equal(tree.find(n=>n.type==='StatBlock'&&n.props.label==='Time').props.value,'1:27');
+  assert.equal(tree.find(n=>n.type==='StatBlock'&&n.props.label==='Avg').props.value,'13.5');
+  assert.ok(tree.some(n=>n.type==='Text'&&n.props.children==='0.3'), 'Chart keeps sub-mile distance labels');
+  assert.ok(tree.some(n=>n.type==='Mono'&&n.props.children==='0.3'), 'Overall total keeps tenths of a mile');
 });
