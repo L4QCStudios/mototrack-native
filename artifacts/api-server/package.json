@@ -14,6 +14,7 @@
     "@clerk/shared": "^4.49.0",
     "@expo-google-fonts/jetbrains-mono": "0.4.1",
     "@expo-google-fonts/space-grotesk": "0.4.1",
+    "@replit/connectors-sdk": "0.7.0",
     "@resvg/resvg-wasm": "^2.6.2",
     "@workspace/api-zod": "workspace:*",
     "@workspace/db": "workspace:*",

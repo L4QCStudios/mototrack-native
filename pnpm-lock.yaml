@@ -167,6 +167,9 @@ importers:
       '@replit/connectors-sdk':
         specifier: ^0.7.0
         version: 0.7.0
+      '@replit/revenuecat-sdk':
+        specifier: 5.0.0
+        version: 5.0.0(typescript@5.9.3)
     devDependencies:
       prettier:
         specifier: ^3.9.10
@@ -189,6 +192,9 @@ importers:
       '@expo-google-fonts/space-grotesk':
         specifier: 0.4.1
         version: 0.4.1
+      '@replit/connectors-sdk':
+        specifier: 0.7.0
+        version: 0.7.0
       '@resvg/resvg-wasm':
         specifier: ^2.6.2
         version: 2.6.2
@@ -728,6 +734,9 @@ importers:
       react-native-maps:
         specifier: 1.29.11
         version: 1.29.11(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+      react-native-purchases:
+        specifier: 12.0.0
+        version: 12.0.0(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
       react-native-qrcode-svg:
         specifier: ^6.3.56
         version: 6.3.56(react-native-svg@15.16.0(react-native@0.88.1(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
@@ -2716,6 +2725,11 @@ packages:
   '@replit/connectors-sdk@0.7.0':
     resolution: {integrity: sha512-8AXbiKo5b+0k/x/WjD5O5YIgTGYHx484bydTKLWXDLq6LW3sg0Aq1ClSjp3Mlc91NDpun47TDgIYgFIOKcj0EA==}
 
+  '@replit/revenuecat-sdk@5.0.0':
+    resolution: {integrity: sha512-waW/1S5P53KNoTAfDdN+aDevzaTKSPb1GdLTWdFSwYaRqOlS+ljm8lkD3SHcLqhjnTgC/tmhNH4oo1TeLfKeXA==}
+    peerDependencies:
+      typescript: ^5
+
   '@replit/vite-plugin-cartographer@0.5.21':
     resolution: {integrity: sha512-E5rco8Mov05QDfUOjoim3MVJdDX0/pBYql5Jay3w9cqmU/QOL6cEOUAjsBZPB/V8FEChsk++sZUrcWt1bHaAoQ==}
 
@@ -2728,6 +2742,15 @@ packages:
   '@resvg/resvg-wasm@2.6.2':
     resolution: {integrity: sha512-FqALmHI8D4o6lk/LRWDnhw95z5eO+eAa6ORjVg09YRR7BkcM6oPHU9uyC0gtQG5vpFLvgpeU4+zEAz2H8APHNw==}
     engines: {node: '>= 10'}
+
+  '@revenuecat/purchases-js-hybrid-mappings@21.0.0':
+    resolution: {integrity: sha512-A/TyoGpQ0nZYjd7IYxFsilW0cSggsts791VTBGuNv8zRFJWRvPaNT7UlvMLK/P6glveyCu1rO5M9pdCY7GTiPw==}
+
+  '@revenuecat/purchases-js@1.78.1':
+    resolution: {integrity: sha512-ezNgnA3Y2lng21o3eDl3bpEdxQePC7ecvxXXoztMqBDj47UPaU0CoB8u2wBo8Vt2iJMGW6aFkXBjjkCG0jI4Ow==}
+
+  '@revenuecat/purchases-typescript-internal@21.0.0':
+    resolution: {integrity: sha512-FcLLQIL5MSoUmn+HwHCquLgq9uhK2/8qw3XUh4SPrW/dugqeV4WQ/c9Uda+NRemq/Gtw7Tzg8gY2/3xUOxCStw==}
 
   '@rolldown/pluginutils@1.0.0-rc.3':
     resolution: {integrity: sha512-eybk3TjzzzV97Dlj5c+XrBFW57eTNhzod66y9HrBlzJ6NsCrWCp/2kaPS3K9wJmurBC0Tdw4yPjXKZqlznim3Q==}
@@ -5221,6 +5244,16 @@ packages:
       react: '>= 18.3.1'
       react-native: '>= 0.76.0'
       react-native-web: '>= 0.11'
+    peerDependenciesMeta:
+      react-native-web:
+        optional: true
+
+  react-native-purchases@12.0.0:
+    resolution: {integrity: sha512-/HDfo1N9WtDx8Uo7qVS+rXjkXgLIOIWWDGgsGuCPjUGdh2HNIENP6C8qnaxNz+yysL1KylVs+4z3Owca2IuK4Q==}
+    peerDependencies:
+      react: '>= 16.6.3'
+      react-native: '>= 0.88.0'
+      react-native-web: '*'
     peerDependenciesMeta:
       react-native-web:
         optional: true
@@ -8887,6 +8920,10 @@ snapshots:
 
   '@replit/connectors-sdk@0.7.0': {}
 
+  '@replit/revenuecat-sdk@5.0.0(typescript@5.9.3)':
+    dependencies:
+      typescript: 5.9.3
+
   '@replit/vite-plugin-cartographer@0.5.21':
     dependencies:
       '@babel/parser': 7.29.15
@@ -8904,6 +8941,14 @@ snapshots:
       '@jridgewell/trace-mapping': 0.3.31
 
   '@resvg/resvg-wasm@2.6.2': {}
+
+  '@revenuecat/purchases-js-hybrid-mappings@21.0.0':
+    dependencies:
+      '@revenuecat/purchases-js': 1.78.1
+
+  '@revenuecat/purchases-js@1.78.1': {}
+
+  '@revenuecat/purchases-typescript-internal@21.0.0': {}
 
   '@rolldown/pluginutils@1.0.0-rc.3': {}
 
@@ -11665,6 +11710,15 @@ snapshots:
   react-native-maps@1.29.11(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0):
     dependencies:
       '@types/geojson': 7946.0.16
+      react: 19.3.0
+      react-native: 0.88.1(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.3.0)
+    optionalDependencies:
+      react-native-web: 0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+
+  react-native-purchases@12.0.0(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0):
+    dependencies:
+      '@revenuecat/purchases-js-hybrid-mappings': 21.0.0
+      '@revenuecat/purchases-typescript-internal': 21.0.0
       react: 19.3.0
       react-native: 0.88.1(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.3.0)
     optionalDependencies:
