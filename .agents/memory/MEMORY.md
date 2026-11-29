@@ -19,4 +19,4 @@
 - [Usage leaderboard](usage-leaderboard.md) — app-wide participation, never racing; existing ride rules and corroborated completed events, not creation spam.
 - [Ride overlay exports](ride-overlay-exports.md) — PNG-first phone-compatible artwork; external copies cannot be revoked, and sharing can outlive the Android chooser.
 - [Worldwide language support](global-language-policy.md) — approved 35-language target; account language and display units must not change event regions, timezones or ride rules.
-- [RevenueCat setup](revenuecat-setup.md) — user created an external account only; distinguish account creation from configured projects and purchases.
+- [RevenueCat setup](revenuecat-setup.md) — verify the authorized account and sample catalog; approved test pricing does not authorize live charges.
