@@ -12,8 +12,12 @@
   "dependencies": {
     "@clerk/express": "^2.1.98",
     "@clerk/shared": "^4.49.0",
+    "@expo-google-fonts/jetbrains-mono": "0.4.1",
+    "@expo-google-fonts/space-grotesk": "0.4.1",
+    "@resvg/resvg-wasm": "^2.6.2",
     "@workspace/api-zod": "workspace:*",
     "@workspace/db": "workspace:*",
+    "@workspace/mototrack-ui": "workspace:*",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "drizzle-orm": "catalog:",

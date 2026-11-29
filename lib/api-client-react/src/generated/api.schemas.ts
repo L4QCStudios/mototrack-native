@@ -5,6 +5,69 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export type RideOverlayOptionsLayout = typeof RideOverlayOptionsLayout[keyof typeof RideOverlayOptionsLayout];
+
+
+export const RideOverlayOptionsLayout = {
+  strip: 'strip',
+  stamp: 'stamp',
+} as const;
+
+export type RideOverlayOptionsInk = typeof RideOverlayOptionsInk[keyof typeof RideOverlayOptionsInk];
+
+
+export const RideOverlayOptionsInk = {
+  light: 'light',
+  dark: 'dark',
+} as const;
+
+export type RideOverlayOptionsUnits = typeof RideOverlayOptionsUnits[keyof typeof RideOverlayOptionsUnits];
+
+
+export const RideOverlayOptionsUnits = {
+  mi: 'mi',
+  km: 'km',
+} as const;
+
+export type RideOverlayOptionsStatsItem = typeof RideOverlayOptionsStatsItem[keyof typeof RideOverlayOptionsStatsItem];
+
+
+export const RideOverlayOptionsStatsItem = {
+  distance: 'distance',
+  time: 'time',
+  average: 'average',
+  top: 'top',
+} as const;
+
+export interface RideOverlayOptions {
+  layout: RideOverlayOptionsLayout;
+  ink: RideOverlayOptionsInk;
+  units: RideOverlayOptionsUnits;
+  /**
+     * @minItems 1
+     * @maxItems 4
+     */
+  stats: RideOverlayOptionsStatsItem[];
+  include_route: boolean;
+  include_title: boolean;
+}
+
+export type RideOverlayImageMimeType = typeof RideOverlayImageMimeType[keyof typeof RideOverlayImageMimeType];
+
+
+export const RideOverlayImageMimeType = {
+  'image/png': 'image/png',
+} as const;
+
+export interface RideOverlayImage {
+  png_base64: string;
+  mime_type: RideOverlayImageMimeType;
+  filename: string;
+  width: number;
+  height: number;
+  route_included: boolean;
+}
+
 export interface LeaderboardConsent {
   opt_in: boolean;
 }

@@ -16,7 +16,9 @@
       "supportsTablet": false
     },
     "android": {
-      "blockedPermissions": ["android.permission.RECORD_AUDIO"]
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "favicon": "./public/favicon.svg",
@@ -56,7 +58,19 @@
       "./plugins/with-mototrack-maps.cjs",
       [
         "expo-notifications",
-        { "defaultChannel": "mototrack-silent-v1" }
+        {
+          "defaultChannel": "mototrack-silent-v1"
+        }
+      ],
+      "expo-sharing",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Allow MotoTrack to access photos you choose.",
+          "savePhotosPermission": "Allow MotoTrack to save your ride overlay images to Photos.",
+          "granularPermissions": [],
+          "isAccessMediaLocationEnabled": false
+        }
       ]
     ],
     "experiments": {

@@ -1,0 +1,16 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "J-kR4jHmlbbbHbOvTTLCo"
+uri = "file://generated-artifacts/overlay-checks/strip-transparent.png"
+type = "image"
+title = "MotoTrack transparent PNG sample"
+description = "Illustrative ride data and route, not one of your rides. Original 1600 × 400 transparent PNG for use as an image layer in photo or video editors."
+logical_id = "e90715b5-f73a-46fc-b745-418cb52a1189"
+content_hash = "sha256:3cba046552b32b50941cd23f9a3f8e9a908f7a9ee5e77ac1dea4f876395a77a8"
+size = 72064
+mtime_ms = 1795917481436
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:3b86f13e-79c9-42f7-bcd2-82dc4aaa2c83/e90715b5-f73a-46fc-b745-418cb52a1189/b150c894-6543-420e-9c14-0026e25ba69b"
+storage_version_token = "1795918698820089"
+content_type = "image/png"

@@ -17,3 +17,4 @@
 - [Authentication navigation](auth-navigation.md) — account transitions can remount navigation; use destination-aware completion and remove completed auth history.
 - [App tour policy](app-tour-policy.md) — new-account learning is optional, account-scoped and separate from consent; recordings and unsaved work take priority.
 - [Usage leaderboard](usage-leaderboard.md) — app-wide participation, never racing; existing ride rules and corroborated completed events, not creation spam.
+- [Ride overlay exports](ride-overlay-exports.md) — PNG-first phone-compatible artwork; external copies cannot be revoked, and sharing can outlive the Android chooser.

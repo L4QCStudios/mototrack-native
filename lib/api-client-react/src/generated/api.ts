@@ -56,6 +56,8 @@ import type {
   NearbyEvents,
   ProcessDiscoveryBody,
   RedlineData,
+  RideOverlayImage,
+  RideOverlayOptions,
   RideReminderAck,
   RideReminderInstallationInput,
   RideReminderInstallationProof,
@@ -130,6 +132,95 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getCreateRideOverlayUrl = (rideId: string,) => {
+
+
+
+
+  return `/api/redline/rides/${rideId}/overlay`
+}
+
+/**
+ * @summary Render an owner-only MotoTrack PNG with optional privacy-trimmed route
+ */
+export const createRideOverlay = async (rideId: string,
+    rideOverlayOptions: RideOverlayOptions, options?: Parameters<typeof customFetch>[1]): Promise<RideOverlayImage> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<RideOverlayImage>(getCreateRideOverlayUrl(rideId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(rideOverlayOptions)
+  }
+);}
+
+
+
+
+
+export const getCreateRideOverlayMutationKey = () => ['createRideOverlay'] as const;
+
+export const getCreateRideOverlayMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRideOverlay>>, TError,CreateRideOverlayMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createRideOverlay>>, TError,CreateRideOverlayMutationVariables, TContext> => {
+
+const mutationKey = getCreateRideOverlayMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createRideOverlay>>, CreateRideOverlayMutationVariables> = (props) => {
+          const {rideId,data} = props ?? {};
+
+          return  createRideOverlay(rideId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateRideOverlayMutationResult = NonNullable<Awaited<ReturnType<typeof createRideOverlay>>>
+    export type CreateRideOverlayMutationBody = BodyType<RideOverlayOptions>
+    export type CreateRideOverlayMutationError = ErrorType<void>
+    export type CreateRideOverlayMutationVariables = {rideId: string;data: BodyType<RideOverlayOptions>}
+
+    /**
+ * @summary Render an owner-only MotoTrack PNG with optional privacy-trimmed route
+ */
+export const useCreateRideOverlay = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRideOverlay>>, TError,CreateRideOverlayMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createRideOverlay>>,
+        TError,
+        CreateRideOverlayMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateRideOverlayMutationOptions(options), queryClient);
+    }
 
 export const getGetLeaderboardUrl = (params?: GetLeaderboardParams,) => {
   const normalizedParams = new URLSearchParams();

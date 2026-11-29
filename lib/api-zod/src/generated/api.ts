@@ -9,6 +9,36 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Render an owner-only MotoTrack PNG with optional privacy-trimmed route
+ */
+export const CreateRideOverlayParams = zod.object({
+  "rideId": zod.coerce.string()
+})
+
+export const createRideOverlayBodyStatsMax = 4;
+
+
+
+export const CreateRideOverlayBody = zod.object({
+  "layout": zod.enum(['strip', 'stamp']),
+  "ink": zod.enum(['light', 'dark']),
+  "units": zod.enum(['mi', 'km']),
+  "stats": zod.array(zod.enum(['distance', 'time', 'average', 'top'])).min(1).max(createRideOverlayBodyStatsMax),
+  "include_route": zod.boolean(),
+  "include_title": zod.boolean()
+})
+
+export const CreateRideOverlayResponse = zod.object({
+  "png_base64": zod.string(),
+  "mime_type": zod.enum(['image/png']),
+  "filename": zod.string(),
+  "width": zod.int(),
+  "height": zod.int(),
+  "route_included": zod.boolean()
+})
+
+
+/**
  * @summary Account-aware global usage rankings with verified activity counts only
  */
 export const getLeaderboardQueryCategoryDefault = `rides`;

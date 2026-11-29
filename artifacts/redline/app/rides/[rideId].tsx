@@ -12,6 +12,7 @@ import { tap, warn } from '@workspace/mototrack-ui/components/native/haptics';
 import { LoadingBlock } from '@workspace/mototrack-ui/components/native/loading';
 import { RoutePreview } from '@workspace/mototrack-ui/components/native/route-preview';
 import { RideMap } from '@/components/ride-map';
+import { RideExportSheet } from '@/components/RideExportSheet';
 import { EventChip, GroupChip, ridePoints } from '@/components/social';
 import { C, M, T, s, space } from '@workspace/mototrack-ui/components/native/theme';
 import { Body, Caps, Heading, StatBlock } from '@workspace/mototrack-ui/components/native/typography';
@@ -32,6 +33,7 @@ export default function RideDetail() {
   const { toggle, busy } = useCheer();
   const [deleting, setDeleting] = useState(false);
   const [tab, setTab] = useState<'ride' | 'passed'>('ride');
+  const [exportOpen, setExportOpen] = useState(false);
   // Full individual response (owner raw route / others' full sanitized line); bootstrap is a bounded overview.
   const full = useGetRedlineEntity('Ride', rideId ?? '', { query: { enabled: !!rideId && !st.isLoading, queryKey: [...getGetRedlineEntityQueryKey('Ride', rideId ?? ''), st.uid ?? 'guest'] } });
   const ride = (full.data as unknown as Ride | undefined) ?? st.rides.find((r) => r.id === rideId);
@@ -97,6 +99,7 @@ export default function RideDetail() {
         </Panel>
         <Button testID="ride-cheer" label={kudos.length + ' cheers'} icon="zap" variant={liked ? 'primary' : 'neutral'} disabled={!!busy} onPress={() => toggle(ride)} />
         {ride.notes ? <Panel style={{ gap: space['2'] }}><Caps>Notes</Caps><Body>{ride.notes}</Body></Panel> : null}
+        {own ? <Button testID="export-overlay" variant="outline" icon="image" label="Export overlay" onPress={() => { tap(); setExportOpen(true); }} /> : null}
         {own ? <RideVisibilityEditor ride={ride} /> : null}
         <View style={{ flexDirection: 'row', gap: space['2'] }}>
           {([['Type', ride.ride_type], ['Weather', ride.weather], ['Road', ride.road_conditions]] as const).map(([l, v]) => (
@@ -106,6 +109,7 @@ export default function RideDetail() {
         <RideComments rideId={ride.id} />
         </>}
       </ScrollView>
+      {own && st.uid ? <RideExportSheet key={st.uid + ':' + ride.id} open={exportOpen} onClose={() => setExportOpen(false)} rideId={ride.id} /> : null}
     </View>
   );
 }

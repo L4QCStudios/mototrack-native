@@ -11,6 +11,27 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /redline/rides/{rideId}/overlay:
+    post:
+      operationId: createRideOverlay
+      summary: Render an owner-only MotoTrack PNG with optional privacy-trimmed route
+      parameters:
+        - { name: rideId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RideOverlayOptions" }
+      responses:
+        "200":
+          description: Transient PNG bytes for preview, device saving or file sharing
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RideOverlayImage" }
+        "400": { description: Invalid export options }
+        "401": { description: Sign-in required }
+        "403": { description: Account changed during export }
+        "404": { description: Owned saved ride not found }
   /redline/leaderboard:
     get:
       operationId: getLeaderboard
@@ -617,6 +638,31 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    RideOverlayOptions:
+      type: object
+      required: [layout, ink, units, stats, include_route, include_title]
+      properties:
+        layout: { type: string, enum: [strip, stamp] }
+        ink: { type: string, enum: [light, dark] }
+        units: { type: string, enum: [mi, km] }
+        stats:
+          type: array
+          minItems: 1
+          maxItems: 4
+          uniqueItems: true
+          items: { type: string, enum: [distance, time, average, top] }
+        include_route: { type: boolean }
+        include_title: { type: boolean }
+    RideOverlayImage:
+      type: object
+      required: [png_base64, mime_type, filename, width, height, route_included]
+      properties:
+        png_base64: { type: string }
+        mime_type: { type: string, enum: [image/png] }
+        filename: { type: string }
+        width: { type: integer }
+        height: { type: integer }
+        route_included: { type: boolean }
     LeaderboardConsent:
       type: object
       required: [opt_in]
