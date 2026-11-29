@@ -3,11 +3,11 @@ name: RevenueCat account and setup distinction
 description: The user's external account must not be mistaken for configured purchases.
 ---
 
-The user created an account directly on RevenueCat's website and says they created a MotoTrack project before connecting Replit. A connected project with the same name must not be assumed to be their original project. Account or project creation alone does not prove products, entitlements, offerings or store connections are configured.
+The user created an account directly on RevenueCat's website and a MotoTrack project before connecting Replit. Comparing their dashboard URL with the app's API configuration confirmed this is the same project, not a separate replacement. Account or project creation alone does not prove products, entitlements, offerings or store connections are configured.
 
-**Why:** The user initially clarified that only their account existed, and later said, "I made a mototrack project first," while expressing uncertainty about which project was connected.
+**Why:** The user said, "I made a mototrack project first," and supplied its dashboard URL to resolve uncertainty about which project was connected.
 
-**How to apply:** Compare the app's configured project ID with the project the user is viewing before changing connections or catalogs. Do not rely on matching project names or assume a separate setup is automatically linked. Preserve MotoTrack's current upgrade design when connecting purchases. Use secure configuration for credentials, not chat.
+**How to apply:** Preserve the existing project and catalog unless a change is requested. When comparing identifiers, the dashboard URL uses the ID without the API's `proj` prefix; do not mistake that formatting difference for a second project. Do not rely on matching names alone. Preserve MotoTrack's current upgrade design when connecting purchases. Use secure configuration for credentials, not chat.
 
 Connection setup can provision a sample catalog even when the user has not configured products. Sample prices are not approved MotoTrack pricing.
 
