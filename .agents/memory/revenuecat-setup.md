@@ -1,10 +1,10 @@
 ---
-name: Existing RevenueCat setup
-description: Reuse the user's RevenueCat setup when connecting MotoTrack purchases.
+name: RevenueCat account and setup distinction
+description: The user's external account must not be mistaken for configured purchases.
 ---
 
-The user set up RevenueCat directly on RevenueCat's website, not through Replit, and wants to integrate it with MotoTrack's already-designed features.
+The user created an account directly on RevenueCat's website, not through Replit. Account creation alone must not be treated as proof that a project, products, entitlements, offerings or store connections exist.
 
-**Why:** The user stated, "I have the revenuecat set up and it wants me to create paywalls and such, how do I integrate it with the already designed features?" They confirmed that they set it up directly on RevenueCat.
+**Why:** After initially saying RevenueCat was set up, the user clarified, "All I did was create my account in revenue cat, nothing is connected or started on it."
 
-**How to apply:** Reuse the existing external project and catalog rather than automatically provisioning another project. Connect billing to the current upgrade screen rather than assuming a new paywall design is needed. Use secure configuration for credentials, not chat.
+**How to apply:** Check the actual configuration before assuming there is an existing catalog to reuse. A Replit-managed setup is a separate choice, not an automatic link to the external account. Preserve MotoTrack's current upgrade design when connecting purchases. Use secure configuration for credentials, not chat.
