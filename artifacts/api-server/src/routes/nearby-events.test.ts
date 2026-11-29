@@ -7,6 +7,17 @@ import express from "express";
 import { pool } from "@workspace/db";
 import router from "./redline";
 import { eventArea, searchEventAreas } from "../lib/event-areas";
+import { validateFutureEvent } from "../lib/social/event-window";
+
+test("event dates use the meeting timezone and historical location edits remain allowed", () => {
+  const now = new Date("2026-11-29T00:30:00Z");
+  assert.doesNotThrow(() => validateFutureEvent({ event_date: "2026-11-28", timezone: "America/Denver" }, {}, now));
+  assert.throws(() => validateFutureEvent({ event_date: "2026-11-28", timezone: "UTC" }, {}, now), /already passed/);
+  assert.doesNotThrow(() => validateFutureEvent({ location_lat: 41, location_lng: -111 },
+    { id: "historical", event_date: "2001-01-01", timezone: "UTC" }, now));
+  assert.throws(() => validateFutureEvent({ event_date: "2001-01-01" },
+    { id: "future", event_date: "2099-06-02", timezone: "UTC" }, now), /already passed/);
+});
 
 test("regional event discovery uses public areas, spherical distance and account-owned lists", async t => {
   assert.notEqual(process.env.NODE_ENV, "production");
@@ -84,6 +95,13 @@ test("regional event discovery uses public areas, spherical distance and account
       const first = await request("/my-events", host), second = await request("/my-events?page=2", host);
       assert.equal(first.body.has_more, true);
       assert.equal(new Set([...first.body.items, ...second.body.items].map((e: any) => e.id)).size, ids.length);
+    });
+    await t.test("new events reject past dates and missing meeting points before saving", async () => {
+      const point = { location_lat: 40.78, location_lng: -111.93, timezone: "America/Denver" };
+      const past = await request("/entities/Event", host, "POST", { ...point, title: "Past fixture", event_date: "2001-01-01" });
+      assert.equal(past.status, 400); assert.match(past.body.error, /already passed/);
+      const missing = await request("/entities/Event", host, "POST", { title: "No point fixture", event_date: "2099-06-02" });
+      assert.equal(missing.status, 400); assert.match(missing.body.error, /meeting point/);
     });
     await t.test("event coordinates validate as a pair and an area edit does not change scheduled instants", async () => {
       const body = { title: "Future timed fixture", event_date: "2099-06-02", starts_at: "2099-06-02T10:00:00Z",

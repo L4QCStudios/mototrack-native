@@ -1,6 +1,11 @@
 // Generated source-English fallback catalog.
 import type { Catalog } from '../translation';
 const en: Catalog = {
+  "Confirm a meeting point on the map before saving.": "Confirm a meeting point on the map before saving.",
+  "Map unavailable. Enter the meeting coordinates below.": "Map unavailable. Enter the meeting coordinates below.",
+  "Meeting notes (optional)": "Meeting notes (optional)",
+  "Tap the map to select the public meeting point, then confirm. Typed notes do not set the location.": "Tap the map to select the public meeting point, then confirm. Typed notes do not set the location.",
+  "That date has already passed. Choose today or a future date.": "That date has already passed. Choose today or a future date.",
   "Invite your riding buddy": "Invite your riding buddy",
   "  · demo": "  · demo",
   " (UTC)": " (UTC)",

@@ -4,7 +4,7 @@ import React, { useRef, useState } from 'react';
 import { View } from 'react-native';
 import { PhotoField, Sheet } from '@/components/Sheet';
 import type { EventArea } from '@workspace/api-client-react';
-import { EventAreaField } from '@/components/EventAreaField';
+import { EventMeetingPointField } from '@/components/EventMeetingPointField';
 import { Message } from '@workspace/mototrack-ui/components/native/alert';
 import { Button } from '@workspace/mototrack-ui/components/native/button';
 import { Chip, ChipSelect } from '@workspace/mototrack-ui/components/native/chip';
@@ -130,13 +130,13 @@ export function EventForm({ open, onClose }: { open: boolean; onClose: () => voi
   const save = async () => {
     if (saving.current) return;
     const draft = latest.current;
-    const errors = eventFieldErrors(draft.title, draft.date);
+    const errors = eventFieldErrors(draft.title, draft.date, draft.timezone.trim() || tz);
     setFields(errors); setErr(null);
     if (Object.keys(errors).length) { warn(); return; }
     let window: ReturnType<typeof eventWindowFromForm>;
     try { window = eventWindowFromForm(draft.date, draft.start, draft.end, draft.timezone.trim() || tz); }
     catch (e) { setErr(e instanceof Error ? e.message : 'Check the event date, times and time zone.'); warn(); return; }
-    if (!draft.area) { setErr('Choose the event area so nearby riders can find your event.'); warn(); return; }
+    if (!draft.area) { setErr('Confirm a meeting point on the map before saving.'); warn(); return; }
     saving.current = true;
     setBusy(true); setErr(null);
     try {
@@ -154,11 +154,12 @@ export function EventForm({ open, onClose }: { open: boolean; onClose: () => voi
   };
   let quick: string[] = [];
   try { quick = suggestedEventDates(f.timezone.trim() || tz); } catch { /* Invalid zones are explained on Save; never guess another zone. */ }
+  const dateWarning = /^\d{4}-\d{2}-\d{2}$/.test(f.date.trim()) ? eventFieldErrors(f.title, f.date, f.timezone.trim() || tz).date : undefined;
   return (
     <Sheet open={open} onClose={() => { if (!saving.current) onClose(); }} title="Plan a group ride" eyebrow="Ride calendar">
       <View pointerEvents={busy ? 'none' : 'auto'} style={{ gap: space['4'] }}>
       <Field label="Title" value={f.title} onChangeText={set('title')} editable={!busy} maxLength={500} error={fields.title} placeholder="Sunrise coffee loop" testID="event-title" />
-      <Field label="Ride date (YYYY-MM-DD)" value={f.date} onChangeText={set('date')} editable={!busy} error={fields.date} placeholder="YYYY-MM-DD" hint="Year-month-day, for example 2027-06-01. Suggestions use the time zone below." autoCorrect={false} autoCapitalize="none" keyboardType="numbers-and-punctuation" testID="event-date" />
+      <Field label="Ride date (YYYY-MM-DD)" value={f.date} onChangeText={set('date')} editable={!busy} error={dateWarning ?? fields.date} placeholder="YYYY-MM-DD" hint="Year-month-day, for example 2027-06-01. Suggestions use the time zone below." autoCorrect={false} autoCapitalize="none" keyboardType="numbers-and-punctuation" testID="event-date" />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space['2'] }}>
         {quick.map((d) => <Chip key={d} small label={d} testID={'event-date-' + d} disabled={busy} active={f.date.trim() === d} onPress={() => set('date')(d)} />)}
       </View>
@@ -168,9 +169,10 @@ export function EventForm({ open, onClose }: { open: boolean; onClose: () => voi
         <View style={{ flex: 1 }}><Field label="Ride ends" value={f.end} onChangeText={set('end')} editable={!busy} placeholder="13:00" keyboardType="numbers-and-punctuation" testID="event-end" /></View>
       </View>
       <Body muted>Add both ride times to make verified event-leadership credit available after the event finishes.</Body>
-      <EventAreaField value={f.area} disabled={busy} onSelect={area => change({ area, region: area.label, timezone: area.timezone })} />
+      <EventMeetingPointField active={open} value={f.area} disabled={busy} onPendingChange={() => change({ area: null })}
+        onSelect={area => change({ area, region: area.label, timezone: area.timezone })} />
       <Field label="Time zone" value={f.timezone} onChangeText={set('timezone')} editable={!busy} testID="event-timezone" autoCapitalize="none" autoCorrect={false} hint="Suggested from the selected area. Confirm this is the meeting area's IANA zone. Ride times use this zone." />
-      <Field label="Meet location" value={f.location} onChangeText={set('location')} editable={!busy} placeholder="Corner coffee, Golden" />
+      <Field label="Meeting notes (optional)" value={f.location} onChangeText={set('location')} editable={!busy} placeholder="Corner coffee, Golden" />
       <Field label="Region" value={f.region} onChangeText={set('region')} editable={!busy} placeholder="Front Range, CO" />
       <View style={{ gap: space['2'] }}>
         <Caps>Ride type</Caps>

@@ -23,7 +23,7 @@ import { encounters } from "../lib/social/views";
 import { runSocialJobs } from "../lib/social/worker";
 import { metrics, validPoints } from "../lib/social/geometry";
 import { deviceCleanupProof } from "../lib/social/device-proof";
-import { validateEventWindow } from "../lib/social/event-window";
+import { validateEventWindow, validateFutureEvent } from "../lib/social/event-window";
 import { validateEventArea } from "../lib/event-areas";
 import nearbyEvents from "./nearby-events";
 import leaderboard from "./leaderboard";
@@ -327,7 +327,8 @@ router.post("/entities/:entity", asyncRoute(async (req, res) => {
     if (entity === "Event") {
       data.organizer_id = user.id; data.organizer_name = rider.display_name; data.invite_code = randomUUID();
       validateEventWindow(data);
-      validateEventArea(data);
+      validateFutureEvent(data);
+      validateEventArea(data, {}, true);
     }
     if (entity === "EventRsvp") {
       const event = await client.query("SELECT id FROM events WHERE id=$1", [data.event_id]);
@@ -382,7 +383,7 @@ router.patch("/entities/:entity/:id", asyncRoute(async (req, res) => {
     }
     if (entity === "Ride" && data.motorcycle_id && data.motorcycle_id !== record.motorcycle_id)
       await requireBikeAccess(client, record.created_by_id, data.motorcycle_id);
-    if (entity === "Event") { validateEventWindow(data, record); validateEventArea(data, record); }
+    if (entity === "Event") { validateEventWindow(data, record); validateFutureEvent(data, record); validateEventArea(data, record); }
     if (entity === "Friendship") {
       // Only the recipient can accept, and neither side may rewrite the relationship.
       if (user.id !== record.recipient_id && !isAdmin(user)) fail(403, "Only the recipient can accept a crew request.");

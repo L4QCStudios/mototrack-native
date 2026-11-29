@@ -3,8 +3,9 @@ import { getGetSharedRideEventQueryKey, useGetSharedRideEvent } from '@workspace
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { EventAreaField } from '@/components/EventAreaField';
-import { Pressable, ScrollView, Share, Text, View } from 'react-native';
+import { EventMeetingPointField } from '@/components/EventMeetingPointField';
+import { EventMeetingMap } from '@/components/event-meeting-map';
+import { Linking, Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { MediaImage } from '@/components/media';
 import { Message } from '@workspace/mototrack-ui/components/native/alert';
 import { Button } from '@workspace/mototrack-ui/components/native/button';
@@ -68,6 +69,13 @@ export default function EventDetail() {
         <Heading level={1}>{ev.title}</Heading>
         <Text style={s.hint}>Times in {eventZone}</Text>
         <View style={[s.row, { gap: space['2'] }]}><Feather name="map-pin" size={M.icon} color={C.muted} /><Text style={s.hint}>{ev.meet_location || ev.region || 'Location TBC'}</Text></View>
+        {ev.location_lat != null && ev.location_lng != null ? <>
+          <EventMeetingMap center={{ lat: ev.location_lat, lng: ev.location_lng, label: ev.region || 'Event area', timezone: eventZone }}
+            point={{ lat: ev.location_lat, lng: ev.location_lng }} onPick={() => {}} />
+          <Button label="Open map" icon="map-pin" variant="outline" size="sm" testID="event-open-map"
+            onPress={() => { void Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ev.location_lat + ',' + ev.location_lng)}`)
+              .catch(() => setErr('Could not select an area. Try again.')); }} />
+        </> : null}
         <Text style={s.hint}>{ev.ride_type ?? 'Ride'}{ev.pace ? ' · ' + ev.pace : ''} · hosted by {ev.organizer_name ?? 'a rider'}</Text>
         {ev.description ? <Body muted>{ev.description}</Body> : null}
         <Message text={err} />
@@ -76,7 +84,7 @@ export default function EventDetail() {
             onPress={() => setAreaEditor(!areaEditor)} testID="edit-event-area" />
           {ev.location_lat == null ? <Body muted>Set a public area so nearby riders can find this event.</Body> : null}
           {areaEditor ? <><Body muted>This changes the approximate public area, not the event’s scheduled times.</Body>
-            <EventAreaField disabled={busy} value={ev.location_lat == null || ev.location_lng == null ? null :
+            <EventMeetingPointField disabled={busy} value={ev.location_lat == null || ev.location_lng == null ? null :
               { lat: ev.location_lat, lng: ev.location_lng, label: ev.region || 'Event area', timezone: eventZone }}
               onSelect={async area => {
                 setBusy(true); setErr(null);

@@ -1,6 +1,7 @@
 - [Redline product scope](redline-scope.md) — the detailed export spec governs conflicts; keep the rider-first product free of monetisation unless requested.
 - [Saved-ride social privacy](social-ride-policy.md) — matching minimums do not change credits; maps do not restore Roads; consent and route privacy precede discovery.
 - [Event time policy](event-time-policy.md) — reject ambiguous DST times until the form offers an explicit offset choice; do not guess ride-event intervals.
+- [Event discovery while travelling](event-discovery-policy.md) — Nearby follows the phone; hosted and Going events remain available regardless of region or GPS permission.
 - [Mutation failure checks](mutation-failure-checks.md) — an aborted browser request does not prove a failed write; verify UI and server outcome before retrying.
 - [Generated validation exports](validation-exports.md) — automatic barrels can collide between operation schemas and TypeScript model names.
 - [Generated response validation](generated-response-validation.md) — generated Zod objects can strip undeclared fields despite OpenAPI additionalProperties; explicitly declare response models.

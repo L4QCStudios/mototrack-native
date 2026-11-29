@@ -26,3 +26,13 @@ unsupported date format look like the title had not been entered.
 **How to apply:** Reuse the calendar-date validation when changing event forms,
 keep format and missing-field errors distinct, and preserve required DST
 disambiguation rather than making date entry more permissive by guessing.
+
+New events and rescheduling must reject dates before today in the meeting
+timezone, with immediate field feedback as well as a server-side guard.
+Unrelated edits to historical events should remain possible.
+
+**Why:** The user explicitly asked that past dates be flagged. A phone's travel
+timezone must not change whether the meeting date is in the past.
+
+**How to apply:** Compare local calendar days in the event zone, not UTC
+timestamps. Keep today valid and retain the existing DST ambiguity rules.

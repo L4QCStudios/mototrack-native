@@ -17,9 +17,11 @@ export function searchEventAreas(query: string) {
 }
 
 /** Partial updates may retain the other coordinate, but never leave half a point. */
-export function validateEventArea(data: Record<string, unknown>, old: Record<string, unknown> = {}) {
+export function validateEventArea(data: Record<string, unknown>, old: Record<string, unknown> = {}, required = false) {
   const lat = data.location_lat === undefined ? old.location_lat : data.location_lat;
   const lng = data.location_lng === undefined ? old.location_lng : data.location_lng;
   if ((lat == null) !== (lng == null))
     throw Object.assign(new Error("Set both event area coordinates, or clear both."), { status: 400 });
+  if (required && lat == null)
+    throw Object.assign(new Error("Confirm a meeting point on the map before saving."), { status: 400 });
 }

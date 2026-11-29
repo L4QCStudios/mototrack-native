@@ -32,4 +32,4 @@ REVENUECAT_TEST_STORE_APP_ID = "appe5080a2b5d"
 EXPO_PUBLIC_REVENUECAT_TEST_API_KEY = "test_inGxgwfcYjemqdbQPadISzswSrR"
 
 [userenv.development]
-MOTOTRACK_BILLING_MODE = "test"
+MOTOTRACK_BILLING_MODE = "disabled"

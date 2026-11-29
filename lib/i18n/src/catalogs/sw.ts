@@ -1,6 +1,11 @@
 // Initial machine-assisted translation; native-speaker review required.
 import type { Catalog } from "../translation";
 const catalog: Catalog = {
+  "Confirm a meeting point on the map before saving.": "Thibitisha mahali pa kukutana kwenye ramani kabla ya kuhifadhi.",
+  "Map unavailable. Enter the meeting coordinates below.": "Ramani haipatikani. Weka viwianishi vya mahali pa kukutana hapa chini.",
+  "Meeting notes (optional)": "Maelezo ya mkutano (si lazima)",
+  "Tap the map to select the public meeting point, then confirm. Typed notes do not set the location.": "Gusa ramani kuchagua mahali pa umma pa kukutana, kisha uthibitishe. Maelezo yaliyoandikwa hayaweki eneo.",
+  "That date has already passed. Choose today or a future date.": "Tarehe hiyo tayari imepita. Chagua leo au tarehe ya baadaye.",
   "Invite your riding buddy": "Alika rafiki yako wa kuendesha",
   "  · demo": "  · demo",
   " · demo": " · demo",

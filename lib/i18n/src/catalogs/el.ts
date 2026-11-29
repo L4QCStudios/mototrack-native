@@ -1,6 +1,11 @@
 // Initial machine-assisted translation; native-speaker review required.
 import type { Catalog } from "../translation";
 const catalog: Catalog = {
+  "Confirm a meeting point on the map before saving.": "Επιβεβαίωσε σημείο συνάντησης στον χάρτη πριν από την αποθήκευση.",
+  "Map unavailable. Enter the meeting coordinates below.": "Ο χάρτης δεν είναι διαθέσιμος. Εισάγαγε παρακάτω τις συντεταγμένες της συνάντησης.",
+  "Meeting notes (optional)": "Σημειώσεις συνάντησης (προαιρετικά)",
+  "Tap the map to select the public meeting point, then confirm. Typed notes do not set the location.": "Πάτησε στον χάρτη για να επιλέξεις το δημόσιο σημείο συνάντησης και επιβεβαίωσε. Οι γραπτές σημειώσεις δεν ορίζουν την τοποθεσία.",
+  "That date has already passed. Choose today or a future date.": "Αυτή η ημερομηνία έχει περάσει. Επίλεξε σήμερα ή μια μελλοντική ημερομηνία.",
   "Invite your riding buddy": "Προσκαλέστε τον συνοδοιπόρο σας",
   "  · demo": "  · demo",
   " · demo": " · demo",

@@ -940,9 +940,6 @@
   "Choose each statistic only once.": [
     "artifacts/api-server/src/routes/ride-overlay.ts"
   ],
-  "Choose the event area so nearby riders can find your event.": [
-    "artifacts/redline/components/forms.tsx"
-  ],
   "Choose whether riders you pass can see your profile after their ride. Off until you decide.": [
     "artifacts/redline/components/social.tsx",
     "components/social.tsx"
@@ -1064,7 +1061,14 @@
     "app/mfa.tsx",
     "artifacts/redline/app/groups/[groupId].tsx",
     "artifacts/redline/app/groups/index.tsx",
-    "artifacts/redline/app/mfa.tsx"
+    "artifacts/redline/app/mfa.tsx",
+    "artifacts/redline/components/EventMeetingPointField.tsx",
+    "components/EventMeetingPointField.tsx"
+  ],
+  "Confirm a meeting point on the map before saving.": [
+    "artifacts/api-server/src/lib/event-areas.ts",
+    "artifacts/redline/components/EventMeetingPointField.tsx",
+    "artifacts/redline/components/forms.tsx"
   ],
   "Confirm it's you": [
     "app/mfa.tsx",
@@ -1294,7 +1298,9 @@
     "artifacts/redline/app/profile.tsx"
   ],
   "Could not select an area. Try again.": [
-    "artifacts/redline/components/EventAreaField.tsx"
+    "artifacts/redline/app/events/[eventId].tsx",
+    "artifacts/redline/components/EventAreaField.tsx",
+    "artifacts/redline/components/EventMeetingPointField.tsx"
   ],
   "Could not send that request.": [
     "artifacts/redline/app/friends.tsx",
@@ -1723,7 +1729,12 @@
   "Event area": [
     "artifacts/redline/app/events/[eventId].tsx",
     "artifacts/redline/components/EventAreaField.tsx",
-    "components/EventAreaField.tsx"
+    "artifacts/redline/components/EventMeetingPointField.tsx",
+    "artifacts/redline/components/event-meeting-map.native.tsx",
+    "artifacts/redline/components/event-meeting-map.tsx",
+    "components/EventAreaField.tsx",
+    "components/EventMeetingPointField.tsx",
+    "components/event-meeting-map.native.tsx"
   ],
   "Event not found": [
     "app/events/[eventId].tsx",
@@ -1874,7 +1885,9 @@
   ],
   "Find a city": [
     "artifacts/redline/components/EventAreaField.tsx",
-    "components/EventAreaField.tsx"
+    "artifacts/redline/components/EventMeetingPointField.tsx",
+    "components/EventAreaField.tsx",
+    "components/EventMeetingPointField.tsx"
   ],
   "Find city": [
     "artifacts/redline/components/EventAreaField.tsx",
@@ -2429,7 +2442,9 @@
     "app/discovery.tsx",
     "app/privacy.tsx",
     "artifacts/redline/app/discovery.tsx",
-    "artifacts/redline/app/privacy.tsx"
+    "artifacts/redline/app/privacy.tsx",
+    "artifacts/redline/components/EventMeetingPointField.tsx",
+    "components/EventMeetingPointField.tsx"
   ],
   "Layout": [
     "artifacts/redline/components/RideExportSheet.tsx",
@@ -2667,7 +2682,9 @@
     "app/discovery.tsx",
     "app/privacy.tsx",
     "artifacts/redline/app/discovery.tsx",
-    "artifacts/redline/app/privacy.tsx"
+    "artifacts/redline/app/privacy.tsx",
+    "artifacts/redline/components/EventMeetingPointField.tsx",
+    "components/EventMeetingPointField.tsx"
   ],
   "Look east": [
     "artifacts/redline/components/discovery.tsx",
@@ -2724,6 +2741,10 @@
     "artifacts/redline/components/ride-map.tsx",
     "components/ride-map.tsx"
   ],
+  "Map unavailable. Enter the meeting coordinates below.": [
+    "artifacts/redline/components/event-meeting-map.tsx",
+    "components/event-meeting-map.tsx"
+  ],
   "Map: tap or long-press to place the zone centre": [
     "artifacts/redline/components/ride-map.native.tsx",
     "components/ride-map.native.tsx"
@@ -2761,11 +2782,11 @@
   "May – October": [
     "artifacts/redline/components/forms.tsx"
   ],
-  "Meet location": [
+  "Meet time": [
     "artifacts/redline/components/forms.tsx",
     "components/forms.tsx"
   ],
-  "Meet time": [
+  "Meeting notes (optional)": [
     "artifacts/redline/components/forms.tsx",
     "components/forms.tsx"
   ],
@@ -3443,6 +3464,8 @@
     "artifacts/redline/app/(tabs)/record.tsx"
   ],
   "Open map": [
+    "app/events/[eventId].tsx",
+    "artifacts/redline/app/events/[eventId].tsx",
     "artifacts/redline/components/discovery.tsx",
     "components/discovery.tsx"
   ],
@@ -3476,7 +3499,9 @@
     "app/discovery.tsx",
     "artifacts/redline/app/discovery.tsx",
     "artifacts/redline/components/EventAreaField.tsx",
-    "components/EventAreaField.tsx"
+    "artifacts/redline/components/EventMeetingPointField.tsx",
+    "components/EventAreaField.tsx",
+    "components/EventMeetingPointField.tsx"
   ],
   "Open your phone settings and allow location for MotoTrack.": [
     "artifacts/redline/app/(tabs)/index.tsx"
@@ -5342,6 +5367,10 @@
   "Tap Start ride when you are safely parked and ready. Review the location explainer and allow the permissions needed for recording.": [
     "artifacts/redline/lib/tour-content.ts"
   ],
+  "Tap the map to select the public meeting point, then confirm. Typed notes do not set the location.": [
+    "artifacts/redline/components/EventMeetingPointField.tsx",
+    "components/EventMeetingPointField.tsx"
+  ],
   "Telemetry": [
     "app/styleguide.tsx",
     "artifacts/redline/app/styleguide.tsx"
@@ -5367,6 +5396,10 @@
   ],
   "That code did not work. Check it with the host.": [
     "artifacts/redline/app/groups/index.tsx"
+  ],
+  "That date has already passed. Choose today or a future date.": [
+    "artifacts/api-server/src/lib/social/event-window.ts",
+    "artifacts/redline/lib/event-form.ts"
   ],
   "That didn't load. Try again in a moment.": [
     "artifacts/redline/components/ui.tsx"
@@ -5877,6 +5910,8 @@
     "artifacts/redline/lib/event-time.ts"
   ],
   "Use current area": [
+    "app/(tabs)/events.tsx",
+    "artifacts/redline/app/(tabs)/events.tsx",
     "artifacts/redline/components/EventAreaField.tsx",
     "components/EventAreaField.tsx"
   ],
@@ -5888,7 +5923,9 @@
     "app/(tabs)/index.tsx",
     "app/discovery.tsx",
     "artifacts/redline/app/(tabs)/index.tsx",
-    "artifacts/redline/app/discovery.tsx"
+    "artifacts/redline/app/discovery.tsx",
+    "artifacts/redline/components/EventMeetingPointField.tsx",
+    "components/EventMeetingPointField.tsx"
   ],
   "Use phone language": [
     "artifacts/redline/components/LanguageSettings.tsx",
@@ -5929,6 +5966,8 @@
     "app/register.tsx"
   ],
   "View all": [
+    "app/(tabs)/events.tsx",
+    "artifacts/redline/app/(tabs)/events.tsx",
     "artifacts/redline/app/(tabs)/index.tsx"
   ],
   "View design system": [

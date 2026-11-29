@@ -3494,6 +3494,9 @@ export const getCreateRedlineEntityUrl = (entity: string,) => {
   return `/api/redline/entities/${entity}`
 }
 
+/**
+ * Events require both meeting-point coordinates and a date on or after today in the meeting timezone. Past dates and missing meeting points return 400.
+ */
 export const createRedlineEntity = async (entity: string,
     entityRecord: NonReadonly<EntityRecord>, options?: Parameters<typeof customFetch>[1]): Promise<DiscardedRide | EntityRecord> => {
 

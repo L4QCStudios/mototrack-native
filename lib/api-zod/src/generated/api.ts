@@ -1374,6 +1374,9 @@ export const ListRedlineEntitiesResponse = zod.object({
 })
 
 
+/**
+ * Events require both meeting-point coordinates and a date on or after today in the meeting timezone. Past dates and missing meeting points return 400.
+ */
 export const CreateRedlineEntityParams = zod.object({
   "entity": zod.coerce.string()
 })

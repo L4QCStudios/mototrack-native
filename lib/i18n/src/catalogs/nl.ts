@@ -1,6 +1,11 @@
 // Initial machine-assisted translation; native-speaker review required.
 import type { Catalog } from "../translation";
 const catalog: Catalog = {
+  "Confirm a meeting point on the map before saving.": "Bevestig een ontmoetingspunt op de kaart voordat je opslaat.",
+  "Map unavailable. Enter the meeting coordinates below.": "Kaart niet beschikbaar. Voer hieronder de coördinaten van het ontmoetingspunt in.",
+  "Meeting notes (optional)": "Opmerkingen over de ontmoeting (optioneel)",
+  "Tap the map to select the public meeting point, then confirm. Typed notes do not set the location.": "Tik op de kaart om het openbare ontmoetingspunt te kiezen en bevestig. Getypte opmerkingen bepalen de locatie niet.",
+  "That date has already passed. Choose today or a future date.": "Die datum is al voorbij. Kies vandaag of een toekomstige datum.",
   "Invite your riding buddy": "Nodig je rijpartner uit",
   "  · demo": "  · demo",
   " · demo": " · demo",

@@ -20,3 +20,24 @@ The user approved USD 34.99 per year in answer to the **annual test price** ques
 **Why:** Store verification was pending, and the choice was explicitly presented as Test Store pricing with live store pricing configured separately.
 
 **How to apply:** Keep test purchases clearly labelled and separate from live billing activation. Obtain the necessary store configuration and approval before enabling real purchases; do not treat the test-price answer as launch approval.
+
+Purchased Pro must be an auto-renewing yearly subscription, not a one-time unlock.
+
+**Why:** The user explicitly asked that active Pro be "a recurrent yearly payment, not just a single one-time payment."
+
+**How to apply:** Preserve annual recurring subscription products when configuring live stores, explain renewal and cancellation clearly, and distinguish accelerated Test Store renewals from real annual billing. This requirement does not authorize enabling live charges.
+
+## Transition to store release
+
+The user said, "stop all test purchases" and "Make everything official and app
+store ready. I'm moving forward with it."
+
+**Why:** The user is ending the MotoTrack Test Store phase and wants a real
+store release, not another simulated paywall.
+
+**How to apply:** Keep the app's Test Store purchase mode disabled rather than
+silently re-enabling it during release work. Distinguish that simulation from
+Apple/Google sandbox validation needed for real-store integration. Confirm live
+annual pricing and developer-account approval; the earlier test-price approval
+alone still does not establish live pricing. Do not claim store readiness from
+changing a mode flag, or delete rider data or purchase history as cleanup.

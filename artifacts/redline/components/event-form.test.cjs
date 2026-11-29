@@ -48,7 +48,7 @@ function harness(create = async () => ({ id: 'fixture' }), kind = 'EventForm', o
   const ports = {
     react, 'react/jsx-runtime': jsxRuntime, 'react-native': { View: 'View' }, 'expo-router': { router: {} },
     '@/components/Sheet': { Sheet: 'Sheet', PhotoField: 'PhotoField' },
-    '@/components/EventAreaField': { EventAreaField: 'EventAreaField' },
+    '@/components/EventMeetingPointField': { EventMeetingPointField: 'EventAreaField' },
     '@/lib/data': { useRedline: () => ({ me: { display_name: 'Fixture' }, myBikes: options.willLock ? [{ id: 'existing' }] : [] }),
       useWrite: () => ({ async create(entity, data) { requests.push({ entity, data: plain(data) }); return create(entity, data); } }),
       errMsg: (error, fallback) => error?.data?.error || fallback },
@@ -140,11 +140,30 @@ test('date suggestions select and submit the exact full calendar date shown', as
 });
 test('new events require an area and persist its latest coordinates and suggested timezone', async () => {
   const h = harness(); h.edit('event-title', 'Public meeting area'); h.edit('event-date', '2027-06-01');
-  await h.save(); h.render(); assert.equal(h.requests.length, 0); assert.match(h.message(), /Choose the event area/);
+  await h.save(); h.render(); assert.equal(h.requests.length, 0); assert.match(h.message(), /Confirm a meeting point/);
   find(h.render(), n => n.type === 'EventAreaField').props.onSelect({ label: 'Rome, Italy', lat: 41.9, lng: 12.5, timezone: 'Europe/Rome' });
   await h.save();
   assert.equal(h.requests[0].data.location_lat, 41.9); assert.equal(h.requests[0].data.location_lng, 12.5);
   assert.equal(h.requests[0].data.timezone, 'Europe/Rome'); assert.equal(h.requests[0].data.region, 'Rome, Italy');
+});
+test('a past date is flagged before Save and never sends a create request', async () => {
+  const h = harness(); valid(h); h.edit('event-date', '2001-01-01');
+  assert.match(h.node('event-date').props.error, /already passed/);
+  await h.save(); assert.equal(h.requests.length, 0);
+});
+test('picking a replacement meeting point invalidates the previous confirmation', async () => {
+  const h = harness(); valid(h);
+  find(h.render(), n => n.type === 'EventAreaField').props.onPendingChange();
+  await h.save(); h.render();
+  assert.equal(h.requests.length, 0); assert.match(h.message(), /Confirm a meeting point/);
+});
+test('past-date validation follows the meeting timezone across midnight and the date line', () => {
+  const now = new Date('2026-11-29T00:30:00Z');
+  assert.equal(validation.eventFieldErrors('Ride', '2026-11-28', 'America/Denver', now).date, undefined);
+  assert.match(validation.eventFieldErrors('Ride', '2026-11-28', 'UTC', now).date, /already passed/);
+  const crossing = new Date('2026-11-29T10:30:00Z');
+  assert.equal(validation.eventFieldErrors('Ride', '2026-11-29', 'Pacific/Honolulu', crossing).date, undefined);
+  assert.match(validation.eventFieldErrors('Ride', '2026-11-29', 'Pacific/Kiritimati', crossing).date, /already passed/);
 });
 test('new events default to Leisure in the wrapping category selector', () => {
   const h = harness();
@@ -249,11 +268,11 @@ test('event details and RSVP are sibling targets, never nested interactive butto
   const pushes = [], writes = [];
   const fixture = { id: 'fixture-event', title: 'Fixture event', event_date: '2027-06-01', created_date: '', invite_types: [] };
   const ports = {
-    react: { useState: value => [value, () => {}], useCallback: fn => fn, useEffect() {} }, 'react/jsx-runtime': jsxRuntime,
+    react: { useState: value => [value, () => {}], useRef: value => ({ current: value }), useCallback: fn => fn, useEffect() {} }, 'react/jsx-runtime': jsxRuntime,
     'react-native': { View: 'View', Text: 'Text', Pressable: 'Pressable', FlatList: 'FlatList' },
     '@expo/vector-icons': { Feather: 'Feather' }, 'expo-router': { useIsFocused: () => true, useFocusEffect() {}, router: { push: value => pushes.push(value) } },
     '@tanstack/react-query': { useQuery: () => ({}), useQueryClient: () => ({ invalidateQueries: async () => {} }) },
-    '@workspace/api-client-react': {},
+    '@workspace/api-client-react': { useGetMyEvents: () => ({}), useGetNearbyEvents: () => ({}) },
     '@/components/EventAreaField': { EventAreaField: 'EventAreaField' }, '@/lib/event-location': {},
     '@/components/forms': { EventForm: 'EventForm' }, '@/components/ui': { ScreenTop: 'ScreenTop', content: {} },
     '@/components/media': { MediaImage: 'MediaImage' }, '@/components/social': { EventChip: 'EventChip' },

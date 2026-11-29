@@ -24,3 +24,16 @@ not evidence that retaining all platform graphs is safe under combined audit loa
 **How to apply:** Prefer browser checks first and native checks last. If the order
 must change, restart between those phases rather than repeating passed native builds
 or starting another Metro process.
+
+If tools disconnect or workflows disappear during otherwise small checks,
+inspect workspace memory and abandoned browser-test recordings before changing
+application imports or dependencies.
+
+**Why:** An orphaned recorder from an older browser session retained gigabytes of
+memory; starting another browser coincided with a workspace OOM and stopped
+services. Source checks had passed.
+
+**How to apply:** Distinguish old orphaned test recorders from the current test's
+recorder. Stop only confirmed abandoned recording processes, not the desktop
+service or an active capture. Keep compiler-heavy checks separate from browser
+tests.

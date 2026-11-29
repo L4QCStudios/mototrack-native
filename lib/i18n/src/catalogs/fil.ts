@@ -1,6 +1,11 @@
 // Initial machine-assisted translation; native-speaker review required.
 import type { Catalog } from "../translation";
 const catalog: Catalog = {
+  "Confirm a meeting point on the map before saving.": "Kumpirmahin ang tagpuan sa mapa bago i-save.",
+  "Map unavailable. Enter the meeting coordinates below.": "Hindi magamit ang mapa. Ilagay sa ibaba ang mga coordinate ng tagpuan.",
+  "Meeting notes (optional)": "Mga tala sa pagkikita (opsyonal)",
+  "Tap the map to select the public meeting point, then confirm. Typed notes do not set the location.": "I-tap ang mapa upang piliin ang pampublikong tagpuan, pagkatapos ay kumpirmahin. Hindi itinatakda ng mga isinulat na tala ang lokasyon.",
+  "That date has already passed. Choose today or a future date.": "Lumipas na ang petsang iyon. Piliin ang ngayon o isang petsa sa hinaharap.",
   "Invite your riding buddy": "Anyayahan ang iyong riding buddy",
   "  · demo": "  · demo",
   " · demo": " · demo",

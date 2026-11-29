@@ -1,6 +1,11 @@
 // Initial machine-assisted translation; native-speaker review required.
 import type { Catalog } from "../translation";
 const catalog: Catalog = {
+  "Confirm a meeting point on the map before saving.": "저장하기 전에 지도에서 만날 장소를 확정하세요.",
+  "Map unavailable. Enter the meeting coordinates below.": "지도를 사용할 수 없습니다. 아래에 만날 장소의 좌표를 입력하세요.",
+  "Meeting notes (optional)": "만남 관련 메모 (선택 사항)",
+  "Tap the map to select the public meeting point, then confirm. Typed notes do not set the location.": "지도를 눌러 공개될 만남 장소를 선택한 후 확정하세요. 입력한 메모로는 위치가 설정되지 않습니다.",
+  "That date has already passed. Choose today or a future date.": "이미 지난 날짜입니다. 오늘이나 이후 날짜를 선택하세요.",
   "Invite your riding buddy": "라이딩 친구 초대하기",
   "  · demo": "  · 데모",
   " · demo": " · 데모",
