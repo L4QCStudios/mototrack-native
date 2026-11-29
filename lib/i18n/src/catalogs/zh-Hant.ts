@@ -1635,6 +1635,27 @@ const catalog: Catalog = {
   "Share ride": "分享騎乘[L60]",
   "The image still carries MotoTrack branding. A public app download URL is needed before a download link, QR code or sharing caption can be included.": "圖片仍帶有 MotoTrack 品牌。在包含下載連結、QR 碼或分享說明文字之前，必須先設定公開的應用程式下載 URL。[L64]",
   "The share card includes a QR for the app download page. Links printed on an image are not clickable. Paste the sharing text wherever your social app supports links.": "分享卡片包含應用程式下載頁面的 QR 碼。印在圖片上的連結無法點擊。請將分享文字貼上至您的社群應用程式支援連結的地方。[L68]",
-  "The text could not be copied. Try again.": "無法複製文字。請再試一次。[L72]"
+  "The text could not be copied. Try again.": "無法複製文字。請再試一次。[L72]",
+  "Account changed. Reopen the upgrade screen.": "帳號已變更。請重新開啟升級畫面。",
+  "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'": "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'",
+  "Could not complete your purchase. Please retry.": "無法完成購買。請再試一次。",
+  "Could not load purchases.": "無法載入購買項目。",
+  "Could not verify your subscription. Please retry; no purchase access was changed.": "無法驗證您的訂閱。請再試一次；未變更任何購買權限。",
+  "Finish your ride before managing purchases.": "請先結束騎乘，再管理購買項目。",
+  "Go Pro": "升級 Pro",
+  "Go Pro — {price}/year": "升級 Pro — {price}/年",
+  "No active Pro subscription was found for this account.": "在此帳號中未找到有效的 Pro 訂閱。",
+  "Pro access verified. All bikes, unlimited rides and no ads are unlocked.": "Pro 權限已驗證。所有自行車、無限騎乘與無廣告功能皆已解鎖。",
+  "Purchase received. Verification is still pending. Tap Verify Pro access; do not purchase again.": "已收到購買要求。驗證作業處理中。請點選「驗證 Pro 權限」；請勿再次購買。",
+  "Purchases are not available in this build.": "此版本不提供購買功能。",
+  "Restore purchases": "還原購買項目",
+  "Subscription status is verified by the server, not supplied by the app.": "訂閱狀態由伺服器驗證，非由應用程式提供。",
+  "Test purchase": "測試購買",
+  "Test Store · No real charges": "測試商店 · 無實際收費",
+  "The annual Pro subscription is unavailable. Please retry.": "Pro 年度訂閱目前無法使用。請再試一次。",
+  "This is a Test Store purchase. You will not be charged.": "這是測試商店購買項目。您將不會被扣款。",
+  "Unlimited rides, all bikes unlocked and no ads while Pro is active.": "Pro 會員有效期間可享無限騎乘、解鎖所有自行車並移除廣告。",
+  "useSubscription must be used within SubscriptionProvider": "useSubscription must be used within SubscriptionProvider",
+  "Verify Pro access": "驗證 Pro 權限"
 };
 export default catalog;

@@ -1635,6 +1635,27 @@ const catalog: Catalog = {
   "Share ride": "Rit delen",
   "The image still carries MotoTrack branding. A public app download URL is needed before a download link, QR code or sharing caption can be included.": "De afbeelding bevat nog steeds MotoTrack-branding. Een openbare app-download-URL is vereist voordat een downloadlink, QR-code of deelbijschrift kan worden toegevoegd.",
   "The share card includes a QR for the app download page. Links printed on an image are not clickable. Paste the sharing text wherever your social app supports links.": "De deelkaart bevat een QR voor de app-downloadpagina. Links die op een afbeelding zijn afgedrukt, zijn niet aanklikbaar. Plak de deeltekst waar je sociale app links ondersteunt.",
-  "The text could not be copied. Try again.": "De tekst kon niet worden gekopieerd. Probeer het opnieuw."
+  "The text could not be copied. Try again.": "De tekst kon niet worden gekopieerd. Probeer het opnieuw.",
+  "Account changed. Reopen the upgrade screen.": "Account gewijzigd. Open het upgradescherm opnieuw.",
+  "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'": "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'",
+  "Could not complete your purchase. Please retry.": "Kon uw aankoop niet voltooien. Probeer het opnieuw.",
+  "Could not load purchases.": "Kon aankopen niet laden.",
+  "Could not verify your subscription. Please retry; no purchase access was changed.": "Kon uw abonnement niet verifiëren. Probeer het opnieuw; de toegang tot aankopen is niet gewijzigd.",
+  "Finish your ride before managing purchases.": "Voltooi uw rit voordat u aankopen beheert.",
+  "Go Pro": "Word Pro",
+  "Go Pro — {price}/year": "Word Pro — {price}/jaar",
+  "No active Pro subscription was found for this account.": "Geen actief Pro-abonnement gevonden voor dit account.",
+  "Pro access verified. All bikes, unlimited rides and no ads are unlocked.": "Pro-toegang geverifieerd. Alle motoren, onbeperkte ritten en geen advertenties zijn ontgrendeld.",
+  "Purchase received. Verification is still pending. Tap Verify Pro access; do not purchase again.": "Aankoop ontvangen. Verificatie is nog in behandeling. Tik op Pro-toegang verifiëren; koop niet opnieuw.",
+  "Purchases are not available in this build.": "Aankopen zijn niet beschikbaar in deze versie.",
+  "Restore purchases": "Aankopen herstellen",
+  "Subscription status is verified by the server, not supplied by the app.": "Abonnementsstatus wordt door de server geverifieerd, niet geleverd door de app.",
+  "Test purchase": "Testaankoop",
+  "Test Store · No real charges": "Test Store · Geen echte kosten",
+  "The annual Pro subscription is unavailable. Please retry.": "Het jaarlijkse Pro-abonnement is niet beschikbaar. Probeer het opnieuw.",
+  "This is a Test Store purchase. You will not be charged.": "Dit is een Test Store-aankoop. Er worden geen kosten in rekening gebracht.",
+  "Unlimited rides, all bikes unlocked and no ads while Pro is active.": "Onbeperkte ritten, alle motoren ontgrendeld en geen advertenties terwijl Pro actief is.",
+  "useSubscription must be used within SubscriptionProvider": "useSubscription must be used within SubscriptionProvider",
+  "Verify Pro access": "Pro-toegang verifiëren"
 };
 export default catalog;

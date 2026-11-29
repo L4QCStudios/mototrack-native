@@ -1635,6 +1635,27 @@ const catalog: Catalog = {
   "Share ride": "라이딩 공유",
   "The image still carries MotoTrack branding. A public app download URL is needed before a download link, QR code or sharing caption can be included.": "이미지에 여전히 MotoTrack 브랜딩이 포함되어 있습니다. 다운로드 링크, QR 코드 또는 공유 캡션을 포함하려면 먼저 공개 앱 다운로드 URL이 필요합니다.",
   "The share card includes a QR for the app download page. Links printed on an image are not clickable. Paste the sharing text wherever your social app supports links.": "공유 카드에는 앱 다운로드 페이지로 연결되는 QR 코드가 포함되어 있습니다. 이미지에 인쇄된 링크는 클릭할 수 없습니다. 소셜 앱에서 링크를 지원하는 곳에 공유 텍스트를 붙여넣으세요.",
-  "The text could not be copied. Try again.": "텍스트를 복사할 수 없습니다. 다시 시도하세요."
+  "The text could not be copied. Try again.": "텍스트를 복사할 수 없습니다. 다시 시도하세요.",
+  "Account changed. Reopen the upgrade screen.": "계정이 변경되었습니다. 업그레이드 화면을 다시 열어주세요.",
+  "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'": "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'",
+  "Could not complete your purchase. Please retry.": "구매를 완료할 수 없습니다. 다시 시도해 주세요.",
+  "Could not load purchases.": "구매 정보를 불러올 수 없습니다.",
+  "Could not verify your subscription. Please retry; no purchase access was changed.": "구독을 확인할 수 없습니다. 다시 시도해 주세요. 구매 권한은 변경되지 않았습니다.",
+  "Finish your ride before managing purchases.": "구매를 관리하기 전에 라이딩을 완료하세요.",
+  "Go Pro": "Pro 시작하기",
+  "Go Pro — {price}/year": "Pro 시작하기 — {price}/년",
+  "No active Pro subscription was found for this account.": "이 계정에서 활성화된 Pro 구독을 찾을 수 없습니다.",
+  "Pro access verified. All bikes, unlimited rides and no ads are unlocked.": "Pro 이용이 확인되었습니다. 모든 바이크, 무제한 라이딩 및 광고 제거 기능이 잠금 해제되었습니다.",
+  "Purchase received. Verification is still pending. Tap Verify Pro access; do not purchase again.": "구매가 접수되었습니다. 확인이 진행 중입니다. 'Pro 이용 확인'을 탭하세요. 다시 구매하지 마세요.",
+  "Purchases are not available in this build.": "이 빌드에서는 구매를 이용할 수 없습니다.",
+  "Restore purchases": "구매 항목 복원",
+  "Subscription status is verified by the server, not supplied by the app.": "구독 상태는 앱이 아닌 서버에서 확인됩니다.",
+  "Test purchase": "테스트 구매",
+  "Test Store · No real charges": "Test Store · 실제 결제 없음",
+  "The annual Pro subscription is unavailable. Please retry.": "연간 Pro 구독을 이용할 수 없습니다. 다시 시도해 주세요.",
+  "This is a Test Store purchase. You will not be charged.": "이것은 Test Store 구매입니다. 실제 결제가 발생하지 않습니다.",
+  "Unlimited rides, all bikes unlocked and no ads while Pro is active.": "Pro가 활성화되어 있는 동안 무제한 라이딩, 모든 바이크 잠금 해제 및 광고 제거 혜택이 제공됩니다.",
+  "useSubscription must be used within SubscriptionProvider": "useSubscription must be used within SubscriptionProvider",
+  "Verify Pro access": "Pro 이용 확인"
 };
 export default catalog;

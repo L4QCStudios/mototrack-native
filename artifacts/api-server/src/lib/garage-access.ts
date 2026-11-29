@@ -1,4 +1,5 @@
 import type { PoolClient } from "pg";
+import { testBillingEnabled } from "./billing-policy";
 
 /** Trusted table aliases only. One primary (or oldest remaining bike) stays free.
  * Use the same SQL for reads, aggregates, writes, recording and service alerts.
@@ -7,7 +8,8 @@ import type { PoolClient } from "pg";
 function garageProSql(ownerColumn: string) {
   return `EXISTS(SELECT 1 FROM redline_users garage_plan
     WHERE garage_plan.id=${ownerColumn} AND garage_plan.subscription_status='pro'
-    AND isfinite(garage_plan.pro_expires_at) AND garage_plan.pro_expires_at>clock_timestamp())`;
+    AND isfinite(garage_plan.pro_expires_at) AND garage_plan.pro_expires_at>clock_timestamp()
+    ${testBillingEnabled() ? "" : "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'"})`;
 }
 export function unlockedBikeSql(alias = "motorcycles") {
   return `(${garageProSql(`${alias}.created_by_id`)}

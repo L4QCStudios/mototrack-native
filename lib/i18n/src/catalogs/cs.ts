@@ -1635,6 +1635,27 @@ const catalog: Catalog = {
   "Share ride": "Sdílet jízdu",
   "The image still carries MotoTrack branding. A public app download URL is needed before a download link, QR code or sharing caption can be included.": "Obrázek stále obsahuje značku MotoTrack. Před přidáním odkazu ke stažení, QR kódu nebo titulku ke sdílení je vyžadována veřejná URL ke stažení aplikace.",
   "The share card includes a QR for the app download page. Links printed on an image are not clickable. Paste the sharing text wherever your social app supports links.": "Karta sdílení obsahuje QR kód pro stránku stažení aplikace. Odkazy vytištěné na obrázku nejsou klikací. Vložte sdílený text tam, kde vaše sociální aplikace podporuje odkazy.",
-  "The text could not be copied. Try again.": "Text se nepodařilo zkopírovat. Zkuste to znovu."
+  "The text could not be copied. Try again.": "Text se nepodařilo zkopírovat. Zkuste to znovu.",
+  "Account changed. Reopen the upgrade screen.": "Účet byl změněn. Znovu otevřete obrazovku upgradu.",
+  "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'": "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'",
+  "Could not complete your purchase. Please retry.": "Nákup se nezdařil. Zkuste to prosím znovu.",
+  "Could not load purchases.": "Nákupy se nepodařilo načíst.",
+  "Could not verify your subscription. Please retry; no purchase access was changed.": "Předplatné se nepodařilo ověřit. Zkuste to znovu; přístup k nákupům nebyl změněn.",
+  "Finish your ride before managing purchases.": "Před správou nákupů dokončete svou jízdu.",
+  "Go Pro": "Přejít na Pro",
+  "Go Pro — {price}/year": "Přejít na Pro — {price}/rok",
+  "No active Pro subscription was found for this account.": "Pro tento účet nebylo nalezeno žádné aktivní předplatné Pro.",
+  "Pro access verified. All bikes, unlimited rides and no ads are unlocked.": "Přístup Pro ověřen. Všechny motorky, neomezené jízdy a žádné reklamy jsou odemčeny.",
+  "Purchase received. Verification is still pending. Tap Verify Pro access; do not purchase again.": "Nákup přijat. Ověření stále probíhá. Klepněte na Ověřit přístup Pro; znovu nenakupujte.",
+  "Purchases are not available in this build.": "Nákupy nejsou v této verzi dostupné.",
+  "Restore purchases": "Obnovit nákupy",
+  "Subscription status is verified by the server, not supplied by the app.": "Stav předplatného je ověřován serverem, není poskytován aplikací.",
+  "Test purchase": "Testovací nákup",
+  "Test Store · No real charges": "Testovací obchod · Žádné skutečné poplatky",
+  "The annual Pro subscription is unavailable. Please retry.": "Roční předplatné Pro je nedostupné. Zkuste to prosím znovu.",
+  "This is a Test Store purchase. You will not be charged.": "Toto je nákup v testovacím obchodě. Nebudete účtováni.",
+  "Unlimited rides, all bikes unlocked and no ads while Pro is active.": "Neomezené jízdy, všechny motorky odemčeny a žádné reklamy po dobu aktivního členství Pro.",
+  "useSubscription must be used within SubscriptionProvider": "useSubscription must be used within SubscriptionProvider",
+  "Verify Pro access": "Ověřit přístup Pro"
 };
 export default catalog;

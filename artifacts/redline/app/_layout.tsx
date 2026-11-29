@@ -14,6 +14,7 @@ import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { InterstitialHost } from '@/components/usage';
 import { SettingsProvider } from '@/lib/theme';
 import { UsageProvider } from '@/lib/usage';
+import { SubscriptionProvider } from '@/lib/revenuecat';
 import { RecordingProvider } from '@/lib/recording/provider';
 import { OutboxProvider } from '@/lib/recording/outbox-provider';
 import { RevokedAccountGuard } from '@/components/revoked-account';
@@ -133,6 +134,7 @@ export default function RootLayout() {
                <RevokedAccountGuard>
                <RideRemindersProvider>
               <UsageProvider>
+              <SubscriptionProvider>
               <GestureHandlerRootView style={{ flex: 1, backgroundColor: C.asphalt, direction: locale.direction }}>
                 <KeyboardProvider>
                   <StatusBar style="light" />
@@ -146,6 +148,7 @@ export default function RootLayout() {
                   </ThemeProvider>
                 </KeyboardProvider>
               </GestureHandlerRootView>
+              </SubscriptionProvider>
               </UsageProvider>
                </RideRemindersProvider>
                </RevokedAccountGuard>

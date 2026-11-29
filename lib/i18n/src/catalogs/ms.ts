@@ -1635,6 +1635,27 @@ const catalog: Catalog = {
   "Share ride": "Kongsi tunggangan",
   "The image still carries MotoTrack branding. A public app download URL is needed before a download link, QR code or sharing caption can be included.": "Imej masih membawa penjenamaan MotoTrack. URL muat turun aplikasi awam diperlukan sebelum pautan muat turun, kod QR atau kapsyen perkongsian boleh disertakan.",
   "The share card includes a QR for the app download page. Links printed on an image are not clickable. Paste the sharing text wherever your social app supports links.": "Kad perkongsian menyertakan QR untuk halaman muat turun aplikasi. Pautan yang dicetak pada imej tidak boleh diklik. Tampal teks perkongsian di mana sahaja aplikasi sosial anda menyokong pautan.",
-  "The text could not be copied. Try again.": "Teks tidak dapat disalin. Cuba lagi."
+  "The text could not be copied. Try again.": "Teks tidak dapat disalin. Cuba lagi.",
+  "Account changed. Reopen the upgrade screen.": "Akaun telah ditukar. Sila buka semula skrin naik taraf.",
+  "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'": "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'",
+  "Could not complete your purchase. Please retry.": "Tidak dapat menyelesaikan pembelian anda. Sila cuba lagi.",
+  "Could not load purchases.": "Tidak dapat memuatkan pembelian.",
+  "Could not verify your subscription. Please retry; no purchase access was changed.": "Tidak dapat mengesahkan langganan anda. Sila cuba lagi; tiada akses pembelian yang diubah.",
+  "Finish your ride before managing purchases.": "Tamatkan tunggangan anda sebelum menguruskan pembelian.",
+  "Go Pro": "Dapatkan Pro",
+  "Go Pro — {price}/year": "Dapatkan Pro — {price}/tahun",
+  "No active Pro subscription was found for this account.": "Tiada langganan Pro aktif ditemui untuk akaun ini.",
+  "Pro access verified. All bikes, unlimited rides and no ads are unlocked.": "Akses Pro disahkan. Semua motosikal, tunggangan tanpa had dan tanpa iklan kini dibuka.",
+  "Purchase received. Verification is still pending. Tap Verify Pro access; do not purchase again.": "Pembelian diterima. Pengesahan masih tertangguh. Ketik Sahkan akses Pro; jangan beli lagi.",
+  "Purchases are not available in this build.": "Pembelian tidak tersedia dalam binaan ini.",
+  "Restore purchases": "Pulihkan pembelian",
+  "Subscription status is verified by the server, not supplied by the app.": "Status langganan disahkan oleh pelayan, bukan dibekalkan oleh aplikasi.",
+  "Test purchase": "Pembelian ujian",
+  "Test Store · No real charges": "Test Store · Tiada caj sebenar",
+  "The annual Pro subscription is unavailable. Please retry.": "Langganan tahunan Pro tidak tersedia. Sila cuba lagi.",
+  "This is a Test Store purchase. You will not be charged.": "Ini adalah pembelian Test Store. Anda tidak akan dikenakan bayaran.",
+  "Unlimited rides, all bikes unlocked and no ads while Pro is active.": "Tunggangan tanpa had, semua motosikal dibuka dan tiada iklan semasa Pro aktif.",
+  "useSubscription must be used within SubscriptionProvider": "useSubscription must be used within SubscriptionProvider",
+  "Verify Pro access": "Sahkan akses Pro"
 };
 export default catalog;

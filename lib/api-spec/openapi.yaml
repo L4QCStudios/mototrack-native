@@ -11,6 +11,32 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /redline/billing/config:
+    get:
+      operationId: getBillingConfiguration
+      summary: Read account-bound public purchase configuration
+      responses:
+        "200":
+          description: Test purchases are disabled in production
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BillingConfiguration" }
+        "401": { description: Sign-in required }
+        "409": { description: Account changed }
+  /redline/billing/sync:
+    post:
+      operationId: syncBillingSubscription
+      summary: Verify the authenticated account's subscription directly with RevenueCat
+      responses:
+        "400": { description: Client-supplied subscription fields are not accepted }
+        "200":
+          description: Server-verified ride and Pro allowance
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RideUsage" }
+        "401": { description: Sign-in required }
+        "409": { description: Account changed }
+        "503": { description: Verification unavailable; no access was granted }
   /redline/preferences:
     get:
       operationId: getAccountPreferences
@@ -666,6 +692,14 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    BillingConfiguration:
+      type: object
+      required: [user_id, mode, sdk_key, entitlement_identifier]
+      properties:
+        user_id: { type: string }
+        mode: { type: string, enum: [test, disabled] }
+        sdk_key: { type: [string, "null"] }
+        entitlement_identifier: { type: string }
     AccountPreferencesInput:
       type: object
       additionalProperties: false

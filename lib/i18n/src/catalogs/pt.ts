@@ -1635,6 +1635,27 @@ const catalog: Catalog = {
   "Share ride": "Compartilhar trajeto",
   "The image still carries MotoTrack branding. A public app download URL is needed before a download link, QR code or sharing caption can be included.": "A imagem ainda contém a marca MotoTrack. Uma URL pública de download de aplicativo é necessária antes que um link de download, QR code ou legenda de compartilhamento possam ser incluídos.",
   "The share card includes a QR for the app download page. Links printed on an image are not clickable. Paste the sharing text wherever your social app supports links.": "O cartão de compartilhamento inclui um QR code para a página de download do aplicativo. Links impressos em uma imagem não são clicáveis. Cole o texto de compartilhamento onde seu aplicativo social permitir links.",
-  "The text could not be copied. Try again.": "Não foi possível copiar o texto. Tente novamente."
+  "The text could not be copied. Try again.": "Não foi possível copiar o texto. Tente novamente.",
+  "Account changed. Reopen the upgrade screen.": "Conta alterada. Reabra a tela de upgrade.",
+  "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'": "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'",
+  "Could not complete your purchase. Please retry.": "Não foi possível concluir sua compra. Tente novamente.",
+  "Could not load purchases.": "Não foi possível carregar as compras.",
+  "Could not verify your subscription. Please retry; no purchase access was changed.": "Não foi possível verificar sua assinatura. Tente novamente; nenhum acesso de compra foi alterado.",
+  "Finish your ride before managing purchases.": "Termine seu percurso antes de gerenciar as compras.",
+  "Go Pro": "Ir para Pro",
+  "Go Pro — {price}/year": "Ir para Pro — {price}/ano",
+  "No active Pro subscription was found for this account.": "Nenhuma assinatura Pro ativa foi encontrada para esta conta.",
+  "Pro access verified. All bikes, unlimited rides and no ads are unlocked.": "Acesso Pro verificado. Todas as motos, percursos ilimitados e sem anúncios desbloqueados.",
+  "Purchase received. Verification is still pending. Tap Verify Pro access; do not purchase again.": "Compra recebida. A verificação ainda está pendente. Toque em Verificar acesso Pro; não compre novamente.",
+  "Purchases are not available in this build.": "Compras não estão disponíveis nesta versão.",
+  "Restore purchases": "Restaurar compras",
+  "Subscription status is verified by the server, not supplied by the app.": "O status da assinatura é verificado pelo servidor, não fornecido pelo aplicativo.",
+  "Test purchase": "Compra de teste",
+  "Test Store · No real charges": "Loja de Teste · Nenhuma cobrança real",
+  "The annual Pro subscription is unavailable. Please retry.": "A assinatura anual Pro está indisponível. Tente novamente.",
+  "This is a Test Store purchase. You will not be charged.": "Esta é uma compra de Loja de Teste. Você não será cobrado.",
+  "Unlimited rides, all bikes unlocked and no ads while Pro is active.": "Percursos ilimitados, todas as motos desbloqueadas e sem anúncios enquanto o Pro estiver ativo.",
+  "useSubscription must be used within SubscriptionProvider": "useSubscription must be used within SubscriptionProvider",
+  "Verify Pro access": "Verificar acesso Pro"
 };
 export default catalog;

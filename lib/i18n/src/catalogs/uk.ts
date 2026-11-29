@@ -1635,6 +1635,27 @@ const catalog: Catalog = {
   "Share ride": "Поділитися поїздкою",
   "The image still carries MotoTrack branding. A public app download URL is needed before a download link, QR code or sharing caption can be included.": "Зображення все ще містить брендинг MotoTrack. Публічна URL-адреса для завантаження додатка потрібна перед включенням посилання для завантаження, QR-коду або підпису до поширення.",
   "The share card includes a QR for the app download page. Links printed on an image are not clickable. Paste the sharing text wherever your social app supports links.": "Картка поширення містить QR-код для сторінки завантаження додатка. Посилання на зображенні не є клікабельними. Вставте текст для поширення там, де ваш соціальний додаток підтримує посилання.",
-  "The text could not be copied. Try again.": "Не вдалося скопіювати текст. Спробуйте ще раз."
+  "The text could not be copied. Try again.": "Не вдалося скопіювати текст. Спробуйте ще раз.",
+  "Account changed. Reopen the upgrade screen.": "Обліковий запис змінено. Відкрийте екран оновлення ще раз.",
+  "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'": "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'",
+  "Could not complete your purchase. Please retry.": "Не вдалося завершити покупку. Будь ласка, спробуйте ще раз.",
+  "Could not load purchases.": "Не вдалося завантажити покупки.",
+  "Could not verify your subscription. Please retry; no purchase access was changed.": "Не вдалося перевірити вашу підписку. Будь ласка, спробуйте ще раз; доступ до покупок не змінився.",
+  "Finish your ride before managing purchases.": "Завершіть поїздку перед керуванням покупками.",
+  "Go Pro": "Підключити Pro",
+  "Go Pro — {price}/year": "Підключити Pro — {price}/рік",
+  "No active Pro subscription was found for this account.": "Для цього облікового запису не знайдено активної підписки Pro.",
+  "Pro access verified. All bikes, unlimited rides and no ads are unlocked.": "Доступ Pro підтверджено. Усі мотоцикли, необмежені поїздки та відсутність реклами розблоковано.",
+  "Purchase received. Verification is still pending. Tap Verify Pro access; do not purchase again.": "Покупку отримано. Триває перевірка. Натисніть «Перевірити доступ Pro»; не купуйте повторно.",
+  "Purchases are not available in this build.": "Покупки недоступні в цій версії програми.",
+  "Restore purchases": "Відновити покупки",
+  "Subscription status is verified by the server, not supplied by the app.": "Статус підписки перевіряється сервером, а не надається програмою.",
+  "Test purchase": "Тестова покупка",
+  "Test Store · No real charges": "Тестовий магазин · Без реальних списань",
+  "The annual Pro subscription is unavailable. Please retry.": "Річна підписка Pro недоступна. Будь ласка, спробуйте ще раз.",
+  "This is a Test Store purchase. You will not be charged.": "Це тестова покупка. Кошти з вас списано не буде.",
+  "Unlimited rides, all bikes unlocked and no ads while Pro is active.": "Необмежені поїздки, усі мотоцикли розблоковано та відсутність реклами під час дії Pro.",
+  "useSubscription must be used within SubscriptionProvider": "useSubscription must be used within SubscriptionProvider",
+  "Verify Pro access": "Перевірити доступ Pro"
 };
 export default catalog;

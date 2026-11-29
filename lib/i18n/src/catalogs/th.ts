@@ -1635,6 +1635,27 @@ const catalog: Catalog = {
   "Share ride": "แชร์การขับขี่ [L60]",
   "The image still carries MotoTrack branding. A public app download URL is needed before a download link, QR code or sharing caption can be included.": "รูปภาพยังคงมีแบรนด์ MotoTrack จำเป็นต้องมี URL ดาวน์โหลดแอปสาธารณะก่อนจึงจะสามารถรวมลิงก์ดาวน์โหลด รหัส QR หรือคำบรรยายการแชร์ได้ [L64]",
   "The share card includes a QR for the app download page. Links printed on an image are not clickable. Paste the sharing text wherever your social app supports links.": "การ์ดแชร์ประกอบด้วย QR สำหรับหน้าดาวน์โหลดแอป ลิงก์ที่พิมพ์บนรูปภาพไม่สามารถคลิกได้ ให้วางข้อความแชร์ในที่ที่แอปโซเชียลของคุณรองรับลิงก์ [L68]",
-  "The text could not be copied. Try again.": "ไม่สามารถคัดลอกข้อความได้ โปรดลองอีกครั้ง [L72]"
+  "The text could not be copied. Try again.": "ไม่สามารถคัดลอกข้อความได้ โปรดลองอีกครั้ง [L72]",
+  "Account changed. Reopen the upgrade screen.": "บัญชีถูกเปลี่ยน กรุณาเปิดหน้าจออัปเกรดใหม่",
+  "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'": "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'",
+  "Could not complete your purchase. Please retry.": "ไม่สามารถดำเนินการซื้อของคุณให้เสร็จสิ้นได้ กรุณาลองใหม่อีกครั้ง",
+  "Could not load purchases.": "ไม่สามารถโหลดข้อมูลการซื้อได้",
+  "Could not verify your subscription. Please retry; no purchase access was changed.": "ไม่สามารถตรวจสอบการสมัครสมาชิกของคุณได้ กรุณาลองใหม่อีกครั้ง ไม่มีการเปลี่ยนแปลงสิทธิ์การเข้าถึงการซื้อของคุณ",
+  "Finish your ride before managing purchases.": "กรุณาขี่ให้จบก่อนจัดการการซื้อ",
+  "Go Pro": "ใช้ Pro",
+  "Go Pro — {price}/year": "ใช้ Pro — {price}/ปี",
+  "No active Pro subscription was found for this account.": "ไม่พบการสมัครสมาชิก Pro ที่ใช้งานอยู่สำหรับบัญชีนี้",
+  "Pro access verified. All bikes, unlimited rides and no ads are unlocked.": "ตรวจสอบสิทธิ์ Pro เรียบร้อยแล้ว ปลดล็อกมอเตอร์ไซค์ทุกคัน ขี่ได้ไม่จำกัด และไม่มีโฆษณา",
+  "Purchase received. Verification is still pending. Tap Verify Pro access; do not purchase again.": "ได้รับคำสั่งซื้อแล้ว กำลังรอการตรวจสอบ กรุณาแตะตรวจสอบสิทธิ์ Pro; อย่าซื้อซ้ำ",
+  "Purchases are not available in this build.": "ไม่มีฟีเจอร์การซื้อในเวอร์ชันนี้",
+  "Restore purchases": "กู้คืนการซื้อ",
+  "Subscription status is verified by the server, not supplied by the app.": "สถานะการสมัครสมาชิกถูกตรวจสอบโดยเซิร์ฟเวอร์ ไม่ได้จัดหาโดยแอป",
+  "Test purchase": "การซื้อทดสอบ",
+  "Test Store · No real charges": "Test Store · ไม่มีการเรียกเก็บเงินจริง",
+  "The annual Pro subscription is unavailable. Please retry.": "ไม่สามารถสมัครสมาชิก Pro รายปีได้ กรุณาลองใหม่อีกครั้ง",
+  "This is a Test Store purchase. You will not be charged.": "นี่คือการซื้อจาก Test Store คุณจะไม่ถูกเรียกเก็บเงิน",
+  "Unlimited rides, all bikes unlocked and no ads while Pro is active.": "ขี่ได้ไม่จำกัด ปลดล็อกมอเตอร์ไซค์ทุกคัน และไม่มีโฆษณาขณะใช้ Pro",
+  "useSubscription must be used within SubscriptionProvider": "useSubscription must be used within SubscriptionProvider",
+  "Verify Pro access": "ตรวจสอบสิทธิ์ Pro"
 };
 export default catalog;

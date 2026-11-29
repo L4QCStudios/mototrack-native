@@ -1635,6 +1635,27 @@ const catalog: Catalog = {
   "Share ride": "Motorozás megosztása",
   "The image still carries MotoTrack branding. A public app download URL is needed before a download link, QR code or sharing caption can be included.": "A kép még mindig tartalmazza a MotoTrack márkajelzést. Nyilvános alkalmazásletöltési URL szükséges, mielőtt letöltési linket, QR-kódot vagy megosztási feliratot lehetne hozzáadni.",
   "The share card includes a QR for the app download page. Links printed on an image are not clickable. Paste the sharing text wherever your social app supports links.": "A megosztókártya tartalmaz egy QR-kódot az alkalmazásletöltési oldalhoz. A képre nyomtatott linkek nem kattinthatók. Illeszd be a megosztási szöveget bárhova, ahol a közösségi alkalmazásod támogatja a linkeket.",
-  "The text could not be copied. Try again.": "A szöveget nem sikerült másolni. Próbáld újra."
+  "The text could not be copied. Try again.": "A szöveget nem sikerült másolni. Próbáld újra.",
+  "Account changed. Reopen the upgrade screen.": "Fiók módosítva. Nyisd meg újra a frissítési képernyőt.",
+  "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'": "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'",
+  "Could not complete your purchase. Please retry.": "A vásárlás nem sikerült. Kérjük, próbáld újra.",
+  "Could not load purchases.": "Nem sikerült betölteni a vásárlásokat.",
+  "Could not verify your subscription. Please retry; no purchase access was changed.": "Az előfizetésedet nem sikerült ellenőrizni. Kérjük, próbáld újra; a vásárlási jogosultságaid nem változtak.",
+  "Finish your ride before managing purchases.": "A vásárlások kezelése előtt fejezd be a motorozást.",
+  "Go Pro": "Válts Pro-ra",
+  "Go Pro — {price}/year": "Válts Pro-ra — {price}/év",
+  "No active Pro subscription was found for this account.": "Nem található aktív Pro-előfizetés ezen a fiókon.",
+  "Pro access verified. All bikes, unlimited rides and no ads are unlocked.": "Pro hozzáférés ellenőrizve. Minden motor, korlátlan motorozás és hirdetésmentesség feloldva.",
+  "Purchase received. Verification is still pending. Tap Verify Pro access; do not purchase again.": "Vásárlás beérkezett. Az ellenőrzés még folyamatban van. Koppints a Pro hozzáférés ellenőrzése gombra; ne vásárold meg újra.",
+  "Purchases are not available in this build.": "A vásárlás ebben a verzióban nem elérhető.",
+  "Restore purchases": "Vásárlások visszaállítása",
+  "Subscription status is verified by the server, not supplied by the app.": "Az előfizetés állapotát a szerver ellenőrzi, az alkalmazás nem biztosítja.",
+  "Test purchase": "Tesztvásárlás",
+  "Test Store · No real charges": "Test Store · Nincs valós terhelés",
+  "The annual Pro subscription is unavailable. Please retry.": "Az éves Pro-előfizetés jelenleg nem elérhető. Kérjük, próbáld újra.",
+  "This is a Test Store purchase. You will not be charged.": "Ez egy Test Store vásárlás. Nem terhelünk költséget.",
+  "Unlimited rides, all bikes unlocked and no ads while Pro is active.": "Korlátlan motorozás, minden motor feloldva és hirdetésmentesség, amíg a Pro aktív.",
+  "useSubscription must be used within SubscriptionProvider": "useSubscription must be used within SubscriptionProvider",
+  "Verify Pro access": "Pro hozzáférés ellenőrzése"
 };
 export default catalog;

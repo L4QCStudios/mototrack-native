@@ -14,3 +14,9 @@ Connection setup can provision a sample catalog even when the user has not confi
 **Why:** After connection, the catalog already contained linked monthly and annual test subscriptions, and the annual sample price differed from the existing MotoTrack specification.
 
 **How to apply:** Inspect and reuse matching entitlements and packages instead of duplicating them. Confirm a price mismatch before changing product associations; Test Store prices cannot be edited.
+
+The user approved USD 34.99 per year in answer to the **annual test price** question. This was not authorization to enable real charges.
+
+**Why:** Store verification was pending, and the choice was explicitly presented as Test Store pricing with live store pricing configured separately.
+
+**How to apply:** Keep test purchases clearly labelled and separate from live billing activation. Obtain the necessary store configuration and approval before enabling real purchases; do not treat the test-price answer as launch approval.

@@ -1,0 +1,59 @@
+# MotoTrack Pro: Test Store setup
+
+MotoTrack's existing upgrade screen purchases the current offering's annual
+package. RevenueCat supplies the product title, price and subscription period.
+The approved test subscription is USD 34.99 per year. This does **not** enable
+real store billing.
+
+## Try the purchase
+
+1. Sign in with a free test account. The owner's manually granted Pro account
+   already has access, so it will not show the upgrade button.
+2. Open the existing upgrade screen and check the annual price and **Test Store**
+   label.
+3. Tap **Go Pro**, then cancel the confirmation. Access must remain free.
+4. Try again, continue, and choose the successful purchase in RevenueCat's test
+   checkout. No real payment is taken.
+5. The screen must show **Pro active** only after the server verifies RevenueCat.
+   All bikes become usable, ride limits no longer apply, and ads disappear.
+6. Reload, or sign into the same account on another test device. Pro should
+   follow the account. **Restore purchases** rechecks ownership and entitlement.
+7. Sign into a different free account. It must not inherit the first account's
+   entitlement.
+
+Purchases and restoration are disabled while recording or paused. Cancelling a
+purchase never grants access. If verification is delayed, use **Verify Pro
+access** or **Restore purchases**, rather than buying again.
+
+Expired or revoked test access relocks extra bikes without deleting information.
+Turning off renewal alone does not end access before the verified term expires.
+The server periodically rechecks RevenueCat for accounts with test entitlements.
+
+## Configuration and safety
+
+- Catalog inspection: `pnpm --filter @workspace/scripts exec tsx src/inspectRevenueCat.ts`
+- Idempotent initial setup: `pnpm --filter @workspace/scripts exec tsx src/seedRevenueCat.ts`
+- Focused automated checks: `pnpm --filter @workspace/scripts run test:billing`
+- `REVENUECAT_PROJECT_ID`, `REVENUECAT_TEST_STORE_APP_ID`,
+  `REVENUECAT_ENTITLEMENT_ID` and `REVENUECAT_ENTITLEMENT_IDENTIFIER` select
+  RevenueCat resources. Products are not duplicated in the local database.
+- `EXPO_PUBLIC_REVENUECAT_TEST_API_KEY` is a public SDK key, not a server secret.
+  Connector credentials remain server-side.
+- `MOTOTRACK_BILLING_MODE=test` is configured for development only.
+  A production server refuses Test Store purchases and ignores test-granted Pro,
+  even if someone mistakenly copies the test mode setting into production.
+- Existing manually granted Pro access is preserved.
+- The sample annual product was replaced only after confirming no test
+  customers existed. The setup script refuses to replace used sample products.
+
+## Before real purchases
+
+After Apple and Google verification, configure the actual store apps, agreements,
+products and credentials. Live platform-key selection, real-store server
+verification, lifecycle webhooks, restore/transfer policy and store sandbox
+testing remain a separate activation step. Do not simply enable the test key in
+production. Expo Go/Test Store checks do not prove Apple or Google billing.
+
+The rewarded-ad control is still a clearly labelled simulation. RevenueCat does
+not supply advertisements; real ads and verified rewards require separate work
+before release.

@@ -1635,6 +1635,27 @@ const catalog: Catalog = {
   "Share ride": "Sürüşü paylaş",
   "The image still carries MotoTrack branding. A public app download URL is needed before a download link, QR code or sharing caption can be included.": "Görsel hala MotoTrack markasını taşıyor. İndirme bağlantısı, QR kodu veya paylaşım başlığı eklenebilmesi için önce halka açık bir uygulama indirme URL'si gereklidir.",
   "The share card includes a QR for the app download page. Links printed on an image are not clickable. Paste the sharing text wherever your social app supports links.": "Paylaşım kartı, uygulama indirme sayfası için bir QR kodu içerir. Görsel üzerine basılan bağlantılar tıklanabilir değildir. Paylaşım metnini, sosyal uygulamanızın bağlantıları desteklediği herhangi bir yere yapıştırın.",
-  "The text could not be copied. Try again.": "Metin kopyalanamadı. Tekrar deneyin."
+  "The text could not be copied. Try again.": "Metin kopyalanamadı. Tekrar deneyin.",
+  "Account changed. Reopen the upgrade screen.": "Hesap değiştirildi. Yükseltme ekranını tekrar açın.",
+  "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'": "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'",
+  "Could not complete your purchase. Please retry.": "Satın alma işleminiz tamamlanamadı. Lütfen tekrar deneyin.",
+  "Could not load purchases.": "Satın almalar yüklenemedi.",
+  "Could not verify your subscription. Please retry; no purchase access was changed.": "Aboneliğiniz doğrulanamadı. Lütfen tekrar deneyin; satın alma erişiminizde bir değişiklik yapılmadı.",
+  "Finish your ride before managing purchases.": "Satın almaları yönetmeden önce sürüşünüzü bitirin.",
+  "Go Pro": "Pro'ya Geç",
+  "Go Pro — {price}/year": "Pro'ya Geç — {price}/yıl",
+  "No active Pro subscription was found for this account.": "Bu hesap için aktif bir Pro aboneliği bulunamadı.",
+  "Pro access verified. All bikes, unlimited rides and no ads are unlocked.": "Pro erişimi doğrulandı. Tüm motosikletlerin, sınırsız sürüşlerin ve reklamsız deneyimin kilidi açıldı.",
+  "Purchase received. Verification is still pending. Tap Verify Pro access; do not purchase again.": "Satın alma işlemi alındı. Doğrulama bekleniyor. Pro erişimini doğrula seçeneğine dokunun; tekrar satın almayın.",
+  "Purchases are not available in this build.": "Satın almalar bu sürümde mevcut değil.",
+  "Restore purchases": "Satın almaları geri yükle",
+  "Subscription status is verified by the server, not supplied by the app.": "Abonelik durumu uygulama tarafından değil, sunucu tarafından doğrulanır.",
+  "Test purchase": "Test satın alma",
+  "Test Store · No real charges": "Test Mağazası · Gerçek ücret alınmaz",
+  "The annual Pro subscription is unavailable. Please retry.": "Yıllık Pro aboneliği şu anda kullanılamıyor. Lütfen tekrar deneyin.",
+  "This is a Test Store purchase. You will not be charged.": "Bu bir Test Mağazası satın alma işlemidir. Sizden ücret alınmayacaktır.",
+  "Unlimited rides, all bikes unlocked and no ads while Pro is active.": "Pro aktifken sınırsız sürüş, tüm motosikletlerin kilidi açık ve reklamsız deneyim.",
+  "useSubscription must be used within SubscriptionProvider": "useSubscription must be used within SubscriptionProvider",
+  "Verify Pro access": "Pro erişimini doğrula"
 };
 export default catalog;

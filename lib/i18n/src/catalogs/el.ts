@@ -1635,6 +1635,27 @@ const catalog: Catalog = {
   "Share ride": "Κοινοποίηση διαδρομής",
   "The image still carries MotoTrack branding. A public app download URL is needed before a download link, QR code or sharing caption can be included.": "Η εικόνα φέρει ακόμα το branding του MotoTrack. Απαιτείται μια δημόσια διεύθυνση URL λήψης εφαρμογής για να συμπεριληφθεί σύνδεσμος λήψης, κωδικός QR ή λεζάντα κοινοποίησης.",
   "The share card includes a QR for the app download page. Links printed on an image are not clickable. Paste the sharing text wherever your social app supports links.": "Η κάρτα κοινοποίησης περιλαμβάνει έναν κωδικό QR για τη σελίδα λήψης της εφαρμογής. Οι σύνδεσμοι που εκτυπώνονται πάνω σε μια εικόνα δεν είναι ενεργοί. Επικολλήστε το κείμενο κοινοποίησης οπουδήποτε η εφαρμογή κοινωνικής δικτύωσης υποστηρίζει συνδέσμους.",
-  "The text could not be copied. Try again.": "Το κείμενο δεν μπόρεσε να αντιγραφεί. Δοκιμάστε ξανά."
+  "The text could not be copied. Try again.": "Το κείμενο δεν μπόρεσε να αντιγραφεί. Δοκιμάστε ξανά.",
+  "Account changed. Reopen the upgrade screen.": "Ο λογαριασμός άλλαξε. Ανοίξτε ξανά την οθόνη αναβάθμισης.",
+  "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'": "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'",
+  "Could not complete your purchase. Please retry.": "Δεν ήταν δυνατή η ολοκλήρωση της αγοράς σας. Παρακαλώ δοκιμάστε ξανά.",
+  "Could not load purchases.": "Δεν ήταν δυνατή η φόρτωση των αγορών.",
+  "Could not verify your subscription. Please retry; no purchase access was changed.": "Δεν ήταν δυνατή η επαλήθευση της συνδρομής σας. Παρακαλώ δοκιμάστε ξανά· η πρόσβαση στις αγορές δεν άλλαξε.",
+  "Finish your ride before managing purchases.": "Ολοκληρώστε τη διαδρομή σας πριν διαχειριστείτε τις αγορές.",
+  "Go Pro": "Γίνετε Pro",
+  "Go Pro — {price}/year": "Γίνετε Pro — {price}/έτος",
+  "No active Pro subscription was found for this account.": "Δεν βρέθηκε ενεργή συνδρομή Pro για αυτόν τον λογαριασμό.",
+  "Pro access verified. All bikes, unlimited rides and no ads are unlocked.": "Η πρόσβαση Pro επαληθεύτηκε. Όλες οι μηχανές, απεριόριστες διαδρομές και χωρίς διαφημίσεις είναι πλέον διαθέσιμα.",
+  "Purchase received. Verification is still pending. Tap Verify Pro access; do not purchase again.": "Η αγορά λήφθηκε. Η επαλήθευση εκκρεμεί. Πατήστε Επαλήθευση πρόσβασης Pro. Μην αγοράσετε ξανά.",
+  "Purchases are not available in this build.": "Οι αγορές δεν είναι διαθέσιμες σε αυτή την έκδοση.",
+  "Restore purchases": "Επαναφορά αγορών",
+  "Subscription status is verified by the server, not supplied by the app.": "Η κατάσταση της συνδρομής επαληθεύεται από τον διακομιστή, δεν παρέχεται από την εφαρμογή.",
+  "Test purchase": "Δοκιμαστική αγορά",
+  "Test Store · No real charges": "Test Store · Καμία πραγματική χρέωση",
+  "The annual Pro subscription is unavailable. Please retry.": "Η ετήσια συνδρομή Pro δεν είναι διαθέσιμη. Παρακαλώ δοκιμάστε ξανά.",
+  "This is a Test Store purchase. You will not be charged.": "Πρόκειται για αγορά Test Store. Δεν θα υπάρξει χρέωση.",
+  "Unlimited rides, all bikes unlocked and no ads while Pro is active.": "Απεριόριστες διαδρομές, όλες οι μηχανές ξεκλειδωμένες και χωρίς διαφημίσεις όσο το Pro είναι ενεργό.",
+  "useSubscription must be used within SubscriptionProvider": "useSubscription must be used within SubscriptionProvider",
+  "Verify Pro access": "Επαλήθευση πρόσβασης Pro"
 };
 export default catalog;

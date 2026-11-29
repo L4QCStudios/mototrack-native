@@ -1635,6 +1635,27 @@ const catalog: Catalog = {
   "Share ride": "Chia sẻ chuyến đi",
   "The image still carries MotoTrack branding. A public app download URL is needed before a download link, QR code or sharing caption can be included.": "Hình ảnh vẫn mang thương hiệu MotoTrack. Cần có một URL tải xuống ứng dụng công khai trước khi liên kết tải xuống, mã QR hoặc chú thích chia sẻ có thể được bao gồm.",
   "The share card includes a QR for the app download page. Links printed on an image are not clickable. Paste the sharing text wherever your social app supports links.": "Thẻ chia sẻ bao gồm mã QR cho trang tải xuống ứng dụng. Các liên kết được in trên hình ảnh không thể nhấp được. Hãy dán văn bản chia sẻ vào bất cứ đâu ứng dụng xã hội của bạn hỗ trợ liên kết.",
-  "The text could not be copied. Try again.": "Không thể sao chép văn bản. Hãy thử lại."
+  "The text could not be copied. Try again.": "Không thể sao chép văn bản. Hãy thử lại.",
+  "Account changed. Reopen the upgrade screen.": "Tài khoản đã thay đổi. Vui lòng mở lại màn hình nâng cấp.",
+  "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'": "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'",
+  "Could not complete your purchase. Please retry.": "Không thể hoàn tất giao dịch. Vui lòng thử lại.",
+  "Could not load purchases.": "Không thể tải giao dịch.",
+  "Could not verify your subscription. Please retry; no purchase access was changed.": "Không thể xác minh gói đăng ký của bạn. Vui lòng thử lại; quyền truy cập mua hàng không thay đổi.",
+  "Finish your ride before managing purchases.": "Vui lòng kết thúc chuyến đi trước khi quản lý gói đăng ký.",
+  "Go Pro": "Nâng cấp Pro",
+  "Go Pro — {price}/year": "Nâng cấp Pro — {price}/năm",
+  "No active Pro subscription was found for this account.": "Không tìm thấy gói đăng ký Pro nào cho tài khoản này.",
+  "Pro access verified. All bikes, unlimited rides and no ads are unlocked.": "Đã xác minh quyền truy cập Pro. Tất cả xe, chuyến đi không giới hạn và không quảng cáo đã được mở khóa.",
+  "Purchase received. Verification is still pending. Tap Verify Pro access; do not purchase again.": "Đã nhận đơn hàng. Đang chờ xác minh. Nhấn Xác minh quyền truy cập Pro; vui lòng không mua lại.",
+  "Purchases are not available in this build.": "Giao dịch không khả dụng trong phiên bản này.",
+  "Restore purchases": "Khôi phục giao dịch",
+  "Subscription status is verified by the server, not supplied by the app.": "Trạng thái đăng ký được xác minh bởi máy chủ, không phải từ ứng dụng.",
+  "Test purchase": "Giao dịch thử nghiệm",
+  "Test Store · No real charges": "Test Store · Không tính phí thật",
+  "The annual Pro subscription is unavailable. Please retry.": "Gói đăng ký Pro hàng năm hiện không khả dụng. Vui lòng thử lại.",
+  "This is a Test Store purchase. You will not be charged.": "Đây là giao dịch Test Store. Bạn sẽ không bị tính phí.",
+  "Unlimited rides, all bikes unlocked and no ads while Pro is active.": "Chuyến đi không giới hạn, mở khóa tất cả xe và không quảng cáo khi Pro đang hoạt động.",
+  "useSubscription must be used within SubscriptionProvider": "useSubscription must be used within SubscriptionProvider",
+  "Verify Pro access": "Xác minh quyền truy cập Pro"
 };
 export default catalog;

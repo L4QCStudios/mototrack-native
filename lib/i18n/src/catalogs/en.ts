@@ -1635,6 +1635,27 @@ const en: Catalog = {
   "°F": "°F",
   "· Around": "· Around",
   "· added by": "· added by",
-  "· hosted by": "· hosted by"
+  "· hosted by": "· hosted by",
+  "Account changed. Reopen the upgrade screen.": "Account changed. Reopen the upgrade screen.",
+  "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'": "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'",
+  "Could not complete your purchase. Please retry.": "Could not complete your purchase. Please retry.",
+  "Could not load purchases.": "Could not load purchases.",
+  "Could not verify your subscription. Please retry; no purchase access was changed.": "Could not verify your subscription. Please retry; no purchase access was changed.",
+  "Finish your ride before managing purchases.": "Finish your ride before managing purchases.",
+  "Go Pro": "Go Pro",
+  "Go Pro — {price}/year": "Go Pro — {price}/year",
+  "No active Pro subscription was found for this account.": "No active Pro subscription was found for this account.",
+  "Pro access verified. All bikes, unlimited rides and no ads are unlocked.": "Pro access verified. All bikes, unlimited rides and no ads are unlocked.",
+  "Purchase received. Verification is still pending. Tap Verify Pro access; do not purchase again.": "Purchase received. Verification is still pending. Tap Verify Pro access; do not purchase again.",
+  "Purchases are not available in this build.": "Purchases are not available in this build.",
+  "Restore purchases": "Restore purchases",
+  "Subscription status is verified by the server, not supplied by the app.": "Subscription status is verified by the server, not supplied by the app.",
+  "Test purchase": "Test purchase",
+  "Test Store · No real charges": "Test Store · No real charges",
+  "The annual Pro subscription is unavailable. Please retry.": "The annual Pro subscription is unavailable. Please retry.",
+  "This is a Test Store purchase. You will not be charged.": "This is a Test Store purchase. You will not be charged.",
+  "Unlimited rides, all bikes unlocked and no ads while Pro is active.": "Unlimited rides, all bikes unlocked and no ads while Pro is active.",
+  "useSubscription must be used within SubscriptionProvider": "useSubscription must be used within SubscriptionProvider",
+  "Verify Pro access": "Verify Pro access"
 };
 export default en;

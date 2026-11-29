@@ -1635,6 +1635,27 @@ const catalog: Catalog = {
   "Share ride": "رائیڈ شیئر کریں [L60]",
   "The image still carries MotoTrack branding. A public app download URL is needed before a download link, QR code or sharing caption can be included.": "تصویر پر اب بھی MotoTrack برانڈنگ موجود ہے۔ ڈاؤن لوڈ لنک، QR کوڈ یا شیئرنگ کیپشن شامل کرنے سے پہلے عوامی ایپ ڈاؤن لوڈ URL درکار ہے۔ [L64]",
   "The share card includes a QR for the app download page. Links printed on an image are not clickable. Paste the sharing text wherever your social app supports links.": "شیئر کارڈ میں ایپ ڈاؤن لوڈ صفحہ کے لیے ایک QR شامل ہے۔ تصویر پر چھپے ہوئے لنکس کلک کے قابل نہیں ہوتے۔ شیئرنگ ٹیکسٹ کو وہاں پیسٹ کریں جہاں آپ کی سوشل ایپ لنکس کو سپورٹ کرتی ہے۔ [L68]",
-  "The text could not be copied. Try again.": "ٹیکسٹ کاپی نہیں کیا جا سکا۔ دوبارہ کوشش کریں۔ [L72]"
+  "The text could not be copied. Try again.": "ٹیکسٹ کاپی نہیں کیا جا سکا۔ دوبارہ کوشش کریں۔ [L72]",
+  "Account changed. Reopen the upgrade screen.": "اکاؤنٹ تبدیل ہو گیا۔ اپ گریڈ اسکرین کو دوبارہ کھولیں۔",
+  "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'": "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'",
+  "Could not complete your purchase. Please retry.": "آپ کی خریداری مکمل نہیں ہو سکی۔ براہ کرم دوبارہ کوشش کریں۔",
+  "Could not load purchases.": "خریداری لوڈ نہیں ہو سکی۔",
+  "Could not verify your subscription. Please retry; no purchase access was changed.": "آپ کی سبسکرپشن کی تصدیق نہیں ہو سکی۔ براہ کرم دوبارہ کوشش کریں؛ خریداری تک رسائی میں کوئی تبدیلی نہیں کی گئی ہے۔",
+  "Finish your ride before managing purchases.": "خریداریوں کا نظم کرنے سے پہلے اپنی سواری ختم کریں۔",
+  "Go Pro": "Go Pro",
+  "Go Pro — {price}/year": "Go Pro — {price}/سالانہ",
+  "No active Pro subscription was found for this account.": "اس اکاؤنٹ کے لیے کوئی فعال Pro سبسکرپشن نہیں ملی۔",
+  "Pro access verified. All bikes, unlimited rides and no ads are unlocked.": "Pro تک رسائی کی تصدیق ہو گئی۔ تمام بائیکس، لامحدود سواریاں اور اشتہارات سے پاک رسائی ان لاک ہو گئی ہے۔",
+  "Purchase received. Verification is still pending. Tap Verify Pro access; do not purchase again.": "خریداری موصول ہوئی۔ تصدیق ابھی زیر التواء ہے۔ 'Pro تک رسائی کی تصدیق کریں' پر ٹیپ کریں؛ دوبارہ خریداری نہ کریں۔",
+  "Purchases are not available in this build.": "اس بلڈ میں خریداریاں دستیاب نہیں ہیں۔",
+  "Restore purchases": "خریداری بحال کریں",
+  "Subscription status is verified by the server, not supplied by the app.": "سبسکرپشن کی حیثیت کی تصدیق سرور کے ذریعے کی جاتی ہے، ایپ کی طرف سے فراہم کردہ نہیں۔",
+  "Test purchase": "ٹیسٹ خریداری",
+  "Test Store · No real charges": "ٹیسٹ اسٹور · کوئی حقیقی چارج نہیں",
+  "The annual Pro subscription is unavailable. Please retry.": "سالانہ Pro سبسکرپشن دستیاب نہیں ہے۔ براہ کرم دوبارہ کوشش کریں۔",
+  "This is a Test Store purchase. You will not be charged.": "یہ ایک ٹیسٹ اسٹور کی خریداری ہے۔ آپ سے کوئی فیس وصول نہیں کی جائے گی۔",
+  "Unlimited rides, all bikes unlocked and no ads while Pro is active.": "جب تک Pro فعال ہے، لامحدود سواریاں، تمام بائیکس ان لاک اور اشتہارات سے پاک تجربہ حاصل کریں۔",
+  "useSubscription must be used within SubscriptionProvider": "useSubscription must be used within SubscriptionProvider",
+  "Verify Pro access": "Pro تک رسائی کی تصدیق کریں"
 };
 export default catalog;

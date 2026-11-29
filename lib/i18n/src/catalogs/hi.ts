@@ -1635,6 +1635,27 @@ const catalog: Catalog = {
   "Share ride": "राइड साझा करें",
   "The image still carries MotoTrack branding. A public app download URL is needed before a download link, QR code or sharing caption can be included.": "इमेज में अभी भी MotoTrack ब्रांडिंग है। डाउनलोड लिंक, QR कोड या शेयरिंग कैप्शन शामिल करने से पहले एक सार्वजनिक ऐप डाउनलोड URL की आवश्यकता है।",
   "The share card includes a QR for the app download page. Links printed on an image are not clickable. Paste the sharing text wherever your social app supports links.": "शेयर कार्ड में ऐप डाउनलोड पेज के लिए एक QR शामिल है। इमेज पर प्रिंट किए गए लिंक क्लिक करने योग्य नहीं होते हैं। शेयरिंग टेक्स्ट को वहां पेस्ट करें जहां आपका सोशल ऐप लिंक का समर्थन करता है।",
-  "The text could not be copied. Try again.": "टेक्स्ट कॉपी नहीं किया जा सका। फिर से प्रयास करें।"
+  "The text could not be copied. Try again.": "टेक्स्ट कॉपी नहीं किया जा सका। फिर से प्रयास करें।",
+  "Account changed. Reopen the upgrade screen.": "खाता बदल दिया गया है। अपग्रेड स्क्रीन को फिर से खोलें।",
+  "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'": "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'",
+  "Could not complete your purchase. Please retry.": "आपकी खरीदारी पूरी नहीं हो सकी। कृपया पुनः प्रयास करें।",
+  "Could not load purchases.": "खरीदारी लोड नहीं हो सकी।",
+  "Could not verify your subscription. Please retry; no purchase access was changed.": "आपकी सदस्यता सत्यापित नहीं हो सकी। कृपया पुनः प्रयास करें; खरीदारी एक्सेस में कोई बदलाव नहीं किया गया है।",
+  "Finish your ride before managing purchases.": "खरीदारी प्रबंधित करने से पहले अपनी राइड समाप्त करें।",
+  "Go Pro": "Go Pro",
+  "Go Pro — {price}/year": "Go Pro — {price}/वर्ष",
+  "No active Pro subscription was found for this account.": "इस खाते के लिए कोई सक्रिय Pro सदस्यता नहीं मिली।",
+  "Pro access verified. All bikes, unlimited rides and no ads are unlocked.": "Pro एक्सेस सत्यापित हो गया है। सभी बाइक, असीमित राइड और बिना विज्ञापनों का अनुभव अनलॉक हो गया है।",
+  "Purchase received. Verification is still pending. Tap Verify Pro access; do not purchase again.": "खरीदारी प्राप्त हुई। सत्यापन अभी लंबित है। 'Verify Pro access' पर टैप करें; दोबारा खरीदारी न करें।",
+  "Purchases are not available in this build.": "इस बिल्ड में खरीदारी उपलब्ध नहीं है।",
+  "Restore purchases": "खरीदारी पुनर्स्थापित करें",
+  "Subscription status is verified by the server, not supplied by the app.": "सदस्यता स्थिति सर्वर द्वारा सत्यापित की जाती है, ऐप द्वारा नहीं।",
+  "Test purchase": "टेस्ट खरीदारी",
+  "Test Store · No real charges": "टेस्ट स्टोर · कोई वास्तविक शुल्क नहीं",
+  "The annual Pro subscription is unavailable. Please retry.": "वार्षिक Pro सदस्यता अनुपलब्ध है। कृपया पुनः प्रयास करें।",
+  "This is a Test Store purchase. You will not be charged.": "यह एक टेस्ट स्टोर खरीदारी है। आपसे कोई शुल्क नहीं लिया जाएगा।",
+  "Unlimited rides, all bikes unlocked and no ads while Pro is active.": "Pro सक्रिय रहने पर असीमित राइड, सभी बाइक अनलॉक और कोई विज्ञापन नहीं।",
+  "useSubscription must be used within SubscriptionProvider": "useSubscription must be used within SubscriptionProvider",
+  "Verify Pro access": "Verify Pro access"
 };
 export default catalog;

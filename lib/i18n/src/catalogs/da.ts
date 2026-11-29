@@ -1635,6 +1635,27 @@ const catalog: Catalog = {
   "Share ride": "Del køretur",
   "The image still carries MotoTrack branding. A public app download URL is needed before a download link, QR code or sharing caption can be included.": "Billedet bærer stadig MotoTrack-branding. En offentlig app-download-URL er påkrævet, før et downloadlink, en QR-kode eller en delingstekst kan inkluderes.",
   "The share card includes a QR for the app download page. Links printed on an image are not clickable. Paste the sharing text wherever your social app supports links.": "Delekortet inkluderer en QR-kode til app-downloadsiden. Links trykt på et billede kan ikke klikkes. Indsæt delingsteksten, hvor din sociale app understøtter links.",
-  "The text could not be copied. Try again.": "Teksten kunne ikke kopieres. Prøv igen."
+  "The text could not be copied. Try again.": "Teksten kunne ikke kopieres. Prøv igen.",
+  "Account changed. Reopen the upgrade screen.": "Konto ændret. Genåbn opgraderingsskærmen.",
+  "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'": "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'",
+  "Could not complete your purchase. Please retry.": "Kunne ikke gennemføre dit køb. Prøv venligst igen.",
+  "Could not load purchases.": "Kunne ikke indlæse køb.",
+  "Could not verify your subscription. Please retry; no purchase access was changed.": "Kunne ikke bekræfte dit abonnement. Prøv venligst igen; adgangen til køb er ikke ændret.",
+  "Finish your ride before managing purchases.": "Afslut din tur, før du administrerer køb.",
+  "Go Pro": "Bliv Pro",
+  "Go Pro — {price}/year": "Bliv Pro — {price}/år",
+  "No active Pro subscription was found for this account.": "Intet aktivt Pro-abonnement fundet for denne konto.",
+  "Pro access verified. All bikes, unlimited rides and no ads are unlocked.": "Pro-adgang bekræftet. Alle motorcykler, ubegrænsede ture og ingen reklamer er låst op.",
+  "Purchase received. Verification is still pending. Tap Verify Pro access; do not purchase again.": "Køb modtaget. Bekræftelse afventer stadig. Tryk på Bekræft Pro-adgang; køb ikke igen.",
+  "Purchases are not available in this build.": "Køb er ikke tilgængelige i denne version.",
+  "Restore purchases": "Gendan køb",
+  "Subscription status is verified by the server, not supplied by the app.": "Abonnementsstatus verificeres af serveren, ikke af appen.",
+  "Test purchase": "Testkøb",
+  "Test Store · No real charges": "Test Store · Ingen rigtige betalinger",
+  "The annual Pro subscription is unavailable. Please retry.": "Det årlige Pro-abonnement er utilgængeligt. Prøv venligst igen.",
+  "This is a Test Store purchase. You will not be charged.": "Dette er et Test Store-køb. Du bliver ikke opkrævet betaling.",
+  "Unlimited rides, all bikes unlocked and no ads while Pro is active.": "Ubegrænsede ture, alle motorcykler låst op og ingen reklamer, mens Pro er aktivt.",
+  "useSubscription must be used within SubscriptionProvider": "useSubscription must be used within SubscriptionProvider",
+  "Verify Pro access": "Bekræft Pro-adgang"
 };
 export default catalog;

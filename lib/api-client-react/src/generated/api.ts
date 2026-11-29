@@ -30,6 +30,7 @@ import type {
   AggregateRedlineEntities200,
   AppTourState,
   AppTourUpdate,
+  BillingConfiguration,
   Conditions,
   CountRedlineEntitiesParams,
   DiscardedRide,
@@ -134,6 +135,181 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetBillingConfigurationUrl = () => {
+
+
+
+
+  return `/api/redline/billing/config`
+}
+
+/**
+ * @summary Read account-bound public purchase configuration
+ */
+export const getBillingConfiguration = async ( options?: Parameters<typeof customFetch>[1]): Promise<BillingConfiguration> => {
+
+  return customFetch<BillingConfiguration>(getGetBillingConfigurationUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetBillingConfigurationQueryKey = () => {
+    return [
+    `/api/redline/billing/config`
+    ] as const;
+    }
+
+
+export const getGetBillingConfigurationQueryOptions = <TData = Awaited<ReturnType<typeof getBillingConfiguration>>, TError = ErrorType<void>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBillingConfiguration>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetBillingConfigurationQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getBillingConfiguration>>> = ({ signal }) => getBillingConfiguration({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBillingConfiguration>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetBillingConfigurationQueryResult = NonNullable<Awaited<ReturnType<typeof getBillingConfiguration>>>
+export type GetBillingConfigurationQueryError = ErrorType<void>
+
+
+export function useGetBillingConfiguration<TData = Awaited<ReturnType<typeof getBillingConfiguration>>, TError = ErrorType<void>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBillingConfiguration>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBillingConfiguration>>,
+          TError,
+          Awaited<ReturnType<typeof getBillingConfiguration>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetBillingConfiguration<TData = Awaited<ReturnType<typeof getBillingConfiguration>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBillingConfiguration>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBillingConfiguration>>,
+          TError,
+          Awaited<ReturnType<typeof getBillingConfiguration>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetBillingConfiguration<TData = Awaited<ReturnType<typeof getBillingConfiguration>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBillingConfiguration>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Read account-bound public purchase configuration
+ */
+
+export function useGetBillingConfiguration<TData = Awaited<ReturnType<typeof getBillingConfiguration>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBillingConfiguration>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetBillingConfigurationQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSyncBillingSubscriptionUrl = () => {
+
+
+
+
+  return `/api/redline/billing/sync`
+}
+
+/**
+ * @summary Verify the authenticated account's subscription directly with RevenueCat
+ */
+export const syncBillingSubscription = async ( options?: Parameters<typeof customFetch>[1]): Promise<RideUsage> => {
+
+  return customFetch<RideUsage>(getSyncBillingSubscriptionUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getSyncBillingSubscriptionMutationKey = () => ['syncBillingSubscription'] as const;
+
+export const getSyncBillingSubscriptionMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof syncBillingSubscription>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof syncBillingSubscription>>, TError,void, TContext> => {
+
+const mutationKey = getSyncBillingSubscriptionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof syncBillingSubscription>>, void> = () => {
+
+
+          return  syncBillingSubscription(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SyncBillingSubscriptionMutationResult = NonNullable<Awaited<ReturnType<typeof syncBillingSubscription>>>
+
+    export type SyncBillingSubscriptionMutationError = ErrorType<void>
+
+
+    /**
+ * @summary Verify the authenticated account's subscription directly with RevenueCat
+ */
+export const useSyncBillingSubscription = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof syncBillingSubscription>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof syncBillingSubscription>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getSyncBillingSubscriptionMutationOptions(options), queryClient);
+    }
 
 export const getGetAccountPreferencesUrl = () => {
 

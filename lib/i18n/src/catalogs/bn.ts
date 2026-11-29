@@ -1635,6 +1635,27 @@ const catalog: Catalog = {
   "Share ride": "রাইড শেয়ার করুন",
   "The image still carries MotoTrack branding. A public app download URL is needed before a download link, QR code or sharing caption can be included.": "ইমেজটিতে এখনো MotoTrack ব্র্যান্ডিং আছে। ডাউনলোড লিঙ্ক, QR কোড বা শেয়ারিং ক্যাপশন অন্তর্ভুক্ত করার আগে একটি পাবলিক অ্যাপ ডাউনলোড URL প্রয়োজন।",
   "The share card includes a QR for the app download page. Links printed on an image are not clickable. Paste the sharing text wherever your social app supports links.": "শেয়ার কার্ডটিতে অ্যাপ ডাউনলোড পেজের জন্য একটি QR অন্তর্ভুক্ত থাকে। ইমেজের উপর প্রিন্ট করা লিঙ্কগুলোতে ক্লিক করা যায় না। আপনার সোশ্যাল অ্যাপ যেখানে লিঙ্ক সাপোর্ট করে সেখানে শেয়ারিং টেক্সট পেস্ট করুন।",
-  "The text could not be copied. Try again.": "টেক্সটটি কপি করা যায়নি। আবার চেষ্টা করুন।"
+  "The text could not be copied. Try again.": "টেক্সটটি কপি করা যায়নি। আবার চেষ্টা করুন।",
+  "Account changed. Reopen the upgrade screen.": "অ্যাকাউন্ট পরিবর্তন করা হয়েছে। আপগ্রেড স্ক্রিনটি পুনরায় খুলুন।",
+  "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'": "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'",
+  "Could not complete your purchase. Please retry.": "আপনার কেনাকাটা সম্পন্ন করা যায়নি। অনুগ্রহ করে পুনরায় চেষ্টা করুন।",
+  "Could not load purchases.": "কেনাকাটা লোড করা যায়নি।",
+  "Could not verify your subscription. Please retry; no purchase access was changed.": "আপনার সাবস্ক্রিপশন যাচাই করা যায়নি। অনুগ্রহ করে পুনরায় চেষ্টা করুন; কেনাকাটার অ্যাক্সেসে কোনো পরিবর্তন হয়নি।",
+  "Finish your ride before managing purchases.": "কেনাকাটা পরিচালনা করার আগে আপনার রাইড শেষ করুন।",
+  "Go Pro": "Go Pro-তে যান",
+  "Go Pro — {price}/year": "Go Pro-তে যান — {price}/বছর",
+  "No active Pro subscription was found for this account.": "এই অ্যাকাউন্টের জন্য কোনো সক্রিয় Pro সাবস্ক্রিপশন পাওয়া যায়নি।",
+  "Pro access verified. All bikes, unlimited rides and no ads are unlocked.": "Pro অ্যাক্সেস যাচাই করা হয়েছে। সমস্ত বাইক, আনলিমিটেড রাইড এবং বিজ্ঞাপনহীন অভিজ্ঞতা আনলক করা হয়েছে।",
+  "Purchase received. Verification is still pending. Tap Verify Pro access; do not purchase again.": "কেনাকাটা গৃহীত হয়েছে। যাচাইকরণ এখনও বাকি আছে। 'Verify Pro access'-এ ট্যাপ করুন; পুনরায় কিনবেন না।",
+  "Purchases are not available in this build.": "এই বিল্ডে কেনাকাটা উপলব্ধ নেই।",
+  "Restore purchases": "কেনাকাটা রিস্টোর করুন",
+  "Subscription status is verified by the server, not supplied by the app.": "সাবস্ক্রিপশনের অবস্থা সার্ভার দ্বারা যাচাই করা হয়, অ্যাপ দ্বারা সরবরাহ করা হয় না।",
+  "Test purchase": "টেস্ট পারচেজ",
+  "Test Store · No real charges": "Test Store · কোনো প্রকৃত চার্জ কাটা হবে না",
+  "The annual Pro subscription is unavailable. Please retry.": "বার্ষিক Pro সাবস্ক্রিপশন বর্তমানে পাওয়া যাচ্ছে না। অনুগ্রহ করে পুনরায় চেষ্টা করুন।",
+  "This is a Test Store purchase. You will not be charged.": "এটি একটি Test Store কেনাকাটা। আপনার কাছ থেকে কোনো অর্থ নেওয়া হবে না।",
+  "Unlimited rides, all bikes unlocked and no ads while Pro is active.": "Pro সক্রিয় থাকাকালীন আনলিমিটেড রাইড, সব বাইক আনলক এবং বিজ্ঞাপনহীন অভিজ্ঞতা উপভোগ করুন।",
+  "useSubscription must be used within SubscriptionProvider": "useSubscription must be used within SubscriptionProvider",
+  "Verify Pro access": "Pro অ্যাক্সেস যাচাই করুন"
 };
 export default catalog;

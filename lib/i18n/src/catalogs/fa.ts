@@ -1635,6 +1635,27 @@ const catalog: Catalog = {
   "Share ride": "اشتراک‌گذاری سفر",
   "The image still carries MotoTrack branding. A public app download URL is needed before a download link, QR code or sharing caption can be included.": "تصویر همچنان دارای برند MotoTrack است. قبل از اینکه لینک دانلود، کد QR یا عنوان اشتراک‌گذاری بتواند گنجانده شود، به یک URL عمومی برای دانلود اپلیکیشن نیاز است.",
   "The share card includes a QR for the app download page. Links printed on an image are not clickable. Paste the sharing text wherever your social app supports links.": "کارت اشتراک‌گذاری شامل یک QR برای صفحه دانلود اپلیکیشن است. لینک‌های چاپ شده روی تصویر قابل کلیک نیستند. متن اشتراک‌گذاری را در هر جایی که اپلیکیشن اجتماعی شما از لینک‌ها پشتیبانی می‌کند، جای‌گذاری کنید.",
-  "The text could not be copied. Try again.": "متن کپی نشد. دوباره تلاش کنید."
+  "The text could not be copied. Try again.": "متن کپی نشد. دوباره تلاش کنید.",
+  "Account changed. Reopen the upgrade screen.": "حساب کاربری تغییر کرد. صفحه ارتقا را دوباره باز کنید.",
+  "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'": "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'",
+  "Could not complete your purchase. Please retry.": "خرید شما انجام نشد. لطفاً دوباره تلاش کنید.",
+  "Could not load purchases.": "بارگیری خریدها ممکن نیست.",
+  "Could not verify your subscription. Please retry; no purchase access was changed.": "تأیید اشتراک شما ممکن نیست. لطفاً دوباره تلاش کنید؛ دسترسی خرید تغییر نکرده است.",
+  "Finish your ride before managing purchases.": "قبل از مدیریت خریدها، سواری خود را به پایان برسانید.",
+  "Go Pro": "ارتقا به Pro",
+  "Go Pro — {price}/year": "ارتقا به Pro — {price} در سال",
+  "No active Pro subscription was found for this account.": "هیچ اشتراک فعال Pro برای این حساب پیدا نشد.",
+  "Pro access verified. All bikes, unlimited rides and no ads are unlocked.": "دسترسی Pro تأیید شد. تمام موتورها، سواری‌های نامحدود و حذف تبلیغات باز شدند.",
+  "Purchase received. Verification is still pending. Tap Verify Pro access; do not purchase again.": "خرید دریافت شد. در حال انتظار برای تأیید. «تأیید دسترسی Pro» را بزنید؛ دوباره خرید نکنید.",
+  "Purchases are not available in this build.": "خریدها در این نسخه در دسترس نیستند.",
+  "Restore purchases": "بازیابی خریدها",
+  "Subscription status is verified by the server, not supplied by the app.": "وضعیت اشتراک توسط سرور تأیید می‌شود، نه برنامه.",
+  "Test purchase": "خرید تستی",
+  "Test Store · No real charges": "فروشگاه تست · بدون هزینه واقعی",
+  "The annual Pro subscription is unavailable. Please retry.": "اشتراک سالانه Pro در دسترس نیست. لطفاً دوباره تلاش کنید.",
+  "This is a Test Store purchase. You will not be charged.": "این یک خرید در فروشگاه تست است. مبلغی از شما کسر نخواهد شد.",
+  "Unlimited rides, all bikes unlocked and no ads while Pro is active.": "سواری نامحدود، دسترسی به تمام موتورها و بدون تبلیغات در زمان فعال بودن Pro.",
+  "useSubscription must be used within SubscriptionProvider": "useSubscription must be used within SubscriptionProvider",
+  "Verify Pro access": "تأیید دسترسی Pro"
 };
 export default catalog;

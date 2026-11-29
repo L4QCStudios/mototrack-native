@@ -1635,6 +1635,27 @@ const catalog: Catalog = {
   "Share ride": "Jaa ajo",
   "The image still carries MotoTrack branding. A public app download URL is needed before a download link, QR code or sharing caption can be included.": "Kuvassa on yhä MotoTrack-brändäys. Julkinen sovelluksen lataus-URL tarvitaan, ennen kuin latauslinkki, QR-koodi tai jakokuvateksti voidaan sisällyttää.",
   "The share card includes a QR for the app download page. Links printed on an image are not clickable. Paste the sharing text wherever your social app supports links.": "Jakokortti sisältää QR-koodin sovelluksen lataussivulle. Kuvaan painetut linkit eivät ole klikattavia. Liitä jakoteksti minne tahansa, missä sosiaalisen median sovelluksesi tukee linkkejä.",
-  "The text could not be copied. Try again.": "Tekstiä ei voitu kopioida. Yritä uudelleen."
+  "The text could not be copied. Try again.": "Tekstiä ei voitu kopioida. Yritä uudelleen.",
+  "Account changed. Reopen the upgrade screen.": "Tili on vaihtunut. Avaa päivitysnäkymä uudelleen. [L4]",
+  "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'": "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test' [L8]",
+  "Could not complete your purchase. Please retry.": "Ostoksen suorittaminen epäonnistui. Yritä uudelleen. [L12]",
+  "Could not load purchases.": "Ostosten lataaminen epäonnistui. [L16]",
+  "Could not verify your subscription. Please retry; no purchase access was changed.": "Tilaustasi ei voitu vahvistaa. Yritä uudelleen; ostokäyttöoikeuksiin ei tullut muutoksia. [L20]",
+  "Finish your ride before managing purchases.": "Lopeta ajosi ennen ostosten hallintaa. [L24]",
+  "Go Pro": "Hanki Pro [L28]",
+  "Go Pro — {price}/year": "Hanki Pro — {price}/vuosi [L32]",
+  "No active Pro subscription was found for this account.": "Tälle tilille ei löytynyt aktiivista Pro-tilausta. [L36]",
+  "Pro access verified. All bikes, unlimited rides and no ads are unlocked.": "Pro-oikeudet vahvistettu. Kaikki pyörät, rajattomat ajot ja mainoksettomuus ovat käytössäsi. [L40]",
+  "Purchase received. Verification is still pending. Tap Verify Pro access; do not purchase again.": "Ostos vastaanotettu. Vahvistus on kesken. Napauta Vahvista Pro-oikeudet; älä osta uudelleen. [L44]",
+  "Purchases are not available in this build.": "Ostokset eivät ole käytettävissä tässä versiossa. [L48]",
+  "Restore purchases": "Palauta ostokset [L52]",
+  "Subscription status is verified by the server, not supplied by the app.": "Palvelin vahvistaa tilaustilan, sovellus ei tarjoa sitä. [L56]",
+  "Test purchase": "Testiostos [L60]",
+  "Test Store · No real charges": "Testikauppa · Ei oikeita veloituksia [L64]",
+  "The annual Pro subscription is unavailable. Please retry.": "Vuosittainen Pro-tilaus ei ole saatavilla. Yritä uudelleen. [L68]",
+  "This is a Test Store purchase. You will not be charged.": "Tämä on Testikauppa-ostos. Sinua ei veloiteta. [L72]",
+  "Unlimited rides, all bikes unlocked and no ads while Pro is active.": "Rajattomat ajot, kaikki pyörät auki ja ei mainoksia Pro-tilauksen aikana. [L76]",
+  "useSubscription must be used within SubscriptionProvider": "useSubscription must be used within SubscriptionProvider [L80]",
+  "Verify Pro access": "Vahvista Pro-oikeudet [L84]"
 };
 export default catalog;

@@ -1635,6 +1635,27 @@ const catalog: Catalog = {
   "Share ride": "Partajează tura",
   "The image still carries MotoTrack branding. A public app download URL is needed before a download link, QR code or sharing caption can be included.": "Imaginea încă poartă branding-ul MotoTrack. Este necesar un URL public de descărcare a aplicației înainte de a include un link de descărcare, un cod QR sau o legendă de partajare.",
   "The share card includes a QR for the app download page. Links printed on an image are not clickable. Paste the sharing text wherever your social app supports links.": "Cardul de partajare include un cod QR pentru pagina de descărcare a aplicației. Linkurile imprimate pe o imagine nu sunt clicabile. Lipește textul de partajare oriunde aplicația ta socială suportă linkuri.",
-  "The text could not be copied. Try again.": "Textul nu a putut fi copiat. Încearcă din nou."
+  "The text could not be copied. Try again.": "Textul nu a putut fi copiat. Încearcă din nou.",
+  "Account changed. Reopen the upgrade screen.": "Cont schimbat. Redeschide ecranul de upgrade.",
+  "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'": "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'",
+  "Could not complete your purchase. Please retry.": "Achiziția nu a putut fi finalizată. Te rugăm să reîncerci.",
+  "Could not load purchases.": "Nu s-au putut încărca achizițiile.",
+  "Could not verify your subscription. Please retry; no purchase access was changed.": "Abonamentul nu a putut fi verificat. Te rugăm să reîncerci; accesul la achiziții nu a fost modificat.",
+  "Finish your ride before managing purchases.": "Termină cursa înainte de a gestiona achizițiile.",
+  "Go Pro": "Treci la Pro",
+  "Go Pro — {price}/year": "Treci la Pro — {price}/an",
+  "No active Pro subscription was found for this account.": "Nu a fost găsit niciun abonament Pro activ pentru acest cont.",
+  "Pro access verified. All bikes, unlimited rides and no ads are unlocked.": "Acces Pro verificat. Toate motocicletele, cursele nelimitate și lipsa reclamelor sunt deblocate.",
+  "Purchase received. Verification is still pending. Tap Verify Pro access; do not purchase again.": "Achiziție recepționată. Verificarea este în curs. Apasă pe Verifică acces Pro; nu cumpăra din nou.",
+  "Purchases are not available in this build.": "Achizițiile nu sunt disponibile în această versiune.",
+  "Restore purchases": "Restabilește achizițiile",
+  "Subscription status is verified by the server, not supplied by the app.": "Starea abonamentului este verificată de server, nu este furnizată de aplicație.",
+  "Test purchase": "Achiziție de test",
+  "Test Store · No real charges": "Test Store · Fără taxe reale",
+  "The annual Pro subscription is unavailable. Please retry.": "Abonamentul anual Pro este indisponibil. Te rugăm să reîncerci.",
+  "This is a Test Store purchase. You will not be charged.": "Aceasta este o achiziție Test Store. Nu vei fi taxat.",
+  "Unlimited rides, all bikes unlocked and no ads while Pro is active.": "Curse nelimitate, toate motocicletele deblocate și fără reclame cât timp Pro este activ.",
+  "useSubscription must be used within SubscriptionProvider": "useSubscription must be used within SubscriptionProvider",
+  "Verify Pro access": "Verifică acces Pro"
 };
 export default catalog;

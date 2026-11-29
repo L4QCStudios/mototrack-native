@@ -1635,6 +1635,27 @@ const catalog: Catalog = {
   "Share ride": "ライドを共有[L60]",
   "The image still carries MotoTrack branding. A public app download URL is needed before a download link, QR code or sharing caption can be included.": "画像にはMotoTrackのブランドロゴが含まれています。ダウンロードリンク、QRコード、または共有用キャプションを含めるには、公開されているアプリダウンロードURLの設定が必要です。[L64]",
   "The share card includes a QR for the app download page. Links printed on an image are not clickable. Paste the sharing text wherever your social app supports links.": "共有カードにはアプリダウンロードページ用のQRコードが含まれています。画像上に印字されたリンクはクリックできません。共有先のSNSアプリがリンクに対応している場所にテキストを貼り付けてください。[L68]",
-  "The text could not be copied. Try again.": "テキストをコピーできませんでした。もう一度試してください。[L72]"
+  "The text could not be copied. Try again.": "テキストをコピーできませんでした。もう一度試してください。[L72]",
+  "Account changed. Reopen the upgrade screen.": "アカウントが変更されました。アップグレード画面を再度開いてください。",
+  "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'": "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'",
+  "Could not complete your purchase. Please retry.": "購入を完了できませんでした。再試行してください。",
+  "Could not load purchases.": "購入情報を読み込めませんでした。",
+  "Could not verify your subscription. Please retry; no purchase access was changed.": "サブスクリプションを確認できませんでした。再試行してください。アクセス権は変更されていません。",
+  "Finish your ride before managing purchases.": "購入を管理する前に、走行を終了してください。",
+  "Go Pro": "Proにアップグレード",
+  "Go Pro — {price}/year": "Proにアップグレード — {price}/年",
+  "No active Pro subscription was found for this account.": "このアカウントで有効なProサブスクリプションは見つかりませんでした。",
+  "Pro access verified. All bikes, unlimited rides and no ads are unlocked.": "Proアクセスを確認しました。すべてのバイク、無制限の走行、広告非表示が有効です。",
+  "Purchase received. Verification is still pending. Tap Verify Pro access; do not purchase again.": "購入を受け付けました。現在検証中です。「Proアクセスを確認」をタップしてください。再度購入しないでください。",
+  "Purchases are not available in this build.": "このビルドでは購入を利用できません。",
+  "Restore purchases": "購入を復元",
+  "Subscription status is verified by the server, not supplied by the app.": "サブスクリプションの状態はサーバーによって確認されます。アプリ側で提供されるものではありません。",
+  "Test purchase": "テスト購入",
+  "Test Store · No real charges": "テストストア · 実際の課金なし",
+  "The annual Pro subscription is unavailable. Please retry.": "年額Proサブスクリプションを利用できません。再試行してください。",
+  "This is a Test Store purchase. You will not be charged.": "これはテストストアでの購入です。課金は発生しません。",
+  "Unlimited rides, all bikes unlocked and no ads while Pro is active.": "Pro有効期間中は、無制限の走行、すべてのバイクのロック解除、広告非表示が可能です。",
+  "useSubscription must be used within SubscriptionProvider": "useSubscription must be used within SubscriptionProvider",
+  "Verify Pro access": "Proアクセスを確認"
 };
 export default catalog;

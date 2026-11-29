@@ -9,6 +9,41 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Read account-bound public purchase configuration
+ */
+export const GetBillingConfigurationResponse = zod.object({
+  "user_id": zod.string(),
+  "mode": zod.enum(['test', 'disabled']),
+  "sdk_key": zod.string().nullable(),
+  "entitlement_identifier": zod.string()
+})
+
+
+/**
+ * @summary Verify the authenticated account's subscription directly with RevenueCat
+ */
+export const syncBillingSubscriptionResponseUsedMin = 0;
+
+export const syncBillingSubscriptionResponseBonusMin = 0;
+
+
+
+export const SyncBillingSubscriptionResponse = zod.object({
+  "user_id": zod.string(),
+  "month": zod.string().describe('YYYY-MM, UTC calendar month'),
+  "timezone": zod.enum(['UTC']),
+  "used": zod.int().min(syncBillingSubscriptionResponseUsedMin),
+  "allowed": zod.int().describe('5 + bonus; is_pro overrides this numeric allowance.'),
+  "bonus": zod.int().min(syncBillingSubscriptionResponseBonusMin),
+  "is_pro": zod.boolean(),
+  "can_start": zod.boolean(),
+  "pro_expires_at": zod.coerce.date().nullable(),
+  "server_time": zod.coerce.date(),
+  "next_reset_at": zod.coerce.date()
+})
+
+
+/**
  * @summary Read the signed-in rider's language and measurement preferences
  */
 export const GetAccountPreferencesResponse = zod.object({

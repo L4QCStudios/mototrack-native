@@ -1635,6 +1635,27 @@ const catalog: Catalog = {
   "Share ride": "分享骑行",
   "The image still carries MotoTrack branding. A public app download URL is needed before a download link, QR code or sharing caption can be included.": "图片仍带有 MotoTrack 品牌。在包含下载链接、二维码或分享文案之前，需要一个公共的应用下载 URL。",
   "The share card includes a QR for the app download page. Links printed on an image are not clickable. Paste the sharing text wherever your social app supports links.": "分享卡片包含一个通往应用下载页面的二维码。印在图片上的链接无法点击。请将分享文本粘贴到社交应用支持链接的地方。",
-  "The text could not be copied. Try again.": "无法复制文本。请重试。"
+  "The text could not be copied. Try again.": "无法复制文本。请重试。",
+  "Account changed. Reopen the upgrade screen.": "账户已更改。请重新打开升级页面。",
+  "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'": "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'",
+  "Could not complete your purchase. Please retry.": "无法完成购买。请重试。",
+  "Could not load purchases.": "无法加载购买记录。",
+  "Could not verify your subscription. Please retry; no purchase access was changed.": "无法验证您的订阅。请重试；您的购买权限未受影响。",
+  "Finish your ride before managing purchases.": "请先完成骑行，再管理订阅。",
+  "Go Pro": "升级 Pro",
+  "Go Pro — {price}/year": "升级 Pro — {price}/年",
+  "No active Pro subscription was found for this account.": "未在此账户中找到有效的 Pro 订阅。",
+  "Pro access verified. All bikes, unlimited rides and no ads are unlocked.": "Pro 权限已验证。所有摩托车、无限骑行及无广告功能均已解锁。",
+  "Purchase received. Verification is still pending. Tap Verify Pro access; do not purchase again.": "已收到购买请求，正在验证中。请点击“验证 Pro 权限”；请勿重复购买。",
+  "Purchases are not available in this build.": "此版本不支持购买功能。",
+  "Restore purchases": "恢复购买",
+  "Subscription status is verified by the server, not supplied by the app.": "订阅状态由服务器验证，非应用程序提供。",
+  "Test purchase": "测试购买",
+  "Test Store · No real charges": "测试商店 · 无实际扣费",
+  "The annual Pro subscription is unavailable. Please retry.": "Pro 年度订阅不可用。请重试。",
+  "This is a Test Store purchase. You will not be charged.": "这是一次测试商店购买，您不会被扣费。",
+  "Unlimited rides, all bikes unlocked and no ads while Pro is active.": "激活 Pro 即可享受无限骑行、解锁所有摩托车并去除广告。",
+  "useSubscription must be used within SubscriptionProvider": "useSubscription must be used within SubscriptionProvider",
+  "Verify Pro access": "验证 Pro 权限"
 };
 export default catalog;

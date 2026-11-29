@@ -1635,6 +1635,27 @@ const catalog: Catalog = {
   "Share ride": "Shiriki safari",
   "The image still carries MotoTrack branding. A public app download URL is needed before a download link, QR code or sharing caption can be included.": "Picha bado ina chapa ya MotoTrack. URL ya umma ya kupakua programu inahitajika kabla ya kiungo cha kupakua, msimbo wa QR au maelezo ya kushiriki kuweza kujumuishwa.",
   "The share card includes a QR for the app download page. Links printed on an image are not clickable. Paste the sharing text wherever your social app supports links.": "Kadi ya kushiriki inajumuisha QR kwa ajili ya ukurasa wa kupakua programu. Viungo vilivyochapishwa kwenye picha haviwezi kubofya. Bandika maandishi ya kushiriki mahali popote ambapo programu yako ya kijamii inaruhusu viungo.",
-  "The text could not be copied. Try again.": "Maandishi hayakuweza kunakiliwa. Jaribu tena."
+  "The text could not be copied. Try again.": "Maandishi hayakuweza kunakiliwa. Jaribu tena.",
+  "Account changed. Reopen the upgrade screen.": "Akaunti imebadilika. Fungua upya skrini ya kuboresha.",
+  "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'": "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'",
+  "Could not complete your purchase. Please retry.": "Haikuweza kukamilisha ununuzi wako. Tafadhali jaribu tena.",
+  "Could not load purchases.": "Haikuweza kupakia ununuzi.",
+  "Could not verify your subscription. Please retry; no purchase access was changed.": "Haikuweza kuthibitisha usajili wako. Tafadhali jaribu tena; hakuna ufikiaji wa ununuzi uliobadilishwa.",
+  "Finish your ride before managing purchases.": "Maliza safari yako kabla ya kudhibiti ununuzi.",
+  "Go Pro": "Tumia Pro",
+  "Go Pro — {price}/year": "Tumia Pro — {price}/kwa mwaka",
+  "No active Pro subscription was found for this account.": "Hakuna usajili amilifu wa Pro uliopatikana kwa akaunti hii.",
+  "Pro access verified. All bikes, unlimited rides and no ads are unlocked.": "Ufikiaji wa Pro umethibitishwa. Pikipiki zote, safari zisizo na kikomo na hakuna matangazo yamefunguliwa.",
+  "Purchase received. Verification is still pending. Tap Verify Pro access; do not purchase again.": "Ununuzi umepokelewa. Uthibitishaji bado unasubiriwa. Gusa Thibitisha ufikiaji wa Pro; usinunue tena.",
+  "Purchases are not available in this build.": "Ununuzi haupatikani katika toleo hili.",
+  "Restore purchases": "Rejesha ununuzi",
+  "Subscription status is verified by the server, not supplied by the app.": "Hali ya usajili inathibitishwa na seva, haitolewi na programu.",
+  "Test purchase": "Ununuzi wa majaribio",
+  "Test Store · No real charges": "Test Store · Hakuna malipo halisi",
+  "The annual Pro subscription is unavailable. Please retry.": "Usajili wa kila mwaka wa Pro haupatikani. Tafadhali jaribu tena.",
+  "This is a Test Store purchase. You will not be charged.": "Huu ni ununuzi wa Test Store. Hutatozwa malipo yoyote.",
+  "Unlimited rides, all bikes unlocked and no ads while Pro is active.": "Safari zisizo na kikomo, pikipiki zote zimefunguliwa na hakuna matangazo wakati Pro imewashwa.",
+  "useSubscription must be used within SubscriptionProvider": "useSubscription must be used within SubscriptionProvider",
+  "Verify Pro access": "Thibitisha ufikiaji wa Pro"
 };
 export default catalog;

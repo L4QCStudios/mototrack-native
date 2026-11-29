@@ -1635,6 +1635,27 @@ const catalog: Catalog = {
   "Share ride": "مشاركة الرحلة",
   "The image still carries MotoTrack branding. A public app download URL is needed before a download link, QR code or sharing caption can be included.": "لا تزال الصورة تحمل علامة MotoTrack التجارية. يلزم وجود رابط عام لتحميل التطبيق قبل إمكانية تضمين رابط تحميل أو رمز QR أو نص مشاركة.",
   "The share card includes a QR for the app download page. Links printed on an image are not clickable. Paste the sharing text wherever your social app supports links.": "تتضمن بطاقة المشاركة رمز QR لصفحة تحميل التطبيق. الروابط المطبوعة على صورة ليست قابلة للنقر. الصق نص المشاركة أينما يدعم تطبيق التواصل الاجتماعي الخاص بك الروابط.",
-  "The text could not be copied. Try again.": "تعذر نسخ النص. حاول مجدداً."
+  "The text could not be copied. Try again.": "تعذر نسخ النص. حاول مجدداً.",
+  "Account changed. Reopen the upgrade screen.": "تم تغيير الحساب. يرجى إعادة فتح شاشة الترقية.",
+  "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'": "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'",
+  "Could not complete your purchase. Please retry.": "تعذر إكمال عملية الشراء. يرجى المحاولة مرة أخرى.",
+  "Could not load purchases.": "تعذر تحميل المشتريات.",
+  "Could not verify your subscription. Please retry; no purchase access was changed.": "تعذر التحقق من اشتراكك. يرجى المحاولة مجددًا؛ لم يتم تغيير صلاحية الوصول إلى المشتريات.",
+  "Finish your ride before managing purchases.": "أنهِ رحلتك قبل إدارة المشتريات.",
+  "Go Pro": "اشترك في Pro",
+  "Go Pro — {price}/year": "اشترك في Pro — {price}/سنة",
+  "No active Pro subscription was found for this account.": "لم يتم العثور على اشتراك Pro نشط لهذا الحساب.",
+  "Pro access verified. All bikes, unlimited rides and no ads are unlocked.": "تم التحقق من وصول Pro. تم فتح جميع الدراجات، رحلات غير محدودة، وبدون إعلانات.",
+  "Purchase received. Verification is still pending. Tap Verify Pro access; do not purchase again.": "تم استلام عملية الشراء. لا يزال التحقق معلقًا. اضغط على \"التحقق من وصول Pro\"؛ لا تقم بالشراء مرة أخرى.",
+  "Purchases are not available in this build.": "المشتريات غير متاحة في هذا الإصدار.",
+  "Restore purchases": "استعادة المشتريات",
+  "Subscription status is verified by the server, not supplied by the app.": "يتم التحقق من حالة الاشتراك بواسطة الخادم، ولا يتم تزويدها بواسطة التطبيق.",
+  "Test purchase": "عملية شراء تجريبية",
+  "Test Store · No real charges": "متجر تجريبي · لا توجد رسوم حقيقية",
+  "The annual Pro subscription is unavailable. Please retry.": "اشتراك Pro السنوي غير متاح. يرجى المحاولة مرة أخرى.",
+  "This is a Test Store purchase. You will not be charged.": "هذه عملية شراء من متجر تجريبي. لن يتم خصم أي رسوم منك.",
+  "Unlimited rides, all bikes unlocked and no ads while Pro is active.": "رحلات غير محدودة، فتح جميع الدراجات، وبدون إعلانات بينما اشتراك Pro نشط.",
+  "useSubscription must be used within SubscriptionProvider": "useSubscription must be used within SubscriptionProvider",
+  "Verify Pro access": "التحقق من وصول Pro"
 };
 export default catalog;

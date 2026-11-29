@@ -18,7 +18,7 @@ export const users = pgTable("redline_users", {
   // app accounts in; an empty ride/garage list is never an eligibility signal.
   app_tour_status: text("app_tour_status", { enum: ["not_offered", "pending", "completed", "skipped"] }).default("not_offered").notNull(),
   subscription_status: text("subscription_status", { enum: ["free", "pro"] }).default("free").notNull(),
-  subscription_source: text("subscription_source", { enum: ["stripe", "apple", "none"] }).default("none").notNull(),
+  subscription_source: text("subscription_source", { enum: ["stripe", "apple", "none", "revenuecat_test"] }).default("none").notNull(),
   pro_expires_at: timestamp("pro_expires_at", { withTimezone: true }),
   bonus_rides_this_month: integer("bonus_rides_this_month").default(0).notNull(),
   bonus_rides_last_reset_month: text("bonus_rides_last_reset_month").default("").notNull(),

@@ -14,6 +14,7 @@ import { Body, Caps, Mono, Heading } from '@workspace/mototrack-ui/components/na
 import { ScreenTop, SignInCTA, content } from '@/components/ui';
 import { errMsg } from '@/lib/data';
 import { monthLabel, useUsage } from '@/lib/usage';
+import { ProPurchaseActions } from '@/components/pro-purchases';
 
 const newKey = () => 'reward-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
 
@@ -29,7 +30,6 @@ export default function Upgrade() {
   const [err, setErr] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
   const busy = sim === 'completing';
-  const [proNote, setProNote] = useState(false);
   const back = () => (router.canGoBack() ? router.back() : router.navigate('/'));
   useEffect(() => {
     // Do not leave a hidden presentation blocking the next ad after a live ride.
@@ -80,6 +80,7 @@ export default function Upgrade() {
             <Caps>Pro active</Caps>
             <Heading level={1}>Unlimited rides</Heading>
             <Body muted>No ads while Pro is active.{u.usage.pro_expires_at ? ' Active until ' + new Date(u.usage.pro_expires_at).toUTCString() + '.' : ''}</Body>
+            <ProPurchaseActions active />
             <Button label="Back to riding" icon="arrow-left" onPress={back} />
           </Panel>
         ) : (
@@ -90,14 +91,7 @@ export default function Upgrade() {
             <Body muted>Resets {new Date(u.usage.next_reset_at).toUTCString()}. Short rides under 0.5 miles never use a free ride, and your saved rides always stay yours.</Body>
 
             <Panel glow style={{ gap: space['3'] }}>
-              <Button label="Go Pro - $34.99/year - Unlimited Rides + No Ads" icon="zap" size="lg" onPress={() => setProNote(true)} testID="go-pro" />
-              <Text style={s.hint}>No ads while Pro is active.</Text>
-              {proNote ? (
-                <View style={[s.row, { gap: space['2'], alignItems: 'flex-start' }]} testID="pro-placeholder">
-                  <Feather name="info" size={M.icon} color={C.orange} style={{ marginTop: space['1'] }} />
-                  <Body muted style={{ flex: 1 }}>Payments aren't live yet. This is a placeholder: nothing was charged and Pro access was not granted.</Body>
-                </View>
-              ) : null}
+              <ProPurchaseActions />
             </Panel>
 
             {u.recPhase === 'live' ? (

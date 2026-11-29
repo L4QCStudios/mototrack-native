@@ -1635,6 +1635,27 @@ const catalog: Catalog = {
   "Share ride": "Ibahagi ang biyahe",
   "The image still carries MotoTrack branding. A public app download URL is needed before a download link, QR code or sharing caption can be included.": "May tatak pa rin ng MotoTrack ang larawan. Kailangan ng pampublikong URL para sa pag-download ng app bago maisama ang link sa pag-download, QR code, o caption sa pagbabahagi.",
   "The share card includes a QR for the app download page. Links printed on an image are not clickable. Paste the sharing text wherever your social app supports links.": "Ang share card ay may kasamang QR para sa page ng pag-download ng app. Hindi maki-click ang mga link na naka-print sa larawan. I-paste ang text sa pagbabahagi kung saan suportado ng iyong social app ang mga link.",
-  "The text could not be copied. Try again.": "Hindi nakopya ang text. Subukan muli."
+  "The text could not be copied. Try again.": "Hindi nakopya ang text. Subukan muli.",
+  "Account changed. Reopen the upgrade screen.": "Nagbago ang account. Buksan muli ang screen ng pag-upgrade.",
+  "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'": "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'",
+  "Could not complete your purchase. Please retry.": "Hindi nakumpleto ang iyong pagbili. Pakisubukang muli.",
+  "Could not load purchases.": "Hindi ma-load ang mga pagbili.",
+  "Could not verify your subscription. Please retry; no purchase access was changed.": "Hindi ma-verify ang iyong subscription. Pakisubukang muli; walang nabago sa access ng iyong pagbili.",
+  "Finish your ride before managing purchases.": "Tapusin ang iyong ride bago pamahalaan ang mga pagbili.",
+  "Go Pro": "Mag-Pro",
+  "Go Pro — {price}/year": "Mag-Pro — {price}/taon",
+  "No active Pro subscription was found for this account.": "Walang nakitang aktibong Pro subscription para sa account na ito.",
+  "Pro access verified. All bikes, unlimited rides and no ads are unlocked.": "Na-verify ang Pro access. Naka-unlock na ang lahat ng motor, walang limitasyong rides, at walang ads.",
+  "Purchase received. Verification is still pending. Tap Verify Pro access; do not purchase again.": "Natanggap ang pagbili. Naghihintay pa ng verification. I-tap ang I-verify ang Pro access; huwag bumili muli.",
+  "Purchases are not available in this build.": "Hindi available ang mga pagbili sa build na ito.",
+  "Restore purchases": "I-restore ang mga pagbili",
+  "Subscription status is verified by the server, not supplied by the app.": "Ang status ng subscription ay na-verify ng server, hindi ibinibigay ng app.",
+  "Test purchase": "Test na pagbili",
+  "Test Store · No real charges": "Test Store · Walang tunay na bayad",
+  "The annual Pro subscription is unavailable. Please retry.": "Hindi available ang annual Pro subscription. Pakisubukang muli.",
+  "This is a Test Store purchase. You will not be charged.": "Ito ay isang Test Store na pagbili. Hindi ka sisingilin.",
+  "Unlimited rides, all bikes unlocked and no ads while Pro is active.": "Walang limitasyong rides, naka-unlock ang lahat ng motor, at walang ads habang aktibo ang Pro.",
+  "useSubscription must be used within SubscriptionProvider": "useSubscription must be used within SubscriptionProvider",
+  "Verify Pro access": "I-verify ang Pro access"
 };
 export default catalog;

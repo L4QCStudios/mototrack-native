@@ -14,6 +14,7 @@ run('pnpm', ['--filter', '@workspace/api-server', 'exec', 'esbuild',
   'src/routes/ride-categories.test.ts',
   'src/routes/app-tour.test.ts', '../redline/lib/garage-access.test.ts',
   'src/routes/account-preferences.test.ts',
+  'src/routes/billing.test.ts', '../redline/lib/purchases/session.test.ts',
   '../redline/lib/recording/outbox-model.test.ts', '../redline/lib/recording/engine.test.ts',
   '../redline/lib/power-policy.test.ts', '../redline/lib/recording/quality.test.ts',
   '../redline/lib/stat-periods.test.ts',
@@ -26,6 +27,7 @@ run('pnpm', ['--filter', '@workspace/api-server', 'exec', 'esbuild',
   '--bundle', '--platform=node', '--format=cjs',
   '--external:pg', '--external:pino', '--external:pino-http', '--external:@clerk/express',
   '--external:@resvg/resvg-wasm',
+  '--external:@replit/connectors-sdk',
   '--out-extension:.js=.cjs', '--outdir=' + out]);
 function tests(dir) { return readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
   entry.isDirectory() ? tests(path.join(dir, entry.name)) : entry.name.endsWith('.test.cjs') ? [path.join(dir, entry.name)] : []); }

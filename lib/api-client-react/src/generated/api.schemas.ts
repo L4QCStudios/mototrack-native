@@ -5,6 +5,22 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export type BillingConfigurationMode = typeof BillingConfigurationMode[keyof typeof BillingConfigurationMode];
+
+
+export const BillingConfigurationMode = {
+  test: 'test',
+  disabled: 'disabled',
+} as const;
+
+export interface BillingConfiguration {
+  user_id: string;
+  mode: BillingConfigurationMode;
+  /** @nullable */
+  sdk_key: string | null;
+  entitlement_identifier: string;
+}
+
 export type AccountPreferencesInputLanguage = typeof AccountPreferencesInputLanguage[keyof typeof AccountPreferencesInputLanguage];
 
 

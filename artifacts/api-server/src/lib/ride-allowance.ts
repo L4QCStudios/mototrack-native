@@ -1,6 +1,7 @@
 import type { PoolClient } from "pg";
 import { z } from "zod/v4";
 import { GetRideUsageResponse } from "@workspace/api-zod";
+import { subscriptionSourceAllowed } from "./billing-policy";
 
 export type RideUsage = z.infer<typeof GetRideUsageResponse>;
 export const SHORT_RIDE_MESSAGE = "Ride too short - not counted. Rides under 0.5 miles don't use a free ride.";
@@ -38,7 +39,8 @@ export async function readUsage(client: PoolClient, userId: string, at?: Date): 
     [userId, start, end],
   )).rows[0].count;
   const expiry = row.pro_expires_at ? new Date(row.pro_expires_at) : null;
-  const isPro = row.subscription_status === "pro" && !!expiry && expiry.getTime() > now.getTime();
+  const isPro = row.subscription_status === "pro" && !!expiry && expiry.getTime() > now.getTime()
+    && subscriptionSourceAllowed(row.subscription_source);
   const allowed = 5 + bonus;
   return GetRideUsageResponse.parse({
     user_id: userId, month, timezone: "UTC", used, allowed, bonus, is_pro: isPro,

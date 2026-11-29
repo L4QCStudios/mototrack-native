@@ -1635,6 +1635,27 @@ const catalog: Catalog = {
   "Share ride": "שתף רכיבה",
   "The image still carries MotoTrack branding. A public app download URL is needed before a download link, QR code or sharing caption can be included.": "התמונה עדיין נושאת את המיתוג של MotoTrack. נדרשת כתובת URL ציבורית להורדת האפליקציה לפני שניתן יהיה לכלול קישור הורדה, קוד QR או כיתוב שיתוף.",
   "The share card includes a QR for the app download page. Links printed on an image are not clickable. Paste the sharing text wherever your social app supports links.": "כרטיס השיתוף כולל קוד QR לדף הורדת האפליקציה. קישורים המודפסים על תמונה אינם לחיצים. הדבק את טקסט השיתוף בכל מקום שבו האפליקציה החברתית שלך תומכת בקישורים.",
-  "The text could not be copied. Try again.": "לא ניתן היה להעתיק את הטקסט. נסה שוב."
+  "The text could not be copied. Try again.": "לא ניתן היה להעתיק את הטקסט. נסה שוב.",
+  "Account changed. Reopen the upgrade screen.": "החשבון השתנה. יש לפתוח מחדש את מסך השדרוג.",
+  "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'": "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'",
+  "Could not complete your purchase. Please retry.": "לא ניתן היה להשלים את הרכישה. אנא נסה שוב.",
+  "Could not load purchases.": "לא ניתן היה לטעון את הרכישות.",
+  "Could not verify your subscription. Please retry; no purchase access was changed.": "לא ניתן היה לאמת את המנוי שלך. אנא נסה שוב; גישת הרכישה לא השתנתה.",
+  "Finish your ride before managing purchases.": "סיים את הרכיבה לפני ניהול הרכישות.",
+  "Go Pro": "שדרוג ל-Pro",
+  "Go Pro — {price}/year": "שדרוג ל-Pro — {price} לשנה",
+  "No active Pro subscription was found for this account.": "לא נמצא מנוי Pro פעיל עבור חשבון זה.",
+  "Pro access verified. All bikes, unlimited rides and no ads are unlocked.": "גישת Pro אומתה. כל האופנועים, רכיבות ללא הגבלה וללא פרסומות פתוחים כעת.",
+  "Purchase received. Verification is still pending. Tap Verify Pro access; do not purchase again.": "הרכישה התקבלה. האימות עדיין בהמתנה. הקש על 'אמת גישת Pro'; אל תרכוש שנית.",
+  "Purchases are not available in this build.": "רכישות אינן זמינות בגרסה זו.",
+  "Restore purchases": "שחזר רכישות",
+  "Subscription status is verified by the server, not supplied by the app.": "סטטוס המנוי מאומת על ידי השרת, לא מסופק על ידי האפליקציה.",
+  "Test purchase": "רכישת בדיקה",
+  "Test Store · No real charges": "חנות בדיקה · ללא חיוב אמיתי",
+  "The annual Pro subscription is unavailable. Please retry.": "המנוי השנתי ל-Pro אינו זמין. אנא נסה שוב.",
+  "This is a Test Store purchase. You will not be charged.": "זוהי רכישת בדיקה. לא תחויב.",
+  "Unlimited rides, all bikes unlocked and no ads while Pro is active.": "רכיבות ללא הגבלה, כל האופנועים פתוחים וללא פרסומות בזמן ש-Pro פעיל.",
+  "useSubscription must be used within SubscriptionProvider": "useSubscription must be used within SubscriptionProvider",
+  "Verify Pro access": "אמת גישת Pro"
 };
 export default catalog;

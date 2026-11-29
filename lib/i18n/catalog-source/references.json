@@ -359,6 +359,11 @@
   "Account changed. Refresh Garage.": [
     "artifacts/api-server/src/routes/garage.ts"
   ],
+  "Account changed. Reopen the upgrade screen.": [
+    "artifacts/api-server/src/routes/billing.ts",
+    "artifacts/redline/lib/purchases/session.ts",
+    "artifacts/redline/lib/revenuecat.tsx"
+  ],
   "Account changed. This ride stays with its original rider.": [
     "artifacts/redline/lib/recording/outbox-provider.tsx"
   ],
@@ -537,6 +542,9 @@
   "An event needs start/end times and must finish. Its organizer and another rider who RSVP’d before recording must save qualifying event-linked rides, with at least two minutes riding together during the event. Creating or joining an event alone earns nothing.": [
     "artifacts/redline/components/UsageLeaderboard.tsx",
     "components/UsageLeaderboard.tsx"
+  ],
+  "AND coalesce(garage_plan.subscription_source,'none')<>'revenuecat_test'": [
+    "artifacts/api-server/src/lib/garage-access.ts"
   ],
   "Android shows a notification while recording so tracking keeps going with the screen locked.": [
     "artifacts/redline/components/recording-extras.tsx"
@@ -771,7 +779,9 @@
     "app/upgrade.tsx",
     "artifacts/redline/app/privacy.tsx",
     "artifacts/redline/app/riders/[riderId].tsx",
-    "artifacts/redline/app/upgrade.tsx"
+    "artifacts/redline/app/upgrade.tsx",
+    "artifacts/redline/components/pro-purchases.tsx",
+    "components/pro-purchases.tsx"
   ],
   "Cancel and close": [
     "artifacts/redline/components/RideExportSheet.tsx",
@@ -1094,7 +1104,9 @@
     "artifacts/redline/lib/recording/outbox-model.ts"
   ],
   "Continue": [
+    "artifacts/redline/components/pro-purchases.tsx",
     "artifacts/redline/components/recording-extras.tsx",
+    "components/pro-purchases.tsx",
     "components/recording-extras.tsx"
   ],
   "Continue app tour": [
@@ -1158,6 +1170,9 @@
   "Could not complete that. Try again.": [
     "artifacts/redline/app/riders/[riderId].tsx"
   ],
+  "Could not complete your purchase. Please retry.": [
+    "artifacts/redline/lib/revenuecat.tsx"
+  ],
   "Could not confirm deletion. Refresh Garage before trying again.": [
     "artifacts/redline/app/(tabs)/garage.tsx"
   ],
@@ -1192,6 +1207,9 @@
   ],
   "Could not load locally queued rides.": [
     "artifacts/redline/lib/recording/outbox-provider.tsx"
+  ],
+  "Could not load purchases.": [
+    "artifacts/redline/lib/revenuecat.tsx"
   ],
   "Could not load riders you passed.": [
     "artifacts/redline/components/rides.tsx",
@@ -1307,6 +1325,9 @@
   ],
   "Could not update your RSVP. Please try again.": [
     "artifacts/redline/app/(tabs)/events.tsx"
+  ],
+  "Could not verify your subscription. Please retry; no purchase access was changed.": [
+    "artifacts/api-server/src/lib/revenuecat.ts"
   ],
   "Couldn't confirm your ride allowance. Check your connection and retry.": [
     "artifacts/redline/app/(tabs)/record.tsx",
@@ -1897,6 +1918,10 @@
     "app/(tabs)/record.tsx",
     "artifacts/redline/app/(tabs)/record.tsx"
   ],
+  "Finish your ride before managing purchases.": [
+    "artifacts/redline/components/pro-purchases.tsx",
+    "components/pro-purchases.tsx"
+  ],
   "Finish, then save": [
     "artifacts/redline/lib/tour-content.ts"
   ],
@@ -1998,8 +2023,11 @@
     "app/styleguide.tsx",
     "artifacts/redline/app/styleguide.tsx"
   ],
-  "Go Pro - $34.99/year - Unlimited Rides + No Ads": [
-    "app/upgrade.tsx"
+  "Go Pro": [
+    "artifacts/redline/components/pro-purchases.tsx"
+  ],
+  "Go Pro — {price}/year": [
+    "artifacts/redline/components/pro-purchases.tsx"
   ],
   "going": [
     "app/(tabs)/events.tsx",
@@ -3005,6 +3033,9 @@
     "artifacts/redline/components/recording-extras.tsx",
     "components/recording-extras.tsx"
   ],
+  "No active Pro subscription was found for this account.": [
+    "artifacts/redline/lib/revenuecat.tsx"
+  ],
   "No activity yet. Follows, group ride prompts and event updates show up here.": [
     "artifacts/redline/components/social.tsx",
     "components/social.tsx"
@@ -3546,10 +3577,6 @@
   "Paused": [
     "artifacts/redline/app/(tabs)/record.tsx"
   ],
-  "Payments aren't live yet. This is a placeholder: nothing was charged and Pro access was not granted.": [
-    "app/upgrade.tsx",
-    "artifacts/redline/app/upgrade.tsx"
-  ],
   "Peak to Peak Highway": [
     "artifacts/redline/components/forms.tsx",
     "components/forms.tsx"
@@ -3748,6 +3775,9 @@
   "private, no-store, max-age=0": [
     "artifacts/api-server/src/routes/redline.ts"
   ],
+  "Pro access verified. All bikes, unlimited rides and no ads are unlocked.": [
+    "artifacts/redline/lib/revenuecat.tsx"
+  ],
   "Pro active": [
     "app/upgrade.tsx",
     "artifacts/redline/app/upgrade.tsx"
@@ -3793,6 +3823,14 @@
   ],
   "Public shares the route and photos with other riders. Crew shares with your accepted crew and you. Private is only you. Your other privacy settings still apply.": [
     "artifacts/redline/lib/tour-content.ts"
+  ],
+  "Purchase received. Verification is still pending. Tap Verify Pro access; do not purchase again.": [
+    "artifacts/redline/lib/revenuecat.tsx"
+  ],
+  "Purchases are not available in this build.": [
+    "artifacts/redline/components/pro-purchases.tsx",
+    "artifacts/redline/lib/revenuecat.tsx",
+    "components/pro-purchases.tsx"
   ],
   "Push reminders need an installed native build on a physical phone, not Expo Go or a simulator.": [
     "artifacts/redline/lib/reminders/platform.native.ts"
@@ -4126,6 +4164,10 @@
   "Restore Pro to change which motorcycle is primary.": [
     "artifacts/api-server/src/routes/redline.ts"
   ],
+  "Restore purchases": [
+    "artifacts/redline/components/pro-purchases.tsx",
+    "components/pro-purchases.tsx"
+  ],
   "Resume": [
     "app/(tabs)/record.tsx",
     "artifacts/redline/app/(tabs)/record.tsx"
@@ -4145,9 +4187,11 @@
     "artifacts/redline/app/upgrade.tsx",
     "artifacts/redline/components/RideExportSheet.tsx",
     "artifacts/redline/components/discovery.tsx",
+    "artifacts/redline/components/pro-purchases.tsx",
     "artifacts/redline/components/social.tsx",
     "components/RideExportSheet.tsx",
     "components/discovery.tsx",
+    "components/pro-purchases.tsx",
     "components/social.tsx"
   ],
   "Retry account check": [
@@ -5224,6 +5268,9 @@
     "artifacts/redline/components/RideExportSheet.tsx",
     "components/RideExportSheet.tsx"
   ],
+  "Subscription status is verified by the server, not supplied by the app.": [
+    "artifacts/api-server/src/routes/billing.ts"
+  ],
   "Suggested from the selected area. Confirm this is the meeting area's IANA zone. Ride times use this zone.": [
     "artifacts/redline/components/forms.tsx",
     "components/forms.tsx"
@@ -5303,6 +5350,14 @@
     "app/riders/[riderId].tsx",
     "artifacts/redline/app/riders/[riderId].tsx"
   ],
+  "Test purchase": [
+    "artifacts/redline/components/pro-purchases.tsx",
+    "components/pro-purchases.tsx"
+  ],
+  "Test Store · No real charges": [
+    "artifacts/redline/components/pro-purchases.tsx",
+    "components/pro-purchases.tsx"
+  ],
   "Text colour": [
     "artifacts/redline/components/RideExportSheet.tsx",
     "components/RideExportSheet.tsx"
@@ -5342,6 +5397,9 @@
   "The 90-day GPS retention window passed. GPS was erased; this ride summary stays here.": [
     "artifacts/redline/lib/recording/outbox-store.native.ts",
     "artifacts/redline/lib/recording/outbox-store.ts"
+  ],
+  "The annual Pro subscription is unavailable. Please retry.": [
+    "artifacts/redline/lib/revenuecat.tsx"
   ],
   "The API address is missing from this build.": [
     "artifacts/redline/app/_layout.tsx"
@@ -5504,6 +5562,10 @@
   ],
   "This group invite is unavailable.": [
     "artifacts/api-server/src/lib/social/actions.ts"
+  ],
+  "This is a Test Store purchase. You will not be charged.": [
+    "artifacts/redline/components/pro-purchases.tsx",
+    "components/pro-purchases.tsx"
   ],
   "This month": [
     "artifacts/redline/components/UsageLeaderboard.tsx",
@@ -5780,6 +5842,10 @@
     "app/upgrade.tsx",
     "artifacts/redline/app/upgrade.tsx"
   ],
+  "Unlimited rides, all bikes unlocked and no ads while Pro is active.": [
+    "artifacts/redline/components/pro-purchases.tsx",
+    "components/pro-purchases.tsx"
+  ],
   "Unread. ": [
     "artifacts/redline/components/social.tsx"
   ],
@@ -5835,6 +5901,9 @@
   "Use YYYY-MM-DD, for example 2027-06-01. Slash dates are not supported.": [
     "artifacts/redline/lib/event-form.ts"
   ],
+  "useSubscription must be used within SubscriptionProvider": [
+    "artifacts/redline/lib/revenuecat.tsx"
+  ],
   "useUsage must be used inside UsageProvider": [
     "artifacts/redline/lib/usage.tsx"
   ],
@@ -5851,6 +5920,9 @@
   "Verify email": [
     "app/register.tsx",
     "artifacts/redline/app/register.tsx"
+  ],
+  "Verify Pro access": [
+    "artifacts/redline/components/pro-purchases.tsx"
   ],
   "Verifying...": [
     "app/mfa.tsx",
