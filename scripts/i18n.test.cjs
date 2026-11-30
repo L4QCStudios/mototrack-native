@@ -18,11 +18,136 @@ function load(file) {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   }).outputText;
   vm.runInThisContext(`(function(require,module,exports){${output}\n})`, { filename: file })(
-    value => value.startsWith('.') ? load(path.resolve(path.dirname(file), value)) : fromApp(value), module, module.exports);
+    value => value === '@workspace/i18n' ? load('lib/i18n/src/index.ts') :
+      value === '@workspace/i18n/catalogs' ? load('lib/i18n/src/catalogs/index.ts') :
+      value.startsWith('.') ? load(path.resolve(path.dirname(file), value)) : fromApp(value), module, module.exports);
   return module.exports;
 }
 const core = load('lib/i18n/src/index.ts');
 const { catalogs } = load('lib/i18n/src/catalogs/index.ts');
+const { pluralCatalogs } = load('lib/i18n/src/catalogs/plurals.ts');
+test('all 35 plural catalogs cover every key, cardinal category and safe substitution', () => {
+  const keys = ['events', 'eventsTomorrow', 'members', 'riders', 'rides'];
+  assert.deepEqual(Object.keys(pluralCatalogs).sort(), core.LANGUAGES.map(x => x.code).sort());
+  for (const { code } of core.LANGUAGES) {
+    assert.deepEqual(Object.keys(pluralCatalogs[code]).sort(), keys, code);
+    const categories = new Intl.PluralRules(code).resolvedOptions().pluralCategories;
+    for (const key of keys) {
+      const forms = pluralCatalogs[code][key];
+      for (const category of categories) {
+        assert.equal(typeof forms[category], 'string', `${code}.${key}.${category}`);
+        assert.ok(forms[category].trim());
+        // Arabic duals express "two" in the word itself, without a redundant numeral.
+        assert.deepEqual(forms[category].match(/\{[^}]*\}/g) ?? [],
+          code === 'ar' && category === 'two' ? [] : ['{count}'], `${code}.${key}.${category}`);
+      }
+      for (const count of [0, 1, 2, 3, 5, 11, 21, 22, 101, 1000, 1000000, 1.5]) {
+        const output = core.translatePlural(key, count, code);
+        if (!(code === 'ar' && count === 2)) assert.ok(
+          output.includes(new Intl.NumberFormat(code, { maximumFractionDigits: 20 }).format(count)), `${code}.${key}.${count}`);
+        assert.doesNotMatch(output, /\{count\}/);
+      }
+    }
+  }
+});
+test('zero, one, two, larger and fractional counts use every English, Arabic, Russian, Polish and Japanese category', () => {
+  const fixtures = {
+    en: [[0, 'other', '0 rides'], [1, 'one', '1 ride'], [2, 'other', '2 rides'], [1234, 'other', '1,234 rides']],
+    ar: [[0, 'zero', '٠ رحلات'], [1, 'one', '١ رحلة'], [2, 'two', 'رحلتان'], [3, 'few', '٣ رحلات'],
+      [11, 'many', '١١ رحلة'], [100, 'other', '١٠٠ رحلة']],
+    ru: [[0, 'many', '0 поездок'], [1, 'one', '1 поездка'], [2, 'few', '2 поездки'],
+      [5, 'many', '5 поездок'], [11, 'many', '11 поездок'], [21, 'one', '21 поездка'], [22, 'few', '22 поездки'], [1.5, 'other', '1,5 поездки']],
+    pl: [[0, 'many', '0 przejazdów'], [1, 'one', '1 przejazd'], [2, 'few', '2 przejazdy'],
+      [5, 'many', '5 przejazdów'], [12, 'many', '12 przejazdów'], [22, 'few', '22 przejazdy'], [1.5, 'other', '1,5 przejazdu']],
+    ja: [[0, 'other', '0回のライド'], [1, 'other', '1回のライド'], [2, 'other', '2回のライド'], [1234, 'other', '1,234回のライド']],
+  };
+  for (const [language, samples] of Object.entries(fixtures)) {
+    const seen = new Set();
+    for (const [count, category, expected] of samples) {
+      assert.equal(new Intl.PluralRules(language).select(count), category);
+      seen.add(category);
+      assert.equal(core.translatePlural('rides', count, language, {}, language === 'ar' ? 'ar-EG' : language), expected);
+    }
+    assert.deepEqual([...seen].sort(), new Intl.PluralRules(language).resolvedOptions().pluralCategories.sort());
+  }
+  assert.equal(core.translatePlural('riders', 2, 'ar', {}, 'ar-EG'), 'راكبان');
+  assert.equal(core.translatePlural('events', 1234, 'en', {}, 'en-IN-u-nu-deva'), '१,२३४ events');
+});
+test('plural fallback, reserved count and nonrecursive substitutions never reinterpret rider content', () => {
+  assert.equal(core.pluralFromCatalog({ rides: { other: 'Total {count}' } }, 'rides', 1, 'en'), 'Total 1');
+  // English fallback must use English rules, even when Russian selects `one` for 21.
+  assert.equal(core.pluralFromCatalog({}, 'rides', 21, 'ru'), '21 rides');
+  assert.equal(core.translatePlural('rides', 1, 'en', { count: '999' }), '1 ride');
+  for (const key of ['constructor', '__proto__', 'missing']) {
+    assert.throws(() => core.pluralFromCatalog({}, key, 1, 'en'), /Unknown or invalid/);
+  }
+  assert.equal(core.pluralFromCatalog({ rides: { other: '{name}: {count} / {missing}' } },
+    'rides', 2, 'ar-EG', { name: 'Ride {count} <script>$&</script>' }),
+    'Ride {count} <script>$&</script>: ٢ / {missing}');
+  for (const value of [-1, NaN, Infinity, -Infinity, '2', null, undefined]) {
+    assert.throws(() => core.translatePlural('rides', value, 'en'), /finite nonnegative/);
+  }
+  assert.equal(core.translateFromCatalog({ '{count} rides': 'Rides: {count}' }, '{count} rides', { count: 1 }), 'Rides: 1');
+});
+test('event reminder titles use an explicit single event without changing rider-authored text', () => {
+  const { eventNotificationTitle } = load('artifacts/api-server/src/lib/ride-reminders/localization.ts');
+  for (const language of ['en', 'ar', 'ru', 'pl', 'ja']) {
+    assert.equal(eventNotificationTitle(language, language), core.translatePlural('eventsTomorrow', 1, language));
+  }
+  assert.equal(eventNotificationTitle('en', 'en-US'), '1 event tomorrow');
+  assert.equal(eventNotificationTitle('ar-EG', 'ar-EG'), 'غدًا: ١ فعالية');
+  const title = 'Public {count} <b>Ride</b>';
+  assert.equal(core.translateFromCatalog(catalogs.en, core.notificationCopy.eventUntimed, { title }),
+    `You're going tomorrow: ${title}. Open the event for details.`);
+});
+test('opt-in count calls react to locale changes under the production visitor and Metro import transform', () => {
+  const expoConfig = require.resolve('expo/metro-config', { paths: [path.resolve('artifacts/redline')] });
+  const { importExportPlugin } = require(require.resolve('metro-transform-plugins', { paths: [expoConfig] }));
+  const source = `import {trCount} from '@/lib/localization/runtime';
+    export function Fixture({ride, count, busy}) {
+      if(busy) return null;
+      return <View><Text>{trCount('rides',count)}</Text><Text>{ride.title}</Text>
+        <Button label={trCount('members',count)}/><Text>Save</Text></View>;
+    }`;
+  const compiled = babel.transformSync(source, {
+    filename: path.resolve('artifacts/redline/components/LocaleFixture.tsx'), configFile: false, babelrc: false,
+    plugins: [plugin, [importExportPlugin, { importDefault: '_importDefault', importAll: '_importAll' }]],
+    parserOpts: { plugins: ['jsx'] },
+  }).code;
+  assert.ok(compiled.indexOf('useLocaleSnapshot') < compiled.indexOf('if (busy)'));
+  assert.doesNotMatch(compiled, /mtText\("rides"/);
+  const exports = {};
+  const js = ts.transpileModule(compiled, { compilerOptions: {
+    module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX,
+  } }).outputText;
+  let snapshot = { language: 'en', locale: 'en-US' };
+  vm.runInNewContext(js, { exports, Text: 'Text', View: 'View', Button: 'Button',
+    require: name => name === 'react/jsx-runtime'
+      ? { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }) }
+      : { useLocaleSnapshot: () => snapshot,
+        tr: (message, parameters, language) => core.translateFromCatalog(catalogs[language], message, parameters),
+        trCount: (key, count, parameters, current) => {
+          assert.equal(current, snapshot); // The compiler must expose the reactive dependency.
+          return core.translatePlural(key, count, current.language, parameters, current.locale);
+        } },
+  });
+  const ride = { title: 'Public {count}', distance_mi: 0.123456 };
+  for (const language of ['en', 'ar', 'ru', 'pl', 'ja']) {
+    snapshot = { language, locale: language };
+    for (const count of [0, 1, 2, 5, 21, 100]) {
+      const children = exports.Fixture({ ride, count }).props.children;
+      assert.equal(children[0].props.children, core.translatePlural('rides', count, language));
+      assert.equal(children[1].props.children, ride.title);
+      assert.equal(children[2].props.label, core.translatePlural('members', count, language));
+      assert.equal(children[3].props.children, core.translateFromCatalog(catalogs[language], 'Save'));
+    }
+  }
+  assert.equal(ride.distance_mi, 0.123456);
+  // A numeric substitution alone remains the existing simple-template API.
+  const simple = compile(`function Fixture({count}){return <Text>{count} rides</Text>}`);
+  assert.match(simple, /mtText\("rides"/);
+  assert.doesNotMatch(simple, /trCount/);
+});
 test('35 distinct languages, preferred-language fallback and explicit Chinese script', () => {
   assert.equal(core.LANGUAGES.length, 35);
   assert.equal(new Set(core.LANGUAGES.map(x => x.code)).size, 35);

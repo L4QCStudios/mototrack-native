@@ -364,6 +364,16 @@ module.exports = function mototrackI18n({ types: t }) {
           return;
         }
         if (!t.isIdentifier(path.node.callee)) return;
+        // Opt-in count messages already own their templates. Subscribe the enclosing
+        // component before React Compiler caches JSX; never infer count from text.
+        if (path.node.callee.name === 'trCount') {
+          const snapshot = locale(path, state);
+          if (snapshot && !state.opts.extractOnly && path.node.arguments.length < 4) {
+            if (path.node.arguments.length === 2) path.node.arguments.push(t.objectExpression([]));
+            path.node.arguments.push(ref(snapshot));
+          }
+          return;
+        }
         if (path.node.callee.name === 'tr' && !state.opts.extractOnly) {
           const snapshot = locale(path, state);
           if (snapshot && path.node.arguments.length < 3) {

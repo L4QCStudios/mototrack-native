@@ -21,6 +21,7 @@ import { ErrorState, ScreenTop, content } from '@/components/ui';
 import { errMsg, useRedline, useWrite } from '@/lib/data';
 import { duration, eventDate, fmtNum } from '@/lib/geo';
 import { formatEventTime } from '@/lib/event-time';
+import { trCount } from '@/lib/localization/runtime';
 import type { RedEvent, Ride } from '@/lib/types';
 
 export default function EventDetail() {
@@ -128,7 +129,7 @@ export default function EventDetail() {
         </Panel>
         {q.data?.members.length ? (
           <Panel style={{ gap: space['2'] }}>
-            <Caps style={{ color: C.chalk }}>Riders</Caps>
+            <Caps style={{ color: C.chalk }}>{trCount('riders', q.data.members.length)}</Caps>
             {q.data.members.map((m) => <RiderRow key={m.user_id} rider={m} onPress={() => router.push({ pathname: '/riders/[riderId]', params: { riderId: m.user_id } })} />)}
           </Panel>
         ) : null}

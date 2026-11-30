@@ -16,6 +16,7 @@ import { GroupChip, RiderRow, inviteLink, ridePoints, useSocial, useSocialAct, w
 import { ErrorState, ScreenTop, SignInCTA, content } from '@/components/ui';
 import { errMsg } from '@/lib/data';
 import { duration, fmtNum } from '@/lib/geo';
+import { trCount } from '@/lib/localization/runtime';
 import type { Ride } from '@/lib/types';
 
 export default function GroupDetail() {
@@ -87,7 +88,7 @@ export default function GroupDetail() {
           </Panel>
         ) : null}
         <Panel style={{ gap: space['2'] }}>
-          <Caps style={{ color: C.chalk }}>Riders ({g.members.length})</Caps>
+          <Caps style={{ color: C.chalk }}>{trCount('members', g.members.length)}</Caps>
           {g.members.map((m) => <RiderRow key={m.user_id} rider={m} onPress={() => router.push({ pathname: '/riders/[riderId]', params: { riderId: m.user_id } })} />)}
         </Panel>
         <Panel style={{ gap: space['2'] }}>

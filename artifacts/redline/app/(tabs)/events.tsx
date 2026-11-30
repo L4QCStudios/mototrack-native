@@ -23,6 +23,7 @@ import { EventChip } from '@/components/social';
 import { errMsg, useRedline, useWrite } from '@/lib/data';
 import { eventDate, isDemo } from '@/lib/geo';
 import { formatEventTime } from '@/lib/event-time';
+import { trCount } from '@/lib/localization/runtime';
 import type { RedEvent } from '@/lib/types';
 
 
@@ -157,6 +158,7 @@ export default function Events() {
           </View> : <Body muted>Your hosted and Going events, wherever they are—including older events without a map area.</Body>}
           {mode === 'mine' && !st.uid ? <Button label="Sign in to see your events" onPress={() => router.push('/login')} /> : null}
           {q.isError ? <ErrorState onRetry={() => { void q.refetch(); }} error={q.error} /> : null}
+          {q.data && !q.isLoading && !q.isError && !(mode === 'nearby' && locating) ? <Caps>{trCount('events', events.length)}</Caps> : null}
           {(mode === 'nearby' && locating) || q.isLoading ? <LoadingBlock label={mode === 'nearby' && locating ? 'Finding your area…' : 'Loading events…'} /> : null}
           {actionError ? <Message text={actionError} /> : null}
         </View>}

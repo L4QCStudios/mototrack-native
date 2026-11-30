@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { getLocales } from 'expo-localization';
 import {
   direction, formattingLocale, resolveLanguage, translateFromCatalog,
+  translatePlural, type PluralMessageKey,
   distanceValue, distanceUnit, speedUnit,
   type Language, type LanguagePreference, type MessageParameters, type UnitPreference, type Units,
 } from '@workspace/i18n';
@@ -42,6 +43,9 @@ export function tr(message: string, parameters: MessageParameters = {}, language
   return translateFromCatalog(catalogs[language] ?? catalogs.en!, message, parameters);
 }
 export function languageAvailable(language: Language) { return Object.prototype.hasOwnProperty.call(catalogs, language); }
+export function trCount(key: PluralMessageKey, count: number, parameters: MessageParameters = {}, current = snapshot): string {
+  return translatePlural(key, count, current.language, parameters, current.locale);
+}
 export function numberInput(value: string): number {
   return value.trim() ? parseNumber(value, snapshot.locale) ?? Number.NaN : 0;
 }

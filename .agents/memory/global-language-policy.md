@@ -14,7 +14,7 @@ Locale changes must not restart the app or remount recording state. Compile-time
 
 **How to apply:** Keep canonical values and user-written content outside translation lookups; keep physical map/chart geometry independent of RTL layout. Verify reactive language changes without resetting drafts or recording providers.
 
-Historical activity messages retain their saved text rather than being reverse-parsed for translation.
+Historical activity messages retain their saved text rather than being reverse-parsed for translation. Count-aware wording is explicitly opt-in for app-owned templates with raw numeric counts; never infer a count from rider text.
 
 **Why:** Rendered sentences mix system wording with rider handles and names; guessing parameter boundaries can alter user content.
 

@@ -18,6 +18,7 @@ import { Avatar, ErrorState, ScreenTop, SignInCTA, content } from '@/components/
 import { errMsg } from '@/lib/data';
 import { duration, fmtNum } from '@/lib/geo';
 import { groupJoinCommand, GROUP_INVITE_INPUT_PROPS } from '@/lib/group-invites';
+import { trCount } from '@/lib/localization/runtime';
 
 function GroupRow({ g }: { g: SocialGroup }) {
   return (
@@ -31,7 +32,7 @@ function GroupRow({ g }: { g: SocialGroup }) {
       </View>
       <Text style={s.hint}>
         <Mono size={T.label.size} accent>{fmtNum(g.distance_mi, 1)}</Mono><Text style={s.unit}> mi</Text>
-        {'  ·  '}{duration(g.duration_min)}{'  ·  '}{g.members.length} riders{g.status !== 'confirmed' ? '  ·  ' + g.status : ''}
+        {'  ·  '}{duration(g.duration_min)}{'  ·  '}{trCount('riders', g.members.length)}{g.status !== 'confirmed' ? '  ·  ' + g.status : ''}
       </Text>
     </Panel>
   );

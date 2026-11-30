@@ -7,7 +7,7 @@ import { planGarage } from "./garage-planner";
 import { garageMileage } from "../garage";
 import { currentEventReminder, eventMessage, planEvents } from "./event-planner";
 import { formattingLocale, notificationCopy, resolveLanguage } from "@workspace/i18n";
-import { garageNotification, notificationText } from "./localization";
+import { eventNotificationTitle, garageNotification, notificationText } from "./localization";
 
 export type Ticket = { status: "ok"; id: string } | { status: "error"; details?: { error?: string } };
 export type PushMessage = {
@@ -137,7 +137,7 @@ async function dispatch(id: string, owner: string, options: Required<Pick<Dispat
         service ? garageNotification(service, row.message, language) : notificationText(language, row.message);
       // Same user lock serializes opt-out, save, presence, detach and this bounded request.
       const ticket = await options.transport.send({
-        to: row.token, title: notificationText(language, title),
+        to: row.token, title: event ? eventNotificationTitle(language, timeLocale) : notificationText(language, title),
         body, ...silentPushOptions(device),
         expiration: Math.floor(Math.min(event?.expires_at.getTime() ?? row.expires_at.getTime(), event || service ? now.getTime() + 3600000 : Math.min(date.dayEnd, now.getTime() + 3600000)) / 1000),
         collapseId: row.campaign_id,

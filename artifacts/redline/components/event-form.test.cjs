@@ -281,6 +281,7 @@ test('event details and RSVP are sibling targets, never nested interactive butto
     '@/components/media': { MediaImage: 'MediaImage' }, '@/components/social': { EventChip: 'EventChip' },
     '@/lib/geo': { eventDate: value => value, isDemo: () => false },
     '@/lib/event-time': time,
+    '@/lib/localization/runtime': { trCount: (key, count) => `${count} ${key}` },
     '@/lib/data': { useRedline: () => ({ uid: 'fixture-owner', events: [fixture], rsvps: [] }),
       useWrite: () => ({ create: async (...args) => writes.push(args) }) },
   };

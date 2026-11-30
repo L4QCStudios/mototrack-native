@@ -60,6 +60,7 @@ test('moving an existing event across timezones sends no schedule changes', asyn
     '@/lib/data': { useRedline: () => ({ uid: 'host', events: [event], rsvps: [], me: {} }),
       useWrite: () => ({ update: async (...args) => writes.push(args) }) },
     '@/lib/geo': { eventDate: x => x }, '@/lib/event-time': { formatEventTime: x => x },
+    '@/lib/localization/runtime': { trCount: (key, count) => `${count} ${key}` },
   };
   for (const [family, names] of Object.entries({ button: ['Button'], alert: ['Message'], card: ['Panel'],
     'empty-state': ['EmptyState'], loading: ['Skeleton'], typography: ['Body', 'Caps', 'Heading', 'Mono', 'StatBlock'] })) {

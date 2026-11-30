@@ -14,6 +14,7 @@ import { ErrorState, ScreenTop, SignInCTA, content } from '@/components/ui';
 import { useRedline } from '@/lib/data';
 import { fmtNum } from '@/lib/geo';
 import { formatRideTime, formatSpeed } from '@/lib/ride-metrics';
+import { trCount } from '@/lib/localization/runtime';
 import { statPeriodLabel, statPeriods, type StatsMode } from '@/lib/stat-periods';
 import { getGetPersonalStatsQueryKey, useGetPersonalStats } from '@workspace/api-client-react';
 import { convertDisplayMeasurement, tr, useLocaleSnapshot } from '@/lib/localization/runtime';
@@ -62,7 +63,7 @@ export default function Stats() {
             {mode === 'season' ? <Body muted>Winter: Dec–Feb · Spring: Mar–May · Summer: Jun–Aug · Fall: Sep–Nov. Winter spans both calendar years.</Body> : null}
             <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={{ gap: space['2'] }}>{months.map((m) => <Chip key={m} label={monthLabel(m)} active={m === sel} onPress={() => setSel(m)} />)}</ScrollView>
             <Panel glow style={{ gap: space['4'] }}>
-              <View style={[s.row, { justifyContent: 'space-between' }]}><Heading level={3}>{monthLabel(sel)}</Heading><Caps>{period?.ride_count ?? 0} rides</Caps></View>
+              <View style={[s.row, { justifyContent: 'space-between' }]}><Heading level={3}>{monthLabel(sel)}</Heading><Caps>{trCount('rides', period?.ride_count ?? 0)}</Caps></View>
               <View style={{ flexDirection: 'row', gap: space['2'] }}>
                 <StatBlock label="Distance" value={fmtNum(miles, 1)} unit="mi" accent size={M.rideStat} />
                 <StatBlock label="Time" value={formatRideTime(minutes)} size={M.rideStat} />
