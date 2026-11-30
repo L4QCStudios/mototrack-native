@@ -4,6 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const ts = require('typescript');
+const babel = require('@babel/core');
+const i18nPlugin = require('../scripts/i18n-plugin.cjs');
 function harness(os = 'ios') {
   const h = { uid: 'owner-a', requests: [], saved: 0, closed: false, settings: 0, copied: [] };
   const cells = [], effects = []; let index = 0;
@@ -26,11 +28,18 @@ function harness(os = 'ios') {
       mutateAsync: async args => { h.requests.push(JSON.parse(JSON.stringify(args))); return h.pending ? h.pending : h.image; }, reset() {},
     }; } },
   };
-  const source = fs.readFileSync(path.join(__dirname, 'RideExportSheet.tsx'), 'utf8');
+  const filename = path.join(__dirname, 'RideExportSheet.tsx');
+  const source = babel.transformSync(fs.readFileSync(filename, 'utf8'), {
+    filename, babelrc: false, configFile: false, parserOpts: { plugins: ['typescript', 'jsx'] }, plugins: [i18nPlugin],
+  }).code;
   const exports = {}, code = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
   vm.runInNewContext(code, { exports, require: id => {
     if (id === 'expo-clipboard') return { setStringAsync: async text => { if (h.copyFail) throw Error('Clipboard unavailable'); h.copied.push(text); } };
     if (ports[id]) return ports[id];
+    if (id === '@/lib/localization/runtime') return {
+      useLocaleSnapshot: () => ({ language: 'en', locale: 'en-US', units: 'imperial' }),
+      tr: message => { assert.equal(typeof message, 'string', 'React arrays/objects must never reach the text translator'); return message; },
+    };
     if (id.endsWith('/delivery')) return { ExportPhotoPermissionError: PhotoError, deliverRideOverlay: async (target, generate, guard) => {
       if (h.denied) throw new PhotoError(); await generate(); guard(); h.saved++; return os === 'web' ? 'download-started' : target === 'photos' ? 'saved' : 'share-sheet-closed';
     } };

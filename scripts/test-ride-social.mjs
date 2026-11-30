@@ -58,6 +58,7 @@ run(process.execPath, ['--test', '--test-concurrency=1', ...tests(out),
   path.resolve('artifacts/redline/lib/recording/outbox-persistence.test.cjs'),
   path.resolve('artifacts/redline/components/stats-view.test.cjs'),
   path.resolve('artifacts/redline/components/rewarded-ads.test.cjs'),
+  path.resolve('artifacts/redline/lib/ride-privacy-cache.test.cjs'),
   path.resolve('artifacts/redline/lib/app-tour.test.cjs')], {
   ...process.env, NODE_ENV: 'test', NODE_PATH: path.resolve('artifacts/api-server/node_modules'),
 });

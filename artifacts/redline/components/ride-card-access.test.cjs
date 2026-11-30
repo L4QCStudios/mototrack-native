@@ -13,7 +13,7 @@ function evaluate(text, globals) {
     module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX,
   } }).outputText;
   vm.runInNewContext(js, { exports, require(name) {
-    assert.equal(name, 'react/jsx-runtime'); return { jsx, jsxs: jsx };
+    assert.equal(name, 'react/jsx-runtime'); return { jsx, jsxs: jsx, Fragment: 'Fragment' };
   }, ...globals });
   return exports;
 }
@@ -60,9 +60,46 @@ test('a rejected ride read never falls back to formerly accessible cached detail
       useLocalSearchParams: () => ({ rideId: ride.id }),
       useRedline: () => ({ uid: 'owner', rides: [ride], isLoading: false, isError: false }),
       useWrite: () => ({}), useUsage: () => ({}), useCheer: () => ({}), useState: initial => [initial, () => {}],
-      getGetRedlineEntityQueryKey: () => ['detail'],
+      viewerEntityKey: () => ['detail', 'owner'],
       useGetRedlineEntity: () => ({ data: ride, error: { status }, isLoading: false }),
     });
     assert.ok(walk(Screen()).some(n => n.type === 'EmptyState' && n.props.title === 'Ride not found'));
   }
+});
+
+function privacyEditor(update, onRefresh) {
+  const state = [], refs = []; let stateCursor = 0, refCursor = 0;
+  const saved = { ...ride, visibility: 'crew' };
+  const Editor = component('rides.tsx', 'RideVisibilityEditor', {
+    ...elements, ...tokens, Panel: 'Panel', Caps: 'Caps', Body: 'Body', VisibilityPicker: 'VisibilityPicker',
+    useWrite: () => ({ update }),
+    useState(initial) { const i = stateCursor++; if (!(i in state)) state[i] = initial; return [state[i], v => { state[i] = v; }]; },
+    useRef(initial) { const i = refCursor++; if (!refs[i]) refs[i] = { current: initial }; return refs[i]; },
+    errMsg: (_e, text) => text, success() {}, warn() {},
+  });
+  return { saved, render() { stateCursor = 0; refCursor = 0; return walk(Editor({ ride: saved, onRefresh })); } };
+}
+test('an uncertain PATCH hides audience choices until a successful authoritative refresh', async () => {
+  let server = 'crew', writes = 0, offline = true;
+  const h = privacyEditor(async () => { writes++; server = 'public'; throw Error('response lost after commit'); },
+    async () => { if (offline) throw Error('offline'); h.saved.visibility = server; });
+  await h.render().find(n => n.type === 'VisibilityPicker').props.onChange('public');
+  let tree = h.render();
+  assert.ok(!tree.some(n => n.type === 'VisibilityPicker'));
+  await tree.find(n => n.props.testID === 'refresh-ride-privacy').props.onPress();
+  assert.ok(!h.render().some(n => n.type === 'VisibilityPicker'), 'Failed refresh must remain unconfirmed');
+  offline = false;
+  await h.render().find(n => n.props.testID === 'refresh-ride-privacy').props.onPress();
+  tree = h.render();
+  assert.equal(tree.find(n => n.type === 'VisibilityPicker').props.value, 'public');
+  assert.equal(writes, 1, 'Refresh must not retry the PATCH');
+});
+test('rapid audience taps cannot dispatch concurrent privacy mutations', async () => {
+  let complete, writes = 0;
+  const h = privacyEditor(() => { writes++; return new Promise(resolve => { complete = resolve; }); }, async () => {});
+  const picker = h.render().find(n => n.type === 'VisibilityPicker');
+  const first = picker.props.onChange('public');
+  await picker.props.onChange('private');
+  assert.equal(writes, 1);
+  complete(); await first;
 });

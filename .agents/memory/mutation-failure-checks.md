@@ -13,3 +13,15 @@ A separate failure before dispatch preserved the draft and made no server write.
 testing failed saves. Distinguish deterministic pre-dispatch failure from an
 ambiguous in-flight failure; do not retry or delete unrelated records based on
 an interception counter alone.
+
+For privacy writes, an uncertain response is not proof that the old audience
+remains saved. Require a fresh authoritative read before presenting the
+audience as confirmed or accepting another privacy change; never automatically
+retry a potentially committed audience mutation.
+
+**Why:** A server can commit a change to Public before its response is lost.
+Showing the previous Crew selection as confirmed would give a false assurance
+that unrelated riders cannot access the ride.
+
+**How to apply:** For access-changing settings, show an unconfirmed state after
+an uncertain write and require a successful read before the next change.

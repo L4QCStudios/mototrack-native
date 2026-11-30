@@ -2,7 +2,7 @@ import { Feather } from '@expo/vector-icons';
 import { getGetRideEncountersQueryKey, useGetRideEncounters } from '@workspace/api-client-react';
 import { router } from 'expo-router';
 import { MediaImage } from '@/components/media';
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Message } from '@workspace/mototrack-ui/components/native/alert';
 import { Skeleton } from '@workspace/mototrack-ui/components/native/loading';
@@ -176,17 +176,30 @@ export function VisibilityPicker({ value, onChange, disabled }: { value: Visibil
   );
 }
 
-export function RideVisibilityEditor({ ride }: { ride: Ride }) {
+export function RideVisibilityEditor({ ride, onRefresh }: { ride: Ride; onRefresh: () => Promise<unknown> }) {
   const { update } = useWrite();
   const current: Visibility = ride.visibility ?? 'public';
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [uncertain, setUncertain] = useState(false);
+  const pending = useRef(false);
   const set = async (v: Visibility) => {
-    if (busy || v === current) return;
+    if (pending.current || v === current) return;
+    pending.current = true;
     setBusy(true); setErr(null);
     try { await update('Ride', ride.id, { visibility: v }); success(); }
-    catch (e) { setErr(errMsg(e, 'Could not change who can see this ride.')); warn(); }
-    finally { setBusy(false); }
+    catch (e) { setUncertain(true); setErr(errMsg(e, 'Could not confirm who can see this ride.')); warn(); }
+    finally { pending.current = false; setBusy(false); }
+  };
+  const refresh = async () => {
+    if (pending.current) return;
+    pending.current = true;
+    setBusy(true);
+    try {
+      await onRefresh();
+      setUncertain(false); setErr(null);
+    } catch (e) { setErr(errMsg(e, 'Could not confirm privacy. Reconnect and refresh before changing it again.')); }
+    finally { pending.current = false; setBusy(false); }
   };
   return (
     <Panel style={{ gap: space['3'] }}>
@@ -194,7 +207,10 @@ export function RideVisibilityEditor({ ride }: { ride: Ride }) {
         <Caps style={{ color: C.chalk }}>Who can see this ride</Caps>
         {busy ? <Caps>Updating</Caps> : null}
       </View>
-      <VisibilityPicker value={current} onChange={set} disabled={busy} />
+      {uncertain ? <>
+        <Body muted>Privacy is unconfirmed. Refresh to check the saved audience before changing it again.</Body>
+        <Button label="Refresh privacy" icon="refresh-cw" variant="outline" loading={busy} disabled={busy} onPress={refresh} testID="refresh-ride-privacy" />
+      </> : <VisibilityPicker value={current} onChange={set} disabled={busy} />}
       {err ? <Body muted>{err}</Body> : null}
     </Panel>
   );

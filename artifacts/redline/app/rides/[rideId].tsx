@@ -17,8 +17,8 @@ import { EventChip, GroupChip, ridePoints } from '@/components/social';
 import { C, M, T, s, space } from '@workspace/mototrack-ui/components/native/theme';
 import { Body, Caps, Heading, StatBlock } from '@workspace/mototrack-ui/components/native/typography';
 import { ErrorState, ScreenTop, content } from '@/components/ui';
-import { getGetRedlineEntityQueryKey, useGetRedlineEntity } from '@workspace/api-client-react';
-import { useRedline, useWrite } from '@/lib/data';
+import { useGetRedlineEntity } from '@workspace/api-client-react';
+import { useRedline, useWrite, viewerEntityKey } from '@/lib/data';
 import type { Ride } from '@/lib/types';
 import { useUsage } from '@/lib/usage';
 import { fmtNum, isDemo, longDate } from '@/lib/geo';
@@ -36,7 +36,7 @@ export default function RideDetail() {
   const [tab, setTab] = useState<'ride' | 'passed'>('ride');
   const [exportOpen, setExportOpen] = useState(false);
   // Full individual response (owner raw route / others' full sanitized line); bootstrap is a bounded overview.
-  const full = useGetRedlineEntity('Ride', rideId ?? '', { query: { enabled: !!rideId && !st.isLoading, retry: retryRideRead, queryKey: [...getGetRedlineEntityQueryKey('Ride', rideId ?? ''), st.uid ?? 'guest'] } });
+  const full = useGetRedlineEntity('Ride', rideId ?? '', { query: { enabled: !!rideId && !st.isLoading, retry: retryRideRead, queryKey: viewerEntityKey('Ride', rideId ?? '', st.uid) } });
   const ride = rideReadDenied(full.error) ? undefined : (full.data as unknown as Ride | undefined) ?? st.rides.find((r) => r.id === rideId);
   if (st.isLoading || (full.isLoading && !ride)) return <View style={s.screen}><ScreenTop back backLabel="Feed" /><View style={content}><LoadingBlock label="Loading ride…" /></View></View>;
   if (st.isError) return <View style={s.screen}><ScreenTop back backLabel="Feed" /><View style={content}><ErrorState onRetry={() => st.refetch()} error={st.error} /></View></View>;
@@ -102,7 +102,11 @@ export default function RideDetail() {
         <Button testID="ride-cheer" label={kudos.length + ' cheers'} icon="zap" variant={liked ? 'primary' : 'neutral'} disabled={!!busy} onPress={() => toggle(ride)} />
         {ride.notes ? <Panel style={{ gap: space['2'] }}><Caps>Notes</Caps><Body>{ride.notes}</Body></Panel> : null}
         {own ? <Button testID="export-overlay" variant="outline" icon="image" label="Share ride" onPress={() => { tap(); setExportOpen(true); }} /> : null}
-        {own ? <RideVisibilityEditor ride={ride} /> : null}
+        {own ? <RideVisibilityEditor key={st.uid + ':' + ride.id} ride={ride} onRefresh={async () => {
+          const result = await full.refetch();
+          if (result.isError || !result.data) throw result.error;
+          return result.data;
+        }} /> : null}
         <View style={{ flexDirection: 'row', gap: space['2'] }}>
           {([['Type', ride.ride_type], ['Weather', ride.weather], ['Road', ride.road_conditions]] as const).map(([l, v]) => (
             <Panel key={l} style={{ flex: 1, gap: space['1'], padding: space['3'] }}><Caps>{l}</Caps><Text style={[s.body, { fontSize: T.label.size }]}>{v || '—'}</Text></Panel>

@@ -78,6 +78,10 @@ module.exports = function mototrackI18n({ types: t }) {
     ]);
   }
   function expression(path, state, value) {
+    // App-owned metadata is not necessarily scalar text. A JSX-producing map
+    // (or a filtered/sliced list) must remain React children, never tr(array).
+    if (t.isCallExpression(value) && t.isMemberExpression(value.callee) &&
+        t.isIdentifier(value.callee.property) && ['map', 'filter', 'slice'].includes(value.callee.property.name)) return value;
     if (t.isStringLiteral(value)) return translated(path, state, value.value);
     if (t.isTemplateLiteral(value) && value.expressions.every(x => t.isExpression(x))) {
       let message = '';

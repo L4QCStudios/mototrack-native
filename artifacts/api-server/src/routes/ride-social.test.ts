@@ -61,6 +61,27 @@ test("saved rides, privacy, shared groups, events and staged uploads stay owner-
       for (const id of [kid.id, unk.id]) assert.equal((await request("/entities/Ride/" + id, stranger)).status, 404);
       assert.equal((await request("/entities/Ride/" + a.id, stranger)).status, 404);
     });
+    await t.test("Crew → Public → Crew immediately changes detail, bootstrap and stranger access without changing credits", async () => {
+      const friendshipId = randomUUID();
+      const ride = (await save(owner, { visibility: "crew", route_points: [] })).body;
+      await pool.query(`INSERT INTO friendships(id,created_by_id,requester_id,recipient_id,status)
+        VALUES($1,$2,$2,$3,'accepted')`, [friendshipId, owner, mate]);
+      for (const visibility of ["crew", "public", "crew"]) {
+        const updated = await request("/entities/Ride/" + ride.id, owner, "PATCH", { visibility });
+        assert.equal(updated.status, 200); assert.equal(updated.body.visibility, visibility);
+        assert.equal((await request("/entities/Ride/" + ride.id, owner)).body.visibility, visibility);
+        assert.equal((await request("/entities/Ride/" + ride.id, mate)).status, 200);
+        assert.equal((await request("/entities/Ride/" + ride.id, stranger)).status, visibility === "public" ? 200 : 404);
+        const feed = (await request("/data", stranger)).body.collections.Ride;
+        assert.equal(feed.some((r: any) => r.id === ride.id), visibility === "public");
+        assert.equal((await dbRide(ride.id)).visibility, visibility);
+      }
+      assert.equal((await request("/entities/Ride/" + ride.id, stranger, "PATCH", { visibility: "public" })).status, 403);
+      assert.equal((await dbRide(ride.id)).visibility, "crew");
+      assert.equal((await request("/entities/Ride/" + ride.id, owner, "DELETE")).status, 204);
+      await pool.query("DELETE FROM friendships WHERE id=$1", [friendshipId]);
+      assert.equal((await request("/usage", owner)).body.used, 1);
+    });
     await t.test("passing is asymmetric opt-in, private to the recording owner, with no encounter push", async () => {
       assert.equal((await request("/entities/Rider/" + mate, owner)).body.created_by_id, mate);
       await matchSavedPair(await dbRide(a.id), await dbRide(b.id));

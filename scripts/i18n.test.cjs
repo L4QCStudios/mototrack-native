@@ -177,6 +177,16 @@ function compile(source) {
     babelrc: false, configFile: false, parserOpts: { plugins: ['typescript', 'jsx'] }, plugins: [plugin],
   }).code;
 }
+test('UI compiler preserves mapped React children instead of translating their metadata array', () => {
+  const output = compile(`const STATS=[['distance','Distance'],['time','Time']];
+    function Fixture(){return <View>{STATS.map(([key,label])=><Chip key={key} label={label}/>)}</View>}`);
+  assert.doesNotMatch(output, /mtText\(STATS\.map/);
+  assert.match(output, /label=\{\w*mtText\(label/);
+  for (const operation of ['filter(x=>x)', 'slice(0,2)']) {
+    const list = compile(`const LABELS=['Distance','Time'];function Fixture(){return <View>{LABELS.${operation}}</View>}`);
+    assert.doesNotMatch(list, /mtText\(LABELS\.(filter|slice)/);
+  }
+});
 test('UI compiler subscribes before any early return and leaves user content untouched', () => {
   const output = compile(`function Fixture({ride, busy}) { if (busy) return null; return <Heading title="Sign in">{ride.title}</Heading> }`);
   assert.ok(output.indexOf('useMtLocale()') < output.indexOf('if (busy)'));

@@ -2,6 +2,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import {
   getGetRedlineDataQueryKey,
   getGetGarageQueryKey,
+  getGetRedlineEntityQueryKey,
+  getGetRideSocialQueryKey,
+  getListRedlineEntitiesQueryKey,
   useCreateRedlineEntity,
   useDeleteRedlineEntity,
   useGetRedlineData,
@@ -10,7 +13,7 @@ import {
 } from '@workspace/api-client-react';
 import { useAuth } from '@clerk/expo';
 import { getGetCrossedRidersQueryKey, getGetRideUsageQueryKey } from '@workspace/api-client-react';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import { useFocusEffect } from 'expo-router';
 import type {
   EventRsvp, Friendship, Motorcycle, RedEvent, Ride, RideComment, RideKudos, Rider, Road, RoadRating, User,
@@ -111,34 +114,61 @@ export function errMsg(e: unknown, fallback: string) {
     : fallback;
 }
 
+export const viewerEntityKey = (entity: string, id: string, viewer: string | null | undefined) =>
+  [...getGetRedlineEntityQueryKey(entity, id), viewer ?? 'guest'];
+
 export function useWrite() {
   const qc = useQueryClient();
+  const { userId } = useAuth();
+  const viewer = userId ?? 'guest';
+  const currentViewer = useRef(viewer);
+  currentViewer.current = viewer;
   const c = useCreateRedlineEntity();
   const u = useUpdateRedlineEntity();
   const d = useDeleteRedlineEntity();
   const up = useUploadRedlinePhoto();
-  const inval = () => Promise.all([
+  const inval = (entity?: string, id?: string) => Promise.all([
     qc.invalidateQueries({ queryKey: getGetRideUsageQueryKey() }),
     qc.invalidateQueries({ queryKey: getGetRedlineDataQueryKey() }),
     qc.invalidateQueries({ queryKey: getGetGarageQueryKey() }),
+    qc.invalidateQueries({ queryKey: getGetRideSocialQueryKey() }),
     qc.invalidateQueries({ queryKey: ['regional-events'] }),
-    qc.invalidateQueries({ predicate: (x) => String(x.queryKey[0] ?? '').startsWith('/api/redline/social/events/') }),
+    qc.invalidateQueries({ predicate: (x) => String(x.queryKey[0] ?? '').startsWith('/api/redline/social/') }),
     qc.invalidateQueries({ predicate: (x) => String(x.queryKey[0] ?? '').startsWith(CROSSED) }),
+    ...(entity ? [qc.invalidateQueries({ queryKey: getListRedlineEntitiesQueryKey(entity) })] : []),
+    ...(entity && id ? [qc.invalidateQueries({ queryKey: getGetRedlineEntityQueryKey(entity, id) })] : []),
   ]);
   return {
     create: async <T,>(entity: string, data: Record<string, unknown>) => {
       const r = await c.mutateAsync({ entity, data });
-      await inval();
+      await inval(entity);
       return r as unknown as T;
     },
     update: async (entity: string, id: string, data: Record<string, unknown>) => {
-      const r = await u.mutateAsync({ entity, id, data });
-      await inval();
-      return r;
+      const key = viewerEntityKey(entity, id, viewer);
+      // Cancel reads begun before the PATCH so their old audience cannot win.
+      await qc.cancelQueries({ queryKey: key, exact: true });
+      try {
+        const r = await u.mutateAsync({ entity, id, data });
+        await qc.cancelQueries({ queryKey: key, exact: true });
+        // A late response from account A must never repopulate a cleared cache
+        // after switching to B. Never copy owner data into other viewers' keys.
+        if (currentViewer.current === viewer && qc.getQueryState(key)) {
+          qc.setQueryData(key, (previous: Record<string, unknown> | undefined) =>
+            previous ? { ...previous, ...r } : undefined);
+        }
+        if (currentViewer.current === viewer) await inval(entity, id);
+        return r;
+      } catch (e) {
+        // A lost response can hide a committed PATCH. Reconcile, don't optimistically
+        // restore the requested/previous visibility or retry the mutation.
+        if (currentViewer.current === viewer) await inval(entity, id).catch(() => {});
+        throw e;
+      }
     },
     remove: async (entity: string, id: string) => {
       await d.mutateAsync({ entity, id });
-      await inval();
+      await inval(entity, id);
     },
     upload: async (base64: string, mime: string) => {
       const r = await up.mutateAsync({ data: { base64, mime } });

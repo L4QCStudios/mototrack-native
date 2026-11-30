@@ -4,6 +4,7 @@
 - [Event discovery while travelling](event-discovery-policy.md) — Nearby follows the phone; hosted and Going events remain available regardless of region or GPS permission.
 - [Mutation failure checks](mutation-failure-checks.md) — an aborted browser request does not prove a failed write; verify UI and server outcome before retrying.
 - [Generated validation exports](validation-exports.md) — automatic barrels can collide between operation schemas and TypeScript model names.
+- [Compiled UI verification](compiled-ui-tests.md) — localized render tests must include the production Babel transform; source-only tests can miss runtime crashes.
 - [Generated response validation](generated-response-validation.md) — generated Zod objects can strip undeclared fields despite OpenAPI additionalProperties; explicitly declare response models.
 - [Shared ride photos](ride-privacy.md) — reused uploads intentionally inherit the most restrictive linked ride audience, even through public references.
 - [Road data provider policy](road-data-policy.md) — OSM licensing, endpoint usage permission and actual road coverage require separate checks.
