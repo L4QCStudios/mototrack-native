@@ -68,11 +68,11 @@ export const legalDocuments: Record<LegalDocument["slug"], LegalDocument> = {
         "Active Pro provides all motorcycles unlocked, unlimited rides and no ads, with no additional plan-based restrictions on existing features. Cancelling renewal does not remove access before the verified paid period ends. Expired access relocks extra motorcycles without deleting them; deletion remains available.",
         "Additional ride credits through ads require a real supported and verified rewarded-ad integration before release. The current simulated ad flow must not be presented as a production advertisement.",
       ] },
-      { id: "subscription", title: "Intended annual subscription", paragraphs: [
-        "The approved intended US launch price is USD 34.99 per year for an auto-renewing annual Pro subscription, not a one-time unlock. Live purchasing is not enabled in this pre-release setup. Once configured, the store's localized purchase screen is the source of truth for the actual price, currency, taxes, period and any offer terms.",
-        "Before a real purchase, review the store's confirmation. The annual subscription renews automatically unless cancelled through the purchasing store before its renewal deadline. Manage or cancel an Apple subscription in Apple account subscription settings; Google's equivalent applies to a Google Play purchase.",
+      { id: "subscription", title: "Intended monthly and annual subscriptions", paragraphs: [
+        "The approved intended US launch prices are USD 5.99 per month for monthly Pro or USD 34.99 per year for annual Pro. Both are auto-renewing subscriptions with the same Pro access, not one-time unlocks. Live purchasing is not enabled in this pre-release setup. Once configured, the store's localized purchase screen is the source of truth for the actual price, currency, taxes, period and any offer terms.",
+        "Before a real purchase, review the store's confirmation. The selected monthly or annual subscription renews automatically unless cancelled through the purchasing store before its renewal deadline. Manage or cancel an Apple subscription in Apple account subscription settings; Google's equivalent applies to a Google Play purchase.",
         "Restore purchases using the same store account and the intended MotoTrack account once the real-store flow is configured. Store refund and cancellation rules apply. Deleting the app or MotoTrack account does not itself cancel a store subscription.",
-        "The release paywall must display the subscription title, duration, localized price, renewal/cancellation disclosures, restoration, Privacy Policy and applicable Terms/EULA links before asking for payment. These draft pages do not activate billing or replace that requirement.",
+        "The release paywall must offer both plan choices and display the selected subscription title, duration, localized price, renewal/cancellation disclosures, restoration, Privacy Policy and applicable Terms/EULA links before asking for payment. These draft pages do not activate billing or replace that requirement.",
       ] },
       { id: "completion", title: "Publisher review still required", paragraphs: [
         "The publisher must finalize the legal license/EULA, content permissions, moderation/enforcement process, acceptable use, eligibility, service availability, liability and consumer-rights provisions with appropriate advice. Do not use this draft as a claim that the app is legally approved or store-approved.",
@@ -100,7 +100,7 @@ export const legalDocuments: Record<LegalDocument["slug"], LegalDocument> = {
         "Review the separate ride, Garage and event reminder opt-ins and your phone's notification settings. Timezone-based reminders use device check-ins; travel cannot be detected while a device remains offline. Real push arrival requires a configured installed build and delivery service.",
       ] },
       { id: "purchases", title: "Pro and purchases", paragraphs: [
-        "The planned Pro subscription renews yearly. Real purchasing is not active in the current pre-release setup, and Test Store purchasing has been turned off. Do not send payment details to support or pay an external person to unlock Pro.",
+        "The planned Pro subscriptions renew monthly or yearly according to the selected plan. Real purchasing is not active in the current pre-release setup, and Test Store purchasing has been turned off. Do not send payment details to support or pay an external person to unlock Pro.",
         "When official store billing is connected, use the purchasing store account and MotoTrack account for restoration. If a payment completes but access is pending, verify or restore rather than buying repeatedly. Manage renewals, cancellations and refund requests through the purchasing store.",
       ] },
       { id: "privacy", title: "Privacy, reporting and deletion", paragraphs: [

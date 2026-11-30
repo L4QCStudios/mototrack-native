@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "productionUrl": null,
   "intendedAnnualPrice": { "amount": 34.99, "currency": "USD", "period": "P1Y", "autoRenewing": true },
+  "intendedMonthlyPrice": { "amount": 5.99, "currency": "USD", "period": "P1M", "autoRenewing": true },
   "checks": {
     "appleMembership": { "status": "pending", "checkedAt": null, "sourceSha256": null, "reference": null },
     "paidAppsAgreements": { "status": "unverified", "checkedAt": null, "sourceSha256": null, "reference": null },

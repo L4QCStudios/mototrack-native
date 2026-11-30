@@ -15,17 +15,17 @@ Connection setup can provision a sample catalog even when the user has not confi
 
 **How to apply:** Inspect and reuse matching entitlements and packages instead of duplicating them. Confirm a price mismatch before changing product associations; Test Store prices cannot be edited.
 
-The approved live Pro price is USD 34.99 per year, auto-renewing. The user's first price approval was Test Store only; they subsequently confirmed the same annual price separately for the live subscription.
+The approved intended live Pro prices are USD 34.99 per year and USD 5.99 per month, both auto-renewing options for the same Pro access. The user's first annual price approval was Test Store only; they subsequently confirmed the annual live price and explicitly added the monthly option.
 
-**Why:** The user supplied 34.99 in the live-subscription setup confirmation after being told that the earlier test-price answer did not approve live pricing.
+**Why:** The user confirmed 34.99 in the live-subscription setup and then asked for "the yearly subscription ... $34.99/yr" and "a monthly subscription at $5.99/mo."
 
-**How to apply:** Use USD 34.99/year when configuring the real annual product; derive displayed, localized prices from the store rather than hardcoding the paywall. Keep billing activation separate from price approval and obtain the necessary store configuration and approval before enabling real purchases.
+**How to apply:** Configure both monthly and annual packages in the current offering, attached to the same Pro entitlement. Use the approved US prices when configuring real store products; derive displayed, localized prices from the store rather than hardcoding the paywall. Keep activation separate from price approval and obtain store configuration and approval before enabling real purchases.
 
-Purchased Pro must be an auto-renewing yearly subscription, not a one-time unlock.
+Purchased Pro must be an auto-renewing monthly or yearly subscription, not a one-time unlock.
 
-**Why:** The user explicitly asked that active Pro be "a recurrent yearly payment, not just a single one-time payment."
+**Why:** The user asked for "a recurrent yearly payment, not just a single one-time payment," and later added the monthly subscription option.
 
-**How to apply:** Preserve annual recurring subscription products when configuring live stores, explain renewal and cancellation clearly, and distinguish accelerated Test Store renewals from real annual billing. This requirement does not authorize enabling live charges.
+**How to apply:** Preserve both recurring options when configuring live stores, explain renewal and cancellation clearly, and distinguish accelerated Test Store renewals from real billing. This requirement does not authorize enabling live charges.
 
 ## Transition to store release
 
@@ -38,6 +38,6 @@ store release, not another simulated paywall.
 **How to apply:** Keep the app's Test Store purchase mode disabled rather than
 silently re-enabling it during release work. Distinguish that simulation from
 Apple/Google sandbox validation needed for real-store integration. Use the
-confirmed live annual price above and verify developer-account approval.
+confirmed intended live prices above and verify developer-account approval.
 Do not claim store readiness from
 changing a mode flag, or delete rider data or purchase history as cleanup.

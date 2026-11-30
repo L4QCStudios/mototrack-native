@@ -9,6 +9,18 @@
 > Current submission materials and blockers: `docs/release/README.md`.
 > Historical Test Store configuration is not proof that production purchasing works.
 
+## Current approved release plans
+
+- **Monthly Pro: USD 5.99/month**, recurring.
+- **Annual Pro: USD 34.99/year**, recurring.
+- Both packages belong in the current offering and grant the same existing Pro
+  entitlement; billing duration must not change Pro features.
+- The inactive RevenueCat catalog has been verified with both prices. This does
+  not configure or approve the actual Apple/Google products. Test checkout stays off.
+- The current purchase UI/provider is annual-only. The separately queued
+  real-store integration must add both plan choices, using localized prices from
+  RevenueCat, and verify monthly as well as yearly renewal/restore/expiry.
+
 MotoTrack's existing upgrade screen purchases the current offering's annual
 package. RevenueCat supplies the product title, price and subscription period.
 The approved test subscription is USD 34.99 per year. This does **not** enable

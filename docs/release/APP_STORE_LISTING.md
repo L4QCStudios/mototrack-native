@@ -59,13 +59,13 @@ background tracking, exact race telemetry, or “flawless” performance.
 
 Owner-approved intended US configuration:
 
-- **Pro — annual auto-renewing subscription**
-- **USD 34.99 per year**, not a one-time unlock.
-- One annual period (`P1Y`); verify the actual store product type/duration.
+- **Pro — monthly or annual auto-renewing subscription**
+- **USD 5.99 per month** (`P1M`) or **USD 34.99 per year** (`P1Y`), not one-time unlocks.
+- Both grant identical Pro access; verify both actual store product types/durations.
 - No free trial or introductory offer has been approved here.
 - Live price/currency/tax/offer labels must come from the localized store product,
   not a hard-coded purchase-button price.
-- Before purchase: show subscription name, annual duration, localized price,
+- Before purchase: show subscription name, selected monthly/annual duration, localized price,
   auto-renewal/cancellation explanation, Restore Purchases and working Privacy
   Policy and applicable Terms/EULA links.
 - Cancellation is managed through the purchasing store and normally ends renewal,
@@ -148,7 +148,7 @@ metadata, available throughout review. Never put a `.replit.dev` preview URL her
 - Approved legal publisher/seller and public support email.
 - Actual signed bundle ID, App Store app record and correct version/build.
 - Approved public privacy/support/terms URLs and accessible in-app legal links.
-- Final commercial agreements, real annual product and subscription screenshots.
+- Final commercial agreements, real monthly/annual products and subscription screenshots.
 - Accurate App Privacy answers, SDK/privacy manifest review and age questionnaire.
 - Export-compliance/encryption answers based on the signed build and Apple's
   current guidance, not a guessed exemption.

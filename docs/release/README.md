@@ -3,7 +3,7 @@
 **Status: NOT READY TO SUBMIT.** Preparation is not publication, Apple approval,
 legal approval, or proof of native-device reliability.
 
-The owner confirmed an intended **USD 34.99/year, auto-renewing Pro subscription**
+The owner confirmed intended **USD 34.99/year and USD 5.99/month, auto-renewing Pro subscriptions**
 and is still awaiting Apple Developer approval. RevenueCat Test Store purchasing
 is disabled. This work does not activate real purchases, run checkout, publish a
 backend, submit a binary, send push campaigns, or change saved rider data/manual Pro.
@@ -71,7 +71,7 @@ the missing store, provider and physical-device results in this ledger.
 |---|---|---|
 | Apple membership | Owner says approval pending | Complete enrollment/verification before the native publishing flow. |
 | Store commercial setup | Unverified | Account holder accepts applicable agreements and completes tax/banking in App Store Connect. |
-| Real Pro product | Not connected | Finish the separately queued real-purchases work: approved annual auto-renewing product, store credentials, entitlement/offering mapping, authenticated account identity, verified server lifecycle and restoration. Test Store mode stays off. |
+| Real Pro products | Not connected | Finish the separately queued real-purchases work: approved monthly and annual auto-renewing products, both paywall choices, store credentials, shared entitlement/current offering, authenticated account identity, verified server lifecycle and restoration. Test Store mode stays off. |
 | Rewarded advertising | Simulated completion remains | Finish the separately queued verified-ad work. A client completion flag must not award production credits. Review consent/privacy/SDK requirements. |
 | Publisher/legal/contact | Unresolved drafts | Confirm legal publisher and monitored public support email; approve retention, provider deletion, rights handling, terms/EULA, moderation policy and language review. Rewrite/finalize drafts rather than only flipping a flag. |
 | Public hosting | No published backend was found during preparation | Authorize and publish the backend/public pages when ready, obtain the actual URL from deployment metadata, and confirm public access. Do not submit development URLs. |

@@ -5,7 +5,7 @@ import path from 'node:path';
 const evidenceGates = {
   appleMembership: 'Apple Developer membership',
   paidAppsAgreements: 'Paid Apps Agreement, tax and banking setup',
-  annualStoreProduct: 'Real annual auto-renewing store product',
+  annualStoreProduct: 'Real monthly and annual auto-renewing store products',
   purchaseLifecycle: 'Real-store purchase, restore, renewal, refund and expiry verification',
   verifiedAds: 'Provider-verified rewarded ads',
   productionAuthentication: 'Published production sign-in and account isolation',
@@ -119,6 +119,11 @@ export function assessRelease(facts, evidence, options = {}) {
     price?.amount === 34.99 && price.currency === 'USD' && price.period === 'P1Y' &&
       price.autoRenewing === true ? 'passed' : 'failed',
     'Target is USD 34.99/year, auto-renewing; this does not verify the live store catalog.');
+  const monthly = evidence?.intendedMonthlyPrice;
+  add('monthlyPlan', 'Approved intended monthly plan',
+    monthly?.amount === 5.99 && monthly.currency === 'USD' && monthly.period === 'P1M' &&
+      monthly.autoRenewing === true ? 'passed' : 'failed',
+    'Target is USD 5.99/month, auto-renewing, with the same Pro access. Live products and both paywall choices still need verification.');
   add('testPurchases', 'Workspace Test Store purchases off',
     testMode === 'disabled' ? 'passed' : testMode === 'test' ? 'failed' : 'unverified',
     testMode === 'disabled' ? 'Workspace purchase mode is disabled; this is not live billing activation.' :
@@ -192,6 +197,7 @@ export function assessRelease(facts, evidence, options = {}) {
     generatedAt: now.toISOString(), sourceSha256: facts.sourceSha256,
     ready: checks.every(c => c.status === 'passed'), checks,
     intendedAnnualPrice: evidence?.intendedAnnualPrice ?? null,
+    intendedMonthlyPrice: evidence?.intendedMonthlyPrice ?? null,
     notice: 'Release gate report, not Apple approval, legal advice, publishing authorization or independent validation of manually supplied evidence.',
   };
 }

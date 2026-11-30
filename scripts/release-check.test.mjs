@@ -21,7 +21,8 @@ function fixture() {
     icon: { valid: true, width: 1024, height: 1024, alphaChannel: false },
   };
   const evidence = { schemaVersion: 1, productionUrl: 'https://fixture.replit.app',
-    intendedAnnualPrice: { amount: 34.99, currency: 'USD', period: 'P1Y', autoRenewing: true }, checks: {} };
+    intendedAnnualPrice: { amount: 34.99, currency: 'USD', period: 'P1Y', autoRenewing: true },
+    intendedMonthlyPrice: { amount: 5.99, currency: 'USD', period: 'P1M', autoRenewing: true }, checks: {} };
   for (const id of ['appleMembership','paidAppsAgreements','annualStoreProduct','purchaseLifecycle','verifiedAds',
     'productionAuthentication','signedBuildIdentity','nativePrivacyManifest','physicalDevice','pushAndWorkers',
     'moderationOperations','deletionAndRetention','legalAndLanguageReview']) {
@@ -64,6 +65,14 @@ test('missing contact, effective date and retention each block release', () => {
 test('a wrong annual price, currency, period or recurrence blocks release', () => {
   for (const [field, value] of [['amount', 39.99], ['currency', 'EUR'], ['period', 'P1M'], ['autoRenewing', false]]) {
     const f = fixture(); f.evidence.intendedAnnualPrice[field] = value; assert.equal(assess(f).ready, false);
+  }
+});
+test('monthly is required at the approved price and recurring period', () => {
+  for (const patch of [null, { amount: 9.99 }, { currency: 'EUR' }, { period: 'P1Y' }, { autoRenewing: false }]) {
+    const f = fixture();
+    if (patch === null) delete f.evidence.intendedMonthlyPrice;
+    else Object.assign(f.evidence.intendedMonthlyPrice, patch);
+    assert.equal(assess(f).ready, false);
   }
 });
 test('stale, future, unreferenced and source-mismatched evidence cannot pass', () => {
