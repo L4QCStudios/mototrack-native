@@ -1,7 +1,7 @@
 import { useAuth } from '@clerk/expo';
 import NetInfo from '@react-native-community/netinfo';
 import { useQueryClient } from '@tanstack/react-query';
-import { actOnRideSocial, createRedlineEntity, getGetRedlineDataQueryKey, getGetRideSocialQueryKey, getGetRideUsageQueryKey } from '@workspace/api-client-react';
+import { actOnRideSocial, createRedlineEntity, getGetPersonalStatsQueryKey, getGetRedlineDataQueryKey, getGetRideSocialQueryKey, getGetRideUsageQueryKey } from '@workspace/api-client-react';
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { RideOutbox, type Upload, type UploadApi } from './outbox-model';
@@ -66,6 +66,7 @@ function SessionOutbox({ owner, children }: { owner: string | null; children: Re
     try {
       await service.flush(); await refreshRef.current();
       await Promise.all([qc.invalidateQueries({ queryKey: getGetRedlineDataQueryKey() }),
+        qc.invalidateQueries({ queryKey: getGetPersonalStatsQueryKey() }),
         qc.invalidateQueries({ queryKey: getGetRideSocialQueryKey() }), qc.invalidateQueries({ queryKey: getGetRideUsageQueryKey() })]);
       setError(null);
       const next = (await uploadStore.list(owner)).filter(r => r.state === 'pending');

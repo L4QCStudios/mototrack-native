@@ -12,13 +12,15 @@ function fixture() {
   const refs = [], invalidated = [];
   const api = {
     getGetRedlineDataQueryKey: () => ['/api/redline/data'],
+    getGetPersonalStatsQueryKey: () => ['/api/redline/stats'],
     getGetGarageQueryKey: () => ['/api/redline/garage'],
     getGetRideUsageQueryKey: () => ['/api/redline/usage'],
     getGetRideSocialQueryKey: () => ['/api/redline/social'],
     getGetCrossedRidersQueryKey: () => ['/api/redline/crossed'],
     getGetRedlineEntityQueryKey: (e, id) => [`/api/redline/entities/${e}/${id}`],
     getListRedlineEntitiesQueryKey: e => [`/api/redline/entities/${e}`],
-    useCreateRedlineEntity: () => ({}), useDeleteRedlineEntity: () => ({}), useUploadRedlinePhoto: () => ({}),
+    useCreateRedlineEntity: () => ({ mutateAsync: async () => ({ id: 'new' }) }),
+    useDeleteRedlineEntity: () => ({ mutateAsync: async () => undefined }), useUploadRedlinePhoto: () => ({}),
     useUpdateRedlineEntity: () => ({ mutateAsync: args => mutate(args) }),
   };
   const ports = {
@@ -95,4 +97,22 @@ test('a read started before the PATCH cannot overwrite the confirmed audience', 
   resolveOld({ id: 'ride', visibility: 'crew' }); await oldRead;
   assert.equal(f.qc.getQueryData(key).visibility, 'public');
   f.qc.clear();
+});
+
+test('ride saves, edits and deletes invalidate all account-keyed personal summaries', async () => {
+  const f = fixture();
+  try {
+    const write = f.hook();
+    for (const change of [
+      () => write.create('Ride', { title: 'New' }),
+      () => write.update('Ride', 'ride', { distance_mi: 10 }),
+      () => write.remove('Ride', 'ride'),
+    ]) {
+      f.qc.setQueryData(['/api/redline/stats', 'owner'], { distance_mi: 1 });
+      f.invalidated.length = 0;
+      await change();
+      assert.ok(f.invalidated.some(x => x.queryKey?.[0] === '/api/redline/stats'));
+      assert.equal(f.qc.getQueryState(['/api/redline/stats', 'owner']).isInvalidated, true);
+    }
+  } finally { f.qc.clear(); }
 });

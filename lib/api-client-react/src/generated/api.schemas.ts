@@ -5,6 +5,39 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface PersonalStatsLongestRide {
+  id: string;
+  title: string;
+  distance_mi: number;
+}
+
+export interface PersonalStatsRideType {
+  ride_type: string;
+  distance_mi: number;
+}
+
+export interface PersonalStatsPeriod {
+  key: string;
+  ride_count: number;
+  distance_mi: number;
+  duration_min: number;
+  /**
+     * Total paired distance divided by total paired recording hours. Only finite nonnegative distance and positive recording duration pairs qualify.
+     * @nullable
+     */
+  average_mph: number | null;
+  longest: PersonalStatsLongestRide | null;
+  ride_types: PersonalStatsRideType[];
+}
+
+export interface PersonalRideStats {
+  owner_id: string;
+  ride_count: number;
+  distance_mi: number;
+  months: PersonalStatsPeriod[];
+  seasons: PersonalStatsPeriod[];
+}
+
 export interface Error {
   error: string;
   code: string;

@@ -871,6 +871,48 @@ export const GetRideEventSuggestionsResponseItem = zod.object({
 export const GetRideEventSuggestionsResponse = zod.array(GetRideEventSuggestionsResponseItem)
 
 
+/**
+ * Complete saved-ride history for the authenticated account only. Deleted rides are excluded. Calendar periods use ride dates, not the viewer's timezone.
+ */
+export const GetPersonalStatsResponse = zod.object({
+  "owner_id": zod.string(),
+  "ride_count": zod.int(),
+  "distance_mi": zod.number(),
+  "months": zod.array(zod.object({
+  "key": zod.string(),
+  "ride_count": zod.int(),
+  "distance_mi": zod.number(),
+  "duration_min": zod.number(),
+  "average_mph": zod.number().nullable().describe('Total paired distance divided by total paired recording hours. Only finite nonnegative distance and positive recording duration pairs qualify.'),
+  "longest": zod.union([zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "distance_mi": zod.number()
+}),zod.null()]),
+  "ride_types": zod.array(zod.object({
+  "ride_type": zod.string(),
+  "distance_mi": zod.number()
+}))
+})),
+  "seasons": zod.array(zod.object({
+  "key": zod.string(),
+  "ride_count": zod.int(),
+  "distance_mi": zod.number(),
+  "duration_min": zod.number(),
+  "average_mph": zod.number().nullable().describe('Total paired distance divided by total paired recording hours. Only finite nonnegative distance and positive recording duration pairs qualify.'),
+  "longest": zod.union([zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "distance_mi": zod.number()
+}),zod.null()]),
+  "ride_types": zod.array(zod.object({
+  "ride_type": zod.string(),
+  "distance_mi": zod.number()
+}))
+}))
+})
+
+
 export const GetGarageResponse = zod.object({
   "owner_id": zod.string(),
   "bikes": zod.array(zod.object({

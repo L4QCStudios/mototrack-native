@@ -30,6 +30,7 @@ import leaderboard from "./leaderboard";
 import rideOverlay from "./ride-overlay";
 import { queueLeaderboardEvent } from "../lib/leaderboard/queue";
 import billingRouter from "./billing";
+import personalStatsRouter from "./personal-stats";
 
 const router = Router();
 // Privacy must be re-evaluated on every request, including media and former crew members.
@@ -43,6 +44,7 @@ router.use("/rewards", rewardedAdsRouter);
 router.use("/app-tour", appTourRouter);
 router.use("/preferences", accountPreferencesRouter);
 router.use("/garage", garageRouter);
+router.use("/stats", personalStatsRouter);
 router.use("/social", socialRouter);
 router.use(nearbyEvents);
 router.use("/leaderboard", leaderboard);

@@ -295,6 +295,18 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/EntityRecord" }
+  /redline/stats:
+    get:
+      operationId: getPersonalStats
+      description: Complete saved-ride history for the authenticated account only. Deleted rides are excluded. Calendar periods use ride dates, not the viewer's timezone.
+      responses:
+        "200":
+          description: Uncapped account-private monthly and seasonal summaries.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PersonalRideStats" }
+        "401":
+          description: Sign-in required.
   /redline/garage:
     get:
       operationId: getGarage
@@ -736,6 +748,50 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    PersonalStatsLongestRide:
+      type: object
+      required: [id, title, distance_mi]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        distance_mi: { type: number }
+    PersonalStatsRideType:
+      type: object
+      required: [ride_type, distance_mi]
+      properties:
+        ride_type: { type: string }
+        distance_mi: { type: number }
+    PersonalStatsPeriod:
+      type: object
+      required: [key, ride_count, distance_mi, duration_min, average_mph, longest, ride_types]
+      properties:
+        key: { type: string }
+        ride_count: { type: integer }
+        distance_mi: { type: number }
+        duration_min: { type: number }
+        average_mph:
+          type: [number, "null"]
+          description: Total paired distance divided by total paired recording hours. Only finite nonnegative distance and positive recording duration pairs qualify.
+        longest:
+          anyOf:
+            - $ref: "#/components/schemas/PersonalStatsLongestRide"
+            - type: "null"
+        ride_types:
+          type: array
+          items: { $ref: "#/components/schemas/PersonalStatsRideType" }
+    PersonalRideStats:
+      type: object
+      required: [owner_id, ride_count, distance_mi, months, seasons]
+      properties:
+        owner_id: { type: string }
+        ride_count: { type: integer }
+        distance_mi: { type: number }
+        months:
+          type: array
+          items: { $ref: "#/components/schemas/PersonalStatsPeriod" }
+        seasons:
+          type: array
+          items: { $ref: "#/components/schemas/PersonalStatsPeriod" }
     Error:
       type: object
       required: [error, code]

@@ -58,6 +58,7 @@ import type {
   LeaderboardMembership,
   ListRedlineEntitiesParams,
   NearbyEvents,
+  PersonalRideStats,
   ProcessDiscoveryBody,
   RedlineData,
   RewardedAdsAvailability,
@@ -2023,6 +2024,104 @@ export function useGetRideEventSuggestions<TData = Awaited<ReturnType<typeof get
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGetRideEventSuggestionsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetPersonalStatsUrl = () => {
+
+
+
+
+  return `/api/redline/stats`
+}
+
+/**
+ * Complete saved-ride history for the authenticated account only. Deleted rides are excluded. Calendar periods use ride dates, not the viewer's timezone.
+ */
+export const getPersonalStats = async ( options?: Parameters<typeof customFetch>[1]): Promise<PersonalRideStats> => {
+
+  return customFetch<PersonalRideStats>(getGetPersonalStatsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPersonalStatsQueryKey = () => {
+    return [
+    `/api/redline/stats`
+    ] as const;
+    }
+
+
+export const getGetPersonalStatsQueryOptions = <TData = Awaited<ReturnType<typeof getPersonalStats>>, TError = ErrorType<void>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonalStats>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPersonalStatsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPersonalStats>>> = ({ signal }) => getPersonalStats({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPersonalStats>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetPersonalStatsQueryResult = NonNullable<Awaited<ReturnType<typeof getPersonalStats>>>
+export type GetPersonalStatsQueryError = ErrorType<void>
+
+
+export function useGetPersonalStats<TData = Awaited<ReturnType<typeof getPersonalStats>>, TError = ErrorType<void>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonalStats>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPersonalStats>>,
+          TError,
+          Awaited<ReturnType<typeof getPersonalStats>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPersonalStats<TData = Awaited<ReturnType<typeof getPersonalStats>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonalStats>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPersonalStats>>,
+          TError,
+          Awaited<ReturnType<typeof getPersonalStats>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPersonalStats<TData = Awaited<ReturnType<typeof getPersonalStats>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonalStats>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetPersonalStats<TData = Awaited<ReturnType<typeof getPersonalStats>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonalStats>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetPersonalStatsQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

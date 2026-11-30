@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import {
   getGetRedlineDataQueryKey,
+  getGetPersonalStatsQueryKey,
   getGetGarageQueryKey,
   getGetRedlineEntityQueryKey,
   getGetRideSocialQueryKey,
@@ -128,6 +129,7 @@ export function useWrite() {
   const d = useDeleteRedlineEntity();
   const up = useUploadRedlinePhoto();
   const inval = (entity?: string, id?: string) => Promise.all([
+    qc.invalidateQueries({ queryKey: getGetPersonalStatsQueryKey() }),
     qc.invalidateQueries({ queryKey: getGetRideUsageQueryKey() }),
     qc.invalidateQueries({ queryKey: getGetRedlineDataQueryKey() }),
     qc.invalidateQueries({ queryKey: getGetGarageQueryKey() }),
