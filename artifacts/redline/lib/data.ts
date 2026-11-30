@@ -10,7 +10,8 @@ import {
 } from '@workspace/api-client-react';
 import { useAuth } from '@clerk/expo';
 import { getGetCrossedRidersQueryKey, getGetRideUsageQueryKey } from '@workspace/api-client-react';
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useMemo } from 'react';
+import { useFocusEffect } from 'expo-router';
 import type {
   EventRsvp, Friendship, Motorcycle, RedEvent, Ride, RideComment, RideKudos, Rider, Road, RoadRating, User,
 } from './types';
@@ -20,22 +21,11 @@ const byNewest = <T extends { created_date: string }>(a: T, b: T) => (b.created_
 
 export function useRedline() {
   const { isLoaded, userId } = useAuth();
-  const qc = useQueryClient();
   const q = useGetRedlineData({ query: {
-    queryKey: getGetRedlineDataQueryKey(), staleTime: 15000, enabled: isLoaded,
+    queryKey: [...getGetRedlineDataQueryKey(), userId ?? 'guest'], staleTime: 15000, enabled: isLoaded,
     refetchOnWindowFocus: true, refetchInterval: 90000, refetchIntervalInBackground: false,
   } });
-  // Drop any cached private collections the moment the signed-in identity changes.
-  const lastUser = useRef<string | null | undefined>(undefined);
-  useEffect(() => {
-    if (!isLoaded) return;
-    const id = userId ?? null;
-    if (lastUser.current !== undefined && lastUser.current !== id) {
-      qc.removeQueries({ queryKey: getGetRedlineDataQueryKey() });
-      qc.removeQueries({ predicate: (x) => String(x.queryKey[0] ?? '').startsWith(CROSSED) });
-    }
-    lastUser.current = id;
-  }, [isLoaded, userId, qc]);
+  // Identity-keyed queries cannot reuse another account's in-flight response.
   // The single root focus bridge refreshes stale queries on resume. Do not
   // register a refetch listener per screen (all share this same query key).
   // Never surface stale private data while auth is resolving or after an error.
@@ -87,6 +77,15 @@ export function useRedline() {
 
 export type RedlineState = ReturnType<typeof useRedline>;
 
+/** Refresh social screens on entry without a GPS watcher or background polling. */
+export function useRefreshConnectionsOnFocus() {
+  const qc = useQueryClient();
+  const { userId, isLoaded } = useAuth();
+  useFocusEffect(useCallback(() => {
+    if (isLoaded) void qc.invalidateQueries({ queryKey: [...getGetRedlineDataQueryKey(), userId ?? 'guest'] });
+  }, [qc, userId, isLoaded]));
+}
+
 export type ErrKind = 'session' | 'permission' | 'server' | 'config' | 'offline' | 'unknown';
 export function errKind(e: unknown): ErrKind {
   const x = e as { status?: number; name?: string } | null;
@@ -122,6 +121,8 @@ export function useWrite() {
     qc.invalidateQueries({ queryKey: getGetRideUsageQueryKey() }),
     qc.invalidateQueries({ queryKey: getGetRedlineDataQueryKey() }),
     qc.invalidateQueries({ queryKey: getGetGarageQueryKey() }),
+    qc.invalidateQueries({ queryKey: ['regional-events'] }),
+    qc.invalidateQueries({ predicate: (x) => String(x.queryKey[0] ?? '').startsWith('/api/redline/social/events/') }),
     qc.invalidateQueries({ predicate: (x) => String(x.queryKey[0] ?? '').startsWith(CROSSED) }),
   ]);
   return {

@@ -138,7 +138,7 @@ export default function Privacy() {
 
             <Panel style={{ gap: space['3'] }}>
               <Caps style={{ color: C.chalk }}>Age check</Caps>
-              <Body muted>{d.settings.is_adult ? 'Confirmed 18 or over. Your birth date stays private.' : 'Unknown or under 18: you are never shown to riders you pass.'}</Body>
+              <Body muted>{d.settings.is_adult ? 'Confirmed 18 or over. Your birth date stays private.' : 'Unknown or under 18: public rides and your profile are hidden from riders outside your crew. Passed-rider discovery also requires age 18 or over.'}</Body>
               <Field label="Birth date (private)" value={birth} onChangeText={setBirth} placeholder={d.settings.birth_date ?? 'YYYY-MM-DD'} keyboardType="numbers-and-punctuation" testID="priv-birth" />
               <Button label="Save birth date" variant="outline" icon="check" loading={busy === 'birth'} disabled={!/^\d{4}-\d{2}-\d{2}$/.test(birth.trim())}
                 onPress={async () => { if (await run({ kind: 'privacy.update', birth_date: birth.trim() }, 'birth')) setBirth(''); }} />

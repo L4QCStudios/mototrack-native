@@ -33,3 +33,16 @@ viewer reconstruct the other rider's position using their own raw recorded route
 
 **How to apply:** Keep precise timing internal to matching. UI-only time rounding
 does not protect API responses or exports.
+
+## Public sharing must explain age eligibility
+Public rides and profiles are not discoverable by unrelated riders until the
+owner confirms an adult birth date. That confirmation must be possible without
+opting into passed-rider discovery; do not infer age or fill a date for the owner.
+
+**Why:** Explicitly public rides were silently hidden when accounts skipped the
+optional passed-rider onboarding, which was the only prominent age-entry prompt.
+The rider interpreted this as a broken cross-account feed.
+
+**How to apply:** Explain unmet eligibility at public-visibility selection and
+for existing public rides. Preserve private/crew audiences and fail-closed age
+rules while allowing owners to complete the existing private age check.

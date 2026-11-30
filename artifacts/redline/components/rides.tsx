@@ -16,7 +16,7 @@ import { C, M, T, radii, s, space, useFocusRing } from '@workspace/mototrack-ui/
 import { Body, Caps, Mono } from '@workspace/mototrack-ui/components/native/typography';
 import { Avatar } from '@/components/ui';
 import { RideMap } from '@/components/ride-map';
-import { EncounterCard, EventChip, GroupChip, ridePoints, useFollowToggle } from '@/components/social';
+import { EncounterCard, EventChip, GroupChip, PublicSharingStatus, ridePoints, useFollowToggle } from '@/components/social';
 import { errMsg, useRedline, useWrite } from '@/lib/data';
 import { fmtNum, isDemo, shortDate } from '@/lib/geo';
 import { formatRideTime, formatSpeed } from '@/lib/ride-metrics';
@@ -171,6 +171,7 @@ export function VisibilityPicker({ value, onChange, disabled }: { value: Visibil
           </Pressable>
         );
       })}
+      {value === 'public' ? <PublicSharingStatus /> : null}
     </View>
   );
 }

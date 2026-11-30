@@ -5,7 +5,7 @@ import { identity } from "../lib/redline-identity";
 import { act } from "../lib/social/actions";
 import { state, groupView, encounters, eventView } from "../lib/social/views";
 import { fail } from "../lib/social/store";
-import { profileAccessSql } from "../lib/ride-access";
+import { notBlockedSql } from "../lib/ride-access";
 import { runSocialJobs } from "../lib/social/worker";
 import { GetDeviceDeletionStatusBody } from "@workspace/api-zod";
 import { verifyDeviceProof } from "../lib/social/device-proof";
@@ -34,7 +34,7 @@ router.get("/event-suggestions", route(async (req, res) => {
   const from = Number(req.query.started_at), to = Number(req.query.ended_at);
   if (!Number.isFinite(from) || !Number.isFinite(to) || from > to || to - from > 7 * 86400_000) fail(400, "Invalid ride time window.");
   const values: unknown[] = [user.id, new Date(from), new Date(to)];
-  const access = profileAccessSql(user, x => { values.push(x); return "$" + values.length; }, "e.created_by_id");
+  const access = notBlockedSql(user, x => { values.push(x); return "$" + values.length; }, "e.created_by_id");
   res.json((await pool.query(`SELECT e.* FROM events e JOIN event_rsvps r ON r.event_id=e.id
     WHERE r.created_by_id=$1 AND e.starts_at<=$3 AND COALESCE(e.ends_at,e.starts_at)>=$2 AND ${access} ORDER BY e.starts_at LIMIT 30`, values)).rows);
 }));

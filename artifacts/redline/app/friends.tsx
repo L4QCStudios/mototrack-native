@@ -15,21 +15,26 @@ import { C, FONTS, M, T, s, space } from '@workspace/mototrack-ui/components/nat
 import { Body, Caps } from '@workspace/mototrack-ui/components/native/typography';
 import { Avatar, ScreenTop, SignInCTA, content } from '@/components/ui';
 import { findByCode, sendCrewRequest } from '@/lib/crew';
-import { errMsg, useRedline, useWrite } from '@/lib/data';
+import { errMsg, useRedline, useRefreshConnectionsOnFocus, useWrite } from '@/lib/data';
 import { extractCode, isDemo } from '@/lib/geo';
 import type { Rider } from '@/lib/types';
 
 
 export default function Friends() {
   const st = useRedline();
+  useRefreshConnectionsOnFocus();
   const { create, update, remove } = useWrite();
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [scan, setScan] = useState(false);
   const [search, setSearch] = useState('');
   const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
+  const [responding, setResponding] = useState<string | null>(null);
   const lookup = useRef<AbortController | null>(null);
-  useEffect(() => () => lookup.current?.abort(), [st.uid]);
+  useEffect(() => {
+    setCode(''); setSearch(''); setMsg(null); setBusy(false); setResponding(null); setScan(false);
+    return () => { lookup.current?.abort(); };
+  }, [st.uid]);
 
   const send = async (targetOrCode: Rider | null | string) => {
     lookup.current?.abort();
@@ -48,6 +53,18 @@ export default function Friends() {
     finally { if (!controller.signal.aborted) setBusy(false); }
   };
   const byCode = (raw: string) => send(raw);
+  const respond = async (id: string, accept: boolean) => {
+    if (responding) return;
+    setResponding(id); setMsg(null);
+    try {
+      if (accept) await update('Friendship', id, { status: 'accepted' });
+      else await remove('Friendship', id);
+      success();
+      setMsg({ text: accept ? 'Rider added to your crew.' : 'Crew request declined.', ok: true });
+    } catch (e) {
+      warn(); setMsg({ text: errMsg(e, 'Could not update the crew request. Please retry.'), ok: false });
+    } finally { setResponding(null); }
+  };
   const crew = st.crewIds.map((id) => st.riderByUser.get(id)).filter((r): r is Rider => !!r);
   const needle = search.trim().toLowerCase();
   const known = st.riders.filter((r) => r.created_by_id !== st.uid && !st.relation(r.created_by_id))
@@ -88,8 +105,8 @@ export default function Friends() {
                   <View key={f.id} style={[s.row, { paddingVertical: space['2'] }]}>
                     <Avatar name={f.requester_name} url={f.requester_avatar} size={M.avatarSmall} />
                     <Text style={[s.body, { flex: 1 }]} numberOfLines={1}>{f.requester_name ?? 'Rider'}</Text>
-                    <Button size="sm" label="Accept" onPress={async () => { try { await update('Friendship', f.id, { status: 'accepted' }); success(); } catch { warn(); } }} />
-                    <Button size="sm" label="Decline" variant="outline" onPress={() => remove('Friendship', f.id).catch(warn)} />
+                    <Button size="sm" label="Accept" disabled={!!responding} loading={responding === f.id} onPress={() => { void respond(f.id, true); }} testID={'accept-' + f.id} />
+                    <Button size="sm" label="Decline" variant="outline" disabled={!!responding} onPress={() => { void respond(f.id, false); }} testID={'decline-' + f.id} />
                   </View>
                 ))}
               </Panel>

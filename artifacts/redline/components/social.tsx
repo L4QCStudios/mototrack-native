@@ -46,6 +46,7 @@ export function useSocialAct() {
       await Promise.all([
         qc.invalidateQueries({ queryKey: getGetRideSocialQueryKey() }),
         qc.invalidateQueries({ queryKey: getGetRedlineDataQueryKey() }),
+        qc.invalidateQueries({ queryKey: ['regional-events'] }),
         qc.invalidateQueries({ predicate: (x) => String(x.queryKey[0] ?? '').startsWith('/api/redline/social/') }),
       ]);
       return r;
@@ -165,6 +166,37 @@ export function DiscoveryCta() {
       <Caps style={{ color: C.chalk }}>Finish privacy setup</Caps>
       <Body muted>Choose whether riders you pass can see your profile after their ride. Off until you decide.</Body>
       <Button label="Review privacy" icon="shield" variant="outline" onPress={() => router.push('/privacy')} testID="privacy-cta" />
+    </Panel>
+  );
+}
+
+/** Public sharing must not silently look successful while age eligibility hides it. */
+export function PublicSharingStatus() {
+  const social = useSocial();
+  const { act, busy } = useSocialAct();
+  const [birth, setBirth] = useState('');
+  const [err, setErr] = useState<string | null>(null);
+  if (!social.uid || social.data?.settings.is_adult) return null;
+  return (
+    <Panel style={{ gap: space['3'] }} testID="public-sharing-status">
+      <Caps>Public sharing eligibility</Caps>
+      {social.isError ? <Body muted>Could not check public sharing. Retry before expecting your ride in All riders.</Body>
+        : !social.data ? <Body muted>Checking whether your rides can appear in All riders…</Body> : (
+          <>
+            <Body muted>All riders only shows public rides from accounts confirmed as 18 or over. Until then, your ride stays saved but is hidden from riders outside your crew. Your birth date stays private. This does not turn on passed-rider discovery.</Body>
+            <Field label="Birth date (private)" value={birth} onChangeText={setBirth} placeholder="YYYY-MM-DD"
+              keyboardType="numbers-and-punctuation" testID="public-birth" />
+            <Button label="Confirm age for public sharing" variant="outline" loading={busy === 'public-age'}
+              disabled={!!busy || !/^\d{4}-\d{2}-\d{2}$/.test(birth.trim())} testID="public-age-save"
+              onPress={async () => {
+                setErr(null);
+                try { await act({ kind: 'privacy.update', birth_date: birth.trim() }, 'public-age'); success(); setBirth(''); }
+                catch (e) { warn(); setErr(errMsg(e, 'Could not confirm your age.')); }
+              }} />
+          </>
+        )}
+      {social.isError ? <Button label="Retry eligibility check" variant="outline" onPress={social.refetch} /> : null}
+      <Message text={err} />
     </Panel>
   );
 }

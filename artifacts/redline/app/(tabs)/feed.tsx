@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { FlatList, RefreshControl, Text, View } from 'react-native';
 import { TopActions } from '@/components/chrome';
 import { FeedItemCard, composeFeed } from '@/components/feed-cards';
-import { DiscoveryConsent } from '@/components/social';
+import { DiscoveryConsent, PublicSharingStatus } from '@/components/social';
 import { Button } from '@workspace/mototrack-ui/components/native/button';
 import { Panel } from '@workspace/mototrack-ui/components/native/card';
 import { Chip } from '@workspace/mototrack-ui/components/native/chip';
@@ -16,7 +16,7 @@ import { C, M, radii, s, space, T } from '@workspace/mototrack-ui/components/nat
 import { Body, Caps, Mono } from '@workspace/mototrack-ui/components/native/typography';
 import { Avatar, ErrorState, ScreenTop, SignInCTA, content } from '@/components/ui';
 import { NoticeBar, UsageMeter, AdBanner } from '@/components/usage';
-import { useRedline, useWrite } from '@/lib/data';
+import { errMsg, useRedline, useRefreshConnectionsOnFocus, useWrite } from '@/lib/data';
 import { useStartRide } from '@/lib/usage';
 import { daysAgoISO, fmtNum } from '@/lib/geo';
 
@@ -24,13 +24,17 @@ type Scope = 'crew' | 'all' | 'mine';
 
 export default function Feed() {
   const st = useRedline();
+  useRefreshConnectionsOnFocus();
   const startRide = useStartRide();
   const { update, remove } = useWrite();
   const [scopeSel, setScopeSel] = useState<Scope>('crew');
+  const [requestError, setRequestError] = useState<string | null>(null);
+  const [requestBusy, setRequestBusy] = useState<string | null>(null);
   const scopeKey = st.uid ? 'redline.feedScope.' + st.uid : null;
   useEffect(() => {
     if (!scopeKey) return;
     let live = true;
+    setScopeSel('crew');
     AsyncStorage.getItem(scopeKey).then((v) => { if (live && (v === 'crew' || v === 'all' || v === 'mine')) setScopeSel(v); }).catch(() => {});
     return () => { live = false; };
   }, [scopeKey]);
@@ -49,6 +53,16 @@ export default function Feed() {
       .reduce((m, r) => m.set(r.created_by_id, (m.get(r.created_by_id) ?? 0) + (r.distance_mi ?? 0)), new Map<string, number>()),
   ).sort((a, b) => b[1] - a[1]).slice(0, 6);
   const maxBoard = board[0]?.[1] ?? 1;
+  const respond = async (id: string, accept: boolean) => {
+    if (requestBusy) return;
+    setRequestBusy(id); setRequestError(null);
+    try {
+      if (accept) await update('Friendship', id, { status: 'accepted' });
+      else await remove('Friendship', id);
+      success();
+    } catch (e) { setRequestError(errMsg(e, 'Could not update the crew request. Please retry.')); }
+    finally { setRequestBusy(null); }
+  };
 
   const header = (
     <View style={{ gap: space['4'] }}>
@@ -68,12 +82,14 @@ export default function Feed() {
             <View key={f.id} style={s.row}>
               <Avatar name={f.requester_name} url={f.requester_avatar} size={M.avatarSmall} />
               <Text style={[s.body, { flex: 1 }]} numberOfLines={1}>{f.requester_name ?? 'Rider'}</Text>
-              <Button size="sm" label="Accept" onPress={async () => { await update('Friendship', f.id, { status: 'accepted' }); success(); }} />
-              <Button size="sm" label="Later" variant="outline" onPress={() => remove('Friendship', f.id)} />
+              <Button size="sm" label="Accept" disabled={!!requestBusy} loading={requestBusy === f.id} onPress={() => { void respond(f.id, true); }} />
+              <Button size="sm" label="Decline" variant="outline" disabled={!!requestBusy} onPress={() => { void respond(f.id, false); }} />
             </View>
           ))}
         </Panel>
       ) : null}
+      {requestError ? <Body muted>{requestError}</Body> : null}
+      {st.myRides.some(r => r.visibility === 'public') ? <PublicSharingStatus /> : null}
       <NoticeBar />
       {st.uid && scope === 'mine' ? <UsageMeter /> : null}
       {startRide.error ? <Body muted>{startRide.error}</Body> : null}

@@ -20,3 +20,16 @@ verification before saving.
 allows it; otherwise offer explicit location permission or manual centering.
 Treat centering as distinct from choosing a meeting pin, and invalidate a
 confirmation when the pin changes. Keep notes separate from location data.
+
+Public event listings, shared event details and an attendee's own RSVP must
+agree even when the host or attendee has not completed profile discovery.
+Viewing an event must not grant access to a minor's or unknown-age attendee's
+profile, rides or RSVP identity.
+
+**Why:** Nearby/shared events were public while the general event and RSVP
+collections reused profile-age restrictions, making events and Going state
+disappear between screens.
+
+**How to apply:** Apply the same bidirectional host-block policy to every public
+event read. Always return the viewer's own RSVP for an accessible event; preserve
+the existing profile restrictions on other attendees.

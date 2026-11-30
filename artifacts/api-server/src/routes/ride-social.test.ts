@@ -2,8 +2,6 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 import { once } from "node:events";
-import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
 import test from "node:test";
 import express from "express";
 import { pool } from "@workspace/db";
@@ -105,7 +103,8 @@ test("saved rides, privacy, shared groups, events and staged uploads stay owner-
     });
     await t.test("events retain RSVPs, suggest overlapping windows, and permission-filter aggregates", async () => {
       event = (await request("/entities/Event", owner, "POST", { title: prefix, event_date: new Date(start).toISOString().slice(0, 10),
-        starts_at: new Date(start).toISOString(), ends_at: new Date(start + 700000).toISOString(), timezone: "America/Denver" })).body;
+        starts_at: new Date(start).toISOString(), ends_at: new Date(start + 700000).toISOString(), timezone: "America/Denver",
+        location_lat: 40, location_lng: -105 })).body;
       assert.ok(event.invite_code, failures.join());
       assert.equal((await request("/entities/Event/" + event.id, owner, "PATCH", { ends_at: new Date(start - 1).toISOString() })).status, 400);
       assert.equal((await request("/entities/Event/" + event.id, owner, "PATCH", { timezone: "Not/A_Timezone" })).status, 400);
@@ -145,7 +144,7 @@ test("saved rides, privacy, shared groups, events and staged uploads stay owner-
     await t.test("manual invite groups use local opaque codes and explicit joins", async () => {
       // Execute the real client adapter without widening the server TS project.
       // The root test runner uses Node's TypeScript support; Expo checks its types.
-      const clientModule = pathToFileURL(resolve("artifacts/redline/lib/group-invites.ts")).href;
+      const clientModule = new URL("../../../redline/lib/group-invites.ts", import.meta.url).href;
       const { groupJoinCommand, normalizeGroupInviteCode } = await import(clientModule);
       let g = await action(owner, { kind: "group.create", name: "Fixture group" });
       for (let attempt = 0; attempt < 4 && !(/[a-z]/.test(g.body.code) && /[A-Z]/.test(g.body.code)); attempt++)

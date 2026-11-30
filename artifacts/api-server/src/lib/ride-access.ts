@@ -55,9 +55,17 @@ export function entityAccessSql(entity: Entity, viewer: Viewer, bind: Bind): str
   }
   if (entity === "Rider") return profileAccessSql(viewer, bind, "riders.created_by_id");
   if (entity === "Motorcycle") return `(${profileAccessSql(viewer, bind, "motorcycles.created_by_id")} AND ${unlockedBikeSql()})`;
-  if (entity === "Event") return profileAccessSql(viewer, bind, "events.created_by_id");
-  if (entity === "EventRsvp") return `(${profileAccessSql(viewer, bind, "event_rsvps.created_by_id")} AND EXISTS(
-    SELECT 1 FROM events e WHERE e.id=event_rsvps.event_id AND ${profileAccessSql(viewer, bind, "e.created_by_id")}))`;
+  // Events are explicitly public in nearby/shared-event views. Use the same
+  // block policy here so a public event or one's own RSVP cannot disappear
+  // solely because the host/attendee has not enabled profile discovery.
+  if (entity === "Event") return notBlockedSql(viewer, bind, "events.created_by_id");
+  if (entity === "EventRsvp") {
+    const attendee = viewer
+      ? `(event_rsvps.created_by_id=${bind(viewer.id)} OR ${profileAccessSql(viewer, bind, "event_rsvps.created_by_id")})`
+      : profileAccessSql(viewer, bind, "event_rsvps.created_by_id");
+    return `(${attendee} AND EXISTS(
+      SELECT 1 FROM events e WHERE e.id=event_rsvps.event_id AND ${notBlockedSql(viewer, bind, "e.created_by_id")}))`;
+  }
   return null;
 }
 

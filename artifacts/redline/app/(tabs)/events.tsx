@@ -77,6 +77,7 @@ export default function Events() {
   // background location watcher, or lower-quality recording GPS configuration.
   useFocusEffect(useCallback(() => {
     let live = true, revision = 0;
+    void qc.invalidateQueries({ queryKey: ['regional-events', st.uid] });
     const locate = async (ask = false) => {
       if (manual || mode !== 'nearby') return;
       const turn = ++revision;
