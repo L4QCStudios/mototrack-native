@@ -15,11 +15,11 @@ Connection setup can provision a sample catalog even when the user has not confi
 
 **How to apply:** Inspect and reuse matching entitlements and packages instead of duplicating them. Confirm a price mismatch before changing product associations; Test Store prices cannot be edited.
 
-The user approved USD 34.99 per year in answer to the **annual test price** question. This was not authorization to enable real charges.
+The approved live Pro price is USD 34.99 per year, auto-renewing. The user's first price approval was Test Store only; they subsequently confirmed the same annual price separately for the live subscription.
 
-**Why:** Store verification was pending, and the choice was explicitly presented as Test Store pricing with live store pricing configured separately.
+**Why:** The user supplied 34.99 in the live-subscription setup confirmation after being told that the earlier test-price answer did not approve live pricing.
 
-**How to apply:** Keep test purchases clearly labelled and separate from live billing activation. Obtain the necessary store configuration and approval before enabling real purchases; do not treat the test-price answer as launch approval.
+**How to apply:** Use USD 34.99/year when configuring the real annual product; derive displayed, localized prices from the store rather than hardcoding the paywall. Keep billing activation separate from price approval and obtain the necessary store configuration and approval before enabling real purchases.
 
 Purchased Pro must be an auto-renewing yearly subscription, not a one-time unlock.
 
@@ -37,7 +37,7 @@ store release, not another simulated paywall.
 
 **How to apply:** Keep the app's Test Store purchase mode disabled rather than
 silently re-enabling it during release work. Distinguish that simulation from
-Apple/Google sandbox validation needed for real-store integration. Confirm live
-annual pricing and developer-account approval; the earlier test-price approval
-alone still does not establish live pricing. Do not claim store readiness from
+Apple/Google sandbox validation needed for real-store integration. Use the
+confirmed live annual price above and verify developer-account approval.
+Do not claim store readiness from
 changing a mode flag, or delete rider data or purchase history as cleanup.
