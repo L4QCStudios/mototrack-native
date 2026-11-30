@@ -15,6 +15,7 @@
 - [Expo web accessibility](expo-web-accessibility.md) — inactive tabs need focus-aware hiding while RN Web filters Router's inert prop; preserve mounted form state.
 - [Expo native verification](expo-native-verification.md) — compile native platforms sequentially, outside browser testing, to avoid terminating Metro under load.
 - [Native GPS timestamps](native-gps-timestamps.md) — phone samples may include fractional milliseconds; compare persisted metadata at round-trip precision, not raw floating-point precision.
+- [GPS peak confidence](peak-speed-policy.md) — warnings are advisory; preserve measured peaks and route privacy, and treat missing raw evidence as unknown.
 - [Reminder delivery policy](reminder-delivery-policy.md) — UTC seasons, ambiguous-send dedupe and per-installation silent-channel migration preserve delivery.
 - [Authentication navigation](auth-navigation.md) — account transitions can remount navigation; use destination-aware completion and remove completed auth history.
 - [App tour policy](app-tour-policy.md) — new-account learning is optional, account-scoped and separate from consent; recordings and unsaved work take priority.

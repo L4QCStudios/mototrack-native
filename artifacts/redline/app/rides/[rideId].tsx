@@ -24,6 +24,7 @@ import { useUsage } from '@/lib/usage';
 import { fmtNum, isDemo, longDate } from '@/lib/geo';
 import { formatRideTime, formatSpeed } from '@/lib/ride-metrics';
 import { rideReadDenied, retryRideRead } from '@/lib/ride-read';
+import { peakConfidence, peakConfidenceMessage } from '@/lib/recording/peak-confidence';
 
 
 export default function RideDetail() {
@@ -46,6 +47,7 @@ export default function RideDetail() {
     </View>
   );
   const own = !!st.uid && ride.created_by_id === st.uid;
+  const peakNotice = peakConfidenceMessage(peakConfidence(ride.max_speed_mph, ride.route_points));
   const kudos = st.kudosByRide.get(ride.id) ?? [];
   const liked = !!st.uid && kudos.some((k) => k.created_by_id === st.uid);
   const photos = ride.photos ?? [];
@@ -98,6 +100,7 @@ export default function RideDetail() {
           <Text style={s.hint}>Time includes stops and excludes manual pauses. Average speed uses this recording time.</Text>
           {!own ? <Body muted>Shared statistics are rounded for privacy. Your own ride keeps its full recorded precision.</Body> : null}
           {ride.max_speed_mph == null ? <Body muted>Top speed unavailable: no GPS speed reading was saved.</Body> : null}
+          {peakNotice ? <View testID="peak-speed-confidence"><Body muted>{peakNotice}</Body></View> : null}
         </Panel>
         <Button testID="ride-cheer" label={kudos.length + ' cheers'} icon="zap" variant={liked ? 'primary' : 'neutral'} disabled={!!busy} onPress={() => toggle(ride)} />
         {ride.notes ? <Panel style={{ gap: space['2'] }}><Caps>Notes</Caps><Body>{ride.notes}</Body></Panel> : null}
