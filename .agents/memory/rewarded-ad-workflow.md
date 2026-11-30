@@ -21,6 +21,12 @@ delivery. Explain any blocked delivery scope and obtain agreement before
 substituting an unavailable-ad screen for the requested real ads. Client
 completion events are not evidence for a credit grant.
 
+Read the primary publishing documentation, not just a generated search summary.
+Search summaries gave contradictory claims about custom native SDKs and Android
+publishing. The primary mobile-app FAQ states that previews use Expo Go and that
+EAS CLI/EAS Build are not supported on Replit; it does not establish an approved
+AdMob-native publishing route. Recheck the source page if platform support changes.
+
 Sources to recheck:
 - https://docs.page/invertase/react-native-google-mobile-ads/installation/expo
 - https://developers.google.com/admob/android/ssv
