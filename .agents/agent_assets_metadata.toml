@@ -42,3 +42,45 @@ mtime_ms = 1795976761458
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:3b86f13e-79c9-42f7-bcd2-82dc4aaa2c83/c0a4e3ad-2154-45ff-ae6c-48d743898e22/5ba02124-5527-45f8-bab2-3a3bdbb87f66"
 storage_version_token = "1795977719882844"
 content_type = "image/png"
+
+[[outputs]]
+id = "cZrW1L06Rx4gpWKfUCnBj"
+uri = "file://docs/release/README.md"
+type = "text"
+title = "MotoTrack App Store checklist"
+description = "Current release gates, owner actions and repeatable checks. Preparation only; not ready to submit."
+logical_id = "fb1e394a-a2fb-4b98-9bf0-481bd13db633"
+content_hash = "sha256:3caca1e388563e894eea171b36ea207a358956c26e010827697e2596d600e0f1"
+size = 8086
+mtime_ms = 1795997591392
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:3b86f13e-79c9-42f7-bcd2-82dc4aaa2c83/fb1e394a-a2fb-4b98-9bf0-481bd13db633/8bd57208-0f4f-45a7-8348-6797eef0175b"
+storage_version_token = "1795997920039144"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "HdS-qHAj_qImkRl8xkbeU"
+uri = "file://docs/release/APP_STORE_LISTING.md"
+type = "text"
+title = "Draft App Store listing and reviewer packet"
+description = "Listing copy, annual subscription disclosures, screenshot inventory and reviewer notes for approval."
+logical_id = "40db209c-c8b3-4fea-94fb-4d37b4f31c09"
+content_hash = "sha256:3447ff947f5218c75172fd41f770c4a3ebc7355d40477a6e1bd71c265f3f0185"
+size = 8365
+mtime_ms = 1795997621013
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:3b86f13e-79c9-42f7-bcd2-82dc4aaa2c83/40db209c-c8b3-4fea-94fb-4d37b4f31c09/e552b44f-e08d-4440-80ac-a7c0dfa447e4"
+storage_version_token = "1795997920653106"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "jQyZ3I9wSDsJ1p2ahBUS7"
+uri = "file://docs/release/PRIVACY_AND_COMPLIANCE.md"
+type = "text"
+title = "Privacy and native release inventory"
+description = "Data/provider disclosure inventory, age-rating guidance and explicit unresolved native/legal checks."
+logical_id = "a0cfddd8-bd59-40c1-bf96-32ea94ac69c5"
+content_hash = "sha256:19e90d8b80275ff4626e452b0df7007419241dee6614f0f2e331e0aa93432275"
+size = 10516
+mtime_ms = 1795998075524
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:3b86f13e-79c9-42f7-bcd2-82dc4aaa2c83/a0cfddd8-bd59-40c1-bf96-32ea94ac69c5/0837bef2-8604-4f5f-8fdd-edd56c35d954"
+storage_version_token = "1795998114926273"
+content_type = "text/markdown"

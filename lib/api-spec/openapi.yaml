@@ -11,6 +11,25 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /legal/{document}:
+    get:
+      operationId: getMotoTrackLegalDocument
+      summary: Public English draft legal and support pages
+      description: Accessible without signing in. Draft status is explicit; these pages are not approved release policies.
+      security: []
+      parameters:
+        - in: path
+          name: document
+          required: true
+          schema: { type: string, enum: [privacy, terms, support] }
+      responses:
+        "200":
+          description: Branded HTML draft document
+          content:
+            text/html:
+              schema: { type: string }
+        "404":
+          description: Unknown document
   /redline/billing/config:
     get:
       operationId: getBillingConfiguration

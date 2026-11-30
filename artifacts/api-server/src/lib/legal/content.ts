@@ -1,0 +1,112 @@
+export type LegalSection = { id: string; title: string; paragraphs: string[]; bullets?: string[] };
+export type LegalDocument = { slug: "privacy" | "terms" | "support"; title: string; description: string; sections: LegalSection[] };
+
+/** English review drafts, not finalized legal advice or an adopted agreement. */
+export const legalDocuments: Record<LegalDocument["slug"], LegalDocument> = {
+  privacy: {
+    slug: "privacy", title: "Privacy Policy",
+    description: "How MotoTrack's current features use rider information, and what still needs publisher approval.",
+    sections: [
+      { id: "publisher", title: "Publisher and policy status", paragraphs: [
+        "This is a pre-release English draft. The publisher's legal identity, support contact, final retention rules, effective date, and legal review must be completed before this policy is used for an App Store release.",
+        "MotoTrack is a motorcycle ride-recording and community app. It is not an emergency service or a guarantee of road, riding, or navigation safety.",
+      ] },
+      { id: "information", title: "Information used by the app", paragraphs: [
+        "Account and profile features use an authentication-provider account identifier and the information you provide, such as a display name, handle, profile photo, and optional profile details. Authentication is handled through Clerk; your app profile and ride records are associated with your signed-in account.",
+        "Ride features use GPS samples and timestamps, ride statistics, ride descriptions and photos, selected motorcycle, and visibility choices. Garage features store motorcycles, mileage, maintenance baselines and service information. Community features store crew connections, cheers, comments, event meeting points, event RSVPs, reports, blocks, and privacy preferences.",
+        "An optional private birth date supports the adult check for riders-you-passed discovery. Push features use notification preferences, device push tokens and device timezone check-ins. Server processing also produces operational request, error and job records.",
+      ] },
+      { id: "location", title: "Location and background recording", paragraphs: [
+        "A ride you deliberately start can continue collecting location while the screen is locked or another app is open, when the installed app has the necessary permissions. Pause or finish the recording to stop recording new ride samples. The operating system can limit or stop background work, including after a force-quit.",
+        "Nearby event discovery uses the phone's foreground location rather than an account home region. Event creation lets the host publish an exact confirmed meeting point. Denying location permission does not turn a manually entered note into a verified location.",
+        "Rider discovery and group matching use recorded ride information and the applicable consent and privacy controls, not a public live-location broadcast. Location permissions can be changed in system settings; doing so can prevent location-dependent features from working.",
+      ] },
+      { id: "sharing", title: "Sharing choices and exported copies", paragraphs: [
+        "Saved rides can be Public, Crew or Private. Profile information, published events and community actions may be visible to other riders according to the feature and your settings. Privacy zones hide protected route portions from other riders' shared maps and matching; the owner may still retain their own recording.",
+        "Riders-you-passed discovery is optional and limited by the adult check. Group membership suggestions require confirmation. Use the app's Privacy controls to review discovery, group tagging, privacy zones and blocked riders.",
+        "Downloaded photos, exported ride images and copies shared to other apps are outside MotoTrack's control and cannot be recalled by changing a ride's visibility later. Already displayed information on another device may remain until it refreshes.",
+      ] },
+      { id: "providers", title: "Service providers and maps", paragraphs: [
+        "The implementation uses Clerk for authentication, Replit-hosted application/database/storage services, and RevenueCat for subscription integration. Native maps use Apple Maps or Google Maps as applicable; browser meeting maps request OpenStreetMap tiles. Map providers can receive map requests and associated network information. Opening an external map passes the chosen meeting coordinates to that map service. Weather requests send the selected location coordinates to Open-Meteo. Configured push delivery uses Expo's push service and the relevant Apple or Google notification service.",
+        "Subscription receipts, payment processing and store transaction records are handled by the relevant app store and RevenueCat, rather than a MotoTrack card-entry form. At this pre-release stage, live-store verification is not complete and the app's Test Store purchasing mode is disabled.",
+        "The current ad presentations are simulations, not a connected advertising network. Before real advertising is enabled, the publisher must review the provider's data collection, consent requirements, SDK declarations, and whether Apple's tracking permission is required, then update these disclosures. This draft does not claim that a future ad provider collects no data or performs no tracking.",
+      ] },
+      { id: "notifications", title: "Notifications and choices", paragraphs: [
+        "Ride encouragement, Garage service alerts and event reminders use separate account opt-ins and supported device notification permissions. Reminder timing can use a device's reported timezone; a device that never reconnects cannot report travel.",
+        "You can change app reminder preferences and system notification permission. A preference saved in a browser is not proof that a push notification can reach that browser or a phone.",
+      ] },
+      { id: "retention", title: "Retention and deletion", paragraphs: [
+        "Use Profile → Privacy → Delete my data to initiate the app's account/data deletion flow. Its confirmation text is DELETE MY DATA. This is destructive; back up information you want to keep first. The app also attempts to erase that installation's local ride data; if local cleanup fails, it offers a retry.",
+        "The server removes the app account and associated ride/community records through this flow and retains deletion markers to prevent stale authentication from recreating a deleted account. Authentication-provider cleanup, storage objects, logs, backups and store transaction records require separate verification; this draft does not promise immediate erasure from every provider or every signed-in device.",
+        "Raw GPS and staged-upload cleanup rules exist in the implementation, but scheduling, execution evidence, backup retention, legal retention and final retention periods have not all been approved. These are unresolved release requirements, not a published retention guarantee.",
+        "Deleting app data is not a subscription-cancellation instruction to Apple or Google. Manage any store subscription separately through the store account that purchased it.",
+      ] },
+      { id: "rights", title: "Questions, rights and policy completion", paragraphs: [
+        "Use the Support page for the publisher's public contact when it is configured. The publisher must finalize the process for access, correction, deletion and other applicable privacy requests, jurisdiction-specific rights, children's privacy, international transfers and service-provider terms before release.",
+        "This English draft must receive publisher/legal review and an effective date. Additional legal-language review is required before publishing translated policy versions. It must not be represented as approved while release requirements remain unresolved.",
+      ] },
+    ],
+  },
+  terms: {
+    slug: "terms", title: "Terms of Use",
+    description: "Draft riding, community and subscription terms for publisher review before release.",
+    sections: [
+      { id: "status", title: "Not a finalized agreement", paragraphs: [
+        "These English terms are a pre-release draft, not a finalized publisher agreement. The publisher identity, contact, effective date, applicable legal terms and EULA selection require approval before submission. No jurisdiction, legal entity or warranty arrangement has been invented for this draft.",
+      ] },
+      { id: "safety", title: "Ride safely", paragraphs: [
+        "Operate MotoTrack only when it is safe and lawful. Start or adjust recordings while stopped. Obey traffic laws, road closures, licensing and helmet requirements. Do not use the app to race, encourage speeding, or compare dangerous riding behavior.",
+        "GPS, maps, ride statistics, weather-related information and maintenance reminders can be incomplete or inaccurate. They do not replace professional maintenance, track instrumentation, safe navigation, emergency services or a rider's judgment.",
+      ] },
+      { id: "community", title: "Community conduct and your content", paragraphs: [
+        "Share only content you have permission to share. Do not post unlawful, threatening, harassing, discriminatory, exploitative or otherwise objectionable material, or expose another person's private location or identity without permission.",
+        "Use rider-reporting and blocking controls for safety concerns. Event hosts are responsible for accurate meeting details and lawful event organization. The publisher must establish content filtering, moderation responsibility, response procedures and published contact information before release; the presence of a report button alone is not a complete moderation program.",
+        "Exported images and other external copies may remain available after a post or account is deleted. Review the Privacy Policy and your visibility settings before sharing.",
+      ] },
+      { id: "plans", title: "Free access and Pro", paragraphs: [
+        "The current Free plan provides one usable motorcycle and five qualifying rides per UTC calendar month. Additional motorcycles may remain visible but locked. Existing saved information is not deleted merely because Pro expires. Short rides below the qualifying distance do not consume a free ride.",
+        "Active Pro provides all motorcycles unlocked, unlimited rides and no ads, with no additional plan-based restrictions on existing features. Cancelling renewal does not remove access before the verified paid period ends. Expired access relocks extra motorcycles without deleting them; deletion remains available.",
+        "Additional ride credits through ads require a real supported and verified rewarded-ad integration before release. The current simulated ad flow must not be presented as a production advertisement.",
+      ] },
+      { id: "subscription", title: "Intended annual subscription", paragraphs: [
+        "The approved intended US launch price is USD 34.99 per year for an auto-renewing annual Pro subscription, not a one-time unlock. Live purchasing is not enabled in this pre-release setup. Once configured, the store's localized purchase screen is the source of truth for the actual price, currency, taxes, period and any offer terms.",
+        "Before a real purchase, review the store's confirmation. The annual subscription renews automatically unless cancelled through the purchasing store before its renewal deadline. Manage or cancel an Apple subscription in Apple account subscription settings; Google's equivalent applies to a Google Play purchase.",
+        "Restore purchases using the same store account and the intended MotoTrack account once the real-store flow is configured. Store refund and cancellation rules apply. Deleting the app or MotoTrack account does not itself cancel a store subscription.",
+        "The release paywall must display the subscription title, duration, localized price, renewal/cancellation disclosures, restoration, Privacy Policy and applicable Terms/EULA links before asking for payment. These draft pages do not activate billing or replace that requirement.",
+      ] },
+      { id: "completion", title: "Publisher review still required", paragraphs: [
+        "The publisher must finalize the legal license/EULA, content permissions, moderation/enforcement process, acceptable use, eligibility, service availability, liability and consumer-rights provisions with appropriate advice. Do not use this draft as a claim that the app is legally approved or store-approved.",
+      ] },
+    ],
+  },
+  support: {
+    slug: "support", title: "Support",
+    description: "Help with MotoTrack accounts, saved rides, recording, reminders and subscriptions.",
+    sections: [
+      { id: "contact", title: "Contact and release status", paragraphs: [
+        "MotoTrack is being prepared for release. The public support contact shown on this page must be confirmed and monitored before it is supplied to App Store Connect. Do not send passwords, authentication codes, payment-card details or precise private ride routes in a support message.",
+        "For a support request, include your app version, phone model, operating-system version, approximate time of the problem and a description of what happened. Share screenshots only after removing private information.",
+      ] },
+      { id: "sync", title: "A ride is saved on this phone but not synced", paragraphs: [
+        "Keep the local recording. Sign into the intended account, reconnect to the network, reopen MotoTrack and use the pending ride's retry/sync action. Do not reinstall the app, clear its data or remove an unsynced recording just to troubleshoot. A local backup is not yet an account-synced ride.",
+        "Once uploaded, saved rides follow the account across devices. An unsynced recording cannot appear on another phone until it has been uploaded successfully.",
+      ] },
+      { id: "recording", title: "Recording with the screen locked", paragraphs: [
+        "Use an installed app with the required foreground/background location permissions, start a ride while stopped, and keep the phone powered. System battery restrictions and force-quitting can stop background work; MotoTrack cannot promise tracking after the operating system stops it.",
+        "Pause or finish a ride to stop recording new samples. If GPS quality is poor, wait for a better signal rather than relying on a questionable speed or distance reading. Physical-phone background, music and battery checks remain required before release.",
+      ] },
+      { id: "events", title: "Nearby events and reminders", paragraphs: [
+        "Nearby follows the phone's current location when permission is available. Hosted and Going events remain available when travelling. Hosts must confirm a meeting pin; typing a city or meeting note alone does not set its coordinates.",
+        "Review the separate ride, Garage and event reminder opt-ins and your phone's notification settings. Timezone-based reminders use device check-ins; travel cannot be detected while a device remains offline. Real push arrival requires a configured installed build and delivery service.",
+      ] },
+      { id: "purchases", title: "Pro and purchases", paragraphs: [
+        "The planned Pro subscription renews yearly. Real purchasing is not active in the current pre-release setup, and Test Store purchasing has been turned off. Do not send payment details to support or pay an external person to unlock Pro.",
+        "When official store billing is connected, use the purchasing store account and MotoTrack account for restoration. If a payment completes but access is pending, verify or restore rather than buying repeatedly. Manage renewals, cancellations and refund requests through the purchasing store.",
+      ] },
+      { id: "privacy", title: "Privacy, reporting and deletion", paragraphs: [
+        "Profile → Privacy contains visibility-related controls, privacy zones, blocked riders and Delete my data. Reporting and blocking tools are available from rider/community actions. The publisher must provide a monitored route for urgent moderation and privacy concerns before release.",
+        "Account deletion requires typing DELETE MY DATA and permanently removes app data through the deletion flow. Keep any data you need before confirming, and separately cancel a store subscription if applicable. See the draft Privacy Policy for unresolved provider and retention verification.",
+      ] },
+    ],
+  },
+};

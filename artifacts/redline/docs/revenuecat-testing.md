@@ -1,11 +1,20 @@
-# MotoTrack Pro: Test Store setup
+# MotoTrack Pro: archived Test Store setup
+
+> **Test purchasing is disabled at the owner's request. Do not run the historical
+> checkout steps below, re-enable Test Store mode, or seed new test entitlements
+> as part of release preparation.** The owner has separately approved an intended
+> live USD 34.99/year auto-renewing subscription. Real-store activation remains
+> blocked on store approval, catalog setup and production integration.
+>
+> Current submission materials and blockers: `docs/release/README.md`.
+> Historical Test Store configuration is not proof that production purchasing works.
 
 MotoTrack's existing upgrade screen purchases the current offering's annual
 package. RevenueCat supplies the product title, price and subscription period.
 The approved test subscription is USD 34.99 per year. This does **not** enable
 real store billing.
 
-## Try the purchase
+## Historical checkout procedure — not active
 
 1. Sign in with a free test account. The owner's manually granted Pro account
    already has access, so it will not show the upgrade button.
@@ -39,7 +48,8 @@ The server periodically rechecks RevenueCat for accounts with test entitlements.
   RevenueCat resources. Products are not duplicated in the local database.
 - `EXPO_PUBLIC_REVENUECAT_TEST_API_KEY` is a public SDK key, not a server secret.
   Connector credentials remain server-side.
-- `MOTOTRACK_BILLING_MODE=test` is configured for development only.
+- The historical setup used `MOTOTRACK_BILLING_MODE=test` in development.
+  The owner's current setting is **disabled**; do not restore that historical value.
   A production server refuses Test Store purchases and ignores test-granted Pro,
   even if someone mistakenly copies the test mode setting into production.
 - Existing manually granted Pro access is preserved.

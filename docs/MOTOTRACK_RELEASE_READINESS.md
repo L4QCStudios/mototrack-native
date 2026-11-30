@@ -1,5 +1,10 @@
 # MotoTrack release-readiness audit
 
+> Historical audit. Current App Store preparation and unresolved gates are in
+> [`release/README.md`](release/README.md). Test Store purchasing has since been
+> disabled at the owner's request. The old results below are not current store,
+> provider or physical-device signoff.
+
 Audit date: November 29, 2026 UTC (November 28 in Mountain time).
 
 ## What this report means

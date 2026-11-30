@@ -1,0 +1,65 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import { createHash } from "node:crypto";
+import express from "express";
+import legal from "./legal";
+import { legalDocuments, type LegalDocument } from "../lib/legal/content";
+import { getLegalConfig } from "../lib/legal/config";
+import { renderLegalPage } from "../lib/legal/render";
+
+test("legal pages are public, identified, draft, and script-free with hash-based CSP", async () => {
+  const app = express();
+  app.use("/api/legal", legal);
+  app.use((_req, res) => { res.status(401).send("Fixture sign-in required"); });
+  const server = app.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const address = server.address();
+  assert(address && typeof address === "object");
+  try {
+    for (const slug of ["privacy", "terms", "support"]) {
+      const res = await fetch(`http://127.0.0.1:${address.port}/api/legal/${slug}`, {
+        headers: { Authorization: "Bearer deliberately-invalid-fixture" },
+      });
+      const html = await res.text();
+      assert.equal(res.status, 200);
+      assert.match(res.headers.get("content-type") ?? "", /text\/html/);
+      assert.equal(res.headers.get("cache-control"), "no-store");
+      assert.equal(res.headers.get("x-robots-tag"), "noindex, nofollow");
+      assert.equal(res.headers.get("x-content-type-options"), "nosniff");
+      assert.equal(res.headers.get("referrer-policy"), "no-referrer");
+      assert.equal(res.headers.get("set-cookie"), null);
+      assert.match(html, new RegExp(`data-legal-document="${slug}"`));
+      assert.match(html, /data-legal-status="draft"/);
+      assert.match(html, /<html lang="en">/);
+      assert.doesNotMatch(html, /<script\b|<iframe\b|https?:\/\//i);
+      const css = html.match(/<style>([\s\S]*?)<\/style>/)?.[1];
+      assert(css);
+      assert.match(res.headers.get("content-security-policy") ?? "",
+        new RegExp(createHash("sha256").update(css).digest("base64").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+      assert.doesNotMatch(res.headers.get("content-security-policy") ?? "", /unsafe-inline|unsafe-eval/);
+      for (const target of ["privacy", "terms", "support"]) assert(html.includes(`/api/legal/${target}`));
+    }
+    const missing = await fetch(`http://127.0.0.1:${address.port}/api/legal/not-a-document`);
+    assert.equal(missing.status, 404);
+  } finally { await new Promise<void>((resolve, reject) => server.close(e => e ? reject(e) : resolve())); }
+});
+test("publisher and document fields cannot inject markup or mail headers", () => {
+  const config = { ...getLegalConfig(), publisherName: '<img src=x onerror="alert(1)">',
+    supportEmail: 'hello@example.invalid\r\nBcc:other@example.invalid' };
+  const document: LegalDocument = { ...legalDocuments.support, title: "</title><script>alert(1)</script>" };
+  const html = renderLegalPage(document, config);
+  assert.doesNotMatch(html, /<img\b|<script\b|mailto:/);
+  assert.match(html, /&#60;img/);
+  assert.match(html, /not a valid email address/);
+});
+test("a valid public contact is encoded and missing details remain unresolved", () => {
+  const html = renderLegalPage(legalDocuments.support, {
+    ...getLegalConfig(), publisherName: "Fixture & Publisher", supportEmail: "support+app@example.invalid",
+  });
+  assert.match(html, /Fixture &#38; Publisher/);
+  assert.match(html, /mailto:support%2Bapp@example.invalid/);
+  const draft = renderLegalPage(legalDocuments.privacy, getLegalConfig());
+  assert.match(draft, /Not yet confirmed/);
+  assert.match(draft, /Draft/);
+});

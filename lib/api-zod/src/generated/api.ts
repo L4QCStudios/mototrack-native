@@ -9,6 +9,17 @@ import * as zod from 'zod';
 
 
 /**
+ * Accessible without signing in. Draft status is explicit; these pages are not approved release policies.
+ * @summary Public English draft legal and support pages
+ */
+export const GetMotoTrackLegalDocumentParams = zod.object({
+  "document": zod.enum(['privacy', 'terms', 'support'])
+})
+
+export const GetMotoTrackLegalDocumentResponse = zod.unknown()
+
+
+/**
  * @summary Read account-bound public purchase configuration
  */
 export const GetBillingConfigurationResponse = zod.object({

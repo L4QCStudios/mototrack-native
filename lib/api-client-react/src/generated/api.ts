@@ -136,6 +136,108 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
+export const getGetMotoTrackLegalDocumentUrl = (document: 'privacy' | 'terms' | 'support',) => {
+
+
+
+
+  return `/api/legal/${document}`
+}
+
+/**
+ * Accessible without signing in. Draft status is explicit; these pages are not approved release policies.
+ * @summary Public English draft legal and support pages
+ */
+export const getMotoTrackLegalDocument = async (document: 'privacy' | 'terms' | 'support', options?: Parameters<typeof customFetch>[1]): Promise<string> => {
+
+  return customFetch<string>(getGetMotoTrackLegalDocumentUrl(document),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMotoTrackLegalDocumentQueryKey = (document: 'privacy' | 'terms' | 'support',) => {
+    return [
+    `/api/legal/${document}`
+    ] as const;
+    }
+
+
+export const getGetMotoTrackLegalDocumentQueryOptions = <TData = Awaited<ReturnType<typeof getMotoTrackLegalDocument>>, TError = ErrorType<void>>(document: 'privacy' | 'terms' | 'support', options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMotoTrackLegalDocument>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMotoTrackLegalDocumentQueryKey(document);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMotoTrackLegalDocument>>> = ({ signal }) => getMotoTrackLegalDocument(document, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: document !== null && document !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMotoTrackLegalDocument>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetMotoTrackLegalDocumentQueryResult = NonNullable<Awaited<ReturnType<typeof getMotoTrackLegalDocument>>>
+export type GetMotoTrackLegalDocumentQueryError = ErrorType<void>
+
+
+export function useGetMotoTrackLegalDocument<TData = Awaited<ReturnType<typeof getMotoTrackLegalDocument>>, TError = ErrorType<void>>(
+ document: 'privacy' | 'terms' | 'support', options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMotoTrackLegalDocument>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMotoTrackLegalDocument>>,
+          TError,
+          Awaited<ReturnType<typeof getMotoTrackLegalDocument>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMotoTrackLegalDocument<TData = Awaited<ReturnType<typeof getMotoTrackLegalDocument>>, TError = ErrorType<void>>(
+ document: 'privacy' | 'terms' | 'support', options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMotoTrackLegalDocument>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMotoTrackLegalDocument>>,
+          TError,
+          Awaited<ReturnType<typeof getMotoTrackLegalDocument>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMotoTrackLegalDocument<TData = Awaited<ReturnType<typeof getMotoTrackLegalDocument>>, TError = ErrorType<void>>(
+ document: 'privacy' | 'terms' | 'support', options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMotoTrackLegalDocument>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Public English draft legal and support pages
+ */
+
+export function useGetMotoTrackLegalDocument<TData = Awaited<ReturnType<typeof getMotoTrackLegalDocument>>, TError = ErrorType<void>>(
+ document: 'privacy' | 'terms' | 'support', options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMotoTrackLegalDocument>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetMotoTrackLegalDocumentQueryOptions(document,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const getGetBillingConfigurationUrl = () => {
 
 
