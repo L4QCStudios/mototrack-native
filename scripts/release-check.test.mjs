@@ -49,6 +49,9 @@ test('test-only purchase code cannot be cleared by manual attestations', () => {
 test('known simulated ads cannot be cleared by manual attestations', () => {
   const f = fixture(); f.facts.simulatedAds = true; assert.equal(assess(f).ready, false);
 });
+test('deliberately disabled ads cannot be certified as working by manual attestations', () => {
+  const f = fixture(); f.facts.rewardedAdsDisabled = true; assert.equal(assess(f).ready, false);
+});
 test('enabled or unknown Test Store mode does not pass', () => {
   for (const mode of ['test', undefined]) {
     const f = fixture(); f.options.billingMode = mode; assert.equal(assess(f).ready, false);

@@ -40,6 +40,7 @@ import type {
   DiscoverySummary,
   EntityPage,
   EntityRecord,
+  Error,
   EventAreas,
   GarageBikeMileage,
   GarageMileage,
@@ -59,6 +60,7 @@ import type {
   NearbyEvents,
   ProcessDiscoveryBody,
   RedlineData,
+  RewardedAdsAvailability,
   RideOverlayImage,
   RideOverlayOptions,
   RideReminderAck,
@@ -68,7 +70,6 @@ import type {
   RideReminderPresenceInput,
   RideReminderSettings,
   RideRewardCompletion,
-  RideRewardResult,
   RideUsage,
   SocialCommand,
   SocialDeviceProof,
@@ -3298,9 +3299,10 @@ export const getCompleteSimulatedRideRewardUrl = () => {
 }
 
 /**
- * @summary Explicitly simulated rewarded completion; never a real ad or payment
+ * @deprecated
+ * @summary Retired simulation endpoint; never grants credits
  */
-export const completeSimulatedRideReward = async (rideRewardCompletion: RideRewardCompletion, options?: Parameters<typeof customFetch>[1]): Promise<RideRewardResult> => {
+export const completeSimulatedRideReward = async (rideRewardCompletion: RideRewardCompletion, options?: Parameters<typeof customFetch>[1]): Promise<unknown> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -3316,7 +3318,7 @@ export const completeSimulatedRideReward = async (rideRewardCompletion: RideRewa
     }
     return headers;
   };
-return customFetch<RideRewardResult>(getCompleteSimulatedRideRewardUrl(),
+return customFetch<unknown>(getCompleteSimulatedRideRewardUrl(),
   {
     ...options,
     method: 'POST',
@@ -3331,7 +3333,7 @@ return customFetch<RideRewardResult>(getCompleteSimulatedRideRewardUrl(),
 
 export const getCompleteSimulatedRideRewardMutationKey = () => ['completeSimulatedRideReward'] as const;
 
-export const getCompleteSimulatedRideRewardMutationOptions = <TError = ErrorType<unknown>,
+export const getCompleteSimulatedRideRewardMutationOptions = <TError = ErrorType<Error>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completeSimulatedRideReward>>, TError,CompleteSimulatedRideRewardMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof completeSimulatedRideReward>>, TError,CompleteSimulatedRideRewardMutationVariables, TContext> => {
 
@@ -3360,13 +3362,14 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type CompleteSimulatedRideRewardMutationResult = NonNullable<Awaited<ReturnType<typeof completeSimulatedRideReward>>>
     export type CompleteSimulatedRideRewardMutationBody = BodyType<RideRewardCompletion>
-    export type CompleteSimulatedRideRewardMutationError = ErrorType<unknown>
+    export type CompleteSimulatedRideRewardMutationError = ErrorType<Error>
     export type CompleteSimulatedRideRewardMutationVariables = {data: BodyType<RideRewardCompletion>}
 
     /**
- * @summary Explicitly simulated rewarded completion; never a real ad or payment
+ * @deprecated
+ * @summary Retired simulation endpoint; never grants credits
  */
-export const useCompleteSimulatedRideReward = <TError = ErrorType<unknown>,
+export const useCompleteSimulatedRideReward = <TError = ErrorType<Error>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completeSimulatedRideReward>>, TError,CompleteSimulatedRideRewardMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof completeSimulatedRideReward>>,
@@ -3376,6 +3379,209 @@ export const useCompleteSimulatedRideReward = <TError = ErrorType<unknown>,
       > => {
       return useMutation(getCompleteSimulatedRideRewardMutationOptions(options), queryClient);
     }
+
+export const getGetRewardedAdsConfigUrl = () => {
+
+
+
+
+  return `/api/redline/rewards/config`
+}
+
+/**
+ * @summary Rewarded ads remain disabled pending supported native integration
+ */
+export const getRewardedAdsConfig = async ( options?: Parameters<typeof customFetch>[1]): Promise<RewardedAdsAvailability> => {
+
+  return customFetch<RewardedAdsAvailability>(getGetRewardedAdsConfigUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetRewardedAdsConfigQueryKey = () => {
+    return [
+    `/api/redline/rewards/config`
+    ] as const;
+    }
+
+
+export const getGetRewardedAdsConfigQueryOptions = <TData = Awaited<ReturnType<typeof getRewardedAdsConfig>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRewardedAdsConfig>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRewardedAdsConfigQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRewardedAdsConfig>>> = ({ signal }) => getRewardedAdsConfig({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRewardedAdsConfig>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetRewardedAdsConfigQueryResult = NonNullable<Awaited<ReturnType<typeof getRewardedAdsConfig>>>
+export type GetRewardedAdsConfigQueryError = ErrorType<unknown>
+
+
+export function useGetRewardedAdsConfig<TData = Awaited<ReturnType<typeof getRewardedAdsConfig>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRewardedAdsConfig>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRewardedAdsConfig>>,
+          TError,
+          Awaited<ReturnType<typeof getRewardedAdsConfig>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetRewardedAdsConfig<TData = Awaited<ReturnType<typeof getRewardedAdsConfig>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRewardedAdsConfig>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRewardedAdsConfig>>,
+          TError,
+          Awaited<ReturnType<typeof getRewardedAdsConfig>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetRewardedAdsConfig<TData = Awaited<ReturnType<typeof getRewardedAdsConfig>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRewardedAdsConfig>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Rewarded ads remain disabled pending supported native integration
+ */
+
+export function useGetRewardedAdsConfig<TData = Awaited<ReturnType<typeof getRewardedAdsConfig>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRewardedAdsConfig>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetRewardedAdsConfigQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReceiveAdMobRewardUrl = () => {
+
+
+
+
+  return `/api/redline/rewards/admob/ssv`
+}
+
+/**
+ * Currently always returns 503 and never grants a credit. Prepared verification is not publicly activated.
+ * @summary Reserved provider callback, disabled until native ads are approved
+ */
+export const receiveAdMobReward = async ( options?: Parameters<typeof customFetch>[1]): Promise<unknown> => {
+
+  return customFetch<unknown>(getReceiveAdMobRewardUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReceiveAdMobRewardQueryKey = () => {
+    return [
+    `/api/redline/rewards/admob/ssv`
+    ] as const;
+    }
+
+
+export const getReceiveAdMobRewardQueryOptions = <TData = Awaited<ReturnType<typeof receiveAdMobReward>>, TError = ErrorType<Error>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof receiveAdMobReward>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReceiveAdMobRewardQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof receiveAdMobReward>>> = ({ signal }) => receiveAdMobReward({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof receiveAdMobReward>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ReceiveAdMobRewardQueryResult = NonNullable<Awaited<ReturnType<typeof receiveAdMobReward>>>
+export type ReceiveAdMobRewardQueryError = ErrorType<Error>
+
+
+export function useReceiveAdMobReward<TData = Awaited<ReturnType<typeof receiveAdMobReward>>, TError = ErrorType<Error>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof receiveAdMobReward>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof receiveAdMobReward>>,
+          TError,
+          Awaited<ReturnType<typeof receiveAdMobReward>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useReceiveAdMobReward<TData = Awaited<ReturnType<typeof receiveAdMobReward>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof receiveAdMobReward>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof receiveAdMobReward>>,
+          TError,
+          Awaited<ReturnType<typeof receiveAdMobReward>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useReceiveAdMobReward<TData = Awaited<ReturnType<typeof receiveAdMobReward>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof receiveAdMobReward>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Reserved provider callback, disabled until native ads are approved
+ */
+
+export function useReceiveAdMobReward<TData = Awaited<ReturnType<typeof receiveAdMobReward>>, TError = ErrorType<Error>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof receiveAdMobReward>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getReceiveAdMobRewardQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetRedlineDataUrl = () => {
 

@@ -11,6 +11,7 @@ run(process.execPath, ['scripts/extract-i18n.cjs']);
 run('pnpm', ['--filter', '@workspace/api-server', 'exec', 'esbuild',
   'src/lib/social/geometry.test.ts', 'src/routes/ride-social.test.ts',
   'src/routes/redline.test.ts', 'src/routes/ride-allowance.test.ts',
+  'src/routes/rewarded-ads.test.ts',
   'src/routes/ride-categories.test.ts',
   'src/routes/app-tour.test.ts', '../redline/lib/garage-access.test.ts',
   'src/routes/account-preferences.test.ts',
@@ -56,6 +57,7 @@ run(process.execPath, ['--test', '--test-concurrency=1', ...tests(out),
   path.resolve('artifacts/redline/components/ride-outbox.test.cjs'),
   path.resolve('artifacts/redline/lib/recording/outbox-persistence.test.cjs'),
   path.resolve('artifacts/redline/components/stats-view.test.cjs'),
+  path.resolve('artifacts/redline/components/rewarded-ads.test.cjs'),
   path.resolve('artifacts/redline/lib/app-tour.test.cjs')], {
   ...process.env, NODE_ENV: 'test', NODE_PATH: path.resolve('artifacts/api-server/node_modules'),
 });

@@ -479,18 +479,40 @@ paths:
   /redline/rewards:
     post:
       operationId: completeSimulatedRideReward
-      summary: Explicitly simulated rewarded completion; never a real ad or payment
+      deprecated: true
+      summary: Retired simulation endpoint; never grants credits
       requestBody:
         required: true
         content:
           application/json:
             schema: { $ref: "#/components/schemas/RideRewardCompletion" }
       responses:
-        "200":
-          description: A completion can grant only once, including retries across month changes
+        "410":
+          description: Simulated rewards are permanently disabled in every environment
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/RideRewardResult" }
+              schema: { $ref: "#/components/schemas/Error" }
+  /redline/rewards/config:
+    get:
+      operationId: getRewardedAdsConfig
+      summary: Rewarded ads remain disabled pending supported native integration
+      responses:
+        "200":
+          description: Current unavailable-ad status; no provider SDK is initialized
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RewardedAdsAvailability" }
+  /redline/rewards/admob/ssv:
+    get:
+      operationId: receiveAdMobReward
+      summary: Reserved provider callback, disabled until native ads are approved
+      description: Currently always returns 503 and never grants a credit. Prepared verification is not publicly activated.
+      responses:
+        "503":
+          description: Native rewarded-ad integration is not activated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
   /redline/data:
     get:
       operationId: getRedlineData
@@ -714,6 +736,20 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    Error:
+      type: object
+      required: [error, code]
+      properties:
+        error: { type: string }
+        code: { type: string }
+    RewardedAdsAvailability:
+      type: object
+      required: [available, provider, reason, message]
+      properties:
+        available: { type: boolean, const: false }
+        provider: { type: string, enum: [admob] }
+        reason: { type: string, enum: [native_integration_pending] }
+        message: { type: string }
     BillingConfiguration:
       type: object
       required: [user_id, mode, sdk_key, entitlement_identifier]

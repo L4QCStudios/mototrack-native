@@ -1,4 +1,5 @@
 export * from "./leaderboard";
+export * from "./rewarded-ads";
 export * from "./redline";
 export * from "./ride-reminders";
 export * from "./discovery";

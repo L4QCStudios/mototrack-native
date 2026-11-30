@@ -5,6 +5,32 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface Error {
+  error: string;
+  code: string;
+}
+
+export type RewardedAdsAvailabilityProvider = typeof RewardedAdsAvailabilityProvider[keyof typeof RewardedAdsAvailabilityProvider];
+
+
+export const RewardedAdsAvailabilityProvider = {
+  admob: 'admob',
+} as const;
+
+export type RewardedAdsAvailabilityReason = typeof RewardedAdsAvailabilityReason[keyof typeof RewardedAdsAvailabilityReason];
+
+
+export const RewardedAdsAvailabilityReason = {
+  native_integration_pending: 'native_integration_pending',
+} as const;
+
+export interface RewardedAdsAvailability {
+  available: false;
+  provider: RewardedAdsAvailabilityProvider;
+  reason: RewardedAdsAvailabilityReason;
+  message: string;
+}
+
 export type BillingConfigurationMode = typeof BillingConfigurationMode[keyof typeof BillingConfigurationMode];
 
 

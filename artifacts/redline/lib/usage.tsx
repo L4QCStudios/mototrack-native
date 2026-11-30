@@ -20,12 +20,12 @@ type Ctx = {
   refetchUsage: () => Promise<RideUsage | null>;
   setUsage: (u: RideUsage) => void;
   isPro: boolean;
-  /** Ads only for confirmed free, signed-in riders who are not mid-ride. */
+  /** Remains false until a supported native ad integration is approved. */
   showAds: boolean;
   recPhase: RecPhase;
   checkStart: () => Promise<StartResult>;
   checking: boolean;
-  /** Shows the placeholder interstitial at most once per app session, free riders only. */
+  /** Ad presentation is deliberately disabled; retained for existing save callers. */
   maybeInterstitial: () => Promise<void>;
   interstitialOpen: boolean;
   closeInterstitial: () => void;
@@ -34,7 +34,6 @@ type Ctx = {
 };
 
 const UsageCtx = createContext<Ctx | null>(null);
-let interstitialShownThisSession = false;
 
 const proActive = (u: RideUsage | null, skewMs: number) =>
   !!u && u.is_pro && !!u.pro_expires_at && Date.parse(u.pro_expires_at) > Date.now() + skewMs;
@@ -104,15 +103,8 @@ export function UsageProvider({ children }: { children: React.ReactNode }) {
   }, [setUsage, userId]);
 
   const maybeInterstitial = useCallback(async () => {
-    if (interstitialShownThisSession) return;
-    try {
-      const u = await refetchUsage();
-      if (!u || u.user_id !== userId || u.is_pro) return;
-      if (interstitialShownThisSession) return;
-      interstitialShownThisSession = true;
-      setInterstitialOpen(true);
-    } catch { /* ad check failure never affects a committed save */ }
-  }, [refetchUsage, userId]);
+    // No placeholder interruptions, SDK initialization or simulated rewards.
+  }, []);
 
   const isPro = proActive(usage, skew);
   const garageEntitlement = useRef<string | null>(null);
@@ -127,7 +119,7 @@ export function UsageProvider({ children }: { children: React.ReactNode }) {
     void qc.invalidateQueries({ queryKey: getGetRedlineDataQueryKey() });
     void qc.invalidateQueries({ queryKey: getListRedlineEntitiesQueryKey('Motorcycle') });
   }, [usage, userId, isPro, qc]);
-  const showAds = !!usage && !isPro && recPhase !== 'live';
+  const showAds = false;
   // Close an open placeholder the moment the rider is Pro, live, signed out or switched.
   useEffect(() => { if (!showAds) setInterstitialOpen(false); }, [showAds, userId]);
   const value = useMemo<Ctx>(() => ({

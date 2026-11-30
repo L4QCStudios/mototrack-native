@@ -1220,7 +1220,8 @@ export const CheckRideEligibilityResponse = zod.object({
 
 
 /**
- * @summary Explicitly simulated rewarded completion; never a real ad or payment
+ * @deprecated
+ * @summary Retired simulation endpoint; never grants credits
  */
 export const completeSimulatedRideRewardBodyIdempotencyKeyMax = 128;
 
@@ -1231,30 +1232,25 @@ export const CompleteSimulatedRideRewardBody = zod.object({
   "simulation_completed": zod.literal(true)
 })
 
-export const completeSimulatedRideRewardResponseUsageUsedMin = 0;
-
-export const completeSimulatedRideRewardResponseUsageBonusMin = 0;
+export const CompleteSimulatedRideRewardResponse = zod.void()
 
 
-
-export const CompleteSimulatedRideRewardResponse = zod.object({
-  "granted": zod.boolean(),
-  "completed_month": zod.string().describe('Original UTC completion month; old retries cannot grant a new month\'s bonus.'),
-  "message": zod.string(),
-  "usage": zod.object({
-  "user_id": zod.string(),
-  "month": zod.string().describe('YYYY-MM, UTC calendar month'),
-  "timezone": zod.enum(['UTC']),
-  "used": zod.int().min(completeSimulatedRideRewardResponseUsageUsedMin),
-  "allowed": zod.int().describe('5 + bonus; is_pro overrides this numeric allowance.'),
-  "bonus": zod.int().min(completeSimulatedRideRewardResponseUsageBonusMin),
-  "is_pro": zod.boolean(),
-  "can_start": zod.boolean(),
-  "pro_expires_at": zod.coerce.date().nullable(),
-  "server_time": zod.coerce.date(),
-  "next_reset_at": zod.coerce.date()
+/**
+ * @summary Rewarded ads remain disabled pending supported native integration
+ */
+export const GetRewardedAdsConfigResponse = zod.object({
+  "available": zod.literal(false),
+  "provider": zod.enum(['admob']),
+  "reason": zod.enum(['native_integration_pending']),
+  "message": zod.string()
 })
-})
+
+
+/**
+ * Currently always returns 503 and never grants a credit. Prepared verification is not publicly activated.
+ * @summary Reserved provider callback, disabled until native ads are approved
+ */
+export const ReceiveAdMobRewardResponse = zod.void()
 
 
 /**

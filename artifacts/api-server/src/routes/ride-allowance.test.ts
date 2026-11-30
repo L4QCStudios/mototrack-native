@@ -7,6 +7,8 @@ import express from "express";
 import { pool } from "@workspace/db";
 import { readUsage, utcMonth, discardRecording, SHORT_RIDE_MESSAGE } from "../lib/ride-allowance";
 import router from "./redline";
+import { earnFixtureReward, fixtureIntent, fixtureQuery, fixtureKeys } from "../testing/admob";
+import { processAdMobCallback } from "../lib/rewarded-ads/store";
 
 test("monthly allowances, rewards and soft deletion are authoritative", async t => {
   assert.notEqual(process.env.NODE_ENV, "production", "Fixture tests must not run in production");
@@ -190,7 +192,7 @@ test("monthly allowances, rewards and soft deletion are authoritative", async t 
       assert.equal(user.pro_expires_at, null);
       assert.equal((await request("/usage")).status, 401);
       assert.equal((await request("/start-eligibility", undefined, "POST")).status, 401);
-      assert.equal((await request("/rewards", undefined, "POST", { idempotency_key: "a", simulation_completed: true })).status, 401);
+      assert.equal((await request("/rewards", undefined, "POST", { idempotency_key: "a", simulation_completed: true })).status, 410);
     });
     await t.test("usage requires every predicate and counts created instant, not ride date", async () => {
       const uid = await owner();
@@ -289,7 +291,7 @@ test("monthly allowances, rewards and soft deletion are authoritative", async t 
       await pool.query("UPDATE redline_users SET subscription_status='pro' WHERE id=$1", [uid]);
       assert.equal((await request("/entities/Ride", uid, "POST", input())).status, 201);
       assert.equal((await usage(uid)).used, 6);
-      assert.equal((await request("/rewards", uid, "POST", { idempotency_key: randomUUID(), simulation_completed: true })).status, 409);
+      assert.equal((await request("/rewards", uid, "POST", { idempotency_key: randomUUID(), simulation_completed: true })).status, 410);
     });
     await t.test("concurrent last-slot saves cannot exceed allowance; committed replay works at the limit", async () => {
       const uid = await owner(); await five(uid, 4);
@@ -306,19 +308,19 @@ test("monthly allowances, rewards and soft deletion are authoritative", async t 
     await t.test("one reward completion grants exactly one bonus under concurrent retries", async () => {
       const uid = await owner(); await five(uid);
       const reward = { idempotency_key: randomUUID(), simulation_completed: true, bonus_rides_this_month: 999 };
-      const results = await Promise.all([request("/rewards", uid, "POST", reward), request("/rewards", uid, "POST", reward)]);
-      assert.ok(results.every(r => r.status === 200));
-      assert.equal(results.filter(r => r.body.granted).length, 1);
-      assert.ok(results.every(r => r.body.completed_month === month));
+      assert.equal((await request("/rewards", uid, "POST", reward)).status, 410);
+      const proof = fixtureQuery(await fixtureIntent(uid));
+      const results = await Promise.all([processAdMobCallback(proof, fixtureKeys), processAdMobCallback(proof, fixtureKeys)]);
+      assert.equal(results.filter(r => r.granted).length, 1);
       const u = await usage(uid);
       assert.equal(u.bonus, 1); assert.equal(u.allowed, 6); assert.equal(u.can_start, true);
-      assert.equal((await request("/rewards", uid, "POST", { ...reward, simulation_completed: false })).status, 400);
+      assert.equal((await request("/rewards", uid, "POST", { ...reward, simulation_completed: false })).status, 410);
     });
     await t.test("a quota-blocked recording can retry the same key after a bonus without duplication", async () => {
       const uid = await owner(); await five(uid);
       const p = input();
       assert.equal((await request("/entities/Ride", uid, "POST", p)).status, 409);
-      await request("/rewards", uid, "POST", { idempotency_key: randomUUID(), simulation_completed: true });
+      await earnFixtureReward(uid);
       const a = await request("/entities/Ride", uid, "POST", p), b = await request("/entities/Ride", uid, "POST", p);
       assert.equal(a.status, 201); assert.equal(b.body.id, a.body.id);
       assert.equal((await usage(uid)).used, 6);
@@ -347,8 +349,7 @@ test("monthly allowances, rewards and soft deletion are authoritative", async t 
       await pool.query("UPDATE redline_users SET subscription_status='free' WHERE id=$1", [uid]);
       await pool.query("INSERT INTO ride_reward_completions(user_id,idempotency_key,completed_month) VALUES($1,$2,'2001-01')", [uid, key]);
       const replay = await request("/rewards", uid, "POST", { idempotency_key: key, simulation_completed: true });
-      assert.equal(replay.body.granted, false); assert.equal(replay.body.usage.bonus, 0);
-      assert.equal(replay.body.completed_month, "2001-01");
+      assert.equal(replay.status, 410); assert.equal((await usage(uid)).bonus, 0);
       assert.equal((await pool.query("SELECT count(*)::int AS n FROM rides WHERE created_by_id=$1", [uid])).rows[0].n, 3);
     });
     await t.test("normal mutations cannot grant Pro, bonuses, deletion flags or a free qualifying edit", async () => {
@@ -364,6 +365,7 @@ test("monthly allowances, rewards and soft deletion are authoritative", async t 
       assert.equal((await request(`/entities/Ride/${short.body.id}`, uid)).body.distance_mi, .3);
     });
   } finally {
+    await pool.query("DELETE FROM rewarded_ad_receipts WHERE intent_id IN (SELECT id FROM rewarded_ad_intents WHERE user_id=ANY($1::text[]))", [owners]);
     await pool.query("DELETE FROM motorcycles WHERE created_by_id=ANY($1::text[])", [owners]);
     await pool.query("DELETE FROM discovery_jobs WHERE user_id=ANY($1::text[])", [owners]);
     for (const table of ["ride_comments", "ride_kudos", "rides", "riders", "redline_media"]) await pool.query(`DELETE FROM ${table} WHERE created_by_id=ANY($1::text[])`, [owners]);

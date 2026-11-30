@@ -21,3 +21,4 @@
 - [Ride overlay exports](ride-overlay-exports.md) — PNG-first phone-compatible artwork; external copies cannot be revoked, and sharing can outlive the Android chooser.
 - [Worldwide language support](global-language-policy.md) — approved 35-language target; account language and display units must not change event regions, timezones or ride rules.
 - [RevenueCat pricing and release](revenuecat-setup.md) — monthly/yearly Pro approval is separate from activating real-store billing; keep Test Store checkout off.
+- [Rewarded-ad workflow](rewarded-ad-workflow.md) — verify native SDK publishing support first; secure server rewards separately from blocked ad delivery.

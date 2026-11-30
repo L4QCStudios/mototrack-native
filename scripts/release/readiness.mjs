@@ -74,6 +74,7 @@ export function collectFacts(root) {
       purchaseServer.includes('verifiedTestExpiry') && !/verified(?:Live|Production)Expiry/.test(purchaseServer),
     simulatedAds: /useCompleteSimulatedRideReward|simulation_completed:\s*true/.test(adClient) ||
       /Simulation only/.test(adServer),
+    rewardedAdsDisabled: /available:\s*false/.test(read('artifacts/api-server/src/routes/rewarded-ads.ts')),
     legalHasDraftWording: /\bpre-release.*draft\b/i.test(read('artifacts/api-server/src/lib/legal/content.ts')),
   };
 }
@@ -133,7 +134,8 @@ export function assessRelease(facts, evidence, options = {}) {
     facts.testOnlyPurchases ? 'Current purchase code accepts only Test Store mode. Configure real-store verification separately.' :
       'Source no longer matches the known test-only implementation; real-store evidence is still required.');
   add('advertisingImplementation', 'Production advertising implementation',
-    facts.simulatedAds ? 'failed' : 'unverified',
+    facts.simulatedAds || facts.rewardedAdsDisabled ? 'failed' : 'unverified',
+    facts.rewardedAdsDisabled ? 'Rewarded ads are explicitly disabled pending a supported native integration. Prepared verification is not live ad delivery.' :
     facts.simulatedAds ? 'Known simulated ad completion remains. This check does not implement an ad provider or production guard.' :
       'No known simulation signature found; this alone does not prove provider verification.');
   // A conservative source scan cannot certify arbitrary replacement payment/ad code.
@@ -182,7 +184,7 @@ export function assessRelease(facts, evidence, options = {}) {
   }
   if (!facts.testOnlyPurchases && validEvidence.purchaseLifecycle)
     checks.find(c => c.id === 'purchaseImplementation').status = 'passed';
-  if (!facts.simulatedAds && validEvidence.verifiedAds)
+  if (!facts.simulatedAds && !facts.rewardedAdsDisabled && validEvidence.verifiedAds)
     checks.find(c => c.id === 'advertisingImplementation').status = 'passed';
   if (validEvidence.legalAndLanguageReview && checks.find(c => c.id === 'legal').status === 'unverified')
     checks.find(c => c.id === 'legal').status = 'passed';

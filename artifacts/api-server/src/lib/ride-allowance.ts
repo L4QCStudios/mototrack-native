@@ -5,7 +5,6 @@ import { subscriptionSourceAllowed } from "./billing-policy";
 
 export type RideUsage = z.infer<typeof GetRideUsageResponse>;
 export const SHORT_RIDE_MESSAGE = "Ride too short - not counted. Rides under 0.5 miles don't use a free ride.";
-export const REWARD_MESSAGE = "Extra ride unlocked! You now have 1 extra ride.";
 /** One UTC half-open calendar interval is used for counting, resets and UI labels. */
 export function utcMonth(at: Date) {
   const start = new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), 1));
@@ -53,31 +52,4 @@ export function requireRideCredit(usage: RideUsage) {
   if (!usage.can_start) throw Object.assign(new Error("You've used your free rides this month. Unlock an extra ride to save this recording."), {
     status: 409, code: "RIDE_LIMIT_REACHED", usage,
   });
-}
-
-/** Simulation only. Real ad verification must replace this explicit boundary. */
-export async function completeReward(client: PoolClient, userId: string, key: string) {
-  const usage = await readUsage(client, userId);
-  if (usage.is_pro) throw Object.assign(new Error("Pro is active: rides are unlimited and no ad is needed."), { status: 409 });
-  const completion = await client.query(
-    `INSERT INTO ride_reward_completions(user_id,idempotency_key,completed_month)
-     VALUES($1,$2,$3) ON CONFLICT(user_id,idempotency_key) DO NOTHING RETURNING completed_month`,
-    [userId, key, usage.month],
-  );
-  const granted = !!completion.rowCount;
-  const completedMonth: string = granted ? usage.month : (await client.query(
-    "SELECT completed_month FROM ride_reward_completions WHERE user_id=$1 AND idempotency_key=$2", [userId, key],
-  )).rows[0].completed_month;
-  if (granted) {
-    await client.query("UPDATE redline_users SET bonus_rides_this_month=bonus_rides_this_month+1 WHERE id=$1", [userId]);
-    usage.bonus++;
-    usage.allowed++;
-    usage.can_start = usage.used < usage.allowed;
-  }
-  return {
-    granted, completed_month: completedMonth, usage,
-    message: granted ? REWARD_MESSAGE : completedMonth === usage.month
-      ? "This simulated reward was already completed."
-      : "This reward was completed in an earlier UTC month. Start a new simulation for this month's bonus.",
-  };
 }

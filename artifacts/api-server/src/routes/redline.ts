@@ -6,8 +6,8 @@ import { z } from "zod/v4";
 import { models, entities, getModel, haversine, type Entity, type Row } from "../lib/redline-models";
 import { entityAccessSql, rideAccessSql, mediaAccessSql, notBlockedSql, profileAccessSql } from "../lib/ride-access";
 import { prepareMedia } from "../lib/ride-media";
-import { CompleteSimulatedRideRewardBody, CompleteSimulatedRideRewardResponse } from "@workspace/api-zod";
-import { readUsage, requireRideCredit, discardRecording, completeReward, SHORT_RIDE_MESSAGE } from "../lib/ride-allowance";
+import { readUsage, requireRideCredit, discardRecording, SHORT_RIDE_MESSAGE } from "../lib/ride-allowance";
+import rewardedAdsRouter from "./rewarded-ads";
 import { identity, type User } from "../lib/redline-identity";
 import rideReminders from "./ride-reminders";
 import appTourRouter from "./app-tour";
@@ -39,6 +39,7 @@ router.use((_req, res, next) => {
 });
 router.use("/reminders", rideReminders);
 router.use("/billing", billingRouter);
+router.use("/rewards", rewardedAdsRouter);
 router.use("/app-tour", appTourRouter);
 router.use("/preferences", accountPreferencesRouter);
 router.use("/garage", garageRouter);
@@ -153,13 +154,6 @@ router.post("/start-eligibility", asyncRoute(async (req, res) => {
   // Saving rechecks under the same lock, so simultaneous recordings cannot overspend.
   res.json(await transaction(client => readUsage(client, user.id)));
 }));
-router.post("/rewards", asyncRoute(async (req, res) => {
-  const user = (await identity(req, true))!;
-  const input = CompleteSimulatedRideRewardBody.parse(req.body);
-  const result = await transaction(client => completeReward(client, user.id, input.idempotency_key));
-  res.json(CompleteSimulatedRideRewardResponse.parse(result));
-}));
-
 router.get("/data", asyncRoute(async (req, res) => {
   const user = await identity(req);
   if (user) {
