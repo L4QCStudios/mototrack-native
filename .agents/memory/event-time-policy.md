@@ -36,3 +36,12 @@ timezone must not change whether the meeting date is in the past.
 
 **How to apply:** Compare local calendar days in the event zone, not UTC
 timestamps. Keep today valid and retain the existing DST ambiguity rules.
+
+A timezone obtained from a replacement meeting pin is a visible suggestion,
+not permission to change an existing event's timezone or scheduled interval.
+
+**Why:** Hosts can plan remote meetings across timezone borders; moving a pin
+must not silently reinterpret the schedule riders already agreed to.
+
+**How to apply:** Keep location-only edits separate from rescheduling. Show the
+point's suggested zone and the retained schedule zone before confirmation.

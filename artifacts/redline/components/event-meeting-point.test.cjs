@@ -10,7 +10,7 @@ const find = (node, predicate) => {
   if (Array.isArray(node)) { for (const child of node) { const found = find(child, predicate); if (found) return found; } }
   else return predicate(node) ? node : find(node.props?.children, predicate);
 };
-function harness(initial = null) {
+function harness(initial = null, options = {}) {
   let cursor = 0, tree, value = initial, resolver = null, owner = 'fixture-owner';
   const cells = [], effects = [], requests = [], selections = [], centers = [];
   const cell = initial => {
@@ -29,8 +29,12 @@ function harness(initial = null) {
     'react-native': { View: 'View', Platform: { OS: 'web' }, Linking: {} },
     '@/lib/data': { useRedline: () => ({ uid: owner }) },
     '@/lib/localization/runtime': { numberInput: Number },
-    '@/lib/event-location': { currentEventArea: async (ask, uid) => { centers.push({ ask, uid }); return fixture; } },
-    './EventAreaField': { EventAreaField: 'EventAreaField' }, './event-meeting-map': { EventMeetingMap: 'Map' },
+    '@/lib/event-location': { currentEventArea: async (ask, uid) => {
+      centers.push({ ask, uid });
+      if (options.denied) throw new Error('Allow location or choose a city to find nearby events.');
+      return fixture;
+    } },
+    './EventCityAreaField': { EventCityAreaField: 'EventCityAreaField' }, './event-meeting-map': { EventMeetingMap: 'Map' },
     '@workspace/api-client-react': { getEventAreas: async point => {
       requests.push(JSON.parse(JSON.stringify(point)));
       return resolver ? resolver() : { items: [{ ...fixture, ...point }] };
@@ -50,6 +54,7 @@ function harness(initial = null) {
     render() {
       cursor = 0;
       tree = exports.EventMeetingPointField({ value, onPendingChange: () => { value = null; },
+        scheduleTimezone: options.scheduleTimezone,
         onSelect: area => { value = area; selections.push(area); } });
       while (effects.length) effects.shift()();
       return tree;
@@ -61,7 +66,11 @@ function harness(initial = null) {
       h.node('meeting-point-lat').props.onChangeText(lat);
       h.node('meeting-point-lng').props.onChangeText(lng); h.render();
     },
-    async confirm() { h.node('meeting-point-confirm').props.onPress(); await h.settle(); },
+    async check() { h.node('meeting-point-confirm').props.onPress(); await h.settle(); },
+    async confirm() {
+      await h.check();
+      if (h.node('meeting-point-preview')) await h.check();
+    },
     get value() { return value; }, get tree() { return tree; },
     fail() { resolver = async () => { throw new Error('Area lookup unavailable'); }; },
     wait(promise) { resolver = () => promise; },
@@ -82,6 +91,40 @@ test('a precise map tap is confirmed at full precision with its matching timezon
   await h.confirm();
   assert.deepEqual(h.requests, [{ lat: fixture.lat, lng: fixture.lng }]);
   assert.equal(h.value.timezone, fixture.timezone);
+});
+test('timezone suggestion is visible before explicit confirmation and changes invalidate it', async () => {
+  const h = harness(fixture, { scheduleTimezone: 'Europe/Rome' });
+  h.edit('45.123456', '-110.654321'); await h.check();
+  assert.equal(h.selections.length, 0);
+  const preview = JSON.stringify(h.node('meeting-point-preview'));
+  assert.match(preview, /America\/Denver/);
+  assert.match(preview, /existing schedule stays in Europe\/Rome/);
+  assert.equal(h.node('meeting-point-confirm').props.label, 'Use this meeting point');
+  h.edit('45.2', '-110.6');
+  assert.equal(h.node('meeting-point-preview'), undefined);
+  await h.confirm();
+  assert.equal(h.value.lat, 45.2); assert.equal(h.requests.length, 2);
+});
+test('denied GPS leaves a working world map and remote coordinate planning', async () => {
+  const h = harness(null, { denied: true }); await h.settle();
+  assert.equal(find(h.tree, node => node.type === 'Map').props.overview, true);
+  h.node('meeting-point-current').props.onPress(); await h.settle();
+  assert.match(find(h.tree, node => node.type === 'Message').props.text, /Allow location/);
+  h.edit('45.123456', '-110.654321');
+  h.node('meeting-point-center').props.onPress(); h.render();
+  const map = find(h.tree, node => node.type === 'Map');
+  assert.equal(map.props.center.lat, 45.123456); assert.equal(map.props.overview, false);
+  await h.confirm();
+  assert.equal(h.value.lng, -110.654321);
+  assert.deepEqual(h.centers.map(c => c.ask), [false, true]);
+});
+test('remote city centering never confirms a city as the meeting point', async () => {
+  const h = harness(null, { denied: true }); await h.settle();
+  find(h.tree, node => node.type === 'EventCityAreaField').props.onSelect(fixture);
+  h.render();
+  assert.equal(h.node('meeting-point-confirm').props.disabled, true);
+  assert.equal(find(h.tree, node => node.type === 'Map').props.center.lat, fixture.lat);
+  assert.equal(h.selections.length, 0);
 });
 test('edited coordinates invalidate a confirmed point and preserve same-frame text edits', async () => {
   const h = harness(fixture);

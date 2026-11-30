@@ -83,8 +83,8 @@ export default function EventDetail() {
           <Button label={areaEditor ? 'Keep event area' : ev.location_lat == null ? 'Set event area' : 'Change event area'} variant="outline" size="sm"
             onPress={() => setAreaEditor(!areaEditor)} testID="edit-event-area" />
           {ev.location_lat == null ? <Body muted>Set a public area so nearby riders can find this event.</Body> : null}
-          {areaEditor ? <><Body muted>This changes the approximate public area, not the event’s scheduled times.</Body>
-            <EventMeetingPointField disabled={busy} value={ev.location_lat == null || ev.location_lng == null ? null :
+          {areaEditor ? <><Body muted>This changes the public meeting point, not the event’s scheduled times.</Body>
+            <EventMeetingPointField disabled={busy} scheduleTimezone={eventZone} value={ev.location_lat == null || ev.location_lng == null ? null :
               { lat: ev.location_lat, lng: ev.location_lng, label: ev.region || 'Event area', timezone: eventZone }}
               onSelect={async area => {
                 setBusy(true); setErr(null);

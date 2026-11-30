@@ -7,8 +7,9 @@ import { Message } from '@workspace/mototrack-ui/components/native/alert';
 import 'leaflet/dist/leaflet.css';
 
 export type MeetingPoint = { lat: number; lng: number };
-export function EventMeetingMap({ center, point, onPick, disabled }: {
+export function EventMeetingMap({ center, point, onPick, disabled, overview = false }: {
   center: EventArea; point: MeetingPoint | null; onPick: (point: MeetingPoint) => void; disabled?: boolean;
+  overview?: boolean;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<LeafletMap | null>(null);
@@ -22,7 +23,7 @@ export function EventMeetingMap({ center, point, onPick, disabled }: {
     setReady(false); setFailed(false);
     void import('leaflet').then(L => {
       if (!live || !container.current) return;
-      const next = L.map(container.current, { scrollWheelZoom: false }).setView([center.lat, center.lng], 14);
+      const next = L.map(container.current, { scrollWheelZoom: false }).setView([center.lat, center.lng], overview ? 2 : 14);
       map.current = next;
       const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
@@ -32,7 +33,7 @@ export function EventMeetingMap({ center, point, onPick, disabled }: {
       setReady(true);
     }).catch(() => { if (live) setFailed(true); });
     return () => { live = false; map.current?.remove(); map.current = null; marker.current = null; };
-  }, [center.lat, center.lng]);
+  }, [center.lat, center.lng, overview]);
   useEffect(() => {
     if (!ready || !map.current) return;
     marker.current?.remove(); marker.current = null;

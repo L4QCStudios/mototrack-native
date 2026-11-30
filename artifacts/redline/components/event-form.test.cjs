@@ -247,6 +247,8 @@ for (const [zone, now, expected] of [
 }
 test('create does not finish until existing collection refresh is requested and completed', async () => {
   const keys = [], api = { getGetCrossedRidersQueryKey: () => ['/crossed/'], getGetRideUsageQueryKey: () => ['/usage'],
+    getGetPersonalStatsQueryKey: () => ['/stats'],
+    getGetRideSocialQueryKey: () => ['/social'], getListRedlineEntitiesQueryKey: entity => ['/entities', entity],
     getGetRedlineDataQueryKey: () => ['/data'], getGetGarageQueryKey: () => ['/garage'], useCreateRedlineEntity: () => ({ mutateAsync: async () => ({ id: 'fixture' }) }),
     useUpdateRedlineEntity: () => ({}), useDeleteRedlineEntity: () => ({}), useUploadRedlinePhoto: () => ({}) };
   let finishRefresh;
@@ -254,7 +256,8 @@ test('create does not finish until existing collection refresh is requested and 
   let reportRefresh;
   const requested = new Promise(resolve => { reportRefresh = resolve; });
   const { useWrite } = load(path.join(root, 'lib/data.ts'), {
-    react: {}, '@clerk/expo': {}, '@workspace/api-client-react': api,
+    react: { useRef: value => ({ current: value }) }, '@clerk/expo': { useAuth: () => ({ userId: 'fixture-owner' }) },
+    'expo-router': {}, '@workspace/api-client-react': api,
     '@tanstack/react-query': { useQueryClient: () => ({ invalidateQueries(options) { keys.push(options); reportRefresh(); return refresh; } }) },
   });
   let completed = false;
