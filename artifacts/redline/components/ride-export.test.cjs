@@ -7,7 +7,7 @@ const ts = require('typescript');
 const babel = require('@babel/core');
 const i18nPlugin = require('../scripts/i18n-plugin.cjs');
 function harness(os = 'ios') {
-  const h = { uid: 'owner-a', requests: [], saved: 0, closed: false, settings: 0, copied: [] };
+  const h = { uid: 'owner-a', rideId: 'ride-a', requests: [], saved: 0, closed: false, settings: 0, copied: [], compositions: [] };
   const cells = [], effects = []; let index = 0;
   const same = (a, b) => a && b && a.length === b.length && a.every((x, i) => Object.is(x, b[i]));
   const React = {
@@ -20,6 +20,7 @@ function harness(os = 'ios') {
   };
   class PhotoError extends Error { constructor() { super('Denied'); this.canAskAgain = false; } }
   const png = { png_base64: 'test-png', width: 1600, height: 400, route_included: false };
+  const cancelComposition = () => {};
   h.image = png;
   const ports = {
     react: React, 'react/jsx-runtime': { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }) },
@@ -34,6 +35,12 @@ function harness(os = 'ios') {
   }).code;
   const exports = {}, code = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
   vm.runInNewContext(code, { exports, require: id => {
+    if (id.endsWith('/composition')) return { DEFAULT_PLACEMENT: { x: 0.5, y: 0.95, scale: 0.9 } };
+    if (id.endsWith('/photo')) return { pickExportPhoto: async () => { if (h.photoError) throw Error('Unsupported image'); return h.pendingPhoto ?? h.selectedPhoto ?? null; } };
+    if (id.endsWith('/use-composer')) return { usePhotoComposer: () => ({ composer: null, cancelComposition, composePhoto: async (photo, image, placement) => {
+      h.compositions.push({ photo, image, placement }); if (h.composeError) throw Error('Composition failed');
+      return h.pendingComposition ?? { ...image, width: photo.width, height: photo.height, png_base64: 'composed-png' };
+    } }) };
     if (id === 'expo-clipboard') return { setStringAsync: async text => { if (h.copyFail) throw Error('Clipboard unavailable'); h.copied.push(text); } };
     if (ports[id]) return ports[id];
     if (id === '@/lib/localization/runtime') return {
@@ -57,7 +64,7 @@ function harness(os = 'ios') {
     return [node, ...nodes(node.props?.children)];
   }
   h.render = () => {
-    index = 0; const tree = exports.RideExportSheet({ open: !h.closed, onClose: () => { h.closed = true; }, rideId: 'ride-a' });
+    index = 0; const tree = exports.RideExportSheet({ open: !h.closed, onClose: () => { h.closed = true; }, rideId: h.rideId });
     while (effects.length) effects.shift()();
     return nodes(tree);
   };
@@ -136,4 +143,51 @@ test('permanent Photos denial offers Settings and an alternative Share action', 
 test('web shows Download PNG rather than a misleading Photos save button', async () => {
   const h = harness('web'); assert.ok(!h.find('export-save-photos')); await h.press('export-ack');
   await h.press('export-download-png'); assert.equal(h.requests.length, 1); assert.ok(h.find('export-download'));
+});
+test('photo composition stays local, positions the overlay and preserves explicit privacy choices', async () => {
+  const h = harness(); h.selectedPhoto = { uri: 'data:image/jpeg;base64,local-photo', width: 1200, height: 1600 };
+  await h.press('export-choose-photo');
+  assert.equal(h.requests.length, 0);
+  assert.equal(h.find('export-layout-card').disabled, true);
+  await h.press('export-layout-card'); await h.press('export-layout-stamp');
+  await h.press('export-position-left'); await h.press('export-position-top'); await h.press('export-size-small');
+  await h.press('export-ack'); await h.press('export-preview');
+  assert.equal(h.requests[0].data.layout, 'stamp');
+  assert.equal(h.requests[0].data.include_route, false); assert.equal(h.requests[0].data.include_title, false);
+  assert.ok(!JSON.stringify(h.requests).includes('local-photo'), 'never upload photo bytes');
+  assert.deepEqual(JSON.parse(JSON.stringify(h.compositions[0].placement)), { x: .05, y: .05, scale: .5 });
+  assert.match(h.find('export-preview-image').source.uri, /composed-png/);
+  await h.press('export-save-photos');
+  assert.equal(h.compositions.length, 2); assert.equal(h.saved, 1);
+  await h.press('export-remove-photo'); await h.press('export-share-png');
+  assert.equal(h.compositions.length, 2, 'removing the photo returns to transparent PNG');
+  assert.equal(h.requests.length, 3); assert.equal(h.requests[2].data.layout, 'stamp');
+});
+test('picker cancellation retains an existing composition and failed picking offers retry', async () => {
+  const h = harness(); await h.press('export-choose-photo'); assert.equal(h.find('export-remove-photo'), undefined);
+  h.selectedPhoto = { uri: 'local', width: 800, height: 600 }; await h.press('export-choose-photo');
+  h.selectedPhoto = null; await h.press('export-choose-photo'); assert.ok(h.find('export-remove-photo'));
+  h.photoError = true; await h.press('export-choose-photo'); assert.ok(h.find('export-photo-error'));
+  assert.equal(h.requests.length, 0);
+});
+test('closing, changing rides or switching accounts discards a pending photo selection', async () => {
+  for (const stop of ['close', 'ride', 'account']) {
+    const h = harness(); let resolve; h.pendingPhoto = new Promise(r => { resolve = r; });
+    const pending = h.press('export-choose-photo');
+    if (stop === 'close') await h.press('export-close');
+    else if (stop === 'ride') { h.rideId = 'ride-b'; h.render(); }
+    else { h.uid = 'owner-b'; h.render(); }
+    resolve({ uri: 'private-photo', width: 800, height: 600 }); await pending;
+    assert.equal(h.find('export-remove-photo'), undefined); assert.equal(h.saved, 0);
+  }
+});
+test('composition failure does not save and stale composition cannot be delivered', async () => {
+  const h = harness(); h.selectedPhoto = { uri: 'local', width: 800, height: 600 };
+  await h.press('export-choose-photo'); await h.press('export-ack');
+  h.composeError = true; await h.press('export-save-photos'); assert.ok(h.find('export-error')); assert.equal(h.saved, 0);
+  h.composeError = false; let resolve; h.pendingComposition = new Promise(r => { resolve = r; });
+  const pending = h.press('export-save-photos');
+  // Wait for the overlay request to reach the local compositor.
+  await new Promise(r => setImmediate(r));
+  await h.press('export-close'); resolve(h.image); await pending; assert.equal(h.saved, 0);
 });

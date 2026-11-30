@@ -32,3 +32,15 @@ Standalone share cards promote MotoTrack app downloads, not downloads of a publi
 **Why:** The user wants shared rider posts to advertise MotoTrack and selected the app-download destination.
 
 **How to apply:** Use only an owner-configured public app/store/landing URL. Never substitute the private preview address or invent a store listing. Leave the URL and QR absent, with an explicit unavailable state, until a real destination exists. A PNG cannot carry a clickable link, so pair its printed URL/QR with copyable sharing text.
+
+Native SVG snapshot dimensions are platform-dependent: iOS UIKit uses screen-density points while Android's bitmap API uses pixels.
+
+**Why:** A requested 1920-point image can become a 5760-pixel PNG on a 3x iPhone, exceeding export limits and memory expectations even though Android's same request is correct.
+
+**How to apply:** Bound native snapshot allocation using the screen density on iOS, then normalize to exact pixel dimensions with a scale-1 renderer. Do not treat mocked dimensions or a successful native JavaScript bundle as proof of physical gallery compatibility.
+
+Android SVG images do not emit load events when their bitmap is already in Fresco's memory cache.
+
+**Why:** Waiting exclusively for SVG image load events hangs the normal preview-then-save flow even though the photo is decoded and drawable.
+
+**How to apply:** Use readiness that covers both cold and warm caches and keep decoded bitmaps available during capture. Test repeated composition of the same photo without firing any SVG load events.
