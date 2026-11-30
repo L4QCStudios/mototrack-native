@@ -17,6 +17,7 @@
     "#hooks/*": "./src/hooks/*.tsx"
   },
   "scripts": {
+    "test:native": "node --test scripts/native-controls.test.cjs",
     "tokens": "node scripts/build-tokens.mjs",
     "dev": "vite --config vite.config.ts --host 0.0.0.0",
     "prebuild": "node scripts/build-tokens.mjs",
@@ -26,17 +27,17 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "peerDependencies": {
+    "@expo-google-fonts/inter": ">=0.4 <0.5",
+    "@expo-google-fonts/jetbrains-mono": ">=0.4 <0.5",
+    "@expo-google-fonts/space-grotesk": ">=0.4 <0.5",
+    "@expo/vector-icons": ">=15 <16",
+    "expo-font": ">=58 <59",
+    "expo-haptics": ">=58 <59",
     "react": ">=18",
     "react-dom": ">=18",
     "react-native": ">=0.88 <0.89",
-    "react-native-svg": ">=15 <16",
-    "expo-font": ">=58 <59",
-    "expo-haptics": ">=58 <59",
     "react-native-safe-area-context": ">=5 <6",
-    "@expo/vector-icons": ">=15 <16",
-    "@expo-google-fonts/inter": ">=0.4 <0.5",
-    "@expo-google-fonts/space-grotesk": ">=0.4 <0.5",
-    "@expo-google-fonts/jetbrains-mono": ">=0.4 <0.5"
+    "react-native-svg": ">=15 <16"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
@@ -99,13 +100,16 @@
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "^5.0.4",
+    "esbuild": "0.28.2",
     "expo-font": "58.0.12",
     "expo-haptics": "58.0.8",
+    "jsdom": "29.0.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
     "react-native-safe-area-context": "5.11.1",
     "react-native-svg": "15.16.0",
+    "react-native-web": "0.21.4",
     "tailwindcss": "^4.1.14",
     "vite": "^7.3.0"
   }

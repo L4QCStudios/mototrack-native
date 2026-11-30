@@ -13,6 +13,11 @@ light mark colors and mobile navigation. No app accounts or ride data were used.
 The repeatable check is `scripts/check-pilot.mjs`; it expects the managed preview
 running and a local headless Chromium debugging endpoint on port9223.
 
+For isolated shared **React Native** control checks (rather than the web
+primitives above), run `pnpm --filter @workspace/mototrack-ui run test:native`
+from the repository root. See [native-controls-checks.md](native-controls-checks.md)
+for coverage and the DOM/device verification boundary.
+
 Only the supplied palette and three font families are used. Additional named
 metrics describe reference-page layout and supplied geometry, not new visual
 brand choices. The 28px button padding is the user-approved spacing exception.
