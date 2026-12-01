@@ -17,7 +17,8 @@ import { baselineCycles, cancelServiceAlerts } from "../lib/garage";
 import { requireBikeAccess, prepareGarageAddition, unlockedBikeSql, lockedBikeIdentity } from "../lib/garage-access";
 import { recordSuccessfulRide } from "../lib/ride-reminders/store";
 import socialRouter from "./ride-social";
-import { serializeEntity, indexRide, isBlocked, invalidatePerson } from "../lib/social/store";
+import { serializeEntity, indexRide, isBlocked, invalidatePerson, lockPeople } from "../lib/social/store";
+import { queueRideNotification } from "../lib/social/ride-notifications";
 import { validateAssociations, attachGroup } from "../lib/social/associations";
 import { encounters } from "../lib/social/views";
 import { runSocialJobs } from "../lib/social/worker";
@@ -237,6 +238,7 @@ router.post("/entities/:entity", asyncRoute(async (req, res) => {
     await lockActiveUser(client, user.id, entity === "Ride" || entity === "Motorcycle");
     if (entity === "Motorcycle") await prepareGarageAddition(client, user.id, data);
     const rider = await ensureRider(user, client);
+    let reactionOwner: string | undefined;
     if (entity === "Rider") fail(409, "Your rider profile already exists. Edit your profile instead.");
     if (entity === "Ride") {
       const usage = await readUsage(client, user.id);
@@ -308,10 +310,14 @@ router.post("/entities/:entity", asyncRoute(async (req, res) => {
       await client.query("UPDATE motorcycles SET is_primary=false, updated_date=now() WHERE created_by_id=$1", [user.id]);
     }
     if (entity === "RideKudos" || entity === "RideComment") {
+      const parent = (await client.query("SELECT created_by_id FROM rides WHERE id=$1", [data.ride_id])).rows[0];
+      if (!parent) fail(404, "Ride not found");
+      await lockPeople(client, [user.id, parent.created_by_id]);
       const values: unknown[] = [data.ride_id];
       const access = rideAccessSql(user, v => { values.push(v); return "$" + values.length; });
       const exists = await client.query(`SELECT id FROM rides WHERE id=$1 AND ${access} FOR SHARE`, values);
       if (!exists.rows.length) fail(404, "Ride not found");
+      reactionOwner = parent.created_by_id;
       if (entity === "RideKudos") data.giver_name = rider.display_name;
       else { data.author_name = rider.display_name; data.author_avatar = rider.avatar_url || ""; }
     }
@@ -336,6 +342,7 @@ router.post("/entities/:entity", asyncRoute(async (req, res) => {
     await prepareMedia(client, data, user.id);
     if (entity === "Ride") await validateAssociations(client, data, user.id);
     let record = await insert(client, model.table, data, user.id);
+    if (reactionOwner) await queueRideNotification(client, entity, record, reactionOwner, rider);
     if (entity === "Ride") {
       record = await indexRide(client, record);
       await attachGroup(client, record, user.id);
@@ -350,7 +357,7 @@ router.post("/entities/:entity", asyncRoute(async (req, res) => {
       ? { ...created, locked: false } : lockedBikeIdentity(created)
     : await serializeEntity(entity, created, user);
   res.status(created.discarded ? 200 : 201).json(normalizeRead(response));
-  if (entity === "Ride" && process.env.NODE_ENV !== "test") void runSocialJobs().catch(() => {});
+  if (["Ride", "RideKudos", "RideComment"].includes(entity) && process.env.NODE_ENV !== "test") void runSocialJobs().catch(() => {});
 }));
 
 router.patch("/entities/:entity/:id", asyncRoute(async (req, res) => {
@@ -460,6 +467,11 @@ router.delete("/entities/:entity/:id", asyncRoute(async (req, res) => {
       return;
     }
     if (entity === "RoadRating") await client.query("UPDATE roads SET rating_sum=greatest(0,rating_sum-$1),rating_count=greatest(0,rating_count-1),updated_date=now() WHERE id=$2", [record.stars, record.road_id]);
+    if (entity === "RideKudos" || entity === "RideComment") {
+      const key = entity === "RideKudos" ? `ride-cheer:${record.ride_id}:${record.created_by_id}` : `ride-comment:${record.id}`;
+      // Keep the dedupe marker: toggling a cheer must not repeatedly notify the owner.
+      await client.query("UPDATE social_notifications SET push_state='cancelled' WHERE dedupe_key=$1", [key]);
+    }
     // Keep the exported app's soft-reference deletion semantics.
     await client.query(`DELETE FROM "${model.table}" WHERE id=$1`, [req.params.id]);
   });

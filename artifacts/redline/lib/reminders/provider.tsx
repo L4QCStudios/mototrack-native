@@ -26,11 +26,12 @@ let pendingReminder: { owner: string; route: '/record' | '/garage' } | null = nu
 let pendingSocial: { owner: string; data: Record<string, unknown> } | null = null;
 function openSocial(data: Record<string, unknown>) {
   const route = typeof data.route === 'string' ? data.route : '';
-  const match = route.match(/^\/(groups|riders|events)\/([A-Za-z0-9_-]{1,128})$/);
+  const match = route.match(/^\/(groups|riders|events|rides)\/([A-Za-z0-9_-]{1,128})$/);
   if (!match) return;
   if (data.kind === 'group' && match[1] === 'groups') router.push({ pathname: '/groups/[groupId]', params: { groupId: match[2]! } });
   if (data.kind === 'follow' && match[1] === 'riders') router.push({ pathname: '/riders/[riderId]', params: { riderId: match[2]! } });
   if (data.kind === 'event-reminder' && match[1] === 'events') router.push({ pathname: '/events/[eventId]', params: { eventId: match[2]! } });
+  if ((data.kind === 'ride_cheer' || data.kind === 'ride_comment') && match[1] === 'rides') router.push({ pathname: '/rides/[rideId]', params: { rideId: match[2]! } });
 }
 function SessionReminders({ owner, children }: { owner: string | null; children: React.ReactNode }) {
   const recording = useRecording();
@@ -152,7 +153,7 @@ function SessionReminders({ owner, children }: { owner: string | null; children:
       const destination = data.kind === 'garage-service' ? '/garage' : '/record';
       // Never reveal the previous rider's account when a notification is opened after switching.
       if (!current.current.owner) {
-        if (data.kind === 'group' || data.kind === 'follow' || data.kind === 'event-reminder') {
+        if (data.kind === 'group' || data.kind === 'follow' || data.kind === 'event-reminder' || data.kind === 'ride_cheer' || data.kind === 'ride_comment') {
           pendingReminder = null;
           pendingSocial = { owner: String(data.owner_id), data }; router.push('/login'); return;
         }
@@ -161,7 +162,7 @@ function SessionReminders({ owner, children }: { owner: string | null; children:
         router.push('/login'); return;
       }
       if (data.owner_id !== current.current.owner) return;
-      if (data.kind === 'group' || data.kind === 'follow' || data.kind === 'event-reminder') { openSocial(data); return; }
+      if (data.kind === 'group' || data.kind === 'follow' || data.kind === 'event-reminder' || data.kind === 'ride_cheer' || data.kind === 'ride_comment') { openSocial(data); return; }
       router.push(destination);
     },
     () => { void refreshRef.current(); },

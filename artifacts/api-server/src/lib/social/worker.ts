@@ -11,6 +11,7 @@ import { canReadRide, purgeExpiredRaw } from "./store";
 import { groupView } from "./views";
 import type { Row } from "../redline-models";
 import { processLeaderboardJobs } from "../leaderboard/proofs";
+import { liveRideNotificationSql, socialNotificationRoute } from "./ride-notifications";
 
 export async function matchSavedPair(a: Row, b: Row) {
   await inTransaction(async c => {
@@ -121,7 +122,7 @@ async function deliverNotifications() {
     try {
       await c.query("BEGIN");
       await lockPeople(c, [row.owner_id, row.actor_id]);
-      const live = (await c.query("SELECT 1 FROM social_notifications WHERE id=$1 AND push_state='dispatching'", [row.id])).rowCount;
+      const live = (await c.query(`SELECT 1 FROM social_notifications n WHERE n.id=$1 AND n.push_state='dispatching' AND ${liveRideNotificationSql}`, [row.id])).rowCount;
       const group = row.kind === "group" ? await groupView(c, row.target_id, { id: row.owner_id }) : null;
       if (!live || await isBlocked(c, row.owner_id, row.actor_id) || row.kind === "group" && group?.my_status !== "suggested") {
         await c.query("UPDATE social_notifications SET push_state='cancelled' WHERE id=$1", [row.id]);
@@ -132,7 +133,7 @@ async function deliverNotifications() {
           try {
             const ticket = await expoTransport.send({ to: target.token, title: "MotoTrack", body: row.message, ...silentPushOptions(target),
               expiration: Math.floor(Date.now() / 1000) + 3600, collapseId: row.id,
-              data: { kind: row.kind, owner_id: row.owner_id, route: row.kind === "group" ? `/groups/${row.target_id}` : `/riders/${row.actor_id}` } });
+              data: { kind: row.kind, owner_id: row.owner_id, route: socialNotificationRoute(row.kind, row.kind === "follow" ? row.actor_id : row.target_id) } });
             if (ticket.status !== "ok") uncertain = true;
           } catch { uncertain = true; }
         }

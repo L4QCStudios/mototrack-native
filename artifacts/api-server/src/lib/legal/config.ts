@@ -4,6 +4,7 @@ import { legalDocuments } from "./content";
 
 type LegalSettings = {
   publisherName: string | null; supportEmail: string | null; policyVersion: string;
+  publisherCountry: string | null; minimumAccountAge: number | null; iosEula: string | null;
   reviewStatus: string; reviewedContentSha256: string | null; effectiveDate: string | null;
   retentionPolicyApproved: boolean;
 };
@@ -13,6 +14,8 @@ export function legalContentSha256() {
   return createHash("sha256").update(JSON.stringify({
     documents: legalDocuments, publisherName: settings.publisherName,
     supportEmail: settings.supportEmail, policyVersion: settings.policyVersion,
+    publisherCountry: settings.publisherCountry, minimumAccountAge: settings.minimumAccountAge,
+    iosEula: settings.iosEula,
     effectiveDate: settings.effectiveDate, retentionPolicyApproved: settings.retentionPolicyApproved,
   })).digest("hex");
 }
@@ -23,6 +26,7 @@ export function getLegalConfig() {
     unresolved: [
       ...(!settings.publisherName ? ["Public publisher identity is not confirmed."] : []),
       ...(!settings.supportEmail ? ["A monitored public support contact is not confirmed."] : []),
+      "The intended minimum account age must be enforced across registration and sign-in before release; the 18+ discovery check is separate.",
       "Draft wording, retention, provider deletion, legal terms and language review need publisher approval.",
       "Public hosting and production service verification are not complete.",
     ],

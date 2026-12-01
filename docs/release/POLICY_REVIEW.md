@@ -8,6 +8,15 @@ publication. All three draft documents display the same details; the Support
 contact opens an email composer without including account identifiers, ride
 routes or other private data.
 
+The owner also confirmed:
+
+- Publisher country: United States of America. No state-specific governing law
+  or court venue has been selected.
+- Intended minimum account age: 16. This does not lower existing 18+ discovery
+  restrictions or establish that an account-wide age gate is implemented.
+- iOS application license: Apple's standard EULA. The Terms draft links to
+  Apple's official hosted agreement rather than copying or modifying it.
+
 The intended subscriptions remain USD 5.99/month and USD 34.99/year, both
 auto-renewing with the same Pro access. Contact confirmation does not authorize
 charges, enable Test Store purchases or approve an agreement.
@@ -28,6 +37,7 @@ notice and must not be submitted as approved policies.
 
 | Area | Observed implementation | Not established by this review |
 | --- | --- | --- |
+| Account age | Registration offers email/password and Google sign-in without a mandatory app-wide age check. Existing private birth-date controls limit adult-only discovery. | Enforcement of the owner's selected 16+ account minimum across account creation, sign-in and server access. |
 | App account deletion | The authenticated, confirmed deletion command removes the app account, associated rides, motorcycles, owned media and community records in a transaction. | End-to-end production deletion, backup expiration, every provider's retention rules or local copies on other phones. |
 | Authentication deletion | A deletion marker prevents stale authentication from recreating the app account. A worker queues Clerk account deletion and retries failures. | Successful production worker operation or a guaranteed completion deadline. |
 | Raw GPS | Cleanup code uses a 90-day raw-GPS retention window. | A production-enforced deadline or deletion of all derived routes and exported copies after 90 days. |
@@ -41,13 +51,16 @@ has supplied a name, email address or general approval to prepare the app.
 
 ## Decisions and evidence still needed
 
-1. **Publisher jurisdiction and intended audience.** Confirm the publisher's
-   country/state or province, minimum account age, children's handling and
-   intended launch territories. The feature-specific adult discovery check does
-   not establish an app-wide age requirement or international legal compliance.
-2. **Applicable terms and EULA.** Choose the iOS license approach and review
-   content permissions, acceptable use, consumer rights, liability and dispute
-   provisions. Do not silently choose a jurisdiction or adopt a custom EULA.
+1. **Audience implementation and regional handling.** Enforce the confirmed
+   minimum age of 16 across email registration, social sign-in and authenticated
+   server access before claiming it is operational. Preserve account-deletion
+   access, existing data and stronger adult-only discovery protections. Review
+   minors' handling and intended launch territories. The country supplied does
+   not establish state-specific governing law or international legal compliance.
+2. **Remaining terms.** Use the selected Apple standard EULA for the iOS license
+   and review the remaining service/content permissions, acceptable use,
+   consumer rights, liability and dispute provisions. Do not silently choose a
+   court venue or extend Apple's iOS license to Android.
 3. **Retention and rights requests.** Approve actual retention for account data,
    saved routes/media, raw GPS, staged uploads, reports, logs, deletion markers,
    transaction records and backups. Verify provider/scheduler behavior before

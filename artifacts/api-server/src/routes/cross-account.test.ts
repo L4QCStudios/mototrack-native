@@ -6,6 +6,20 @@ import test from "node:test";
 import express from "express";
 import { pool } from "@workspace/db";
 import router from "./redline";
+import { catalogs } from "@workspace/i18n/catalogs";
+import { liveRideNotificationSql, rideNotificationCopy, socialNotificationRoute } from "../lib/social/ride-notifications";
+
+test("ride notification text covers every supported language and routes to the ride", () => {
+  assert.deepEqual(Object.keys(rideNotificationCopy).sort(), Object.keys(catalogs).sort());
+  for (const messages of Object.values(rideNotificationCopy)) {
+    assert.equal(messages.length, 2);
+    for (const message of messages) assert.match(message, /@\{handle\}/);
+  }
+  for (const kind of ["ride_cheer", "ride_comment"])
+    assert.equal(socialNotificationRoute(kind, "fixture-ride"), "/rides/fixture-ride");
+  assert.equal(socialNotificationRoute("group", "fixture-group"), "/groups/fixture-group");
+  assert.equal(socialNotificationRoute("follow", "fixture-rider"), "/riders/fixture-rider");
+});
 
 test("cross-account feeds, crew, reactions and event commitments agree", async t => {
   assert.notEqual(process.env.NODE_ENV, "production");
@@ -95,6 +109,48 @@ test("cross-account feeds, crew, reactions and event commitments agree", async t
       assert.equal((await read("RideComment", owner, { ride_id: publicId })).body.items.length, 1);
       assert.equal((await read("RideKudos", owner, { ride_id: publicId })).body.items.length, 1);
     });
+    await t.test("cheers and comments notify only the owner without exposing ride or comment text", async () => {
+      const rideMessages = (await request("/social", owner)).body.notifications.filter((n: any) => n.kind.startsWith("ride_"));
+      assert.deepEqual(rideMessages.map((n: any) => n.kind).sort(), ["ride_cheer", "ride_comment"]);
+      for (const n of rideMessages) {
+        assert.equal(n.target_id, publicId);
+        assert.equal(n.read, false);
+        assert.doesNotMatch(n.message, /Nice ride!|latitude|longitude/);
+      }
+      assert.equal((await request("/social", viewer)).body.notifications.filter((n: any) => n.kind.startsWith("ride_")).length, 0);
+      const comment = rideMessages.find((n: any) => n.kind === "ride_comment");
+      assert.equal((await action(viewer, { kind: "notification.read", target_id: comment.id })).status, 200);
+      assert.equal((await request("/social", owner)).body.notifications.find((n: any) => n.id === comment.id).read, false);
+      assert.equal((await action(owner, { kind: "notification.read", target_id: comment.id })).status, 200);
+      assert.equal((await request("/social", owner)).body.notifications.find((n: any) => n.id === comment.id).read, true);
+      assert.equal((await request("/entities/RideKudos", viewer, "POST", { ride_id: publicId })).status, 409);
+      assert.equal((await pool.query("SELECT count(*)::int AS n FROM social_notifications WHERE owner_id=$1 AND kind LIKE 'ride_%'", [owner])).rows[0].n, 2);
+    });
+    await t.test("self reactions do not notify and comment edits do not repeat alerts", async () => {
+      assert.equal((await request("/entities/RideComment", owner, "POST", { ride_id: publicId, body: "Own comment" })).status, 201);
+      assert.equal((await request("/entities/RideKudos", owner, "POST", { ride_id: publicId })).status, 201);
+      const comment = (await read("RideComment", owner, { ride_id: publicId })).body.items.find((c: any) => c.created_by_id === viewer);
+      assert.equal((await request(`/entities/RideComment/${comment.id}`, viewer, "PATCH", { body: "Edited text" })).status, 200);
+      assert.equal((await pool.query("SELECT count(*)::int AS n FROM social_notifications WHERE owner_id=$1 AND kind LIKE 'ride_%'", [owner])).rows[0].n, 2);
+    });
+    await t.test("recipient language, removed comments and repeated cheer toggles are respected", async () => {
+      await pool.query("UPDATE redline_users SET language='es' WHERE id=$1", [owner]);
+      const created = await request("/entities/RideComment", host, "POST", { ride_id: publicId, body: "Private comment body" });
+      assert.equal(created.status, 201);
+      const notification = (await pool.query("SELECT * FROM social_notifications WHERE dedupe_key=$1", [`ride-comment:${created.body.id}`])).rows[0];
+      assert.match(notification.message, /comentó tu ruta/);
+      assert.doesNotMatch(notification.message, /Private comment body/);
+      assert.equal((await request(`/entities/RideComment/${created.body.id}`, host, "DELETE")).status, 204);
+      assert.equal((await request("/social", owner)).body.notifications.some((n: any) => n.id === notification.id), false);
+      assert.equal((await pool.query(`SELECT 1 FROM social_notifications n WHERE n.id=$1 AND ${liveRideNotificationSql}`, [notification.id])).rowCount, 0);
+      const cheer = (await read("RideKudos", owner, { ride_id: publicId })).body.items.find((k: any) => k.created_by_id === viewer);
+      assert.equal((await request(`/entities/RideKudos/${cheer.id}`, viewer, "DELETE")).status, 204);
+      assert.equal((await request("/entities/RideKudos", viewer, "POST", { ride_id: publicId })).status, 201);
+      const rows = (await pool.query("SELECT * FROM social_notifications WHERE dedupe_key=$1", [`ride-cheer:${publicId}:${viewer}`])).rows;
+      assert.equal(rows.length, 1);
+      assert.equal(rows[0].push_state, "cancelled");
+      await pool.query("UPDATE redline_users SET language='en' WHERE id=$1", [owner]);
+    });
     await t.test("public events and one's own Going RSVP do not depend on profile discovery", async () => {
       const created = await request("/entities/Event", host, "POST", {
         title: "Connections fixture", event_date: "2099-06-02", timezone: "America/Denver",
@@ -125,6 +181,7 @@ test("cross-account feeds, crew, reactions and event commitments agree", async t
     });
     await t.test("blocking revokes both directions and unblocking does not restore crew access", async () => {
       assert.equal((await action(viewer, { kind: "block", target_id: owner })).status, 200);
+      assert.equal((await pool.query("SELECT count(*)::int AS n FROM social_notifications WHERE owner_id=$1 AND actor_id=$2", [owner, viewer])).rows[0].n, 0);
       assert.deepEqual(await ids(viewer), []);
       assert.equal((await request(`/entities/Ride/${publicId}`, viewer)).status, 404);
       assert.equal((await request("/entities/Friendship", owner, "POST", { requester_id: owner, recipient_id: viewer })).status, 404);
@@ -135,6 +192,14 @@ test("cross-account feeds, crew, reactions and event commitments agree", async t
       assert.equal((await request(`/entities/Event/${eventId}`, viewer)).status, 404);
       assert.equal((await request(`/social/events/${eventId}`, viewer)).status, 404);
       assert.equal((await request("/entities/EventRsvp", viewer, "POST", { event_id: eventId })).status, 404);
+    });
+    await t.test("deleted rides disappear from activity and fail push preflight", async () => {
+      const created = await request("/entities/RideComment", host, "POST", { ride_id: publicId, body: "A final fixture comment" });
+      assert.equal(created.status, 201);
+      const notification = (await pool.query("SELECT id FROM social_notifications WHERE dedupe_key=$1", [`ride-comment:${created.body.id}`])).rows[0];
+      assert.equal((await request(`/entities/Ride/${publicId}`, owner, "DELETE")).status, 204);
+      assert.equal((await request("/social", owner)).body.notifications.some((n: any) => n.id === notification.id), false);
+      assert.equal((await pool.query(`SELECT 1 FROM social_notifications n WHERE n.id=$1 AND ${liveRideNotificationSql}`, [notification.id])).rowCount, 0);
     });
   } finally {
     for (const table of ["ride_comments", "ride_kudos", "event_rsvps", "friendships", "rides", "events", "riders"])

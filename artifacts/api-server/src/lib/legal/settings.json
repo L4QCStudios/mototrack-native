@@ -1,6 +1,9 @@
 {
   "publisherName": "L4QC Studios",
   "supportEmail": "mototrackassistance@gmail.com",
+  "publisherCountry": "United States of America",
+  "minimumAccountAge": 16,
+  "iosEula": "apple_standard",
   "policyVersion": "pre-release-1",
   "reviewStatus": "draft",
   "reviewedContentSha256": null,

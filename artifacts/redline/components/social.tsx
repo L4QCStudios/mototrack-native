@@ -6,7 +6,7 @@ import {
   type SocialCommand, type SocialEncounter, type SocialNotification, type SocialResult, type SocialRider,
 } from '@workspace/api-client-react';
 import * as Linking from 'expo-linking';
-import { router } from 'expo-router';
+import { router, useIsFocused } from 'expo-router';
 import React, { useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { Message } from '@workspace/mototrack-ui/components/native/alert';
@@ -24,10 +24,11 @@ import type { Ride, RoutePoint } from '@/lib/types';
 import { useAppTour } from '@/lib/app-tour';
 
 /** Social state keyed by the signed-in uid; data for any other owner is never surfaced. */
-export function useSocial() {
+export function useSocial({ poll = false }: { poll?: boolean } = {}) {
   const { isLoaded, userId } = useAuth();
   const uid = userId ?? null;
-  const q = useGetRideSocial({ query: { queryKey: [...getGetRideSocialQueryKey(), uid ?? 'guest'], enabled: isLoaded && !!uid, staleTime: 15000 } });
+  const q = useGetRideSocial({ query: { queryKey: [...getGetRideSocialQueryKey(), uid ?? 'guest'], enabled: isLoaded && !!uid, staleTime: 15000,
+    refetchInterval: poll ? 20000 : false, refetchIntervalInBackground: false } });
   const data = q.data && uid && q.data.owner_id === uid ? q.data : undefined;
   return { data, uid, isLoading: !isLoaded || (!!uid && q.isLoading), isError: q.isError, error: q.error, refetch: () => { void q.refetch(); } };
 }
@@ -205,6 +206,7 @@ export function PublicSharingStatus() {
 function notifTarget(n: SocialNotification): (() => void) | null {
   const id = n.target_id;
   if (!id) return null;
+  if (n.kind === 'ride_cheer' || n.kind === 'ride_comment') return () => router.push({ pathname: '/rides/[rideId]', params: { rideId: id } });
   if (n.kind.includes('group')) return () => router.push({ pathname: '/groups/[groupId]', params: { groupId: id } });
   if (n.kind.includes('event')) return () => router.push({ pathname: '/events/[eventId]', params: { eventId: id } });
   return () => router.push({ pathname: '/riders/[riderId]', params: { riderId: id } });
@@ -212,7 +214,8 @@ function notifTarget(n: SocialNotification): (() => void) | null {
 
 /** In-app activity list (follows, group prompts, events). Opening an item marks it read. */
 export function ActivityPanel({ limit = 8 }: { limit?: number }) {
-  const social = useSocial();
+  const focused = useIsFocused();
+  const social = useSocial({ poll: focused });
   const { act } = useSocialAct();
   const [err, setErr] = useState<string | null>(null);
   if (!social.uid) return null;

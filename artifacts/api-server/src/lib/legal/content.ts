@@ -1,3 +1,7 @@
+import settings from "./settings.json";
+
+export const APPLE_STANDARD_EULA_URL = "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/";
+
 export type LegalSection = { id: string; title: string; paragraphs: string[]; bullets?: string[] };
 export type LegalDocument = { slug: "privacy" | "terms" | "support"; title: string; description: string; sections: LegalSection[] };
 
@@ -15,6 +19,11 @@ export const legalDocuments: Record<LegalDocument["slug"], LegalDocument> = {
         "Account and profile features use an authentication-provider account identifier and the information you provide, such as a display name, handle, profile photo, and optional profile details. Authentication is handled through Clerk; your app profile and ride records are associated with your signed-in account.",
         "Ride features use GPS samples and timestamps, ride statistics, ride descriptions and photos, selected motorcycle, and visibility choices. Garage features store motorcycles, mileage, maintenance baselines and service information. Community features store crew connections, cheers, comments, event meeting points, event RSVPs, reports, blocks, and privacy preferences.",
         "An optional private birth date supports the adult check for riders-you-passed discovery. Push features use notification preferences, device push tokens and device timezone check-ins. Server processing also produces operational request, error and job records.",
+      ] },
+      { id: "audience", title: "Intended audience and age requirements", paragraphs: [
+        `The publisher is based in ${settings.publisherCountry} and has selected a minimum account age of ${settings.minimumAccountAge}. This country identifies the publisher; it does not limit event discovery to that country or establish that every country's legal requirements have been satisfied.`,
+        "The account-wide minimum age still requires enforcement across registration and sign-in before release. The existing 18-or-over discovery restrictions are separate and are not lowered by this account-age choice. This draft does not claim that all registered accounts have been age-verified.",
+        "The publisher must review the handling of younger riders, regional consent and consumer-rights requirements, privacy requests and international data processing before adopting a final policy. Contact the publisher through the support address shown on this page with privacy or age-related concerns.",
       ] },
       { id: "location", title: "Location and background recording", paragraphs: [
         "A ride you deliberately start can continue collecting location while the screen is locked or another app is open, when the installed app has the necessary permissions. Pause or finish the recording to stop recording new ride samples. The operating system can limit or stop background work, including after a force-quit.",
@@ -52,7 +61,15 @@ export const legalDocuments: Record<LegalDocument["slug"], LegalDocument> = {
     description: "Draft riding, community and subscription terms for publisher review before release.",
     sections: [
       { id: "status", title: "Not a finalized agreement", paragraphs: [
-        "These English terms are a pre-release draft, not a finalized publisher agreement. The publisher and support contact are identified in the Publisher and contact section. The effective date, applicable legal terms and EULA selection require approval before submission. No jurisdiction or warranty arrangement has been invented for this draft.",
+        "These English terms are a pre-release draft, not a finalized publisher agreement. The publisher and support contact are identified in the Publisher and contact section. The effective date and remaining applicable legal terms require approval before submission. No state-specific governing law or warranty arrangement has been invented for this draft.",
+      ] },
+      { id: "eligibility", title: "Intended account eligibility", paragraphs: [
+        `MotoTrack's intended minimum account age is ${settings.minimumAccountAge}. The account-wide eligibility checks needed to enforce this requirement are not yet in place; this draft is not a representation that registration and sign-in already enforce it.`,
+        "Separate features can require an age of 18 or over. A minimum account age of 16 does not grant access to adult-only discovery features or remove existing privacy protections for younger riders.",
+      ] },
+      { id: "ios-license", title: "iOS application license", paragraphs: [
+        "For the planned iOS release, the publisher has selected Apple's Standard End User License Agreement as the application license. Use the Apple standard EULA link on this page to read Apple's current text. It is linked directly rather than copied or modified here.",
+        "This selection does not approve the remaining MotoTrack service, community or subscription terms, and does not treat an iOS license as an Android license. The current document remains a draft.",
       ] },
       { id: "safety", title: "Ride safely", paragraphs: [
         "Operate MotoTrack only when it is safe and lawful. Start or adjust recordings while stopped. Obey traffic laws, road closures, licensing and helmet requirements. Do not use the app to race, encourage speeding, or compare dangerous riding behavior.",
@@ -75,7 +92,7 @@ export const legalDocuments: Record<LegalDocument["slug"], LegalDocument> = {
         "The release paywall must offer both plan choices and display the selected subscription title, duration, localized price, renewal/cancellation disclosures, restoration, Privacy Policy and applicable Terms/EULA links before asking for payment. These draft pages do not activate billing or replace that requirement.",
       ] },
       { id: "completion", title: "Publisher review still required", paragraphs: [
-        "The publisher must finalize the legal license/EULA, content permissions, moderation/enforcement process, acceptable use, eligibility, service availability, liability and consumer-rights provisions with appropriate advice. Do not use this draft as a claim that the app is legally approved or store-approved.",
+        "The publisher must finalize content permissions, moderation/enforcement process, acceptable use, eligibility, service availability, liability and consumer-rights provisions with appropriate advice, alongside the selected iOS license. Do not use this draft as a claim that the app is legally approved or store-approved.",
       ] },
     ],
   },

@@ -1,5 +1,5 @@
 import { tokens } from "@workspace/mototrack-ui/tokens";
-import type { LegalDocument } from "./content";
+import { APPLE_STANDARD_EULA_URL, type LegalDocument } from "./content";
 import type { LegalConfig } from "./config";
 
 const b = tokens.foundation.brand;
@@ -109,6 +109,8 @@ function contactBlock(config: LegalConfig): string {
   return `<section class="card" aria-labelledby="pub-h"><h2 id="pub-h">Publisher and contact</h2><dl>
 <div><dt>Publisher</dt><dd data-legal-publisher>${publisherHtml}</dd></div>
 <div><dt>Support contact</dt><dd data-legal-contact>${contactHtml}</dd></div>
+<div><dt>Publisher country</dt><dd data-legal-country>${escapeHtml(config.publisherCountry)}</dd></div>
+<div><dt>Intended minimum account age</dt><dd data-legal-minimum-age>${escapeHtml(config.minimumAccountAge)} — enforcement pending</dd></div>
 <div><dt>Version</dt><dd class="mono" data-legal-version>${escapeHtml(config.policyVersion)}</dd></div>
 <div><dt>Effective date</dt><dd>${effective ? escapeHtml(effective) : `<span class="unset">Not set</span>`}</dd></div>
 <div><dt>Status</dt><dd>Draft, not final</dd></div>
@@ -116,6 +118,9 @@ function contactBlock(config: LegalConfig): string {
 }
 
 export function renderLegalPage(document: LegalDocument, config: LegalConfig): string {
+  const iosLicense = document.slug === "terms" && config.iosEula === "apple_standard"
+    ? `<section class="doc card" aria-labelledby="apple-license-link"><h2 id="apple-license-link">Read the iOS license</h2><p><a href="${APPLE_STANDARD_EULA_URL}" rel="noopener noreferrer" data-legal-ios-eula>Apple standard EULA</a> (Apple-hosted; applies to the selected iOS license).</p></section>`
+    : "";
   const nav = NAV.map(
     (n) =>
       `<li><a href="/api/legal/${escapeHtml(n.slug)}"${n.slug === document.slug ? ` aria-current="page"` : ""}>${escapeHtml(n.label)}</a></li>`,
@@ -162,6 +167,7 @@ export function renderLegalPage(document: LegalDocument, config: LegalConfig): s
 <p class="lede">${escapeHtml(document.description)}</p>
 <div class="notice" role="note" aria-label="Draft notice"><strong>Pre-release draft</strong><p>This English page is a draft for publisher and legal review. It is not a final policy or adopted agreement and has no effective date yet.</p></div>
 ${sections}
+${iosLicense}
 </article>
 <aside class="aside" aria-label="Document details">
 ${contactBlock(config)}

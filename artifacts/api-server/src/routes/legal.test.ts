@@ -4,7 +4,7 @@ import { once } from "node:events";
 import { createHash } from "node:crypto";
 import express from "express";
 import legal from "./legal";
-import { legalDocuments, type LegalDocument } from "../lib/legal/content";
+import { APPLE_STANDARD_EULA_URL, legalDocuments, type LegalDocument } from "../lib/legal/content";
 import { getLegalConfig } from "../lib/legal/config";
 import { renderLegalPage } from "../lib/legal/render";
 
@@ -32,7 +32,9 @@ test("legal pages are public, identified, draft, and script-free with hash-based
       assert.match(html, new RegExp(`data-legal-document="${slug}"`));
       assert.match(html, /data-legal-status="draft"/);
       assert.match(html, /<html lang="en">/);
-      assert.doesNotMatch(html, /<script\b|<iframe\b|https?:\/\//i);
+      assert.doesNotMatch(html, /<script\b|<iframe\b|src=["']https?:\/\//i);
+      const externalLinks = [...html.matchAll(/href="(https?:\/\/[^"]+)"/g)].map(match => match[1]);
+      assert.deepEqual(externalLinks, slug === "terms" ? [APPLE_STANDARD_EULA_URL] : []);
       const css = html.match(/<style>([\s\S]*?)<\/style>/)?.[1];
       assert(css);
       assert.match(res.headers.get("content-security-policy") ?? "",
@@ -83,4 +85,21 @@ test("confirmed public publisher details do not approve unreviewed policies", ()
     assert.match(html, /data-legal-status="draft"/);
     assert.match(html, /Pre-release draft/);
   }
+});
+
+test("publisher country, intended age and iOS license remain distinct from approval", () => {
+  const config = getLegalConfig();
+  assert.equal(config.publisherCountry, "United States of America");
+  assert.equal(config.minimumAccountAge, 16);
+  assert.equal(config.iosEula, "apple_standard");
+  assert.equal(config.status, "draft");
+  assert(config.unresolved.some(item => /enforced across registration and sign-in/.test(item)));
+  const privacy = renderLegalPage(legalDocuments.privacy, config);
+  assert.match(privacy, /minimum account age of 16/);
+  assert.match(privacy, /18-or-over discovery restrictions are separate/);
+  const terms = renderLegalPage(legalDocuments.terms, config);
+  assert.match(terms, /data-legal-ios-eula/);
+  assert(terms.includes(`href="${APPLE_STANDARD_EULA_URL}"`));
+  assert.match(terms, /eligibility checks needed to enforce this requirement are not yet in place/);
+  assert.doesNotMatch(renderLegalPage(legalDocuments.terms, { ...config, iosEula: null }), /data-legal-ios-eula/);
 });

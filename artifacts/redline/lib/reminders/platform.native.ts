@@ -60,13 +60,13 @@ export function listenForReminder(owner: () => string | null, show: (kind?: stri
       const data = notification.request.content.data;
       const activeOwner = owner();
       const allowed = !!activeOwner && data?.owner_id === activeOwner && (data.kind === 'ride-reminder' || data.kind === 'garage-service' || data.kind === 'event-reminder'
-        ? show(String(data.kind)) : data.kind === 'group' || data.kind === 'follow');
+        ? show(String(data.kind)) : data.kind === 'group' || data.kind === 'follow' || data.kind === 'ride_cheer' || data.kind === 'ride_comment');
       return silentPresentation(allowed);
     },
   });
   const handle = (response: NotificationResponse | null) => {
     const data = response?.notification.request.content.data;
-    if (data && ['ride-reminder', 'garage-service', 'event-reminder', 'group', 'follow'].includes(String(data.kind))) {
+    if (data && ['ride-reminder', 'garage-service', 'event-reminder', 'group', 'follow', 'ride_cheer', 'ride_comment'].includes(String(data.kind))) {
       tap(data);
       void Notifications.clearLastNotificationResponseAsync();
     }

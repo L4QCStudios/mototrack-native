@@ -208,3 +208,15 @@ approvals.
 **How to apply:** Reuse confirmed decisions and existing tasks rather than
 repeating intake. Keep work requiring store access, legal approval or physical
 device evidence explicitly unresolved until those requirements are met.
+
+## Account minimum versus adult-only features
+
+The user selected a minimum account age of 16. This is an account eligibility
+requirement, not a request to lower existing adult-only discovery protections.
+
+**Why:** The account-age decision was made while finalizing public policies;
+the separately established discovery controls protect younger riders.
+
+**How to apply:** Enforce account eligibility consistently across registration,
+social sign-in and authenticated access without treating age 16 as eligibility
+for features that still require 18. Policy wording alone is not enforcement.
