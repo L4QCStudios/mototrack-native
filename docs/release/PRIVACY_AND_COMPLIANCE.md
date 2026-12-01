@@ -68,8 +68,10 @@ diagnostics, receipts and backups. Verify other signed-in devices' local copies,
 provider deletion/retry handling and lawful retained records. Document rights
 requests, children's privacy, international transfers and disclosure recipients.
 
-Current public pages explicitly say these are unresolved drafts. A public
-support contact and effective date are missing. Finalize accurate pages and put
+Current public pages explicitly say these are unresolved drafts. The owner has
+provided the public publisher name and monitored support email, now configured
+on all three documents. An effective date and policy approval remain missing.
+See `POLICY_REVIEW.md` for the outstanding decisions. Finalize accurate pages and put
 their links both in the app and the store/paywall. For a later Google Play
 release, separately verify its Data Safety and web account-deletion requirements.
 

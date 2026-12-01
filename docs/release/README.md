@@ -23,11 +23,15 @@ backend, submit a binary, send push campaigns, or change saved rider data/manual
 
 Publisher settings are in
 `artifacts/api-server/src/lib/legal/settings.json`; the current policy content is
-in the adjacent `content.ts`. No publisher, email, retention promise, store ID,
+in the adjacent `content.ts`. The publisher name and monitored support email were
+provided by the owner and are now configured. No retention promise, store ID,
 or production URL was invented. Pages deliberately stay draft: flipping a flag
 does not approve the prose, remove its draft warnings or activate a contact route.
 The in-app `/privacy` screen remains the existing **privacy settings** screen,
 not an approved public policy.
+
+See [Policy review requirements](POLICY_REVIEW.md) for the remaining decisions
+and the distinction between confirmed public contact details and legal approval.
 
 ## Repeatable checks
 
@@ -73,7 +77,7 @@ the missing store, provider and physical-device results in this ledger.
 | Store commercial setup | Unverified | Account holder accepts applicable agreements and completes tax/banking in App Store Connect. |
 | Real Pro products | Not connected | Finish the separately queued real-purchases work: approved monthly and annual auto-renewing products, both paywall choices, store credentials, shared entitlement/current offering, authenticated account identity, verified server lifecycle and restoration. Test Store mode stays off. |
 | Rewarded advertising | Simulated completion remains | Finish the separately queued verified-ad work. A client completion flag must not award production credits. Review consent/privacy/SDK requirements. |
-| Publisher/legal/contact | Unresolved drafts | Confirm legal publisher and monitored public support email; approve retention, provider deletion, rights handling, terms/EULA, moderation policy and language review. Rewrite/finalize drafts rather than only flipping a flag. |
+| Publisher/legal/contact | Public publisher/contact confirmed; policies remain drafts | Approve retention, provider deletion, rights handling, terms/EULA, moderation policy and language review. Rewrite/finalize drafts rather than only flipping a flag. |
 | Public hosting | No published backend was found during preparation | Authorize and publish the backend/public pages when ready, obtain the actual URL from deployment metadata, and confirm public access. Do not submit development URLs. |
 | In-app/store legal links | Not finalized | Put finalized policy/support and applicable Terms/EULA links in accessible app screens and the real paywall; use the same approved URLs in store metadata. Public draft pages alone do not satisfy this gate. |
 | Production authentication | Unverified | Verify published environment, email delivery, password reset, enabled social callbacks and any Sign in with Apple requirement/exception. Development helper login is not proof. |

@@ -8,7 +8,7 @@ export const legalDocuments: Record<LegalDocument["slug"], LegalDocument> = {
     description: "How MotoTrack's current features use rider information, and what still needs publisher approval.",
     sections: [
       { id: "publisher", title: "Publisher and policy status", paragraphs: [
-        "This is a pre-release English draft. The publisher's legal identity, support contact, final retention rules, effective date, and legal review must be completed before this policy is used for an App Store release.",
+        "This is a pre-release English draft from the publisher identified in the Publisher and contact section. Final retention rules, an effective date, and publisher/legal review must be completed before this policy is used for an App Store release.",
         "MotoTrack is a motorcycle ride-recording and community app. It is not an emergency service or a guarantee of road, riding, or navigation safety.",
       ] },
       { id: "information", title: "Information used by the app", paragraphs: [
@@ -29,7 +29,7 @@ export const legalDocuments: Record<LegalDocument["slug"], LegalDocument> = {
       { id: "providers", title: "Service providers and maps", paragraphs: [
         "The implementation uses Clerk for authentication, Replit-hosted application/database/storage services, and RevenueCat for subscription integration. Native maps use Apple Maps or Google Maps as applicable; browser meeting maps request OpenStreetMap tiles. Map providers can receive map requests and associated network information. Opening an external map passes the chosen meeting coordinates to that map service. Weather requests send the selected location coordinates to Open-Meteo. Configured push delivery uses Expo's push service and the relevant Apple or Google notification service.",
         "Subscription receipts, payment processing and store transaction records are handled by the relevant app store and RevenueCat, rather than a MotoTrack card-entry form. At this pre-release stage, live-store verification is not complete and the app's Test Store purchasing mode is disabled.",
-        "The current ad presentations are simulations, not a connected advertising network. Before real advertising is enabled, the publisher must review the provider's data collection, consent requirements, SDK declarations, and whether Apple's tracking permission is required, then update these disclosures. This draft does not claim that a future ad provider collects no data or performs no tracking.",
+        "Rewarded advertising is currently disabled; no real advertising network is connected. Before real advertising is enabled, the publisher must review the provider's data collection, consent requirements, SDK declarations, and whether Apple's tracking permission is required, then update these disclosures. This draft does not claim that a future ad provider collects no data or performs no tracking.",
       ] },
       { id: "notifications", title: "Notifications and choices", paragraphs: [
         "Ride encouragement, Garage service alerts and event reminders use separate account opt-ins and supported device notification permissions. Reminder timing can use a device's reported timezone; a device that never reconnects cannot report travel.",
@@ -42,7 +42,7 @@ export const legalDocuments: Record<LegalDocument["slug"], LegalDocument> = {
         "Deleting app data is not a subscription-cancellation instruction to Apple or Google. Manage any store subscription separately through the store account that purchased it.",
       ] },
       { id: "rights", title: "Questions, rights and policy completion", paragraphs: [
-        "Use the Support page for the publisher's public contact when it is configured. The publisher must finalize the process for access, correction, deletion and other applicable privacy requests, jurisdiction-specific rights, children's privacy, international transfers and service-provider terms before release.",
+        "Contact the publisher using the support email shown on this page for privacy questions. The publisher must finalize the process for access, correction, deletion and other applicable privacy requests, jurisdiction-specific rights, children's privacy, international transfers and service-provider terms before release.",
         "This English draft must receive publisher/legal review and an effective date. Additional legal-language review is required before publishing translated policy versions. It must not be represented as approved while release requirements remain unresolved.",
       ] },
     ],
@@ -52,7 +52,7 @@ export const legalDocuments: Record<LegalDocument["slug"], LegalDocument> = {
     description: "Draft riding, community and subscription terms for publisher review before release.",
     sections: [
       { id: "status", title: "Not a finalized agreement", paragraphs: [
-        "These English terms are a pre-release draft, not a finalized publisher agreement. The publisher identity, contact, effective date, applicable legal terms and EULA selection require approval before submission. No jurisdiction, legal entity or warranty arrangement has been invented for this draft.",
+        "These English terms are a pre-release draft, not a finalized publisher agreement. The publisher and support contact are identified in the Publisher and contact section. The effective date, applicable legal terms and EULA selection require approval before submission. No jurisdiction or warranty arrangement has been invented for this draft.",
       ] },
       { id: "safety", title: "Ride safely", paragraphs: [
         "Operate MotoTrack only when it is safe and lawful. Start or adjust recordings while stopped. Obey traffic laws, road closures, licensing and helmet requirements. Do not use the app to race, encourage speeding, or compare dangerous riding behavior.",
@@ -84,7 +84,7 @@ export const legalDocuments: Record<LegalDocument["slug"], LegalDocument> = {
     description: "Help with MotoTrack accounts, saved rides, recording, reminders and subscriptions.",
     sections: [
       { id: "contact", title: "Contact and release status", paragraphs: [
-        "MotoTrack is being prepared for release. The public support contact shown on this page must be confirmed and monitored before it is supplied to App Store Connect. Do not send passwords, authentication codes, payment-card details or precise private ride routes in a support message.",
+        "MotoTrack is being prepared for release. Contact the publisher using the support email shown on this page for account, recording, privacy or subscription assistance. This page remains a pre-release draft while the policies and release requirements are reviewed. Do not send passwords, authentication codes, payment-card details or precise private ride routes in a support message.",
         "For a support request, include your app version, phone model, operating-system version, approximate time of the problem and a description of what happened. Share screenshots only after removing private information.",
       ] },
       { id: "sync", title: "A ride is saved on this phone but not synced", paragraphs: [

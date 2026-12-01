@@ -59,7 +59,28 @@ test("a valid public contact is encoded and missing details remain unresolved", 
   });
   assert.match(html, /Fixture &#38; Publisher/);
   assert.match(html, /mailto:support%2Bapp@example.invalid/);
-  const draft = renderLegalPage(legalDocuments.privacy, getLegalConfig());
+  const draft = renderLegalPage(legalDocuments.privacy, {
+    ...getLegalConfig(), publisherName: null, supportEmail: null,
+  });
   assert.match(draft, /Not yet confirmed/);
   assert.match(draft, /Draft/);
+});
+
+test("confirmed public publisher details do not approve unreviewed policies", () => {
+  const config = getLegalConfig();
+  assert.ok(config.publisherName?.trim());
+  assert.ok(config.supportEmail?.trim());
+  assert.equal(config.status, "draft");
+  assert.equal(config.reviewStatus, "draft");
+  assert.equal(config.effectiveDate, null);
+  assert.equal(config.retentionPolicyApproved, false);
+  assert.equal(config.reviewedContentSha256, null);
+  assert(!config.unresolved.some(item => /identity is not confirmed|contact is not confirmed/.test(item)));
+  for (const document of Object.values(legalDocuments)) {
+    const html = renderLegalPage(document, config);
+    assert(html.includes(config.publisherName!));
+    assert(html.includes(config.supportEmail!));
+    assert.match(html, /data-legal-status="draft"/);
+    assert.match(html, /Pre-release draft/);
+  }
 });

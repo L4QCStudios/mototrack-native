@@ -84,3 +84,45 @@ mtime_ms = 1795998075524
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:3b86f13e-79c9-42f7-bcd2-82dc4aaa2c83/a0cfddd8-bd59-40c1-bf96-32ea94ac69c5/0837bef2-8604-4f5f-8fdd-edd56c35d954"
 storage_version_token = "1795998114926273"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "9cII6iqeP3LU9-dbAiif8"
+uri = "file://generated-artifacts/legal-review/mototrack-privacy-draft.html"
+type = "html"
+title = "MotoTrack Privacy Policy — review draft"
+description = "Owner-confirmed publisher and support contact. Retention, legal approval and effective date remain unresolved."
+logical_id = "e2d03e51-3237-4e49-89f9-112939f8a01b"
+content_hash = "sha256:14b060a521c9287bad472031cbf14a80644acbec008e386ca33478f1cb2baae3"
+size = 15533
+mtime_ms = 1796145211321
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:3b86f13e-79c9-42f7-bcd2-82dc4aaa2c83/e2d03e51-3237-4e49-89f9-112939f8a01b/09fdaec4-e775-42cf-ba61-64b4cf9bcefd"
+storage_version_token = "1796145260608562"
+content_type = "text/html"
+
+[[outputs]]
+id = "IsHd4-ECT-d5vEh4VzDm4"
+uri = "file://generated-artifacts/legal-review/mototrack-terms-draft.html"
+type = "html"
+title = "MotoTrack Terms of Use — review draft"
+description = "Includes the approved monthly/yearly subscription prices and access rules. Not an adopted agreement."
+logical_id = "a662d767-ff1d-44e8-a234-bba639535942"
+content_hash = "sha256:7dd0d221ad36123ae7949c45759010ce11f2d77293f4850b5a022cfc99d34c84"
+size = 12497
+mtime_ms = 1796145211321
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:3b86f13e-79c9-42f7-bcd2-82dc4aaa2c83/a662d767-ff1d-44e8-a234-bba639535942/2796dc1c-92c6-4846-b026-5eda1828b50d"
+storage_version_token = "1796145261280990"
+content_type = "text/html"
+
+[[outputs]]
+id = "JHzd1wUbyGsC-6HNC9Jlf"
+uri = "file://generated-artifacts/legal-review/mototrack-support-draft.html"
+type = "html"
+title = "MotoTrack Support — review draft"
+description = "Public contact and guidance for sync, recording, events, privacy and purchases."
+logical_id = "af368ac1-ae44-4ce1-9c5f-84c43d12778f"
+content_hash = "sha256:ff4897a0a1319d6682255bfde599d59ceb70ed81f952b10b44daee8cf8746098"
+size = 11686
+mtime_ms = 1796145211325
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:3b86f13e-79c9-42f7-bcd2-82dc4aaa2c83/af368ac1-ae44-4ce1-9c5f-84c43d12778f/b7d714d9-fe03-4345-9810-fcc76fcbf6e0"
+storage_version_token = "1796145261908685"
+content_type = "text/html"
