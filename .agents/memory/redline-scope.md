@@ -195,3 +195,16 @@ Do not treat the existing worldwide event list or a fixed home region as the
 intended discovery behavior. Keep distant Going/hosted events accessible outside
 Nearby; missing coordinates must not imply worldwide eligibility. Preserve
 recording battery optimizations and avoid background discovery location watches.
+
+## Pre-approval completion approach
+
+For MotoTrack, the user wants every existing background task worked through,
+proactive app optimization, previous responses used as guidance, and only
+essential questions. The goal is to finish everything possible before app-store
+approvals.
+
+**Why:** The user explicitly requested this approach for finalizing the app.
+
+**How to apply:** Reuse confirmed decisions and existing tasks rather than
+repeating intake. Keep work requiring store access, legal approval or physical
+device evidence explicitly unresolved until those requirements are met.
