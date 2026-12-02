@@ -74,9 +74,6 @@
   " done": [
     "artifacts/redline/app/(tabs)/garage.tsx"
   ],
-  " GROUP BY \"{p0}\"": [
-    "artifacts/api-server/src/routes/redline.ts"
-  ],
   " is already verified. Sign in to continue.": [
     "artifacts/redline/app/register.tsx"
   ],
@@ -173,12 +170,6 @@
     "artifacts/redline/components/social.tsx",
     "components/social.tsx"
   ],
-  "· hosted by": [
-    "app/(tabs)/events.tsx",
-    "app/events/[eventId].tsx",
-    "artifacts/redline/app/(tabs)/events.tsx",
-    "artifacts/redline/app/events/[eventId].tsx"
-  ],
   "({p0} AND (\n    {p1}{p2}))": [
     "artifacts/api-server/src/lib/ride-access.ts"
   ],
@@ -189,9 +180,6 @@
     "artifacts/api-server/src/lib/ride-access.ts"
   ],
   "({p0} AND {p1})": [
-    "artifacts/api-server/src/lib/ride-access.ts"
-  ],
-  "(CASE WHEN {p0}.id={p1} AND {p2}={p3} THEN {p4} ELSE {p5}.visibility END)": [
     "artifacts/api-server/src/lib/ride-access.ts"
   ],
   "(ride_comments.community_private IS NOT TRUE{p0}) AND ": [
@@ -211,6 +199,18 @@
   ],
   "{p0} · {p1}": [
     "app/(tabs)/events.tsx"
+  ],
+  "{p0} · hosted by {p1}": [
+    "artifacts/redline/components/official-event.tsx",
+    "components/official-event.tsx"
+  ],
+  "{p0} · hosted by a rider": [
+    "artifacts/redline/components/official-event.tsx",
+    "components/official-event.tsx"
+  ],
+  "{p0} · Hosted by MotoTrack": [
+    "artifacts/redline/components/official-event.tsx",
+    "components/official-event.tsx"
   ],
   "{p0} at preset": [
     "app/(tabs)/garage.tsx"
@@ -330,11 +330,7 @@
     "artifacts/redline/app/upgrade.tsx"
   ],
   "a rider": [
-    "app/(tabs)/events.tsx",
-    "app/events/[eventId].tsx",
     "app/roads/[roadId].tsx",
-    "artifacts/redline/app/(tabs)/events.tsx",
-    "artifacts/redline/app/events/[eventId].tsx",
     "artifacts/redline/app/roads/[roadId].tsx"
   ],
   "A rider scans this with their camera to add you — no typing needed.": [
@@ -1050,6 +1046,9 @@
   "Choose photo": [
     "artifacts/redline/components/RideExportSheet.tsx",
     "components/RideExportSheet.tsx"
+  ],
+  "Choose the event publisher when creating the event. It cannot change after posting.": [
+    "artifacts/api-server/src/lib/official-events.ts"
   ],
   "Choose whether riders you pass can see your profile after their ride. Off until you decide.": [
     "artifacts/redline/components/social.tsx",
@@ -1912,6 +1911,7 @@
   ],
   "Event": [
     "artifacts/api-server/src/lib/ride-access.ts",
+    "artifacts/api-server/src/lib/social/store.ts",
     "artifacts/api-server/src/routes/redline.ts",
     "artifacts/redline/app/events/[eventId].tsx",
     "artifacts/redline/components/forms.tsx",
@@ -3211,6 +3211,9 @@
     "artifacts/api-server/src/routes/garage.ts",
     "artifacts/api-server/src/routes/redline.ts"
   ],
+  "MotoTrack": [
+    "components/official-event.tsx"
+  ],
   "MotoTrack — Every ride counts": [
     "artifacts/redline/app/+html.tsx"
   ],
@@ -3744,6 +3747,16 @@
     "app/+not-found.tsx",
     "artifacts/redline/app/+not-found.tsx"
   ],
+  "Official MotoTrack event": [
+    "artifacts/redline/components/forms.tsx",
+    "artifacts/redline/components/official-event.tsx",
+    "components/forms.tsx",
+    "components/official-event.tsx"
+  ],
+  "Official MotoTrack publishing is not available for this account.": [
+    "artifacts/api-server/src/lib/official-events.ts",
+    "artifacts/api-server/src/routes/redline.ts"
+  ],
   "Oil": [
     "app/(tabs)/garage.tsx",
     "artifacts/redline/app/(tabs)/garage.tsx"
@@ -3906,6 +3919,10 @@
     "artifacts/redline/components/crew.tsx",
     "components/crew.tsx"
   ],
+  "Organized by the MotoTrack team. Giveaway and sponsor details, if any, are in the description.": [
+    "app/events/[eventId].tsx",
+    "artifacts/redline/app/events/[eventId].tsx"
+  ],
   "OutboxProvider is required.": [
     "artifacts/redline/lib/recording/outbox-provider.tsx"
   ],
@@ -4025,6 +4042,10 @@
     "app/styleguide.tsx",
     "artifacts/redline/app/styleguide.tsx"
   ],
+  "Personal": [
+    "artifacts/redline/components/forms.tsx",
+    "components/forms.tsx"
+  ],
   "Personal Stats": [
     "app/stats.tsx",
     "artifacts/redline/app/stats.tsx"
@@ -4143,6 +4164,10 @@
   "Post comment": [
     "artifacts/redline/components/rides.tsx",
     "components/rides.tsx"
+  ],
+  "Post official event": [
+    "artifacts/redline/components/forms.tsx",
+    "components/forms.tsx"
   ],
   "Post rating": [
     "app/roads/[roadId].tsx",
@@ -4310,6 +4335,10 @@
   "Public sharing eligibility": [
     "artifacts/redline/components/social.tsx",
     "components/social.tsx"
+  ],
+  "Publish as": [
+    "artifacts/redline/components/forms.tsx",
+    "components/forms.tsx"
   ],
   "Purchase received. Verification is still pending. Tap Verify Pro access; do not purchase again.": [
     "artifacts/redline/lib/revenuecat.tsx"
@@ -4833,9 +4862,7 @@
     "artifacts/api-server/src/lib/ride-overlay/art.ts"
   ],
   "Ride": [
-    "app/(tabs)/events.tsx",
     "app/(tabs)/index.tsx",
-    "app/events/[eventId].tsx",
     "app/rides/[rideId].tsx",
     "app/styleguide.tsx",
     "artifacts/api-server/src/lib/community-screening.ts",
@@ -5583,6 +5610,14 @@
     "app/discovery.tsx",
     "artifacts/redline/app/discovery.tsx"
   ],
+  "Shown as hosted by you, like any rider event.": [
+    "artifacts/redline/components/forms.tsx",
+    "components/forms.tsx"
+  ],
+  "Shown publicly as hosted by MotoTrack with the official label. Your personal profile is not shown. The publisher cannot be changed after posting.": [
+    "artifacts/redline/components/forms.tsx",
+    "components/forms.tsx"
+  ],
   "Shown to your crew": [
     "app/styleguide.tsx",
     "artifacts/redline/app/styleguide.tsx"
@@ -6231,6 +6266,9 @@
   ],
   "They see your name, handle, avatar, bike, and a rough place and time. Never your route or exact location. Off by default.": [
     "artifacts/redline/app/privacy.tsx"
+  ],
+  "This account can no longer publish official MotoTrack events. Choose personal to post it as yourself.": [
+    "artifacts/redline/components/forms.tsx"
   ],
   "This account can no longer review reports.": [
     "artifacts/redline/app/moderation.tsx"
@@ -7007,6 +7045,9 @@
   ],
   "You have reached this month's ride limit.": [
     "artifacts/redline/app/(tabs)/record.tsx"
+  ],
+  "You switched accounts. Start the event again.": [
+    "artifacts/redline/components/forms.tsx"
   ],
   "You two are already connected.": [
     "artifacts/api-server/src/routes/redline.ts",

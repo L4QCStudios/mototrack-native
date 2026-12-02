@@ -2,6 +2,7 @@
 - [Saved-ride social privacy](social-ride-policy.md) — matching minimums do not change credits; maps do not restore Roads; consent and route privacy precede discovery.
 - [Event time policy](event-time-policy.md) — reject ambiguous DST times until the form offers an explicit offset choice; do not guess ride-event intervals.
 - [Event discovery while travelling](event-discovery-policy.md) — Nearby follows the phone; hosted and Going events remain available regardless of region or GPS permission.
+- [Official event identity](official-event-policy.md) — owner-only official posts publicly come from MotoTrack; personal ownership stays private and normal posting remains available.
 - [Mutation failure checks](mutation-failure-checks.md) — uncertain writes need fresh reads; privacy preconditions use the revision the rider saw, never newer cache data.
 - [Generated validation exports](validation-exports.md) — automatic barrels can collide between operation schemas and TypeScript model names.
 - [Compiled UI verification](compiled-ui-tests.md) — localized render tests must include the production Babel transform; source-only tests can miss runtime crashes.

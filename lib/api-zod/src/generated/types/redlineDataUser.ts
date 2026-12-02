@@ -9,4 +9,8 @@
 /**
  * @nullable
  */
-export type RedlineDataUser = { [key: string]: unknown } | null;
+export type RedlineDataUser = {
+  /** Server-owned permission for publishing official MotoTrack events. */
+  readonly can_publish_official_events?: boolean;
+  [key: string]: unknown;
+ } | null;

@@ -1926,6 +1926,21 @@ const catalog: Catalog = {
   "Your account changed. Reopen this ride before previewing.": "Kontoen din har endret seg. Åpne denne turen på nytt før forhåndsvisning.",
   "Your privacy": "Ditt personvern",
   "Privacy zones only protect the route map. Photos can still reveal a location, including embedded metadata. Review photos before sharing.": "Personvernsoner beskytter bare rutekartet. Bilder kan fortsatt avsløre et sted, inkludert innebygde metadata. Gå gjennom bildene før deling.",
-  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "Kartet bruker den samme personverntrimmede geometrien som delte turer. Kartdata utelater rå GPS-prøver, presise turtidspunkter og sentre for personvernsoner."
+  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "Kartet bruker den samme personverntrimmede geometrien som delte turer. Kartdata utelater rå GPS-prøver, presise turtidspunkter og sentre for personvernsoner.",
+  "{p0} · hosted by {p1}": "{p0} · arrangert av {p1}",
+  "{p0} · hosted by a rider": "{p0} · arrangert av en fører",
+  "{p0} · Hosted by MotoTrack": "{p0} · Arrangert av MotoTrack",
+  "Choose the event publisher when creating the event. It cannot change after posting.": "Velg utgiver for arrangementet når du oppretter det. Det kan ikke endres etter publisering.",
+  "MotoTrack": "MotoTrack",
+  "Official MotoTrack event": "Offisielt MotoTrack-arrangement",
+  "Official MotoTrack publishing is not available for this account.": "Offisiell MotoTrack-publisering er ikke tilgjengelig for denne kontoen.",
+  "Organized by the MotoTrack team. Giveaway and sponsor details, if any, are in the description.": "Arrangert av MotoTrack-teamet. Eventuelle detaljer om giveaways og sponsorer finnes i beskrivelsen.",
+  "Personal": "Personlig",
+  "Post official event": "Publiser offisielt arrangement",
+  "Publish as": "Publiser som",
+  "Shown as hosted by you, like any rider event.": "Vises som arrangert av deg, som ethvert førerarrangement.",
+  "Shown publicly as hosted by MotoTrack with the official label. Your personal profile is not shown. The publisher cannot be changed after posting.": "Vises offentlig som arrangert av MotoTrack med den offisielle etiketten. Den personlige profilen din vises ikke. Utgiveren kan ikke endres etter publisering.",
+  "This account can no longer publish official MotoTrack events. Choose personal to post it as yourself.": "Denne kontoen kan ikke lenger publisere offisielle MotoTrack-arrangementer. Velg Personlig for å publisere det som deg selv.",
+  "You switched accounts. Start the event again.": "Du byttet konto. Start arrangementet på nytt."
 };
 export default catalog;

@@ -1926,6 +1926,21 @@ const catalog: Catalog = {
   "Your account changed. Reopen this ride before previewing.": "A fiókod megváltozott. Az előnézet előtt nyisd meg újra ezt az utat.",
   "Your privacy": "Az adatvédelmed",
   "Privacy zones only protect the route map. Photos can still reveal a location, including embedded metadata. Review photos before sharing.": "Az adatvédelmi zónák csak az útvonal térképét védik. A fotók továbbra is felfedhetik a helyszínt, beleértve a beágyazott metaadatokat is. Ellenőrizze a fotókat megosztás előtt.",
-  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "A térkép ugyanazt az adatvédelem miatt megkurtított geometriát használja, mint a megosztott túrák. A térképadatok nem tartalmazzák a nyers GPS-mintákat, a pontos menetidőket és az adatvédelmi zónák középpontjait."
+  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "A térkép ugyanazt az adatvédelem miatt megkurtított geometriát használja, mint a megosztott túrák. A térképadatok nem tartalmazzák a nyers GPS-mintákat, a pontos menetidőket és az adatvédelmi zónák középpontjait.",
+  "{p0} · hosted by {p1}": "{p0} · házigazda: {p1}",
+  "{p0} · hosted by a rider": "{p0} · házigazda: egy motoros",
+  "{p0} · Hosted by MotoTrack": "{p0} · Házigazda: MotoTrack",
+  "Choose the event publisher when creating the event. It cannot change after posting.": "Az esemény létrehozásakor válaszd ki az esemény közzétevőjét. A közzététel után már nem módosítható.",
+  "MotoTrack": "MotoTrack",
+  "Official MotoTrack event": "Hivatalos MotoTrack-esemény",
+  "Official MotoTrack publishing is not available for this account.": "A hivatalos MotoTrack-közzététel ennél a fióknál nem érhető el.",
+  "Organized by the MotoTrack team. Giveaway and sponsor details, if any, are in the description.": "A MotoTrack csapata szervezte. Az esetleges ajándéksorsolás és szponzori részletek a leírásban találhatók.",
+  "Personal": "Személyes",
+  "Post official event": "Hivatalos esemény közzététele",
+  "Publish as": "Közzététel mint",
+  "Shown as hosted by you, like any rider event.": "Úgy jelenik meg, mintha te szerveznéd, mint bármely motoros esemény.",
+  "Shown publicly as hosted by MotoTrack with the official label. Your personal profile is not shown. The publisher cannot be changed after posting.": "Nyilvánosan a MotoTrack által szervezettként jelenik meg, hivatalos címkével. A személyes profilod nem látható. A közzétevő a közzététel után nem módosítható.",
+  "This account can no longer publish official MotoTrack events. Choose personal to post it as yourself.": "Ez a fiók már nem tehet közzé hivatalos MotoTrack-eseményeket. Válaszd a Személyes lehetőséget, ha saját néven szeretnéd közzétenni.",
+  "You switched accounts. Start the event again.": "Fiókot váltottál. Indítsd újra az eseményt."
 };
 export default catalog;

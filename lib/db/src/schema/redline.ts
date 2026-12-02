@@ -11,6 +11,7 @@ const base = () => ({
 export const users = pgTable("redline_users", {
   id: text("id").primaryKey(), email: text("email").notNull(), full_name: text("full_name"),
   role: text("role").default("user").notNull(),
+  can_publish_official_events: boolean("can_publish_official_events").default(false).notNull(),
   language: text("language").default("auto").notNull(),
   units: text("units").default("auto").notNull(),
   locale: text("locale").default("en-US").notNull(),
@@ -99,6 +100,7 @@ export const rideComments = pgTable("ride_comments", {
   community_private: boolean("community_private"),
 });
 export const events = pgTable("events", {
+  is_official: boolean("is_official").default(false).notNull(),
   ...base(), title: text("title").notNull(), description: text("description"),
   event_date: date("event_date", { mode: "string" }).notNull(), meet_time: text("meet_time"),
   meet_location: text("meet_location"), region: text("region"), ride_type: text("ride_type"),

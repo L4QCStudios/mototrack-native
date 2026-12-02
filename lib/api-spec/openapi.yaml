@@ -1406,6 +1406,8 @@ components:
         event_date: { type: string }
         timezone: { type: string }
         created_by_id: { type: string }
+        is_official: { type: boolean }
+        can_manage: { type: boolean, readOnly: true }
         created_by: { type: [string, "null"] }
         created_date: { type: string }
         updated_date: { type: string }
@@ -1572,6 +1574,17 @@ components:
       type: object
       additionalProperties: true
       properties:
+        is_official:
+          type: boolean
+          description: Event publisher choice at creation; requires a dedicated server-owned publishing grant and is immutable after posting.
+        can_manage:
+          type: boolean
+          readOnly: true
+          description: Viewer can manage the event without exposing an official event's private creator.
+        can_publish_official_events:
+          type: boolean
+          readOnly: true
+          description: Account capability; only server-side administration can grant it.
         visibility_revision:
           type: string
           format: uuid
@@ -1739,6 +1752,11 @@ components:
         user:
           type: [object, "null"]
           additionalProperties: true
+          properties:
+            can_publish_official_events:
+              type: boolean
+              readOnly: true
+              description: Server-owned permission for publishing official MotoTrack events.
         collections:
           type: object
           additionalProperties:

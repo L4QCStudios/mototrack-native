@@ -1926,6 +1926,21 @@ const catalog: Catalog = {
   "Your account changed. Reopen this ride before previewing.": "Akaun anda telah berubah. Buka semula perjalanan ini sebelum pratonton.",
   "Your privacy": "Privasi anda",
   "Privacy zones only protect the route map. Photos can still reveal a location, including embedded metadata. Review photos before sharing.": "Zon privasi hanya melindungi peta laluan. Foto masih boleh mendedahkan lokasi, termasuk metadata terbenam. Semak foto sebelum berkongsi.",
-  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "Peta menggunakan geometri yang sama yang telah dipotong untuk privasi seperti perjalanan yang dikongsi. Data peta tidak termasuk sampel GPS mentah, masa perjalanan yang tepat dan pusat zon privasi."
+  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "Peta menggunakan geometri yang sama yang telah dipotong untuk privasi seperti perjalanan yang dikongsi. Data peta tidak termasuk sampel GPS mentah, masa perjalanan yang tepat dan pusat zon privasi.",
+  "{p0} · hosted by {p1}": "{p0} · dianjurkan oleh {p1}",
+  "{p0} · hosted by a rider": "{p0} · dianjurkan oleh rider",
+  "{p0} · Hosted by MotoTrack": "{p0} · Dianjurkan oleh MotoTrack",
+  "Choose the event publisher when creating the event. It cannot change after posting.": "Pilih penerbit acara semasa membuat acara. Ia tidak boleh ditukar selepas disiarkan.",
+  "MotoTrack": "MotoTrack",
+  "Official MotoTrack event": "Acara rasmi MotoTrack",
+  "Official MotoTrack publishing is not available for this account.": "Penerbitan rasmi MotoTrack tidak tersedia untuk akaun ini.",
+  "Organized by the MotoTrack team. Giveaway and sponsor details, if any, are in the description.": "Dianjurkan oleh pasukan MotoTrack. Butiran hadiah dan penaja, jika ada, ada dalam penerangan.",
+  "Personal": "Peribadi",
+  "Post official event": "Siarkan acara rasmi",
+  "Publish as": "Terbitkan sebagai",
+  "Shown as hosted by you, like any rider event.": "Dipaparkan sebagai dianjurkan oleh anda, seperti acara rider lain.",
+  "Shown publicly as hosted by MotoTrack with the official label. Your personal profile is not shown. The publisher cannot be changed after posting.": "Dipaparkan secara umum sebagai dianjurkan oleh MotoTrack dengan label rasmi. Profil peribadi anda tidak dipaparkan. Penerbit tidak boleh ditukar selepas disiarkan.",
+  "This account can no longer publish official MotoTrack events. Choose personal to post it as yourself.": "Akaun ini აღარ boleh menerbitkan acara rasmi MotoTrack. Pilih Peribadi untuk menyiarkannya sebagai diri anda.",
+  "You switched accounts. Start the event again.": "Anda telah menukar akaun. Mulakan semula acara."
 };
 export default catalog;

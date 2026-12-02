@@ -59,6 +59,7 @@ export const models = {
   RideComment: { table: "ride_comments", schema: z.object({ ride_id: required, body: z.string().trim().min(1).max(10000), author_name: short.optional(), author_avatar: url.optional() }) },
   Event: {
     table: "events", schema: z.object({
+      is_official: z.boolean().optional(),
       title: required, description: str.optional(), event_date: day, meet_time: short.optional(), meet_location: short.optional(),
       region: short.optional(), ride_type: z.enum(RIDE_TYPES).optional(), invite_types: z.array(z.enum(BIKE_TYPES)).optional(),
       location_lat: z.number().finite().min(-90).max(90).nullable().optional(),

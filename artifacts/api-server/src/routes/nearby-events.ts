@@ -5,6 +5,7 @@ import { z } from "zod/v4";
 import { identity } from "../lib/redline-identity";
 import { EVENT_RADIUS_KM, eventArea, searchEventAreas } from "../lib/event-areas";
 import { communityVisibleSql } from "../lib/community-policy";
+import { publicEvent } from "../lib/official-events";
 
 const router = Router();
 const route = (fn: (req: Request, res: Response) => Promise<unknown>) =>
@@ -45,13 +46,13 @@ router.get("/nearby-events", route(async (req, res) => {
     SELECT nearby.*,nearby.event_date::text AS event_date FROM nearby WHERE distance_km<=$4
       ORDER BY nearby.distance_km,nearby.event_date,nearby.id LIMIT 101 OFFSET $5`,
   [user?.id ?? null, p.lat, p.lng, EVENT_RADIUS_KM, pageOffset(req.query)])).rows;
-  res.json(GetNearbyEventsResponse.parse({ items: wire(rows.slice(0, 100)), radius_km: EVENT_RADIUS_KM, has_more: rows.length > 100 }));
+  res.json(GetNearbyEventsResponse.parse({ items: wire(rows.slice(0, 100).map(row => publicEvent(row, user))), radius_km: EVENT_RADIUS_KM, has_more: rows.length > 100 }));
 }));
 router.get("/my-events", route(async (req, res) => {
   const user = (await identity(req, true))!;
   const rows = (await pool.query(`SELECT e.*,e.event_date::text AS event_date,${attendance} FROM events e
     WHERE (e.created_by_id=$1 OR EXISTS(SELECT 1 FROM event_rsvps r WHERE r.event_id=e.id AND r.created_by_id=$1))
       AND ${visible} ORDER BY e.event_date DESC,e.id LIMIT 101 OFFSET $2`, [user.id, pageOffset(req.query)])).rows;
-  res.json(GetMyEventsResponse.parse({ items: wire(rows.slice(0, 100)), radius_km: EVENT_RADIUS_KM, has_more: rows.length > 100 }));
+  res.json(GetMyEventsResponse.parse({ items: wire(rows.slice(0, 100).map(row => publicEvent(row, user))), radius_km: EVENT_RADIUS_KM, has_more: rows.length > 100 }));
 }));
 export default router;

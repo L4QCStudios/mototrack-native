@@ -1926,6 +1926,21 @@ const catalog: Catalog = {
   "Your account changed. Reopen this ride before previewing.": "계정이 변경되었습니다. 미리보기 전에 이 라이드를 다시 여세요.",
   "Your privacy": "귀하의 개인정보",
   "Privacy zones only protect the route map. Photos can still reveal a location, including embedded metadata. Review photos before sharing.": "개인정보 보호 구역은 경로 지도만 보호합니다. 사진에는 위치가 드러날 수 있으며, 포함된 메타데이터도 마찬가지입니다. 공유하기 전에 사진을 검토하세요.",
-  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "지도는 공유된 라이드와 동일한 개인정보 보호 처리된 지오메트리를 사용합니다. 지도 데이터에는 원시 GPS 샘플, 정확한 라이드 시간, 개인정보 보호 구역 중심이 포함되지 않습니다."
+  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "지도는 공유된 라이드와 동일한 개인정보 보호 처리된 지오메트리를 사용합니다. 지도 데이터에는 원시 GPS 샘플, 정확한 라이드 시간, 개인정보 보호 구역 중심이 포함되지 않습니다.",
+  "{p0} · hosted by {p1}": "{p0} · {p1}가 주최",
+  "{p0} · hosted by a rider": "{p0} · 라이더가 주최",
+  "{p0} · Hosted by MotoTrack": "{p0} · MotoTrack가 주최",
+  "Choose the event publisher when creating the event. It cannot change after posting.": "이벤트를 만들 때 이벤트 게시자를 선택하세요. 게시 후에는 변경할 수 없습니다.",
+  "MotoTrack": "MotoTrack",
+  "Official MotoTrack event": "MotoTrack 공식 이벤트",
+  "Official MotoTrack publishing is not available for this account.": "이 계정에서는 MotoTrack 공식 게시를 사용할 수 없습니다.",
+  "Organized by the MotoTrack team. Giveaway and sponsor details, if any, are in the description.": "MotoTrack 팀이 주최합니다. 경품 및 스폰서 세부 정보가 있으면 설명에 있습니다.",
+  "Personal": "개인",
+  "Post official event": "공식 이벤트 게시",
+  "Publish as": "다음으로 게시",
+  "Shown as hosted by you, like any rider event.": "다른 라이더 이벤트와 마찬가지로 회원님이 주최한 것으로 표시됩니다.",
+  "Shown publicly as hosted by MotoTrack with the official label. Your personal profile is not shown. The publisher cannot be changed after posting.": "공식 라벨과 함께 MotoTrack가 주최한 것으로 공개 표시됩니다. 회원님의 개인 프로필은 표시되지 않습니다. 게시 후에는 게시자를 변경할 수 없습니다.",
+  "This account can no longer publish official MotoTrack events. Choose personal to post it as yourself.": "이 계정에서는 더 이상 MotoTrack 공식 이벤트를 게시할 수 없습니다. 본인으로 게시하려면 개인을 선택하세요.",
+  "You switched accounts. Start the event again.": "계정을 전환했습니다. 이벤트를 다시 시작하세요."
 };
 export default catalog;

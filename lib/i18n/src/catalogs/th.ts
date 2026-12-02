@@ -1926,6 +1926,21 @@ const catalog: Catalog = {
   "Your account changed. Reopen this ride before previewing.": "บัญชีของคุณมีการเปลี่ยนแปลง โปรดเปิดทริปนี้อีกครั้งก่อนดูตัวอย่าง",
   "Your privacy": "ความเป็นส่วนตัวของคุณ",
   "Privacy zones only protect the route map. Photos can still reveal a location, including embedded metadata. Review photos before sharing.": "โซนความเป็นส่วนตัวปกป้องเฉพาะแผนที่เส้นทางเท่านั้น รูปภาพอาจยังเผยตำแหน่งได้ รวมถึงข้อมูลเมตาที่ฝังอยู่ โปรดตรวจสอบรูปภาพก่อนแชร์",
-  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "แผนที่ใช้รูปทรงที่ตัดความเป็นส่วนตัวแบบเดียวกับการขับขี่ที่แชร์ ข้อมูลแผนที่ไม่รวมตัวอย่าง GPS ดิบ เวลาเดินทางที่แม่นยำ และศูนย์กลางของโซนความเป็นส่วนตัว"
+  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "แผนที่ใช้รูปทรงที่ตัดความเป็นส่วนตัวแบบเดียวกับการขับขี่ที่แชร์ ข้อมูลแผนที่ไม่รวมตัวอย่าง GPS ดิบ เวลาเดินทางที่แม่นยำ และศูนย์กลางของโซนความเป็นส่วนตัว",
+  "{p0} · hosted by {p1}": "{p0} · จัดโดย {p1}",
+  "{p0} · hosted by a rider": "{p0} · จัดโดยผู้ขับขี่",
+  "{p0} · Hosted by MotoTrack": "{p0} · จัดโดย MotoTrack",
+  "Choose the event publisher when creating the event. It cannot change after posting.": "เลือกผู้เผยแพร่กิจกรรมเมื่อสร้างกิจกรรม ไม่สามารถเปลี่ยนแปลงได้หลังจากโพสต์",
+  "MotoTrack": "MotoTrack",
+  "Official MotoTrack event": "อีเวนต์อย่างเป็นทางการของ MotoTrack",
+  "Official MotoTrack publishing is not available for this account.": "บัญชีนี้ไม่สามารถเผยแพร่อีเวนต์ MotoTrack อย่างเป็นทางการได้",
+  "Organized by the MotoTrack team. Giveaway and sponsor details, if any, are in the description.": "จัดโดยทีม MotoTrack รายละเอียดของแจกหรือสปอนเซอร์ หากมี จะอยู่ในคำอธิบาย",
+  "Personal": "ส่วนตัว",
+  "Post official event": "โพสต์อีเวนต์อย่างเป็นทางการ",
+  "Publish as": "เผยแพร่ในชื่อ",
+  "Shown as hosted by you, like any rider event.": "แสดงว่าเป็นงานที่คุณจัด เช่นเดียวกับอีเวนต์ของผู้ขับขี่ทั่วไป",
+  "Shown publicly as hosted by MotoTrack with the official label. Your personal profile is not shown. The publisher cannot be changed after posting.": "แสดงต่อสาธารณะว่า MotoTrack เป็นผู้จัดพร้อมป้ายกำกับอย่างเป็นทางการ โปรไฟล์ส่วนตัวของคุณจะไม่แสดง ผู้เผยแพร่ไม่สามารถเปลี่ยนแปลงได้หลังจากโพสต์",
+  "This account can no longer publish official MotoTrack events. Choose personal to post it as yourself.": "บัญชีนี้ไม่สามารถเผยแพร่อีเวนต์ MotoTrack อย่างเป็นทางการได้อีกต่อไป เลือก ส่วนตัว เพื่อโพสต์ในนามของคุณ",
+  "You switched accounts. Start the event again.": "คุณได้สลับบัญชีแล้ว เริ่มอีเวนต์ใหม่"
 };
 export default catalog;

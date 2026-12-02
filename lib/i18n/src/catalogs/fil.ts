@@ -1926,6 +1926,21 @@ const catalog: Catalog = {
   "Your account changed. Reopen this ride before previewing.": "Nagbago ang iyong account. Buksan muli ang ride na ito bago mag-preview.",
   "Your privacy": "Ang iyong privacy",
   "Privacy zones only protect the route map. Photos can still reveal a location, including embedded metadata. Review photos before sharing.": "Pinoprotektahan lang ng privacy zones ang route map. Maaari pa ring magpakita ng lokasyon sa mga larawan, kabilang ang naka-embed na metadata. Suriin ang mga larawan bago ibahagi.",
-  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "Ginagamit ng mapa ang kaparehong privacy-trimmed geometry gaya ng mga ride na ibinahagi. Hindi kasama sa map data ang raw GPS samples, eksaktong oras ng ride, at mga sentro ng privacy zone."
+  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "Ginagamit ng mapa ang kaparehong privacy-trimmed geometry gaya ng mga ride na ibinahagi. Hindi kasama sa map data ang raw GPS samples, eksaktong oras ng ride, at mga sentro ng privacy zone.",
+  "{p0} · hosted by {p1}": "{p0} · hino-host ni {p1}",
+  "{p0} · hosted by a rider": "{p0} · hino-host ng isang rider",
+  "{p0} · Hosted by MotoTrack": "{p0} · Hino-host ng MotoTrack",
+  "Choose the event publisher when creating the event. It cannot change after posting.": "Piliin ang publisher ng event kapag gumagawa ng event. Hindi na ito mababago pagkatapos ma-post.",
+  "MotoTrack": "MotoTrack",
+  "Official MotoTrack event": "Opisyal na event ng MotoTrack",
+  "Official MotoTrack publishing is not available for this account.": "Hindi available para sa account na ito ang opisyal na pag-publish ng MotoTrack.",
+  "Organized by the MotoTrack team. Giveaway and sponsor details, if any, are in the description.": "Inorganisa ng MotoTrack team. Nasa description ang mga detalye ng giveaway at sponsor, kung mayroon man.",
+  "Personal": "Personal",
+  "Post official event": "I-post ang opisyal na event",
+  "Publish as": "I-publish bilang",
+  "Shown as hosted by you, like any rider event.": "Ipinapakitang hino-host mo, tulad ng kahit anong rider event.",
+  "Shown publicly as hosted by MotoTrack with the official label. Your personal profile is not shown. The publisher cannot be changed after posting.": "Ipinapakita sa publiko bilang hino-host ng MotoTrack na may opisyal na label. Hindi ipinapakita ang personal mong profile. Hindi na mababago ang publisher pagkatapos ma-post.",
+  "This account can no longer publish official MotoTrack events. Choose personal to post it as yourself.": "Hindi na makakapag-publish ang account na ito ng mga opisyal na event ng MotoTrack. Piliin ang Personal para i-post ito bilang sarili mo.",
+  "You switched accounts. Start the event again.": "Nagpalit ka ng account. Simulan ulit ang event."
 };
 export default catalog;

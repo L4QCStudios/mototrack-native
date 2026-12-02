@@ -1926,6 +1926,21 @@ const catalog: Catalog = {
   "Your account changed. Reopen this ride before previewing.": "تم تغيير حسابك. أعد فتح هذه الرحلة قبل المعاينة.",
   "Your privacy": "خصوصيتك",
   "Privacy zones only protect the route map. Photos can still reveal a location, including embedded metadata. Review photos before sharing.": "تُحمي مناطق الخصوصية خريطة المسار فقط. قد تكشف الصور الموقع أيضًا، بما في ذلك البيانات الوصفية المضمّنة. راجع الصور قبل المشاركة.",
-  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "تستخدم الخريطة نفس الهندسة المقتطعة للخصوصية كما في الرحلات المشتركة. تستبعد بيانات الخريطة عينات GPS الخام، وأوقات الرحلة الدقيقة، ومراكز مناطق الخصوصية."
+  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "تستخدم الخريطة نفس الهندسة المقتطعة للخصوصية كما في الرحلات المشتركة. تستبعد بيانات الخريطة عينات GPS الخام، وأوقات الرحلة الدقيقة، ومراكز مناطق الخصوصية.",
+  "{p0} · hosted by {p1}": "{p0} · يستضيفه {p1}",
+  "{p0} · hosted by a rider": "{p0} · يستضيفه راكب",
+  "{p0} · Hosted by MotoTrack": "{p0} · يستضيفه MotoTrack",
+  "Choose the event publisher when creating the event. It cannot change after posting.": "اختر ناشر الحدث عند إنشاء الحدث. لا يمكن تغييره بعد النشر.",
+  "MotoTrack": "MotoTrack",
+  "Official MotoTrack event": "حدث MotoTrack رسمي",
+  "Official MotoTrack publishing is not available for this account.": "النشر الرسمي من MotoTrack غير متاح لهذا الحساب.",
+  "Organized by the MotoTrack team. Giveaway and sponsor details, if any, are in the description.": "منظَّم من فريق MotoTrack. إذا وُجدت تفاصيل عن الهدايا والرعاة، فهي موجودة في الوصف.",
+  "Personal": "شخصي",
+  "Post official event": "انشر الحدث الرسمي",
+  "Publish as": "انشر بصفتك",
+  "Shown as hosted by you, like any rider event.": "يظهر على أنه يستضيفه أنت، مثل أي حدث ينظمه راكب.",
+  "Shown publicly as hosted by MotoTrack with the official label. Your personal profile is not shown. The publisher cannot be changed after posting.": "يظهر علنًا على أنه يستضيفه MotoTrack مع العلامة الرسمية. لا يظهر ملفك الشخصي. لا يمكن تغيير الناشر بعد النشر.",
+  "This account can no longer publish official MotoTrack events. Choose personal to post it as yourself.": "لم يعد بإمكان هذا الحساب نشر أحداث MotoTrack الرسمية. اختر شخصي لنشره باسمك.",
+  "You switched accounts. Start the event again.": "لقد بدّلت الحسابات. ابدأ الحدث من جديد."
 };
 export default catalog;

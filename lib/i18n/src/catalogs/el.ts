@@ -1926,6 +1926,21 @@ const catalog: Catalog = {
   "Your account changed. Reopen this ride before previewing.": "Ο λογαριασμός σας άλλαξε. Ανοίξτε ξανά αυτήν τη διαδρομή πριν από την προεπισκόπηση.",
   "Your privacy": "Το απόρρητό σας",
   "Privacy zones only protect the route map. Photos can still reveal a location, including embedded metadata. Review photos before sharing.": "Οι ζώνες απορρήτου προστατεύουν μόνο τον χάρτη διαδρομής. Οι φωτογραφίες μπορούν ακόμη να αποκαλύψουν μια τοποθεσία, συμπεριλαμβανομένων ενσωματωμένων μεταδεδομένων. Ελέγξτε τις φωτογραφίες πριν τις κοινοποιήσετε.",
-  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "Ο χάρτης χρησιμοποιεί την ίδια γεωμετρία με περικοπή απορρήτου όπως οι κοινοποιημένες διαδρομές. Τα δεδομένα χάρτη δεν περιλαμβάνουν ακατέργαστα δείγματα GPS, ακριβείς ώρες διαδρομής και κέντρα ζώνης απορρήτου."
+  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "Ο χάρτης χρησιμοποιεί την ίδια γεωμετρία με περικοπή απορρήτου όπως οι κοινοποιημένες διαδρομές. Τα δεδομένα χάρτη δεν περιλαμβάνουν ακατέργαστα δείγματα GPS, ακριβείς ώρες διαδρομής και κέντρα ζώνης απορρήτου.",
+  "{p0} · hosted by {p1}": "{p0} · διοργανώνεται από {p1}",
+  "{p0} · hosted by a rider": "{p0} · διοργανώνεται από αναβάτη",
+  "{p0} · Hosted by MotoTrack": "{p0} · Διοργανώνεται από το MotoTrack",
+  "Choose the event publisher when creating the event. It cannot change after posting.": "Επιλέξτε τον εκδότη της εκδήλωσης κατά τη δημιουργία της. Δεν μπορεί να αλλάξει μετά τη δημοσίευση.",
+  "MotoTrack": "MotoTrack",
+  "Official MotoTrack event": "Επίσημη εκδήλωση MotoTrack",
+  "Official MotoTrack publishing is not available for this account.": "Η επίσημη δημοσίευση MotoTrack δεν είναι διαθέσιμη για αυτόν τον λογαριασμό.",
+  "Organized by the MotoTrack team. Giveaway and sponsor details, if any, are in the description.": "Διοργανώνεται από την ομάδα MotoTrack. Λεπτομέρειες για δώρα και χορηγούς, αν υπάρχουν, βρίσκονται στην περιγραφή.",
+  "Personal": "Προσωπικό",
+  "Post official event": "Δημοσίευση επίσημης εκδήλωσης",
+  "Publish as": "Δημοσίευση ως",
+  "Shown as hosted by you, like any rider event.": "Εμφανίζεται ως διοργανωμένο από εσάς, όπως κάθε εκδήλωση αναβάτη.",
+  "Shown publicly as hosted by MotoTrack with the official label. Your personal profile is not shown. The publisher cannot be changed after posting.": "Εμφανίζεται δημόσια ως διοργανωμένο από το MotoTrack με την επίσημη ένδειξη. Το προσωπικό σας προφίλ δεν εμφανίζεται. Ο εκδότης δεν μπορεί να αλλάξει μετά τη δημοσίευση.",
+  "This account can no longer publish official MotoTrack events. Choose personal to post it as yourself.": "Αυτός ο λογαριασμός δεν μπορεί πλέον να δημοσιεύει επίσημες εκδηλώσεις MotoTrack. Επιλέξτε Προσωπικό για να το δημοσιεύσετε ως εσείς.",
+  "You switched accounts. Start the event again.": "Αλλάξατε λογαριασμό. Ξεκινήστε ξανά την εκδήλωση."
 };
 export default catalog;

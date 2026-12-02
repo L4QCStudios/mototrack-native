@@ -28,7 +28,7 @@ function walk(node) {
 const primitives = Object.fromEntries([
   'View', 'ScrollView', 'Text', 'Pressable', 'FlatList', 'ScreenTop', 'Skeleton', 'ErrorState', 'EmptyState',
   'Button', 'PageHeader', 'EventAreaField', 'EventForm', 'Body', 'Caps', 'Heading', 'Mono', 'EventChip',
-  'Panel', 'Message', 'StatBlock', 'RideMap', 'RiderRow', 'EventMeetingMap', 'Feather',
+  'Panel', 'Message', 'StatBlock', 'RideMap', 'RiderRow', 'EventMeetingMap', 'Feather', 'OfficialEventBadge', 'EventHostLine',
 ].map(name => [name, name]));
 function harness() {
   const state = { uid: null, isLoading: false, events: [], rsvps: [] };
@@ -37,6 +37,8 @@ function harness() {
   const globals = {
     ...primitives, s: { screen: {}, row: {} }, content: {}, space: {}, radii: {}, C: {},
     T: { h3: { size: 20 } }, M: { mapHeight: 100 },
+    canManageEvent: (e, uid) => e.is_official ? e.can_manage === true : !!uid && uid === e.created_by_id,
+    isOfficialEvent: e => e?.is_official === true && e.organizer_id === 'mototrack-official',
     useRedline: () => state, useWrite: () => ({}), useQueryClient: () => ({}),
     useState: value => [typeof value === 'function' ? value() : value, () => {}],
     useRef: value => ({ current: value }), useEffect() {}, useFocusEffect() {},

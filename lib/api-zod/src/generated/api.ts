@@ -507,6 +507,9 @@ export const GetRideSocialResponse = zod.object({
   "bike": zod.string().nullable()
 })),
   "rides": zod.array(zod.object({
+  "is_official": zod.boolean().optional().describe('Event publisher choice at creation; requires a dedicated server-owned publishing grant and is immutable after posting.'),
+  "can_manage": zod.boolean().optional().describe('Viewer can manage the event without exposing an official event\'s private creator.'),
+  "can_publish_official_events": zod.boolean().optional().describe('Account capability; only server-side administration can grant it.'),
   "visibility_revision": zod.uuid().optional().describe('Server-owned ride audience revision, returned to the owner or an authorized administrator. Changes on every effective audience transition, including a change back to a previous audience.'),
   "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({
@@ -549,6 +552,9 @@ export const GetRideSocialResponse = zod.object({
   "bike": zod.string().nullable()
 })),
   "rides": zod.array(zod.object({
+  "is_official": zod.boolean().optional().describe('Event publisher choice at creation; requires a dedicated server-owned publishing grant and is immutable after posting.'),
+  "can_manage": zod.boolean().optional().describe('Viewer can manage the event without exposing an official event\'s private creator.'),
+  "can_publish_official_events": zod.boolean().optional().describe('Account capability; only server-side administration can grant it.'),
   "visibility_revision": zod.uuid().optional().describe('Server-owned ride audience revision, returned to the owner or an authorized administrator. Changes on every effective audience transition, including a change back to a previous audience.'),
   "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({
@@ -749,6 +755,9 @@ export const GetSharedRideGroupResponse = zod.object({
   "bike": zod.string().nullable()
 })),
   "rides": zod.array(zod.object({
+  "is_official": zod.boolean().optional().describe('Event publisher choice at creation; requires a dedicated server-owned publishing grant and is immutable after posting.'),
+  "can_manage": zod.boolean().optional().describe('Viewer can manage the event without exposing an official event\'s private creator.'),
+  "can_publish_official_events": zod.boolean().optional().describe('Account capability; only server-side administration can grant it.'),
   "visibility_revision": zod.uuid().optional().describe('Server-owned ride audience revision, returned to the owner or an authorized administrator. Changes on every effective audience transition, including a change back to a previous audience.'),
   "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({
@@ -826,6 +835,8 @@ export const GetNearbyEventsResponse = zod.object({
   "event_date": zod.string(),
   "timezone": zod.string(),
   "created_by_id": zod.string(),
+  "is_official": zod.boolean().optional(),
+  "can_manage": zod.boolean().optional(),
   "created_by": zod.string().nullish(),
   "created_date": zod.string().optional(),
   "updated_date": zod.string().optional(),
@@ -868,6 +879,8 @@ export const GetMyEventsResponse = zod.object({
   "event_date": zod.string(),
   "timezone": zod.string(),
   "created_by_id": zod.string(),
+  "is_official": zod.boolean().optional(),
+  "can_manage": zod.boolean().optional(),
   "created_by": zod.string().nullish(),
   "created_date": zod.string().optional(),
   "updated_date": zod.string().optional(),
@@ -960,6 +973,9 @@ export const getSharedRideEventResponseRidesItemIdempotencyKeyMax = 128;
 
 export const GetSharedRideEventResponse = zod.object({
   "event": zod.object({
+  "is_official": zod.boolean().optional().describe('Event publisher choice at creation; requires a dedicated server-owned publishing grant and is immutable after posting.'),
+  "can_manage": zod.boolean().optional().describe('Viewer can manage the event without exposing an official event\'s private creator.'),
+  "can_publish_official_events": zod.boolean().optional().describe('Account capability; only server-side administration can grant it.'),
   "visibility_revision": zod.uuid().optional().describe('Server-owned ride audience revision, returned to the owner or an authorized administrator. Changes on every effective audience transition, including a change back to a previous audience.'),
   "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({
@@ -989,6 +1005,9 @@ export const GetSharedRideEventResponse = zod.object({
   "bike": zod.string().nullable()
 })),
   "rides": zod.array(zod.object({
+  "is_official": zod.boolean().optional().describe('Event publisher choice at creation; requires a dedicated server-owned publishing grant and is immutable after posting.'),
+  "can_manage": zod.boolean().optional().describe('Viewer can manage the event without exposing an official event\'s private creator.'),
+  "can_publish_official_events": zod.boolean().optional().describe('Account capability; only server-side administration can grant it.'),
   "visibility_revision": zod.uuid().optional().describe('Server-owned ride audience revision, returned to the owner or an authorized administrator. Changes on every effective audience transition, including a change back to a previous audience.'),
   "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({
@@ -1052,6 +1071,9 @@ export const getRideEventSuggestionsResponseIdempotencyKeyMax = 128;
 
 
 export const GetRideEventSuggestionsResponseItem = zod.object({
+  "is_official": zod.boolean().optional().describe('Event publisher choice at creation; requires a dedicated server-owned publishing grant and is immutable after posting.'),
+  "can_manage": zod.boolean().optional().describe('Viewer can manage the event without exposing an official event\'s private creator.'),
+  "can_publish_official_events": zod.boolean().optional().describe('Account capability; only server-side administration can grant it.'),
   "visibility_revision": zod.uuid().optional().describe('Server-owned ride audience revision, returned to the owner or an authorized administrator. Changes on every effective audience transition, including a change back to a previous audience.'),
   "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({
@@ -1536,8 +1558,13 @@ export const getRedlineDataResponseCollectionsItemIdempotencyKeyMax = 128;
 
 export const GetRedlineDataResponse = zod.object({
   "device_cleanup_proof": zod.string().optional(),
-  "user": zod.record(zod.string(), zod.unknown()).nullable(),
+  "user": zod.object({
+  "can_publish_official_events": zod.boolean().optional().describe('Server-owned permission for publishing official MotoTrack events.')
+}).nullable(),
   "collections": zod.record(zod.string(), zod.array(zod.object({
+  "is_official": zod.boolean().optional().describe('Event publisher choice at creation; requires a dedicated server-owned publishing grant and is immutable after posting.'),
+  "can_manage": zod.boolean().optional().describe('Viewer can manage the event without exposing an official event\'s private creator.'),
+  "can_publish_official_events": zod.boolean().optional().describe('Account capability; only server-side administration can grant it.'),
   "visibility_revision": zod.uuid().optional().describe('Server-owned ride audience revision, returned to the owner or an authorized administrator. Changes on every effective audience transition, including a change back to a previous audience.'),
   "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({
@@ -1606,6 +1633,9 @@ export const listRedlineEntitiesResponseItemsItemIdempotencyKeyMax = 128;
 
 export const ListRedlineEntitiesResponse = zod.object({
   "items": zod.array(zod.object({
+  "is_official": zod.boolean().optional().describe('Event publisher choice at creation; requires a dedicated server-owned publishing grant and is immutable after posting.'),
+  "can_manage": zod.boolean().optional().describe('Viewer can manage the event without exposing an official event\'s private creator.'),
+  "can_publish_official_events": zod.boolean().optional().describe('Account capability; only server-side administration can grant it.'),
   "visibility_revision": zod.uuid().optional().describe('Server-owned ride audience revision, returned to the owner or an authorized administrator. Changes on every effective audience transition, including a change back to a previous audience.'),
   "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({
@@ -1671,6 +1701,7 @@ export const createRedlineEntityBodyIdempotencyKeyMax = 128;
 
 
 export const CreateRedlineEntityBody = zod.object({
+  "is_official": zod.boolean().optional().describe('Event publisher choice at creation; requires a dedicated server-owned publishing grant and is immutable after posting.'),
   "trace": zod.array(zod.object({
   "x": zod.number().min(createRedlineEntityBodyTraceItemXMin).max(createRedlineEntityBodyTraceItemXMax),
   "y": zod.number().min(createRedlineEntityBodyTraceItemYMin).max(createRedlineEntityBodyTraceItemYMax),
@@ -1732,6 +1763,9 @@ export const getRedlineEntityResponseIdempotencyKeyMax = 128;
 
 
 export const GetRedlineEntityResponse = zod.object({
+  "is_official": zod.boolean().optional().describe('Event publisher choice at creation; requires a dedicated server-owned publishing grant and is immutable after posting.'),
+  "can_manage": zod.boolean().optional().describe('Viewer can manage the event without exposing an official event\'s private creator.'),
+  "can_publish_official_events": zod.boolean().optional().describe('Account capability; only server-side administration can grant it.'),
   "visibility_revision": zod.uuid().optional().describe('Server-owned ride audience revision, returned to the owner or an authorized administrator. Changes on every effective audience transition, including a change back to a previous audience.'),
   "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({
@@ -1843,6 +1877,9 @@ export const updateRedlineEntityResponseIdempotencyKeyMax = 128;
 
 
 export const UpdateRedlineEntityResponse = zod.object({
+  "is_official": zod.boolean().optional().describe('Event publisher choice at creation; requires a dedicated server-owned publishing grant and is immutable after posting.'),
+  "can_manage": zod.boolean().optional().describe('Viewer can manage the event without exposing an official event\'s private creator.'),
+  "can_publish_official_events": zod.boolean().optional().describe('Account capability; only server-side administration can grant it.'),
   "visibility_revision": zod.uuid().optional().describe('Server-owned ride audience revision, returned to the owner or an authorized administrator. Changes on every effective audience transition, including a change back to a previous audience.'),
   "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({
@@ -1921,6 +1958,7 @@ export const aggregateRedlineEntitiesBodyIdempotencyKeyMax = 128;
 
 
 export const AggregateRedlineEntitiesBody = zod.object({
+  "is_official": zod.boolean().optional().describe('Event publisher choice at creation; requires a dedicated server-owned publishing grant and is immutable after posting.'),
   "trace": zod.array(zod.object({
   "x": zod.number().min(aggregateRedlineEntitiesBodyTraceItemXMin).max(aggregateRedlineEntitiesBodyTraceItemXMax),
   "y": zod.number().min(aggregateRedlineEntitiesBodyTraceItemYMin).max(aggregateRedlineEntitiesBodyTraceItemYMax),
@@ -1972,6 +2010,9 @@ export const aggregateRedlineEntitiesResponseRowsItemIdempotencyKeyMax = 128;
 
 export const AggregateRedlineEntitiesResponse = zod.object({
   "rows": zod.array(zod.object({
+  "is_official": zod.boolean().optional().describe('Event publisher choice at creation; requires a dedicated server-owned publishing grant and is immutable after posting.'),
+  "can_manage": zod.boolean().optional().describe('Viewer can manage the event without exposing an official event\'s private creator.'),
+  "can_publish_official_events": zod.boolean().optional().describe('Account capability; only server-side administration can grant it.'),
   "visibility_revision": zod.uuid().optional().describe('Server-owned ride audience revision, returned to the owner or an authorized administrator. Changes on every effective audience transition, including a change back to a previous audience.'),
   "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({
@@ -2047,6 +2088,9 @@ export const getCrossedRidersResponseIdempotencyKeyMax = 128;
 
 
 export const GetCrossedRidersResponseItem = zod.object({
+  "is_official": zod.boolean().optional().describe('Event publisher choice at creation; requires a dedicated server-owned publishing grant and is immutable after posting.'),
+  "can_manage": zod.boolean().optional().describe('Viewer can manage the event without exposing an official event\'s private creator.'),
+  "can_publish_official_events": zod.boolean().optional().describe('Account capability; only server-side administration can grant it.'),
   "visibility_revision": zod.uuid().optional().describe('Server-owned ride audience revision, returned to the owner or an authorized administrator. Changes on every effective audience transition, including a change back to a previous audience.'),
   "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({

@@ -1,4 +1,5 @@
 import { queueLeaderboardEvent } from "../leaderboard/queue";
+import { publicEvent } from "../official-events";
 import { resolveLanguage, translateFromCatalog, type MessageParameters } from "@workspace/i18n";
 import { catalogs } from "@workspace/i18n/catalogs";
 import { randomUUID, createHash } from "node:crypto";
@@ -103,6 +104,7 @@ async function rideView(row: Row, c: Sql, options: { own: boolean; includeRaw?: 
   return clean;
 }
 export async function serializeEntity(entity: string, row: Row, viewer: Viewer, includeRaw = false) {
+  if (entity === "Event") return publicEvent(row, viewer);
   if (entity === "Ride") return serializeRide(row, viewer, pool, includeRaw, !includeRaw);
   const result = { ...row };
   if (entity === "Rider" && row.created_by_id !== viewer?.id) delete result.friend_code;

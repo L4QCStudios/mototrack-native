@@ -1926,6 +1926,21 @@ const catalog: Catalog = {
   "Your account changed. Reopen this ride before previewing.": "Ihr Konto hat sich geändert. Öffnen Sie diese Fahrt erneut, bevor Sie die Vorschau anzeigen.",
   "Your privacy": "Ihre Privatsphäre",
   "Privacy zones only protect the route map. Photos can still reveal a location, including embedded metadata. Review photos before sharing.": "Datenschutzbereiche schützen nur die Routenkarte. Fotos können dennoch einen Ort verraten, einschließlich eingebetteter Metadaten. Überprüfen Sie Fotos vor dem Teilen.",
-  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "Die Karte verwendet dieselbe datenschutzreduzierte Geometrie wie geteilte Fahrten. Kartendaten schließen rohe GPS-Samples, genaue Fahrzeiten und Zentren von Datenschutzbereichen aus."
+  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "Die Karte verwendet dieselbe datenschutzreduzierte Geometrie wie geteilte Fahrten. Kartendaten schließen rohe GPS-Samples, genaue Fahrzeiten und Zentren von Datenschutzbereichen aus.",
+  "{p0} · hosted by {p1}": "{p0} · veranstaltet von {p1}",
+  "{p0} · hosted by a rider": "{p0} · veranstaltet von einem Fahrer",
+  "{p0} · Hosted by MotoTrack": "{p0} · Veranstaltet von MotoTrack",
+  "Choose the event publisher when creating the event. It cannot change after posting.": "Wähle beim Erstellen des Events den Publisher aus. Nach dem Veröffentlichen kann er nicht mehr geändert werden.",
+  "MotoTrack": "MotoTrack",
+  "Official MotoTrack event": "Offizielles MotoTrack-Event",
+  "Official MotoTrack publishing is not available for this account.": "Die offizielle Veröffentlichung von MotoTrack ist für dieses Konto nicht verfügbar.",
+  "Organized by the MotoTrack team. Giveaway and sponsor details, if any, are in the description.": "Organisiert vom MotoTrack-Team. Angaben zu Gewinnspielen und Sponsoren, falls vorhanden, stehen in der Beschreibung.",
+  "Personal": "Persönlich",
+  "Post official event": "Offizielles Event posten",
+  "Publish as": "Veröffentlichen als",
+  "Shown as hosted by you, like any rider event.": "Wird als von dir veranstaltet angezeigt, wie jedes Fahrer-Event.",
+  "Shown publicly as hosted by MotoTrack with the official label. Your personal profile is not shown. The publisher cannot be changed after posting.": "Wird öffentlich als von MotoTrack veranstaltet mit dem offiziellen Label angezeigt. Dein persönliches Profil wird nicht angezeigt. Der Publisher kann nach dem Veröffentlichen nicht geändert werden.",
+  "This account can no longer publish official MotoTrack events. Choose personal to post it as yourself.": "Dieses Konto kann keine offiziellen MotoTrack-Events mehr veröffentlichen. Wähle Persönlich, um es als dich selbst zu posten.",
+  "You switched accounts. Start the event again.": "Du hast das Konto gewechselt. Starte das Event erneut."
 };
 export default catalog;

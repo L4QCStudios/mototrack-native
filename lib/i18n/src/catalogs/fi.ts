@@ -1926,6 +1926,21 @@ const catalog: Catalog = {
   "Your account changed. Reopen this ride before previewing.": "Tilisi muuttui. Avaa tämä ajo uudelleen ennen esikatselua.",
   "Your privacy": "Yksityisyytesi",
   "Privacy zones only protect the route map. Photos can still reveal a location, including embedded metadata. Review photos before sharing.": "Tietosuojavyöhykkeet suojaavat vain reittikarttaa. Valokuvat voivat silti paljastaa sijainnin, myös upotetut metatiedot. Tarkista valokuvat ennen jakamista.",
-  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "Kartta käyttää samaa yksityisyysrajattua geometriaa kuin jaetut ajot. Karttatiedot eivät sisällä raakoja GPS-näytteitä, tarkkoja ajoaikoja eikä tietosuojavyöhykkeiden keskuksia."
+  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "Kartta käyttää samaa yksityisyysrajattua geometriaa kuin jaetut ajot. Karttatiedot eivät sisällä raakoja GPS-näytteitä, tarkkoja ajoaikoja eikä tietosuojavyöhykkeiden keskuksia.",
+  "{p0} · hosted by {p1}": "{p0} · järjestäjä {p1}",
+  "{p0} · hosted by a rider": "{p0} · järjestäjänä kuljettaja",
+  "{p0} · Hosted by MotoTrack": "{p0} · MotoTrackin järjestämä",
+  "Choose the event publisher when creating the event. It cannot change after posting.": "Valitse tapahtuman julkaisija, kun luot tapahtuman. Sitä ei voi muuttaa julkaisun jälkeen.",
+  "MotoTrack": "MotoTrack",
+  "Official MotoTrack event": "Virallinen MotoTrack-tapahtuma",
+  "Official MotoTrack publishing is not available for this account.": "Virallinen MotoTrack-julkaisu ei ole käytettävissä tällä tilillä.",
+  "Organized by the MotoTrack team. Giveaway and sponsor details, if any, are in the description.": "MotoTrack-tiimin järjestämä. Arvonta- ja sponsoritiedot, jos niitä on, löytyvät kuvauksesta.",
+  "Personal": "Henkilökohtainen",
+  "Post official event": "Julkaise virallinen tapahtuma",
+  "Publish as": "Julkaise nimellä",
+  "Shown as hosted by you, like any rider event.": "Näkyy sinun järjestämänäsi, kuten mikä tahansa kuljettajan tapahtuma.",
+  "Shown publicly as hosted by MotoTrack with the official label. Your personal profile is not shown. The publisher cannot be changed after posting.": "Näkyy julkisesti MotoTrackin järjestämänä ja virallisella tunnisteella. Henkilökohtaista profiiliasi ei näytetä. Julkaisijaa ei voi vaihtaa julkaisun jälkeen.",
+  "This account can no longer publish official MotoTrack events. Choose personal to post it as yourself.": "Tämä tili ei voi enää julkaista virallisia MotoTrack-tapahtumia. Valitse Henkilökohtainen julkaistaksesi sen omalla nimelläsi.",
+  "You switched accounts. Start the event again.": "Vaihdoit tiliä. Aloita tapahtuma uudelleen."
 };
 export default catalog;

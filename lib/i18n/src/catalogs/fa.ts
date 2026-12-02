@@ -1926,6 +1926,21 @@ const catalog: Catalog = {
   "Your account changed. Reopen this ride before previewing.": "حساب شما تغییر کرده است. قبل از پیش‌نمایش این سواری را دوباره باز کنید.",
   "Your privacy": "حریم خصوصی شما",
   "Privacy zones only protect the route map. Photos can still reveal a location, including embedded metadata. Review photos before sharing.": "مناطق حریم خصوصی فقط از نقشه مسیر محافظت می‌کنند. عکس‌ها هنوز می‌توانند یک مکان را فاش کنند، از جمله فرادادهٔ جاسازی‌شده. قبل از اشتراک‌گذاری، عکس‌ها را بررسی کنید.",
-  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "نقشه از همان هندسهٔ برش‌خوردهٔ حریم خصوصی مانند سفرهای به‌اشتراک‌گذاشته‌شده استفاده می‌کند. داده‌های نقشه شامل نمونه‌های خام GPS، زمان‌های دقیق سفر و مرکز مناطق حریم خصوصی نیست."
+  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "نقشه از همان هندسهٔ برش‌خوردهٔ حریم خصوصی مانند سفرهای به‌اشتراک‌گذاشته‌شده استفاده می‌کند. داده‌های نقشه شامل نمونه‌های خام GPS، زمان‌های دقیق سفر و مرکز مناطق حریم خصوصی نیست.",
+  "{p0} · hosted by {p1}": "{p0} · میزبان {p1}",
+  "{p0} · hosted by a rider": "{p0} · میزبانِ یک راکب",
+  "{p0} · Hosted by MotoTrack": "{p0} · میزبانی‌شده توسط MotoTrack",
+  "Choose the event publisher when creating the event. It cannot change after posting.": "هنگام ایجاد رویداد، ناشر آن را انتخاب کنید. پس از انتشار، قابل تغییر نیست.",
+  "MotoTrack": "MotoTrack",
+  "Official MotoTrack event": "رویداد رسمی MotoTrack",
+  "Official MotoTrack publishing is not available for this account.": "انتشار رسمی MotoTrack برای این حساب در دسترس نیست.",
+  "Organized by the MotoTrack team. Giveaway and sponsor details, if any, are in the description.": "توسط تیم MotoTrack برگزار شده است. جزئیات جایزه و حامی، در صورت وجود، در توضیحات آمده است.",
+  "Personal": "شخصی",
+  "Post official event": "انتشار رویداد رسمی",
+  "Publish as": "انتشار به‌عنوان",
+  "Shown as hosted by you, like any rider event.": "به‌صورت میزبانی‌شده توسط شما نمایش داده می‌شود، درست مثل هر رویداد راکبی.",
+  "Shown publicly as hosted by MotoTrack with the official label. Your personal profile is not shown. The publisher cannot be changed after posting.": "به‌صورت عمومی با برچسب رسمی و به‌عنوان میزبانی‌شده توسط MotoTrack نمایش داده می‌شود. پروفایل شخصی شما نمایش داده نمی‌شود. ناشر پس از انتشار قابل تغییر نیست.",
+  "This account can no longer publish official MotoTrack events. Choose personal to post it as yourself.": "این حساب دیگر نمی‌تواند رویدادهای رسمی MotoTrack را منتشر کند. برای انتشار به نام خودتان، شخصی را انتخاب کنید.",
+  "You switched accounts. Start the event again.": "شما حساب‌ها را عوض کردید. رویداد را دوباره شروع کنید."
 };
 export default catalog;

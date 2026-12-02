@@ -10,6 +10,12 @@ import type { RideTracePoint } from './rideTracePoint';
 import type { RideVisibility } from './rideVisibility';
 
 export interface EntityRecord {
+  /** Event publisher choice at creation; requires a dedicated server-owned publishing grant and is immutable after posting. */
+  is_official?: boolean;
+  /** Viewer can manage the event without exposing an official event's private creator. */
+  readonly can_manage?: boolean;
+  /** Account capability; only server-side administration can grant it. */
+  readonly can_publish_official_events?: boolean;
   /** Server-owned ride audience revision, returned to the owner or an authorized administrator. Changes on every effective audience transition, including a change back to a previous audience. */
   readonly visibility_revision?: string;
   /**

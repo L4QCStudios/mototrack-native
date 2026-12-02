@@ -556,6 +556,12 @@ export const RideVisibility = {
 } as const;
 
 export interface EntityRecord {
+  /** Event publisher choice at creation; requires a dedicated server-owned publishing grant and is immutable after posting. */
+  is_official?: boolean;
+  /** Viewer can manage the event without exposing an official event's private creator. */
+  readonly can_manage?: boolean;
+  /** Account capability; only server-side administration can grant it. */
+  readonly can_publish_official_events?: boolean;
   /** Server-owned ride audience revision, returned to the owner or an authorized administrator. Changes on every effective audience transition, including a change back to a previous audience. */
   readonly visibility_revision?: string;
   /**
@@ -841,6 +847,8 @@ export interface RegionalEvent {
   event_date: string;
   timezone: string;
   created_by_id: string;
+  is_official?: boolean;
+  readonly can_manage?: boolean;
   /** @nullable */
   created_by?: string | null;
   created_date?: string;
@@ -1162,7 +1170,11 @@ export interface EntityPage {
 /**
  * @nullable
  */
-export type RedlineDataUser = { [key: string]: unknown } | null;
+export type RedlineDataUser = {
+  /** Server-owned permission for publishing official MotoTrack events. */
+  readonly can_publish_official_events?: boolean;
+  [key: string]: unknown;
+ } | null;
 
 export type RedlineDataCollections = {[key: string]: EntityRecord[]};
 

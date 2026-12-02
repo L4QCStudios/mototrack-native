@@ -112,15 +112,24 @@ export function EventForm({ open, onClose }: { open: boolean; onClose: () => voi
   const st = useRedline();
   const { create } = useWrite();
   const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch { return 'UTC'; } })();
-  const blank = { title: '', date: '', time: '', start: '', end: '', timezone: tz, location: '', region: '', area: null as EventArea | null, ride_type: DEFAULT_RIDE_TYPE as string, pace: 'Relaxed', invite: [] as string[], description: '', cover: [] as string[] };
+  const uid = st.uid ?? null;
+  // Server-owned capability; only the identified owner account ever holds it.
+  const canOfficial = !!uid && st.user?.id === uid && st.user?.can_publish_official_events === true;
+  // A draft belongs to the account that started it (owner), including the publisher choice.
+  const blank = { owner: uid, official: false, title: '', date: '', time: '', start: '', end: '', timezone: tz, location: '', region: '', area: null as EventArea | null, ride_type: DEFAULT_RIDE_TYPE as string, pace: 'Relaxed', invite: [] as string[], description: '', cover: [] as string[] };
   const [f, setF] = useState(blank);
   // Native text events can precede the next render; save the latest received
   // draft, not a callback's older render snapshot.
   const latest = useRef(f);
   const saving = useRef(false);
+  // Authority read at submit time, not from an older render's closure.
+  const authority = useRef({ uid, canOfficial });
+  authority.current = { uid, canOfficial };
   const [fields, setFields] = useState<EventFieldErrors>({});
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Account switch: discard the previous account's draft so nothing carries over.
+  if (f.owner !== uid && !saving.current) { latest.current = blank; setF(blank); setFields({}); setErr(null); }
   const change = (patch: Partial<typeof f>) => {
     if (saving.current) return;
     latest.current = { ...latest.current, ...patch };
@@ -139,6 +148,10 @@ export function EventForm({ open, onClose }: { open: boolean; onClose: () => voi
     try { window = eventWindowFromForm(draft.date, draft.start, draft.end, draft.timezone.trim() || tz); }
     catch (e) { setErr(e instanceof Error ? e.message : 'Check the event date, times and time zone.'); warn(); return; }
     if (!draft.area) { setErr('Confirm a meeting point on the map before saving.'); warn(); return; }
+    const who = authority.current;
+    if (!who.uid || draft.owner !== who.uid) { latest.current = blank; setF(blank); setErr('You switched accounts. Start the event again.'); warn(); return; }
+    if (draft.official && !who.canOfficial) { change({ official: false }); setErr('This account can no longer publish official MotoTrack events. Choose personal to post it as yourself.'); warn(); return; }
+    const official = draft.official && who.canOfficial;
     saving.current = true;
     setBusy(true); setErr(null);
     try {
@@ -147,7 +160,8 @@ export function EventForm({ open, onClose }: { open: boolean; onClose: () => voi
         location_lat: draft.area.lat, location_lng: draft.area.lng,
         title: draft.title.trim(), description: draft.description.trim(), event_date: draft.date.trim(), meet_time: draft.time.trim(),
         meet_location: draft.location.trim(), region: draft.region.trim(), ride_type: draft.ride_type, pace: draft.pace, invite_types: draft.invite,
-        organizer_id: '', organizer_name: st.me?.display_name ?? 'Rider',
+        organizer_id: '', organizer_name: official ? 'MotoTrack' : st.me?.display_name ?? 'Rider',
+        ...(official ? { is_official: true } : {}),
       });
       latest.current = blank; setF(blank); setFields({});
       success(); onClose();
@@ -160,6 +174,14 @@ export function EventForm({ open, onClose }: { open: boolean; onClose: () => voi
   return (
     <Sheet open={open} onClose={() => { if (!saving.current) onClose(); }} title="Plan a group ride" eyebrow="Ride calendar">
       <View pointerEvents={busy ? 'none' : 'auto'} style={{ gap: space['4'] }}>
+      {canOfficial ? <View style={{ gap: space['2'] }} testID="event-publisher">
+        <Caps>Publish as</Caps>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space['2'] }}>
+          <Chip label="Personal" active={!f.official} disabled={busy} testID="event-publisher-personal" onPress={() => change({ official: false })} />
+          <Chip label="Official MotoTrack event" active={f.official} disabled={busy} testID="event-publisher-official" onPress={() => change({ official: true })} />
+        </View>
+        <Body muted>{f.official ? 'Shown publicly as hosted by MotoTrack with the official label. Your personal profile is not shown. The publisher cannot be changed after posting.' : 'Shown as hosted by you, like any rider event.'}</Body>
+      </View> : null}
       <Field label="Title" value={f.title} onChangeText={set('title')} editable={!busy} maxLength={500} error={fields.title} placeholder="Sunrise coffee loop" testID="event-title" />
       <Field label="Ride date (YYYY-MM-DD)" value={f.date} onChangeText={set('date')} editable={!busy} error={dateWarning ?? fields.date} placeholder="YYYY-MM-DD" hint="Year-month-day, for example 2027-06-01. Suggestions use the time zone below." autoCorrect={false} autoCapitalize="none" keyboardType="numbers-and-punctuation" testID="event-date" />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space['2'] }}>
@@ -194,7 +216,7 @@ export function EventForm({ open, onClose }: { open: boolean; onClose: () => voi
       <Caps>After posting, open the event to share its invite link with riders.</Caps>
       <CommunityScreeningNotice privateOption={false} testID="event-screening-notice" />
       <Message text={err ?? fields.title ?? fields.date} />
-      <Button label={busy ? 'Saving…' : 'Post ride'} icon="calendar" size="lg" onPress={save} loading={busy} testID="event-save" />
+      <Button label={busy ? 'Saving…' : f.official && canOfficial ? 'Post official event' : 'Post ride'} icon="calendar" size="lg" onPress={save} loading={busy} testID="event-save" />
       </View>
     </Sheet>
   );

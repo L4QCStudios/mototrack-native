@@ -54,6 +54,13 @@ export type RedEvent = Base & {
   region?: string; ride_type?: string; invite_types?: string[]; organizer_id?: string; organizer_name?: string; pace?: string;
   starts_at?: string | null; ends_at?: string | null; cover_url?: string | null; invite_code?: string | null; timezone?: string;
   location_lat?: number | null; location_lng?: number | null; distance_km?: number; my_rsvp_id?: string | null; going_count?: number;
+  /** Server-owned. Official events are publicly attributed to MotoTrack; the real owner stays private. */
+  is_official?: boolean; can_manage?: boolean;
 };
+/** Public publisher id the server stamps on every official event. */
+export const OFFICIAL_ORGANIZER_ID = 'mototrack-official' as const;
+/** Brand verification comes from server flags, never from a display name. */
+export const isOfficialEvent = (e: Pick<RedEvent, 'is_official' | 'organizer_id'> | null | undefined) =>
+  e?.is_official === true && e.organizer_id === OFFICIAL_ORGANIZER_ID;
 export type EventRsvp = Base & { event_id: string; rider_name?: string; rider_avatar?: string };
-export type User = { id: string; email?: string; full_name?: string };
+export type User = { id: string; email?: string; full_name?: string; can_publish_official_events?: boolean };

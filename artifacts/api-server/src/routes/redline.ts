@@ -35,6 +35,7 @@ import billingRouter from "./billing";
 import personalStatsRouter from "./personal-stats";
 import communityModerationRouter from "./community-moderation";
 import { requireSharedContent, sharedContent, screenSharedContent } from "../lib/community-screening";
+import { canPublishOfficialEvents, requireOfficialPublisher, publicEventColumn, checkEventPublisherUpdate } from "../lib/official-events";
 
 const router = Router();
 // Privacy must be re-evaluated on every request, including media and former crew members.
@@ -134,7 +135,7 @@ function filterSql(entity: Entity, filter: Row, user: User | null) {
   if (access) parts.push(access);
   for (const [key, v] of Object.entries(filter)) {
     if (!allowed.has(key) || jsonFields.has(key)) fail(400, "Unknown filter field");
-    const column = `"${key}"`;
+    const column = entity === "Event" ? publicEventColumn(key) : `"${key}"`;
     if (v !== null && typeof v === "object" && !Array.isArray(v)) {
       for (const [op, item] of Object.entries(v)) {
         if (op === "$in" && Array.isArray(item) && item.length <= 500 && item.every(x => typeof x === "string" || typeof x === "number")) {
@@ -190,7 +191,8 @@ router.get("/entities/:entity", asyncRoute(async (req, res) => {
   const limit = Math.min(1000, Math.max(1, Number(req.query.limit) || 20));
   const offset = req.query.cursor ? Number(req.query.cursor) : 0;
   if (!Number.isSafeInteger(offset) || offset < 0 || offset > 1000000) fail(400, "Invalid cursor");
-  const result = await pool.query(`SELECT * FROM "${model.table}"${filter.where} ORDER BY "${field}" ${sort.startsWith("-") ? "DESC" : "ASC"}, id ASC LIMIT $${filter.values.length + 1} OFFSET $${filter.values.length + 2}`, [...filter.values, limit + 1, offset]);
+  const orderColumn = entity === "Event" ? publicEventColumn(field) : `"${field}"`;
+  const result = await pool.query(`SELECT * FROM "${model.table}"${filter.where} ORDER BY ${orderColumn} ${sort.startsWith("-") ? "DESC" : "ASC"}, id ASC LIMIT $${filter.values.length + 1} OFFSET $${filter.values.length + 2}`, [...filter.values, limit + 1, offset]);
   const has_more = result.rows.length > limit;
   res.json({ items: await Promise.all(result.rows.slice(0, limit).map(async row => normalizeRead(await serializeEntity(entity, row, user)))), next_cursor: has_more ? String(offset + limit) : null, has_more });
 }));
@@ -216,8 +218,9 @@ router.post("/entities/:entity/aggregate", asyncRoute(async (req, res) => {
   if (body.groupBy && (!allowed.has(body.groupBy) || jsonFields.has(body.groupBy) || body.groupBy === "friend_code")) fail(400, "Invalid group field");
   for (const field of body.sum || []) if (!allowed.has(field) || !numeric.has(field)) fail(400, "Invalid sum field");
   const sums = (body.sum || []).map(k => `COALESCE(sum("${k}"),0)::float8 AS "sum_${k}"`);
-  const group = body.groupBy ? `"${body.groupBy}",` : "";
-  const result = await pool.query(`SELECT ${group}count(*)::int AS count${sums.length ? "," + sums.join(",") : ""} FROM "${model.table}"${where}${body.groupBy ? ` GROUP BY "${body.groupBy}"` : ""} LIMIT 1000`, values);
+  const groupColumn = body.groupBy ? entity === "Event" ? publicEventColumn(body.groupBy) : `"${body.groupBy}"` : "";
+  const group = body.groupBy ? `${groupColumn} AS "${body.groupBy}",` : "";
+  const result = await pool.query(`SELECT ${group}count(*)::int AS count${sums.length ? "," + sums.join(",") : ""} FROM "${model.table}"${where}${groupColumn ? ` GROUP BY ${groupColumn}` : ""} LIMIT 1000`, values);
   res.json({ rows: result.rows });
 }));
 
@@ -240,6 +243,8 @@ router.post("/entities/:entity", asyncRoute(async (req, res) => {
   const entity = String(req.params.entity) as Entity, model = getModel(entity);
   // Schema strips system fields. Ownership and names are never trusted from the client.
   const data: Row = model.schema.parse(req.body);
+  if (entity === "Event" && data.is_official && !canPublishOfficialEvents(user))
+    fail(403, "Official MotoTrack publishing is not available for this account.");
   let commentVisibility: string | undefined;
   if (entity === "RideComment") {
     const values: unknown[] = [data.ride_id];
@@ -355,7 +360,8 @@ router.post("/entities/:entity", asyncRoute(async (req, res) => {
       data.rider_name = rider.display_name;
     }
     if (entity === "Event") {
-      data.organizer_id = user.id; data.organizer_name = rider.display_name; data.invite_code = randomUUID();
+      if (data.is_official) await requireOfficialPublisher(client, user.id);
+      data.organizer_id = user.id; data.organizer_name = data.is_official ? "MotoTrack" : rider.display_name; data.invite_code = randomUUID();
       validateEventWindow(data);
       validateFutureEvent(data);
       validateEventArea(data, {}, true);
@@ -396,6 +402,7 @@ router.patch("/entities/:entity/:id", asyncRoute(async (req, res) => {
   if (!before) fail(404, "Record not found");
   if (!canWrite(entity, before, user)) fail(403, "You can only edit your own records.");
   let expectedVisibilityRevision: string | undefined;
+  if (entity === "Event") checkEventPublisherUpdate(before, data, user);
   if (entity === "Ride") {
     if (before.is_deleted) fail(404, "Record not found");
     expectedVisibilityRevision = before.visibility_revision;
@@ -478,7 +485,14 @@ router.patch("/entities/:entity/:id", asyncRoute(async (req, res) => {
     }
     if (entity === "Ride" && data.motorcycle_id && data.motorcycle_id !== record.motorcycle_id)
       await requireBikeAccess(client, record.created_by_id, data.motorcycle_id);
-    if (entity === "Event") { validateEventWindow(data, record); validateFutureEvent(data, record); validateEventArea(data, record); }
+    if (entity === "Event") {
+      checkEventPublisherUpdate(record, data, user);
+      if (record.is_official) {
+        await requireOfficialPublisher(client, user.id);
+        data.organizer_name = "MotoTrack"; data.organizer_id = record.created_by_id;
+      }
+      validateEventWindow(data, record); validateFutureEvent(data, record); validateEventArea(data, record);
+    }
     if (entity === "Friendship") {
       // Only the recipient can accept, and neither side may rewrite the relationship.
       if (user.id !== record.recipient_id && !isAdmin(user)) fail(403, "Only the recipient can accept a crew request.");

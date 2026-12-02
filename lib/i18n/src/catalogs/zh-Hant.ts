@@ -1926,6 +1926,21 @@ const catalog: Catalog = {
   "Your account changed. Reopen this ride before previewing.": "您的帳號已變更。請先重新開啟此行程，再進行預覽。",
   "Your privacy": "您的隱私",
   "Privacy zones only protect the route map. Photos can still reveal a location, including embedded metadata. Review photos before sharing.": "隱私區域只會保護路線地圖。照片仍可能透露位置，包括內嵌的中繼資料。分享前請先檢查照片。",
-  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "地圖使用與已分享行程相同的隱私裁切幾何。地圖資料不包含原始 GPS 取樣、精確騎乘時間與隱私區域中心。"
+  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "地圖使用與已分享行程相同的隱私裁切幾何。地圖資料不包含原始 GPS 取樣、精確騎乘時間與隱私區域中心。",
+  "{p0} · hosted by {p1}": "{p0} · 由{p1}主持",
+  "{p0} · hosted by a rider": "{p0} · 由騎士主持",
+  "{p0} · Hosted by MotoTrack": "{p0} · 由 MotoTrack 主持",
+  "Choose the event publisher when creating the event. It cannot change after posting.": "建立活動時請選擇活動發布者。發布後無法更改。",
+  "MotoTrack": "MotoTrack",
+  "Official MotoTrack event": "MotoTrack 官方活動",
+  "Official MotoTrack publishing is not available for this account.": "此帳號無法使用 MotoTrack 官方發布。",
+  "Organized by the MotoTrack team. Giveaway and sponsor details, if any, are in the description.": "由 MotoTrack 團隊舉辦。如有抽獎或贊助資訊，請見說明。",
+  "Personal": "個人",
+  "Post official event": "發布官方活動",
+  "Publish as": "發布為",
+  "Shown as hosted by you, like any rider event.": "顯示為由你主持，如同任何騎士活動。",
+  "Shown publicly as hosted by MotoTrack with the official label. Your personal profile is not shown. The publisher cannot be changed after posting.": "公開顯示為由 MotoTrack 主持，並帶有官方標籤。不會顯示你的個人檔案。發布後無法更改發布者。",
+  "This account can no longer publish official MotoTrack events. Choose personal to post it as yourself.": "此帳號已無法發布 MotoTrack 官方活動。請選擇「個人」以你自己的名義發布。",
+  "You switched accounts. Start the event again.": "你已切換帳號。請重新開始活動。"
 };
 export default catalog;

@@ -1926,6 +1926,21 @@ const catalog: Catalog = {
   "Your account changed. Reopen this ride before previewing.": "Hesabınız değişti. Önizlemeden önce bu sürüşü yeniden açın.",
   "Your privacy": "Gizliliğiniz",
   "Privacy zones only protect the route map. Photos can still reveal a location, including embedded metadata. Review photos before sharing.": "Gizlilik bölgeleri yalnızca rota haritasını korur. Fotoğraflar, gömülü meta veriler dahil, konumu yine de açığa çıkarabilir. Paylaşmadan önce fotoğrafları inceleyin.",
-  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "Harita, paylaşılan sürüşlerle aynı gizlilikle kırpılmış geometrisi kullanır. Harita verileri ham GPS örneklerini, tam sürüş zamanlarını ve gizlilik bölgesi merkezlerini içermez."
+  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "Harita, paylaşılan sürüşlerle aynı gizlilikle kırpılmış geometrisi kullanır. Harita verileri ham GPS örneklerini, tam sürüş zamanlarını ve gizlilik bölgesi merkezlerini içermez.",
+  "{p0} · hosted by {p1}": "{p0} · {p1} tarafından düzenlendi",
+  "{p0} · hosted by a rider": "{p0} · bir sürücü tarafından düzenlendi",
+  "{p0} · Hosted by MotoTrack": "{p0} · MotoTrack tarafından düzenlendi",
+  "Choose the event publisher when creating the event. It cannot change after posting.": "Etkinliği oluştururken etkinlik yayıncısını seçin. Yayınlandıktan sonra değiştirilemez.",
+  "MotoTrack": "MotoTrack",
+  "Official MotoTrack event": "Resmî MotoTrack etkinliği",
+  "Official MotoTrack publishing is not available for this account.": "Bu hesap için resmî MotoTrack yayını kullanılamıyor.",
+  "Organized by the MotoTrack team. Giveaway and sponsor details, if any, are in the description.": "MotoTrack ekibi tarafından düzenlenmiştir. Varsa çekiliş ve sponsor ayrıntıları açıklamada yer alır.",
+  "Personal": "Kişisel",
+  "Post official event": "Resmî etkinliği yayınla",
+  "Publish as": "Farklı yayınla",
+  "Shown as hosted by you, like any rider event.": "Diğer sürücü etkinlikleri gibi sizin tarafınızdan düzenlenmiş olarak gösterilir.",
+  "Shown publicly as hosted by MotoTrack with the official label. Your personal profile is not shown. The publisher cannot be changed after posting.": "Resmî etiketle herkese açık olarak MotoTrack tarafından düzenlenmiş şekilde gösterilir. Kişisel profiliniz gösterilmez. Yayıncı, yayınlandıktan sonra değiştirilemez.",
+  "This account can no longer publish official MotoTrack events. Choose personal to post it as yourself.": "Bu hesap artık resmî MotoTrack etkinlikleri yayınlayamaz. Kendiniz olarak yayınlamak için Kişisel'i seçin.",
+  "You switched accounts. Start the event again.": "Hesap değiştirdiniz. Etkinliği yeniden başlatın."
 };
 export default catalog;

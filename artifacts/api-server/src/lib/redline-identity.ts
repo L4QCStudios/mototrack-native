@@ -5,7 +5,7 @@ import { userHash, inTransaction } from "./social/store";
 import { syncRevenueCat } from "./revenuecat";
 import { testBillingEnabled } from "./billing-policy";
 const deleted = () => Object.assign(new Error("This account was deleted. Sign in with another account."), { status: 401, code: "ACCOUNT_DELETED" });
-export type User = { id: string; email: string; full_name: string; role: string };
+export type User = { id: string; email: string; full_name: string; role: string; can_publish_official_events?: boolean };
 export async function identity(req: Request, required = false): Promise<User | null> {
   const id = getAuth(req).userId;
   if (!id) {

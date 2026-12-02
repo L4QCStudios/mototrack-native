@@ -1926,6 +1926,21 @@ const catalog: Catalog = {
   "Your account changed. Reopen this ride before previewing.": "Akaunti yako imebadilika. Fungua tena safari hii kabla ya kuihakiki.",
   "Your privacy": "Faragha yako",
   "Privacy zones only protect the route map. Photos can still reveal a location, including embedded metadata. Review photos before sharing.": "Maeneo ya faragha hulinda tu ramani ya njia. Picha bado zinaweza kufichua eneo, ikiwemo metadata iliyopachikwa. Kagua picha kabla ya kushiriki.",
-  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "Ramani hutumia jiometri ileile iliyopunguzwa kwa faragha kama safari zilizooshirikiwa. Data ya ramani haijumuishi sampuli ghafi za GPS, nyakati sahihi za safari na vituo vya maeneo ya faragha."
+  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "Ramani hutumia jiometri ileile iliyopunguzwa kwa faragha kama safari zilizooshirikiwa. Data ya ramani haijumuishi sampuli ghafi za GPS, nyakati sahihi za safari na vituo vya maeneo ya faragha.",
+  "{p0} · hosted by {p1}": "{p0} · imeandaliwa na {p1}",
+  "{p0} · hosted by a rider": "{p0} · imeandaliwa na mpanda pikipiki",
+  "{p0} · Hosted by MotoTrack": "{p0} · Imeandaliwa na MotoTrack",
+  "Choose the event publisher when creating the event. It cannot change after posting.": "Chagua mchapishaji wa tukio unapounda tukio. Haiwezi kubadilishwa baada ya kuchapishwa.",
+  "MotoTrack": "MotoTrack",
+  "Official MotoTrack event": "Tukio rasmi la MotoTrack",
+  "Official MotoTrack publishing is not available for this account.": "Uchapishaji rasmi wa MotoTrack haupatikani kwa akaunti hii.",
+  "Organized by the MotoTrack team. Giveaway and sponsor details, if any, are in the description.": "Imeandaliwa na timu ya MotoTrack. Maelezo ya zawadi na wafadhili, ikiwa yapo, yako kwenye maelezo.",
+  "Personal": "Binafsi",
+  "Post official event": "Chapisha tukio rasmi",
+  "Publish as": "Chapisha kama",
+  "Shown as hosted by you, like any rider event.": "Inaonyeshwa kama imeandaliwa na wewe, kama tukio lolote la mpanda pikipiki.",
+  "Shown publicly as hosted by MotoTrack with the official label. Your personal profile is not shown. The publisher cannot be changed after posting.": "Inaonyeshwa hadharani kama imeandaliwa na MotoTrack pamoja na lebo rasmi. Wasifu wako binafsi hauonyeshwi. Mchapishaji hawezi kubadilishwa baada ya kuchapishwa.",
+  "This account can no longer publish official MotoTrack events. Choose personal to post it as yourself.": "Akaunti hii haiwezi tena kuchapisha matukio rasmi ya MotoTrack. Chagua Binafsi ili uchapishe kama wewe mwenyewe.",
+  "You switched accounts. Start the event again.": "Ulibadili akaunti. Anzisha tukio tena."
 };
 export default catalog;

@@ -4,6 +4,7 @@ import { pool } from "@workspace/db";
 import { identity } from "../lib/redline-identity";
 import { act } from "../lib/social/actions";
 import { state, groupView, encounters, eventView } from "../lib/social/views";
+import { publicEvent } from "../lib/official-events";
 import { fail } from "../lib/social/store";
 import { notBlockedSql } from "../lib/ride-access";
 import { runSocialJobs } from "../lib/social/worker";
@@ -36,7 +37,7 @@ router.get("/event-suggestions", route(async (req, res) => {
   const values: unknown[] = [user.id, new Date(from), new Date(to)];
   const access = notBlockedSql(user, x => { values.push(x); return "$" + values.length; }, "e.created_by_id");
   res.json((await pool.query(`SELECT e.* FROM events e JOIN event_rsvps r ON r.event_id=e.id
-    WHERE r.created_by_id=$1 AND e.starts_at<=$3 AND COALESCE(e.ends_at,e.starts_at)>=$2 AND ${access} ORDER BY e.starts_at LIMIT 30`, values)).rows);
+    WHERE r.created_by_id=$1 AND e.starts_at<=$3 AND COALESCE(e.ends_at,e.starts_at)>=$2 AND ${access} ORDER BY e.starts_at LIMIT 30`, values)).rows.map(row => publicEvent(row, user)));
 }));
 router.post("/maintenance", route(async (req, res) => {
   const expected = process.env.SOCIAL_JOB_SECRET, supplied = req.header("x-mototrack-job-secret");

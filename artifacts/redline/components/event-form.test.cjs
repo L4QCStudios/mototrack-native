@@ -50,7 +50,7 @@ function harness(create = async () => ({ id: 'fixture' }), kind = 'EventForm', o
     react, 'react/jsx-runtime': jsxRuntime, 'react-native': { View: 'View' }, 'expo-router': { router: {} },
     '@/components/Sheet': { Sheet: 'Sheet', PhotoField: 'PhotoField' },
     '@/components/EventMeetingPointField': { EventMeetingPointField: 'EventAreaField' },
-    '@/lib/data': { useRedline: () => ({ me: { display_name: 'Fixture' }, myBikes: options.willLock ? [{ id: 'existing' }] : [] }),
+    '@/lib/data': { useRedline: () => options.account?.() ?? ({ uid: 'fixture-user', user: { id: 'fixture-user' }, me: { display_name: 'Fixture' }, myBikes: options.willLock ? [{ id: 'existing' }] : [] }),
       useWrite: () => ({ async create(entity, data) { requests.push({ entity, data: plain(data) }); return create(entity, data); } }),
       errMsg: (error, fallback) => error?.data?.error || fallback },
     '@/lib/geo': {}, '@/lib/event-time': time, '@/lib/event-form': validation,
@@ -61,7 +61,7 @@ function harness(create = async () => ({ id: 'fixture' }), kind = 'EventForm', o
     '@workspace/mototrack-ui/components/native/chip': { Chip: 'Chip', ChipSelect: 'ChipSelect' },
     '@workspace/mototrack-ui/components/native/haptics': { success() {}, warn() {} },
     '@workspace/mototrack-ui/components/native/input': { Field },
-    '@workspace/mototrack-ui/components/native/typography': { Caps: 'Caps' },
+    '@workspace/mototrack-ui/components/native/typography': { Caps: 'Caps', Body: 'Body' },
     '@workspace/mototrack-ui/components/native/theme': theme,
   };
   const forms = load(path.join(root, 'components/forms.tsx'), ports);
@@ -278,6 +278,7 @@ test('event details and RSVP are sibling targets, never nested interactive butto
     '@tanstack/react-query': { useQuery: () => ({}), useQueryClient: () => ({ invalidateQueries: async () => {} }) },
     '@workspace/api-client-react': { useGetMyEvents: () => ({}), useGetNearbyEvents: () => ({}) },
     '@/components/EventAreaField': { EventAreaField: 'EventAreaField' }, '@/lib/event-location': {},
+    '@/components/official-event': { EventHostLine: 'EventHostLine', OfficialEventBadge: 'OfficialEventBadge', officialPanelStyle: () => null }, '@/lib/types': rideTypes,
     '@/components/forms': { EventForm: 'EventForm' }, '@/components/ui': { ScreenTop: 'ScreenTop', content: {} },
     '@/components/media': { MediaImage: 'MediaImage' }, '@/components/social': { EventChip: 'EventChip' },
     '@/lib/geo': { eventDate: value => value, isDemo: () => false },
@@ -305,4 +306,58 @@ test('event details and RSVP are sibling targets, never nested interactive butto
   link.props.onPress(); assert.equal(pushes[0].params.eventId, fixture.id);
   await rsvp.props.onPress(); assert.equal(writes[0][0], 'EventRsvp');
   assert.equal(pushes.length, 1);
+});
+
+// Official MotoTrack publishing: owner-only capability, explicit opt-in, account-bound drafts.
+const owner = { uid: 'owner', user: { id: 'owner', can_publish_official_events: true }, me: { display_name: 'Dev Handle' }, myBikes: [] };
+const rider = { uid: 'rider', user: { id: 'rider' }, me: { display_name: 'Rider B' }, myBikes: [] };
+test('normal accounts never see the publisher choice and never send is_official', async () => {
+  const h = harness(undefined, 'EventForm', { account: () => rider }); valid(h);
+  assert.equal(h.node('event-publisher'), undefined);
+  assert.equal(h.node('event-publisher-official'), undefined);
+  await h.save();
+  assert.equal('is_official' in h.requests[0].data, false);
+  assert.equal(h.requests[0].data.organizer_name, 'Rider B');
+});
+test('capability holder posts personal by default and official only when opted in', async () => {
+  const h = harness(undefined, 'EventForm', { account: () => owner }); valid(h);
+  assert.ok(h.node('event-publisher'));
+  assert.equal(h.node('event-publisher-personal').props.active, true);
+  await h.save();
+  assert.equal('is_official' in h.requests[0].data, false);
+  assert.equal(h.requests[0].data.organizer_name, 'Dev Handle');
+  h.reopen(); valid(h);
+  h.node('event-publisher-official').props.onPress(); h.render();
+  assert.equal(h.node('event-save').props.label, 'Post official event');
+  await h.save();
+  assert.equal(h.requests[1].data.is_official, true);
+  assert.equal(h.requests[1].data.organizer_name, 'MotoTrack');
+  assert.equal(JSON.stringify(h.requests[1].data).includes('Dev Handle'), false);
+});
+test('an official draft never posts after switching to another account', async () => {
+  let who = owner;
+  const h = harness(undefined, 'EventForm', { account: () => who }); valid(h);
+  h.node('event-publisher-official').props.onPress(); h.render();
+  const staleSave = h.node('event-save').props.onPress;
+  who = rider; h.render();
+  await staleSave();
+  assert.equal(h.requests.length, 0);
+  h.render();
+  assert.equal(h.node('event-publisher'), undefined);
+  assert.equal(h.node('event-title').props.value, '');
+  valid(h); await h.save();
+  assert.equal('is_official' in h.requests[0].data, false);
+  assert.equal(h.requests[0].data.organizer_name, 'Rider B');
+});
+test('revoked capability blocks an official opt-in instead of silently posting', async () => {
+  let who = owner;
+  const h = harness(undefined, 'EventForm', { account: () => who }); valid(h);
+  h.node('event-publisher-official').props.onPress(); h.render();
+  who = { ...owner, user: { id: 'owner' } }; h.render();
+  await h.save();
+  assert.equal(h.requests.length, 0);
+  h.render(); assert.match(h.message(), /can no longer publish official/);
+  await h.save();
+  assert.equal(h.requests.length, 1);
+  assert.equal('is_official' in h.requests[0].data, false);
 });

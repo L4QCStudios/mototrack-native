@@ -1926,6 +1926,21 @@ const catalog: Catalog = {
   "Your account changed. Reopen this ride before previewing.": "Tài khoản của bạn đã thay đổi. Hãy mở lại chuyến đi này trước khi xem trước.",
   "Your privacy": "Quyền riêng tư của bạn",
   "Privacy zones only protect the route map. Photos can still reveal a location, including embedded metadata. Review photos before sharing.": "Chỉ các vùng riêng tư mới bảo vệ bản đồ lộ trình. Ảnh vẫn có thể tiết lộ vị trí, bao gồm cả siêu dữ liệu nhúng. Hãy xem lại ảnh trước khi chia sẻ.",
-  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "Bản đồ dùng cùng hình học đã được rút gọn quyền riêng tư như các chuyến đi đã chia sẻ. Dữ liệu bản đồ không bao gồm mẫu GPS thô, thời gian chuyến đi chính xác và tâm vùng riêng tư."
+  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "Bản đồ dùng cùng hình học đã được rút gọn quyền riêng tư như các chuyến đi đã chia sẻ. Dữ liệu bản đồ không bao gồm mẫu GPS thô, thời gian chuyến đi chính xác và tâm vùng riêng tư.",
+  "{p0} · hosted by {p1}": "{p0} · do {p1} tổ chức",
+  "{p0} · hosted by a rider": "{p0} · do một tay lái tổ chức",
+  "{p0} · Hosted by MotoTrack": "{p0} · Do MotoTrack tổ chức",
+  "Choose the event publisher when creating the event. It cannot change after posting.": "Hãy chọn người đăng sự kiện khi tạo sự kiện. Không thể thay đổi sau khi đăng.",
+  "MotoTrack": "MotoTrack",
+  "Official MotoTrack event": "Sự kiện chính thức của MotoTrack",
+  "Official MotoTrack publishing is not available for this account.": "Tài khoản này không thể đăng chính thức MotoTrack.",
+  "Organized by the MotoTrack team. Giveaway and sponsor details, if any, are in the description.": "Do đội ngũ MotoTrack tổ chức. Nếu có thông tin quà tặng và nhà tài trợ, thông tin đó nằm trong phần mô tả.",
+  "Personal": "Cá nhân",
+  "Post official event": "Đăng sự kiện chính thức",
+  "Publish as": "Đăng với tư cách",
+  "Shown as hosted by you, like any rider event.": "Hiển thị là do bạn tổ chức, giống như bất kỳ sự kiện nào của tay lái.",
+  "Shown publicly as hosted by MotoTrack with the official label. Your personal profile is not shown. The publisher cannot be changed after posting.": "Hiển thị công khai là do MotoTrack tổ chức với nhãn chính thức. Hồ sơ cá nhân của bạn sẽ không hiển thị. Không thể thay đổi người đăng sau khi đăng.",
+  "This account can no longer publish official MotoTrack events. Choose personal to post it as yourself.": "Tài khoản này không còn có thể đăng các sự kiện chính thức của MotoTrack. Hãy chọn Cá nhân để đăng bằng tên của bạn.",
+  "You switched accounts. Start the event again.": "Bạn đã chuyển tài khoản. Hãy bắt đầu lại sự kiện."
 };
 export default catalog;

@@ -1,4 +1,5 @@
 import { pool } from "@workspace/db";
+import { publicEvent } from "../official-events";
 import type { Viewer } from "../ride-access";
 import { rideAccessSql, profileAccessSql, notBlockedSql } from "../ride-access";
 import type { Row } from "../redline-models";
@@ -61,7 +62,7 @@ export async function eventView(c: Sql, id: string, viewer: Viewer) {
   const rides = await visibleRides(c, viewer, "event_id", event.id);
   const members = await Promise.all([...new Set<string>(rides.map(r => r.created_by_id))].map(id => rider(c, id)));
   const shared = await Promise.all(rides.map(r => serializeRide({ ...r, distance_mi: r.social_distance_mi, duration_min: r.social_duration_min }, viewer, c, false, true)));
-  return { event: { ...event, event_date: typeof event.event_date === "string" ? event.event_date : event.event_date.toISOString().slice(0, 10) },
+  return { event: publicEvent({ ...event, event_date: typeof event.event_date === "string" ? event.event_date : event.event_date.toISOString().slice(0, 10) }, viewer),
     rides: shared, members,
     distance_mi: shared.reduce((sum, r) => sum + (r.distance_mi ?? 0), 0),
     duration_min: shared.reduce((sum, r) => sum + (r.duration_min ?? 0), 0) };

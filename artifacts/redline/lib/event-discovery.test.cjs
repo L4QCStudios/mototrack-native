@@ -99,6 +99,8 @@ function screenHarness() {
     '@/components/forms': { EventForm: 'EventForm' },
     '@/components/ui': { ScreenTop: 'ScreenTop', ErrorState: 'ErrorState', content: {} },
     '@/components/media': { MediaImage: 'MediaImage' }, '@/components/social': { EventChip: 'EventChip' },
+    '@/components/official-event': { EventHostLine: 'EventHostLine', OfficialEventBadge: 'OfficialEventBadge', officialPanelStyle: () => null },
+    '@/lib/types': { isOfficialEvent: e => e?.is_official === true && e.organizer_id === 'mototrack-official' },
     '@/lib/geo': { eventDate: date => date, isDemo: () => false },
     '@/lib/event-time': { formatEventTime: date => date },
   };

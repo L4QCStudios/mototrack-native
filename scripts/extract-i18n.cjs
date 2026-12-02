@@ -15,7 +15,9 @@ function add(message, file) {
 function feedback(source, file) {
   const ast = babel.parseSync(source, { filename: file, babelrc: false, configFile: false, parserOpts: { plugins: ['typescript', 'jsx'] } });
   const usable = text => text.length <= 1600 && /[A-Za-z]{2}/.test(text) &&
-    !/^SET LOCAL\b/.test(text) &&
+    !/^\s*(?:SET LOCAL|GROUP BY)\b/.test(text) &&
+    !/^\(?CASE WHEN\b/.test(text) &&
+    !/^\{p\d+\} AS "\{p\d+\}",$/.test(text) &&
     !/^\s*<[!/A-Za-z]/.test(text) &&
     !/^[Mm][\d{][\s\S]*[HhVvLlZz]/.test(text) &&
     (/\s/.test(text) || /^[A-Z][a-z]+$/.test(text) || displayEnums.has(text)) &&

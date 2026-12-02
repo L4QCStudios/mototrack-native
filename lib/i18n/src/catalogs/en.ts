@@ -1926,6 +1926,21 @@ const catalog: Catalog = {
   "Your account changed. Reopen this ride before previewing.": "Your account changed. Reopen this ride before previewing.",
   "Your privacy": "Your privacy",
   "Privacy zones only protect the route map. Photos can still reveal a location, including embedded metadata. Review photos before sharing.": "Privacy zones only protect the route map. Photos can still reveal a location, including embedded metadata. Review photos before sharing.",
-  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres."
+  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.",
+  "{p0} · hosted by {p1}": "{p0} · hosted by {p1}",
+  "{p0} · hosted by a rider": "{p0} · hosted by a rider",
+  "{p0} · Hosted by MotoTrack": "{p0} · Hosted by MotoTrack",
+  "Choose the event publisher when creating the event. It cannot change after posting.": "Choose the event publisher when creating the event. It cannot change after posting.",
+  "MotoTrack": "MotoTrack",
+  "Official MotoTrack event": "Official MotoTrack event",
+  "Official MotoTrack publishing is not available for this account.": "Official MotoTrack publishing is not available for this account.",
+  "Organized by the MotoTrack team. Giveaway and sponsor details, if any, are in the description.": "Organized by the MotoTrack team. Giveaway and sponsor details, if any, are in the description.",
+  "Personal": "Personal",
+  "Post official event": "Post official event",
+  "Publish as": "Publish as",
+  "Shown as hosted by you, like any rider event.": "Shown as hosted by you, like any rider event.",
+  "Shown publicly as hosted by MotoTrack with the official label. Your personal profile is not shown. The publisher cannot be changed after posting.": "Shown publicly as hosted by MotoTrack with the official label. Your personal profile is not shown. The publisher cannot be changed after posting.",
+  "This account can no longer publish official MotoTrack events. Choose personal to post it as yourself.": "This account can no longer publish official MotoTrack events. Choose personal to post it as yourself.",
+  "You switched accounts. Start the event again.": "You switched accounts. Start the event again."
 };
 export default catalog;

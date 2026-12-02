@@ -1926,6 +1926,21 @@ const catalog: Catalog = {
   "Your account changed. Reopen this ride before previewing.": "アカウントが変更されました。プレビューする前にこのライドを開き直してください。",
   "Your privacy": "あなたのプライバシー",
   "Privacy zones only protect the route map. Photos can still reveal a location, including embedded metadata. Review photos before sharing.": "プライバシーゾーンはルートマップのみを保護します。写真には、埋め込まれたメタデータを含め、位置が分かる場合があります。共有する前に写真を確認してください。",
-  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "地図には、共有されたライドと同じプライバシー調整済みのジオメトリが使われます。地図データには、生のGPSサンプル、正確な走行時刻、プライバシーゾーンの中心は含まれません。"
+  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "地図には、共有されたライドと同じプライバシー調整済みのジオメトリが使われます。地図データには、生のGPSサンプル、正確な走行時刻、プライバシーゾーンの中心は含まれません。",
+  "{p0} · hosted by {p1}": "{p0} · {p1}が主催",
+  "{p0} · hosted by a rider": "{p0} · ライダーが主催",
+  "{p0} · Hosted by MotoTrack": "{p0} · MotoTrackが主催",
+  "Choose the event publisher when creating the event. It cannot change after posting.": "イベントを作成するときに公開者を選択してください。投稿後は変更できません。",
+  "MotoTrack": "MotoTrack",
+  "Official MotoTrack event": "MotoTrack公式イベント",
+  "Official MotoTrack publishing is not available for this account.": "このアカウントではMotoTrackの公式公開は利用できません。",
+  "Organized by the MotoTrack team. Giveaway and sponsor details, if any, are in the description.": "MotoTrackチームが主催しています。プレゼント企画やスポンサーの詳細がある場合は、説明欄に記載されています。",
+  "Personal": "個人",
+  "Post official event": "公式イベントを投稿",
+  "Publish as": "として公開",
+  "Shown as hosted by you, like any rider event.": "他のライダーイベントと同様に、あなたが主催するイベントとして表示されます。",
+  "Shown publicly as hosted by MotoTrack with the official label. Your personal profile is not shown. The publisher cannot be changed after posting.": "MotoTrackが主催し、公式ラベル付きで公開表示されます。あなたの個人プロフィールは表示されません。投稿後に公開者は変更できません。",
+  "This account can no longer publish official MotoTrack events. Choose personal to post it as yourself.": "このアカウントではMotoTrackの公式イベントを公開できなくなりました。自分として投稿するには「個人」を選択してください。",
+  "You switched accounts. Start the event again.": "アカウントを切り替えました。イベントを最初からやり直してください。"
 };
 export default catalog;

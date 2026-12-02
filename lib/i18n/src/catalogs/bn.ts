@@ -1926,6 +1926,21 @@ const catalog: Catalog = {
   "Your account changed. Reopen this ride before previewing.": "আপনার অ্যাকাউন্ট পরিবর্তিত হয়েছে। প্রিভিউ করার আগে এই রাইডটি আবার খুলুন।",
   "Your privacy": "আপনার গোপনীয়তা",
   "Privacy zones only protect the route map. Photos can still reveal a location, including embedded metadata. Review photos before sharing.": "গোপনীয়তা অঞ্চল শুধু রুট মানচিত্রকে সুরক্ষা দেয়। ছবিতে এখনও অবস্থান প্রকাশ পেতে পারে, এমনকি এম্বেড করা মেটাডেটাসহ। শেয়ার করার আগে ছবি পর্যালোচনা করুন।",
-  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "মানচিত্রে শেয়ার করা রাইডের মতোই একই গোপনীয়তা-ছাঁটা জ্যামিতি ব্যবহার করা হয়। মানচিত্রের ডেটায় কাঁচা GPS নমুনা, নির্ভুল রাইডের সময় এবং গোপনীয়তা-অঞ্চলের কেন্দ্র অন্তর্ভুক্ত নয়।"
+  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "মানচিত্রে শেয়ার করা রাইডের মতোই একই গোপনীয়তা-ছাঁটা জ্যামিতি ব্যবহার করা হয়। মানচিত্রের ডেটায় কাঁচা GPS নমুনা, নির্ভুল রাইডের সময় এবং গোপনীয়তা-অঞ্চলের কেন্দ্র অন্তর্ভুক্ত নয়।",
+  "{p0} · hosted by {p1}": "{p0} · {p1} দ্বারা আয়োজিত",
+  "{p0} · hosted by a rider": "{p0} · এক জন রাইডার আয়োজিত",
+  "{p0} · Hosted by MotoTrack": "{p0} · MotoTrack দ্বারা আয়োজিত",
+  "Choose the event publisher when creating the event. It cannot change after posting.": "ইভেন্ট তৈরি করার সময় ইভেন্ট প্রকাশক বেছে নিন। পোস্ট করার পর এটি পরিবর্তন করা যাবে না।",
+  "MotoTrack": "MotoTrack",
+  "Official MotoTrack event": "অফিশিয়াল MotoTrack ইভেন্ট",
+  "Official MotoTrack publishing is not available for this account.": "এই অ্যাকাউন্টের জন্য MotoTrack-এর অফিসিয়াল প্রকাশনা উপলভ্য নয়।",
+  "Organized by the MotoTrack team. Giveaway and sponsor details, if any, are in the description.": "MotoTrack টিম দ্বারা আয়োজিত। কোনো উপহার বা স্পনসরের বিবরণ থাকলে, তা বিবরণে আছে।",
+  "Personal": "ব্যক্তিগত",
+  "Post official event": "অফিশিয়াল ইভেন্ট পোস্ট করুন",
+  "Publish as": "হিসেবে প্রকাশ করুন",
+  "Shown as hosted by you, like any rider event.": "আপনার দ্বারা আয়োজিত হিসেবে দেখানো হবে, অন্য যেকোনো রাইডার ইভেন্টের মতো।",
+  "Shown publicly as hosted by MotoTrack with the official label. Your personal profile is not shown. The publisher cannot be changed after posting.": "MotoTrack-এর অফিসিয়াল লেবেলসহ সর্বজনীনভাবে MotoTrack দ্বারা আয়োজিত হিসেবে দেখানো হবে। আপনার ব্যক্তিগত প্রোফাইল দেখানো হবে না। পোস্ট করার পর প্রকাশক পরিবর্তন করা যাবে না।",
+  "This account can no longer publish official MotoTrack events. Choose personal to post it as yourself.": "এই অ্যাকাউন্ট এখন আর MotoTrack-এর অফিসিয়াল ইভেন্ট প্রকাশ করতে পারবে না। নিজে হিসেবে পোস্ট করতে ব্যক্তিগত বেছে নিন।",
+  "You switched accounts. Start the event again.": "আপনি অ্যাকাউন্ট বদলেছেন। ইভেন্টটি আবার শুরু করুন।"
 };
 export default catalog;

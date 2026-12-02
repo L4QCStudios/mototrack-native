@@ -24,6 +24,8 @@ import { formatEventTime } from '@/lib/event-time';
 import { trCount } from '@/lib/localization/runtime';
 import type { RedEvent, Ride } from '@/lib/types';
 import { CommunityScreeningNotice } from '@/components/community';
+import { EventHostLine, OfficialEventBadge, canManageEvent } from '@/components/official-event';
+import { isOfficialEvent } from '@/lib/types';
 
 export default function EventDetail() {
   const { eventId, code } = useLocalSearchParams<{ eventId: string; code?: string }>();
@@ -68,6 +70,7 @@ export default function EventDetail() {
       <ScrollView contentContainerStyle={content}>
         {ev.cover_url ? <MediaImage uri={ev.cover_url} style={{ height: M.mapHeight, borderRadius: radii.card, backgroundColor: C.border }} contentFit="cover" /> : null}
         <View style={[s.row, { justifyContent: 'space-between' }]}><Mono size={T.h3.size} accent>{windowText.toUpperCase()}</Mono><EventChip /></View>
+        <OfficialEventBadge event={ev} testID="event-official" />
         <Heading level={1}>{ev.title}</Heading>
         <Text style={s.hint}>Times in {eventZone}</Text>
         <View style={[s.row, { gap: space['2'] }]}><Feather name="map-pin" size={M.icon} color={C.muted} /><Text style={s.hint}>{ev.meet_location || ev.region || 'Location TBC'}</Text></View>
@@ -78,10 +81,11 @@ export default function EventDetail() {
             onPress={() => { void Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ev.location_lat + ',' + ev.location_lng)}`)
               .catch(() => setErr('Could not select an area. Try again.')); }} />
         </> : null}
-        <Text style={s.hint}>{ev.ride_type ?? 'Ride'}{ev.pace ? ' · ' + ev.pace : ''} · hosted by {ev.organizer_name ?? 'a rider'}</Text>
+        <EventHostLine event={ev} prefix={(ev.ride_type ?? 'Ride') + (ev.pace ? ' · ' + ev.pace : '')} testID="event-host" />
+        {isOfficialEvent(ev) ? <Body muted>Organized by the MotoTrack team. Giveaway and sponsor details, if any, are in the description.</Body> : null}
         {ev.description ? <Body muted>{ev.description}</Body> : null}
         <Message text={err} />
-        {st.uid === ev.created_by_id ? <Panel style={{ gap: space['3'] }}>
+        {canManageEvent(ev, st.uid) ? <Panel style={{ gap: space['3'] }}>
           <CommunityScreeningNotice privateOption={false} testID="event-edit-screening-notice" />
           <Button label={areaEditor ? 'Keep event area' : ev.location_lat == null ? 'Set event area' : 'Change event area'} variant="outline" size="sm"
             onPress={() => setAreaEditor(!areaEditor)} testID="edit-event-area" />

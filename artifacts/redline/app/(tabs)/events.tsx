@@ -19,6 +19,7 @@ import { C, M, T, radii, s, space } from '@workspace/mototrack-ui/components/nat
 import { Body, Caps, Mono, Heading } from '@workspace/mototrack-ui/components/native/typography';
 import { ErrorState, ScreenTop, content } from '@/components/ui';
 import { MediaImage } from '@/components/media';
+import { EventHostLine, OfficialEventBadge, officialPanelStyle } from '@/components/official-event';
 import { EventChip } from '@/components/social';
 import { errMsg, useRedline, useWrite } from '@/lib/data';
 import { eventDate, isDemo } from '@/lib/geo';
@@ -142,6 +143,7 @@ export default function Events() {
               accessibilityLabel={'View ride: ' + event.title} testID={'committed-event-' + event.id}
               style={{ gap: space['1'], minHeight: M.touch, justifyContent: 'center' }}
               onPress={() => router.push({ pathname: '/events/[eventId]', params: { eventId: event.id } })}>
+              <OfficialEventBadge event={event} testID={'committed-event-official-' + event.id} />
               <Heading level={3}>{event.title}</Heading>
               <Body muted>{eventDate(event.event_date)}{event.region ? ' · ' + event.region : ''}</Body>
             </Pressable>)}
@@ -166,19 +168,20 @@ export default function Events() {
           const going = st.rsvps.filter((r) => r.event_id === e.id);
           const me = !!e.my_rsvp_id;
           return (
-            <Panel glow={me} style={{ gap: space['3'] }}>
+            <Panel glow={me} style={[{ gap: space['3'] }, officialPanelStyle(e)]} testID={'event-card-' + e.id}>
               <Pressable accessibilityRole="link" accessibilityLabel={'View ride: ' + e.title} style={{ gap: space['3'] }} onPress={() => router.push({ pathname: '/events/[eventId]', params: { eventId: e.id } })} testID={'event-' + e.id}>
               <View style={[s.row, { justifyContent: 'space-between' }]}>
                 <Mono size={T.h3.size} accent>{eventDate(e.event_date).toUpperCase()}</Mono>
                 <View style={{ flexDirection: 'row', gap: space['2'] }}><EventChip />{isDemo(e) ? <Chip small label="Demo" /> : null}{e.pace ? <Chip small label={e.pace} /> : null}</View>
               </View>
+              <OfficialEventBadge event={e} testID={'event-official-' + e.id} />
               <Heading level={3}>{e.title}</Heading>
               <Text style={s.hint}>{e.starts_at ? formatEventTime(e.starts_at, e.timezone || 'UTC') :
                 e.meet_time ? `${e.meet_time} · ${e.timezone || 'UTC'}` : 'Time TBC'}</Text>
               {e.cover_url ? <MediaImage uri={e.cover_url} style={{ height: M.rideRoute, borderRadius: radii.control, backgroundColor: C.border }} contentFit="cover" /> : null}
               {e.description ? <Body muted numberOfLines={3}>{e.description}</Body> : null}
               <View style={[s.row, { gap: space['2'] }]}><Feather name="map-pin" size={M.icon} color={C.muted} /><Text style={s.hint}>{e.meet_location || e.region || 'Location TBC'}</Text></View>
-              <Text style={s.hint}>{e.ride_type ?? 'Ride'} · hosted by {e.organizer_name ?? 'a rider'}</Text>
+              <EventHostLine event={e} prefix={e.ride_type ?? 'Ride'} testID={'event-host-' + e.id} />
               {typeof e.distance_km === 'number' ? <Text style={s.hint}>{Math.round(e.distance_km)} km from the selected area</Text> : null}
               {e.location_lat == null ? <Text style={s.hint}>Area not set · not listed in Nearby</Text> : null}
               {e.invite_types?.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space['2'] }}>{e.invite_types.map((b) => <Chip small key={b} label={b} />)}</View> : null}

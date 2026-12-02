@@ -1926,6 +1926,21 @@ const catalog: Catalog = {
   "Your account changed. Reopen this ride before previewing.": "Váš účet se změnil. Před náhledem tuto jízdu znovu otevřete.",
   "Your privacy": "Vaše soukromí",
   "Privacy zones only protect the route map. Photos can still reveal a location, including embedded metadata. Review photos before sharing.": "Zóny soukromí chrání pouze mapu trasy. Fotografie mohou stále prozradit polohu, včetně vložených metadat. Před sdílením fotografie zkontrolujte.",
-  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "Mapa používá stejnou geometrii upravenou z hlediska soukromí jako sdílené jízdy. Mapová data neobsahují surové GPS vzorky, přesné časy jízdy ani středy zón soukromí."
+  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "Mapa používá stejnou geometrii upravenou z hlediska soukromí jako sdílené jízdy. Mapová data neobsahují surové GPS vzorky, přesné časy jízdy ani středy zón soukromí.",
+  "{p0} · hosted by {p1}": "{p0} · pořádá {p1}",
+  "{p0} · hosted by a rider": "{p0} · pořádá jezdec",
+  "{p0} · Hosted by MotoTrack": "{p0} · pořádá MotoTrack",
+  "Choose the event publisher when creating the event. It cannot change after posting.": "Při vytváření události vyberte jejího vydavatele. Po zveřejnění už ho nelze změnit.",
+  "MotoTrack": "MotoTrack",
+  "Official MotoTrack event": "Oficiální událost MotoTrack",
+  "Official MotoTrack publishing is not available for this account.": "Oficiální publikování MotoTrack není pro tento účet k dispozici.",
+  "Organized by the MotoTrack team. Giveaway and sponsor details, if any, are in the description.": "Pořádá tým MotoTrack. Případné informace o dárkové akci a sponzorech jsou v popisu.",
+  "Personal": "Soukromé",
+  "Post official event": "Zveřejnit oficiální událost",
+  "Publish as": "Zveřejnit jako",
+  "Shown as hosted by you, like any rider event.": "Zobrazí se jako pořádané vámi, stejně jako jakákoli událost jezdce.",
+  "Shown publicly as hosted by MotoTrack with the official label. Your personal profile is not shown. The publisher cannot be changed after posting.": "Veřejně se zobrazí jako pořádané MotoTrack s oficiálním označením. Váš osobní profil se nezobrazí. Vydavatele nelze po zveřejnění změnit.",
+  "This account can no longer publish official MotoTrack events. Choose personal to post it as yourself.": "Tento účet už nemůže zveřejňovat oficiální události MotoTrack. Chcete-li ji zveřejnit jako sebe, zvolte Soukromé.",
+  "You switched accounts. Start the event again.": "Přepnuli jste účty. Začněte událost znovu."
 };
 export default catalog;

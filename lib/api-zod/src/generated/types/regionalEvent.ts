@@ -14,6 +14,8 @@ export interface RegionalEvent {
   event_date: string;
   timezone: string;
   created_by_id: string;
+  is_official?: boolean;
+  readonly can_manage?: boolean;
   /** @nullable */
   created_by?: string | null;
   created_date?: string;

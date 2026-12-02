@@ -1926,6 +1926,21 @@ const catalog: Catalog = {
   "Your account changed. Reopen this ride before previewing.": "Contul tău s-a modificat. Redeschide această cursă înainte de previzualizare.",
   "Your privacy": "Confidențialitatea ta",
   "Privacy zones only protect the route map. Photos can still reveal a location, including embedded metadata. Review photos before sharing.": "Zonele de confidențialitate protejează doar harta traseului. Fotografiile pot dezvălui în continuare o locație, inclusiv metadatele încorporate. Revizuiți fotografiile înainte de a le partaja.",
-  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "Harta folosește aceeași geometrie redusă din motive de confidențialitate ca la cursele partajate. Datele hărții nu includ eșantioane GPS brute, orele exacte ale cursei și centrele zonelor de confidențialitate."
+  "The map uses the same privacy-trimmed geometry as shared rides. Map data excludes raw GPS samples, precise ride times and privacy-zone centres.": "Harta folosește aceeași geometrie redusă din motive de confidențialitate ca la cursele partajate. Datele hărții nu includ eșantioane GPS brute, orele exacte ale cursei și centrele zonelor de confidențialitate.",
+  "{p0} · hosted by {p1}": "{p0} · găzduit de {p1}",
+  "{p0} · hosted by a rider": "{p0} · găzduit de un motociclist",
+  "{p0} · Hosted by MotoTrack": "{p0} · Găzduit de MotoTrack",
+  "Choose the event publisher when creating the event. It cannot change after posting.": "Alege editorul evenimentului atunci când creezi evenimentul. Nu poate fi schimbat după publicare.",
+  "MotoTrack": "MotoTrack",
+  "Official MotoTrack event": "Eveniment oficial MotoTrack",
+  "Official MotoTrack publishing is not available for this account.": "Publicarea oficială MotoTrack nu este disponibilă pentru acest cont.",
+  "Organized by the MotoTrack team. Giveaway and sponsor details, if any, are in the description.": "Organizat de echipa MotoTrack. Detaliile despre cadouri și sponsori, dacă există, sunt în descriere.",
+  "Personal": "Personal",
+  "Post official event": "Publică evenimentul oficial",
+  "Publish as": "Publică drept",
+  "Shown as hosted by you, like any rider event.": "Afișat ca fiind găzduit de tine, la fel ca orice eveniment al unui motociclist.",
+  "Shown publicly as hosted by MotoTrack with the official label. Your personal profile is not shown. The publisher cannot be changed after posting.": "Afișat public ca fiind găzduit de MotoTrack, cu eticheta oficială. Profilul tău personal nu este afișat. Editorul nu poate fi schimbat după publicare.",
+  "This account can no longer publish official MotoTrack events. Choose personal to post it as yourself.": "Acest cont nu mai poate publica evenimente oficiale MotoTrack. Alege Personal pentru a-l publica în nume propriu.",
+  "You switched accounts. Start the event again.": "Ai schimbat contul. Începe din nou evenimentul."
 };
 export default catalog;
