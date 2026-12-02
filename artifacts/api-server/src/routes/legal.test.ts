@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import express from "express";
 import legal from "./legal";
 import { APPLE_STANDARD_EULA_URL, legalDocuments, type LegalDocument } from "../lib/legal/content";
-import { getLegalConfig } from "../lib/legal/config";
+import { getLegalConfig, isEnglishWordingApproved } from "../lib/legal/config";
 import { renderLegalPage } from "../lib/legal/render";
 
 test("legal pages are public, identified, draft, and script-free with hash-based CSP", async () => {
@@ -102,8 +102,12 @@ test("a valid public contact is encoded and missing details remain unresolved", 
   assert.match(draft, /Draft/);
 });
 
-test("confirmed public publisher details do not approve unreviewed policies", () => {
+test("English wording approval is content-bound and does not adopt or publish policies", () => {
   const config = getLegalConfig();
+  assert.equal(config.englishWordingApproved, true);
+  assert.equal(config.englishWordingApproval?.scope, "wording_only");
+  assert.equal(config.englishWordingApproval?.contentSha256, config.contentSha256);
+  assert.equal(isEnglishWordingApproved("changed-content-hash"), false);
   assert.ok(config.publisherName?.trim());
   assert.ok(config.supportEmail?.trim());
   assert.equal(config.status, "draft");

@@ -10,6 +10,10 @@
   "iosEula": "apple_standard",
   "policyVersion": "release-review-2",
   "reviewStatus": "draft",
+  "englishWordingApproval": {
+    "scope": "wording_only",
+    "contentSha256": "a6d5ae920761ec414a26f00e1685c091774222c88312152f00f39e1b9aab0d71"
+  },
   "reviewedContentSha256": null,
   "effectiveDate": null,
   "retentionPolicyApproved": false

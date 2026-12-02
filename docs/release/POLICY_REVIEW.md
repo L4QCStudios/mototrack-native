@@ -1,5 +1,13 @@
 # MotoTrack policy review requirements
 
+## English wording approved; final adoption remains pending
+
+The owner approved the English wording only. The approval is recorded against
+the exact content hash in the legal settings; changing that content requires a
+new wording review. This does not approve retention, confirm operational claims,
+adopt final policies, approve translations, set an effective date, authorize
+publishing or enable purchases. The documents remain pre-release drafts.
+
 ## Prepared for the current publisher review
 
 The owner has confirmed an individual operator using a studio name, Utah as the
@@ -22,7 +30,8 @@ The owner also confirmed:
 
 - Publisher country: United States of America; state of operation: Utah.
   Utah governing law is proposed in the English draft subject to mandatory
-  local consumer protections; it is not yet an approved clause or exclusive venue.
+  local consumer protections. Its wording is approved, but this does not adopt
+  final terms or choose an exclusive venue.
 - Intended minimum account age: 16. This does not lower existing 18+ discovery
   restrictions or establish that an account-wide age gate is implemented.
 - iOS application license: Apple's standard EULA. The Terms draft links to
@@ -90,8 +99,9 @@ has supplied a name, email address or general approval to prepare the app.
 
 ## Release safeguards
 
-Keep the document status, review status, retention approval and effective date
-unapproved until the required review is complete. A contact-only edit must not
+Keep the document status, final review status, retention approval and effective date
+unapproved until the required review is complete. English wording approval is
+separate and must never satisfy the final policy release gate. A contact-only edit must not
 satisfy the legal release gate. Draft pages, login screens and a development
 preview URL must not count as approved public policies.
 
