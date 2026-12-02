@@ -39,3 +39,14 @@ Google server key would not by itself make that combination compliant.
 and select an approved provider compatible with the existing maps and persistent
 event coordinates, including required attribution. Do not silently replace the
 map stack or introduce a new provider/billing account without the user's choice.
+
+The user approved Geoapify for street-address lookup only, retaining the existing
+maps.
+
+**Why:** Its published terms permit persistent geocoding results and use on mixed
+map providers with required attribution, unlike the Google Geocoding approach
+considered for this feature.
+
+**How to apply:** Keep the API key server-only. Preserve Geoapify and source-data
+attribution when storing and displaying its results; provider approval does not
+authorize changing map providers or purchasing a paid plan.
