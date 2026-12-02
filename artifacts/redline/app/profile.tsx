@@ -30,6 +30,7 @@ import { usePresentationBlocker } from '@/lib/presentation';
 import { LanguageSettings } from '@/components/LanguageSettings';
 import { CommunityScreeningNotice, useModerationAccess } from '@/components/community';
 import { OwnContentReviewStatus } from '@/components/content-review';
+import { LegalLinks } from '@/components/LegalLinks';
 
 
 function ProfileForm({ me }: { me: Rider }) {
@@ -120,6 +121,7 @@ export default function Profile() {
         </Panel>
         {st.uid ? <Button label="Security & two-step" icon="shield" variant="outline" onPress={() => router.push('/mfa')} /> : null}
         {st.me ? <FriendQrCard rider={st.me} /> : null}
+        <LegalLinks />
       </KeyboardAwareScrollViewCompat>
     </View>
   );

@@ -16,6 +16,9 @@ export function fixtureQuery(intent: Record<string, any>, changes: Record<string
     user_id: intent.subject, ...changes,
   };
   const raw = new URLSearchParams(Object.entries(values).sort(([a], [b]) => a.localeCompare(b))).toString();
+  return fixtureSignedQuery(raw);
+}
+export function fixtureSignedQuery(raw: string) {
   return raw + "&signature=" + sign("sha256", Buffer.from(raw), privateKey).toString("base64url") + "&key_id=1234";
 }
 export async function earnFixtureReward(userId: string) {

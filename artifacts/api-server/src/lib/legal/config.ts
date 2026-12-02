@@ -4,6 +4,7 @@ import { legalDocuments } from "./content";
 
 type LegalSettings = {
   publisherName: string | null; supportEmail: string | null; policyVersion: string;
+  operatorName: string | null; operatorType: string | null; publisherRegion: string | null; privacyEmail: string | null;
   publisherCountry: string | null; minimumAccountAge: number | null; iosEula: string | null;
   reviewStatus: string; reviewedContentSha256: string | null; effectiveDate: string | null;
   retentionPolicyApproved: boolean;
@@ -13,6 +14,8 @@ const settings: LegalSettings = rawSettings;
 export function legalContentSha256() {
   return createHash("sha256").update(JSON.stringify({
     documents: legalDocuments, publisherName: settings.publisherName,
+    operatorName: settings.operatorName, operatorType: settings.operatorType,
+    publisherRegion: settings.publisherRegion, privacyEmail: settings.privacyEmail,
     supportEmail: settings.supportEmail, policyVersion: settings.policyVersion,
     publisherCountry: settings.publisherCountry, minimumAccountAge: settings.minimumAccountAge,
     iosEula: settings.iosEula,

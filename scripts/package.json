@@ -16,6 +16,7 @@
     "test:ride-sharing": "NODE_ENV=test tsx --import ./community-test-scanner.ts --test ../artifacts/api-server/src/routes/redline.test.ts",
     "test:rides": "node ./test-ride-social.mjs",
     "test:community": "NODE_ENV=test tsx --test ../artifacts/api-server/src/routes/community-moderation.test.ts",
+    "test:reward-recovery": "NODE_ENV=test tsx --import ./community-test-scanner.ts --test --test-concurrency=1 ../artifacts/api-server/src/routes/reward-recovery.test.ts ../artifacts/api-server/src/routes/rewarded-ads.test.ts ../artifacts/api-server/src/routes/ride-allowance.test.ts",
     "test:discovery": "tsx --test ../artifacts/api-server/src/routes/discovery.test.ts",
     "seed:redline": "tsx ./src/seed-redline.ts",
     "hello": "tsx ./src/hello.ts",

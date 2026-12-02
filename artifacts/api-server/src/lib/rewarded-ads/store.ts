@@ -4,9 +4,14 @@ import type { PoolClient } from "pg";
 import { readUsage, utcMonth } from "../ride-allowance";
 import { GoogleRewardKeys, rewardError, verifyAdMobQuery, type VerifiedReward } from "./verify";
 
-async function transaction<T>(work: (c: PoolClient) => Promise<T>): Promise<T> {
+export async function rewardTransaction<T>(work: (c: PoolClient) => Promise<T>): Promise<T> {
   const c = await pool.connect();
-  try { await c.query("BEGIN"); const result = await work(c); await c.query("COMMIT"); return result; }
+  try {
+    await c.query("BEGIN");
+    await c.query("SET LOCAL lock_timeout='5s'");
+    await c.query("SET LOCAL statement_timeout='10s'");
+    const result = await work(c); await c.query("COMMIT"); return result;
+  }
   catch (e) { await c.query("ROLLBACK"); throw e; }
   finally { c.release(); }
 }
@@ -19,7 +24,7 @@ async function transaction<T>(work: (c: PoolClient) => Promise<T>): Promise<T> {
 export async function issueRewardIntent(userId: string, clientKey: string, adUnit: string, consentAccepted: boolean) {
   if (!consentAccepted) rewardError(400, "Consent is required before requesting an ad.");
   if (!/^[A-Za-z0-9_-]{16,100}$/.test(clientKey) || !/^\d{1,30}$/.test(adUnit)) rewardError(400, "Invalid ad request.");
-  return transaction(async c => {
+  return rewardTransaction(async c => {
     const usage = await readUsage(c, userId);
     if (usage.is_pro) rewardError(409, "Pro rides are unlimited; no ad is needed.");
     const previous = (await c.query("SELECT * FROM rewarded_ad_intents WHERE user_id=$1 AND client_key=$2", [userId, clientKey])).rows[0];
@@ -38,7 +43,7 @@ export async function issueRewardIntent(userId: string, clientKey: string, adUni
 }
 
 export async function cancelRewardIntent(userId: string, intentId: string) {
-  return transaction(async c => {
+  return rewardTransaction(async c => {
     await readUsage(c, userId); // Same lock order as callbacks and saves.
     const row = (await c.query("SELECT * FROM rewarded_ad_intents WHERE user_id=$1 AND id=$2 FOR UPDATE", [userId, intentId])).rows[0];
     if (!row) rewardError(404, "Ad request not found.");
@@ -61,6 +66,7 @@ async function applyVerifiedReward(c: PoolClient, proof: VerifiedReward) {
     rewardError(400, "Reward was earned outside its ad request.");
   }
   const expired = usage.month !== intent.month || utcMonth(new Date(proof.timestamp)).month !== intent.month ||
+    proof.timestamp < new Date(usage.server_time).getTime() - 48 * 60 * 60_000 ||
     new Date(usage.server_time).getTime() > new Date(intent.expires_at).getTime() + 48 * 60 * 60_000;
   const outcome = intent.status !== "pending" ? (intent.status === "granted" ? "expired" : intent.status)
     : expired ? "expired" : usage.is_pro ? "pro" : "granted";
@@ -83,5 +89,5 @@ const googleKeys = new GoogleRewardKeys();
 /** The only prepared credit-grant entry point requires Google's signed query. */
 export async function processAdMobCallback(rawQuery: string, keys: Pick<GoogleRewardKeys, "get"> = googleKeys) {
   const proof = await verifyAdMobQuery(rawQuery, keys);
-  return transaction(c => applyVerifiedReward(c, proof));
+  return rewardTransaction(c => applyVerifiedReward(c, proof));
 }

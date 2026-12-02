@@ -10,6 +10,7 @@ import { Body, Caps, Mono, Heading } from '@workspace/mototrack-ui/components/na
 import { ScreenTop, SignInCTA, content } from '@/components/ui';
 import { monthLabel, useUsage } from '@/lib/usage';
 import { ProPurchaseActions } from '@/components/pro-purchases';
+import { LegalLinks } from '@/components/LegalLinks';
 
 export default function Upgrade() {
   const { userId } = useAuth();
@@ -48,6 +49,7 @@ export default function Upgrade() {
             <Text style={[s.hint, { color: C.muted }]}>Any ride already on the recorder is kept while you're here.</Text>
           </>
         )}
+        <LegalLinks />
       </ScrollView>
     </View>
   );

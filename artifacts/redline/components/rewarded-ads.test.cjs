@@ -23,6 +23,7 @@ function fixture() {
     'react-native': ui,
     '@/components/ui': { ScreenTop: 'ScreenTop', SignInCTA: 'SignInCTA' },
     '@/components/pro-purchases': { ProPurchaseActions: 'ProPurchaseActions' },
+    '@/components/LegalLinks': { LegalLinks: 'LegalLinks' },
     '@/lib/usage': { useUsage: () => usage, monthLabel: m => m },
     '@workspace/mototrack-ui/components/native/theme': { s: {}, C: {}, space: {}, T: { h3: { size: 18 } } },
   };

@@ -34,7 +34,8 @@ export class GoogleRewardKeys {
     }
     try { await this.loading; }
     catch { rewardError(503, "Reward verification is temporarily unavailable."); }
-    return this.keys.get(id) ?? rewardError(400, "Unknown reward signing key.");
+    if (!this.keys.has(id)) throw Object.assign(new Error("Unknown reward signing key."), { status: 400, code: "REWARD_UNKNOWN_KEY" });
+    return this.keys.get(id)!;
   }
 
   private async refresh() {
@@ -71,8 +72,8 @@ export class GoogleRewardKeys {
  * Verify the ORIGINAL query bytes, not decoded/reordered URLSearchParams.
  * Only this function constructs a VerifiedReward; client completion flags cannot.
  */
-export async function verifyAdMobQuery(raw: string, keys: Pick<GoogleRewardKeys, "get">, now = Date.now()): Promise<VerifiedReward> {
-  if (raw.length > 8192 || /[\r\n\0]/.test(raw)) rewardError(400, "Invalid reward callback.");
+export function inspectAdMobQuery(raw: string, now = Date.now()) {
+  if (Buffer.byteLength(raw, "utf8") > 8192 || !/^[!-~]+$/.test(raw)) rewardError(400, "Invalid reward callback.");
   const match = /^(.*)&signature=([^&]+)&key_id=(\d{1,20})$/.exec(raw);
   if (!match) rewardError(400, "Missing reward signature.");
   const [signed, signatureRaw, keyId] = match!.slice(1) as [string, string, string];
@@ -85,8 +86,6 @@ export async function verifyAdMobQuery(raw: string, keys: Pick<GoogleRewardKeys,
   let signature: string;
   try { signature = decodeURIComponent(signatureRaw); } catch { return rewardError(400, "Invalid reward signature."); }
   if (!/^[A-Za-z0-9_-]+={0,2}$/.test(signature!) || signature!.length > 128) rewardError(400, "Invalid reward signature.");
-  const key = await keys.get(keyId);
-  if (!verify("sha256", Buffer.from(signed), key, Buffer.from(signature!, "base64url"))) rewardError(400, "Invalid reward signature.");
   const transactionId = params.get("transaction_id")!;
   const intentId = params.get("custom_data")!;
   const subject = params.get("user_id")!;
@@ -100,6 +99,18 @@ export async function verifyAdMobQuery(raw: string, keys: Pick<GoogleRewardKeys,
       params.get("reward_amount") !== "1" || params.get("reward_item") !== "ride" || !/^\d+$/.test(params.get("ad_network")!)) {
     rewardError(400, "Invalid or expired reward proof.");
   }
-  return { [verified]: true, transactionId, intentId, subject, adUnit, timestamp,
-    payloadHash: createHash("sha256").update(signed).digest("hex") };
+  return { signed, signature: signature!, keyId, transactionId, intentId, subject, adUnit, timestamp };
+}
+
+/** Untrusted inspection is suitable only for bounded intake, never for granting. */
+export async function verifyAdMobQuery(raw: string, keys: Pick<GoogleRewardKeys, "get">, now = Date.now()): Promise<VerifiedReward> {
+  const fields = inspectAdMobQuery(raw, now);
+  const key = await keys.get(fields.keyId);
+  let valid = false;
+  try { valid = verify("sha256", Buffer.from(fields.signed), key, Buffer.from(fields.signature, "base64url")); }
+  catch { /* Invalid DER is a bad signature, not a retryable provider outage. */ }
+  if (!valid) rewardError(400, "Invalid reward signature.");
+  return { [verified]: true, transactionId: fields.transactionId, intentId: fields.intentId,
+    subject: fields.subject, adUnit: fields.adUnit, timestamp: fields.timestamp,
+    payloadHash: createHash("sha256").update(fields.signed).digest("hex") };
 }

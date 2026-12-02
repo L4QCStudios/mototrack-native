@@ -12,6 +12,7 @@ import { Logo } from '@workspace/mototrack-ui/components/native/logo';
 import { C, M, s, space } from '@workspace/mototrack-ui/components/native/theme';
 import { Caps, Heading } from '@workspace/mototrack-ui/components/native/typography';
 import { ScreenTop } from '@/components/ui';
+import { LegalLinks } from '@/components/LegalLinks';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -71,6 +72,7 @@ export function AuthShell({ eyebrow, title, sub, children }: { eyebrow: string; 
           </View>
           {children}
         </Panel>
+        <LegalLinks />
       </KeyboardAwareScrollViewCompat>
     </View>
   );

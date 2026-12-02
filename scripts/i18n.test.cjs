@@ -337,3 +337,76 @@ test('paired readouts and shared ride-stat arrays convert without changing ride 
   assert.equal((output.match(/mtMeasure\(mi, "mi"/g) ?? []).length, 2);
   assert.match(output, /mtUnit\("mi"/);
 });
+
+test('public legal URLs target only known HTTPS documents without account or session data', () => {
+  const { legalDocumentUrl, APPLE_EULA_URL } = load('artifacts/redline/lib/legal-links.ts');
+  for (const origin of ['https://api.fixture.invalid', 'https://web.fixture.invalid/']) {
+    for (const slug of ['privacy', 'terms', 'support']) {
+      const url = new URL(legalDocumentUrl(slug, origin));
+      assert.equal(url.origin, new URL(origin).origin);
+      assert.equal(url.pathname, '/api/legal/' + slug);
+      assert.equal(url.search + url.hash + url.username + url.password, '');
+    }
+  }
+  for (const origin of ['', 'http://api.fixture.invalid', 'javascript:alert(1)', 'https://user:pass@api.fixture.invalid',
+    'https://api.fixture.invalid/path', 'https://api.fixture.invalid/?token=fixture', 'https://api.fixture.invalid/#fixture']) {
+    assert.throws(() => legalDocumentUrl('privacy', origin));
+  }
+  for (const slug of ['../private', '__proto__', 'privacy?token=fixture'])
+    assert.throws(() => legalDocumentUrl(slug, 'https://api.fixture.invalid'));
+  assert.equal(APPLE_EULA_URL, 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/');
+});
+
+test('compiled legal controls open correct public links on web, iOS and Android and surface failures', async () => {
+  const expoConfig = require.resolve('expo/metro-config', { paths: [path.resolve('artifacts/redline')] });
+  const { importExportPlugin } = require(require.resolve('metro-transform-plugins', { paths: [expoConfig] }));
+  const filename = path.resolve('artifacts/redline/components/LegalLinks.tsx');
+  const compiled = babel.transformSync(fs.readFileSync(filename, 'utf8'), {
+    filename, configFile: false, babelrc: false, parserOpts: { plugins: ['typescript', 'jsx'] },
+    plugins: [plugin, [importExportPlugin, { importDefault: '_importDefault', importAll: '_importAll' }]],
+  }).code;
+  const js = ts.transpileModule(compiled, { compilerOptions: {
+    module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX,
+  } }).outputText;
+  for (const os of ['web', 'ios', 'android']) {
+    let failed = false, rejectOpen = false, language = 'en';
+    const opened = [], exports = {};
+    const resolve = name => {
+      if (name === 'react/jsx-runtime') return { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }) };
+      if (name === 'react') return { __esModule: true, default: {}, useState: () => [failed, value => { failed = value; }] };
+      if (name === 'react-native') return { Platform: { OS: os }, Linking: {
+        openURL: async url => { if (rejectOpen) throw Error('Fixture failure'); opened.push(url); },
+      } };
+      if (name === '@/lib/legal-links') return load('artifacts/redline/lib/legal-links.ts');
+      if (name === '@/lib/localization/runtime') return {
+        useLocaleSnapshot: () => ({ language, locale: language, units: 'imperial' }),
+        tr: (message, parameters, current = language) => core.translateFromCatalog(catalogs[current], message, parameters),
+      };
+      if (name.startsWith('@workspace/mototrack-ui/')) return {
+        Button: 'Button', Panel: 'Panel', Message: 'Message', Body: 'Body', Caps: 'Caps', space: { 2: 8 },
+      };
+      throw Error('Unexpected legal-control import: ' + name);
+    };
+    const imported = value => typeof value === 'string' ? resolve(value) : value;
+    vm.runInNewContext(js, { exports, require: resolve,
+      _importDefault: value => { const result = imported(value); return result.__esModule ? result.default : result; },
+      _importAll: imported, window: { location: { origin: 'https://web.fixture.invalid' } },
+      process: { env: { EXPO_PUBLIC_DOMAIN: 'api.fixture.invalid' } },
+    });
+    const children = () => exports.LegalLinks({}).props.children;
+    const buttons = children().filter(child => child.type === 'Button');
+    assert.equal(buttons.length, 4);
+    for (const button of buttons) { button.props.onPress(); await new Promise(setImmediate); }
+    const origin = os === 'web' ? 'https://web.fixture.invalid' : 'https://api.fixture.invalid';
+    assert.deepEqual(opened, ['privacy', 'terms', 'support'].map(slug => origin + '/api/legal/' + slug)
+      .concat('https://www.apple.com/legal/internet-services/itunes/dev/stdeula/'));
+    language = 'ja';
+    assert.equal(children().find(child => child.props.testID === 'legal-privacy').props.label,
+      core.translateFromCatalog(catalogs.ja, 'Privacy Policy'));
+    rejectOpen = true;
+    children().find(child => child.props.testID === 'legal-support').props.onPress();
+    await new Promise(setImmediate);
+    assert.equal(children().find(child => child.type === 'Message').props.text,
+      core.translateFromCatalog(catalogs.ja, 'Unable to open this link. Please try again.'));
+  }
+});

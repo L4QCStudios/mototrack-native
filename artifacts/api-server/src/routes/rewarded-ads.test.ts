@@ -46,6 +46,7 @@ test("rewarded ads stay off while prepared signed rewards are safe", async t => 
         }
       } finally { process.env.NODE_ENV = before; }
       assert.equal(await bonus(uid), 0);
+      assert.equal((await pool.query("SELECT count(*)::int AS n FROM rewarded_ad_inbox WHERE intent_id=$1", [intent.id])).rows[0].n, 0);
     });
     await t.test("verified concurrent duplicate deliveries grant once, including uncertain-response retry", async () => {
       const uid = await owner(), intent = await fixtureIntent(uid), query = proof(intent);

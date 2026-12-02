@@ -48,12 +48,46 @@ test("legal pages are public, identified, draft, and script-free with hash-based
 });
 test("publisher and document fields cannot inject markup or mail headers", () => {
   const config = { ...getLegalConfig(), publisherName: '<img src=x onerror="alert(1)">',
-    supportEmail: 'hello@example.invalid\r\nBcc:other@example.invalid' };
+    operatorName: '<img src=x onerror="alert(2)">', publisherRegion: '<script>alert(3)</script>',
+    supportEmail: 'hello@example.invalid\r\nBcc:other@example.invalid',
+    privacyEmail: 'privacy@example.invalid\r\nBcc:other@example.invalid' };
   const document: LegalDocument = { ...legalDocuments.support, title: "</title><script>alert(1)</script>" };
   const html = renderLegalPage(document, config);
   assert.doesNotMatch(html, /<img\b|<script\b|mailto:/);
   assert.match(html, /&#60;img/);
   assert.match(html, /not a valid email address/);
+});
+
+test("individual operator, state and approved privacy contact appear without inventing a company", () => {
+  const config = getLegalConfig();
+  assert.equal(config.operatorType, "individual_unregistered_trade_name");
+  assert.equal(config.publisherRegion, "Utah");
+  assert.equal(config.privacyEmail, config.supportEmail);
+  for (const document of Object.values(legalDocuments)) {
+    const html = renderLegalPage(document, config);
+    assert(html.includes(config.operatorName!));
+    assert.match(html, /data-legal-operator/);
+    assert.match(html, /data-legal-region>Utah/);
+    assert.match(html, /data-legal-privacy-contact/);
+    assert.match(html, /no registered company or LLC represented/);
+    assert.match(html, /not legal advice/);
+  }
+});
+
+test("proposed English clauses disclose rights and limits without claiming enabled ads or full screening", () => {
+  const privacy = renderLegalPage(legalDocuments.privacy, getLegalConfig());
+  for (const section of ["rights-process", "purposes", "storage-security", "browser-children-changes"])
+    assert(privacy.includes(`id="s-${section}"`));
+  assert.match(privacy, /does not guarantee that every displayed field or item was checked/);
+  assert.match(privacy, /not publicly enabled/);
+  assert.match(privacy, /48 hours/);
+  const terms = renderLegalPage(legalDocuments.terms, getLegalConfig());
+  for (const section of ["accounts", "ownership", "availability", "responsibility", "law-changes"])
+    assert(terms.includes(`id="s-${section}"`));
+  assert.match(terms, /5\.99 per month/);
+  assert.match(terms, /34\.99 per year/);
+  assert.match(terms, /Both are auto-renewing/);
+  assert.match(terms, /Simulated views, client completion buttons and unverified callbacks do not earn credits/);
 });
 test("a valid public contact is encoded and missing details remain unresolved", () => {
   const html = renderLegalPage(legalDocuments.support, {

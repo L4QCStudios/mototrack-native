@@ -21,6 +21,19 @@ delivery. Explain any blocked delivery scope and obtain agreement before
 substituting an unavailable-ad screen for the requested real ads. Client
 completion events are not evidence for a credit grant.
 
+Treat delivery acknowledgment and credit entitlement as separate decisions.
+Recovery evidence is deliberately short-lived; it must not become a permanent
+store of unverified callback URLs or a way to carry credits into another month.
+
+**Why:** Provider retries are brief, so successful persistence must precede a
+delivery acknowledgment. But indefinite raw evidence retention increases
+privacy/abuse risk, and an outage does not authorize changing the ride allowance.
+
+**How to apply:** Preserve exact signed bytes, require cryptographic verification
+on recovery, retain receipt-based deduplication across worker restarts, and check
+original-month eligibility under the account lock. An intake acknowledgment,
+retry, lease or dashboard status must never substitute for the signature.
+
 Read the primary publishing documentation, not just a generated search summary.
 Search summaries gave contradictory claims about custom native SDKs and Android
 publishing. The primary mobile-app FAQ states that previews use Expo Go and that

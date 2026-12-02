@@ -77,6 +77,7 @@ function harness({ platform = 'ios', session = { id: 'session' } } = {}) {
     'expo-web-browser': { maybeCompleteAuthSession() {} },
     '@/components/KeyboardAwareScrollViewCompat': { KeyboardAwareScrollViewCompat: 'Scroll' },
     '@/components/ui': { ScreenTop: 'ScreenTop' },
+    '@/components/LegalLinks': { LegalLinks: 'LegalLinks' },
     '@workspace/mototrack-ui/components/native/theme': theme,
   };
   for (const [file, names] of Object.entries({ alert: ['Message'], button: ['Button'], card: ['Panel'],

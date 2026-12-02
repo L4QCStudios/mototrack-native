@@ -48,6 +48,14 @@ remove a collection disclosure.
 - **Advertising provider:** **not connected**. Decide the actual provider and
   review SDK collection, fraud verification, consent, child/region rules, privacy
   declarations and any App Tracking Transparency requirement before activation.
+  Prepared server recovery can temporarily hold original callback query bytes
+  (opaque intent/subject IDs, unit/network/transaction, earned timestamp and
+  signature). Intake is not publicly enabled. Each query is at most 8 KiB and
+  the inbox is capped at 2,000 rows, with a 48-hour recovery window. Cleanup has
+  a short active-lease grace and requires a running worker; stopped workers do
+  not constitute a guaranteed deletion deadline. Pending stored callbacks cascade
+  on account deletion. Only aggregate health metrics and the existing minimal
+  receipt deduplication remain. See `rewarded-ads.md` before approving policy text.
 
 Do not mark Apple's “tracking” answer as “No” simply because ads are placeholders,
 nor add an ATT prompt “just in case.” Classify actual cross-app/site tracking and

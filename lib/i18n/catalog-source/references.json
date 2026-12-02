@@ -598,6 +598,10 @@
     "artifacts/redline/components/AppTourView.tsx",
     "components/AppTourView.tsx"
   ],
+  "Apple standard EULA": [
+    "artifacts/redline/components/LegalLinks.tsx",
+    "components/LegalLinks.tsx"
+  ],
   "Approval only lets the rider submit this same content again. It never publishes anything or changes who can see a ride.": [
     "artifacts/redline/components/content-review.tsx",
     "components/content-review.tsx"
@@ -1722,6 +1726,10 @@
   "Document not found.": [
     "artifacts/api-server/src/routes/legal.ts"
   ],
+  "Documents are currently in English.": [
+    "artifacts/redline/components/LegalLinks.tsx",
+    "components/LegalLinks.tsx"
+  ],
   "Don't have an account?": [
     "app/login.tsx",
     "artifacts/redline/app/login.tsx"
@@ -2701,6 +2709,10 @@
   ],
   "Left": [
     "artifacts/redline/components/RideExportSheet.tsx"
+  ],
+  "Legal & support": [
+    "artifacts/redline/components/LegalLinks.tsx",
+    "components/LegalLinks.tsx"
   ],
   "Leisure": [
     "artifacts/api-server/src/lib/redline-models.ts",
@@ -4151,6 +4163,10 @@
     "artifacts/redline/components/rides.tsx",
     "components/rides.tsx"
   ],
+  "Privacy Policy": [
+    "artifacts/redline/components/LegalLinks.tsx",
+    "components/LegalLinks.tsx"
+  ],
   "Privacy zones": [
     "app/privacy.tsx",
     "artifacts/redline/app/privacy.tsx"
@@ -4878,15 +4894,6 @@
   "Ride with your people": [
     "app/friends.tsx",
     "artifacts/redline/app/friends.tsx"
-  ],
-  "Ride, Garage and event reminder dispatch is disabled. No push requests were made.": [
-    "artifacts/api-server/src/reminders-worker.ts"
-  ],
-  "Ride, Garage and event reminder run finished": [
-    "artifacts/api-server/src/reminders-worker.ts"
-  ],
-  "Ride, Garage and event reminder worker failed. Check scheduler/database configuration.": [
-    "artifacts/api-server/src/reminders-worker.ts"
   ],
   "Rider": [
     "app/(tabs)/feed.tsx",
@@ -5848,6 +5855,10 @@
     "artifacts/redline/components/forms.tsx",
     "components/forms.tsx"
   ],
+  "Support": [
+    "artifacts/redline/components/LegalLinks.tsx",
+    "components/LegalLinks.tsx"
+  ],
   "sweepers, mountain, scenic": [
     "artifacts/redline/components/forms.tsx",
     "components/forms.tsx"
@@ -5907,6 +5918,10 @@
   "Tell us briefly. Reports are private.": [
     "app/riders/[riderId].tsx",
     "artifacts/redline/app/riders/[riderId].tsx"
+  ],
+  "Terms of Use": [
+    "artifacts/redline/components/LegalLinks.tsx",
+    "components/LegalLinks.tsx"
   ],
   "Test purchase": [
     "artifacts/redline/components/pro-purchases.tsx",
@@ -6447,6 +6462,9 @@
   "Tyres": [
     "app/(tabs)/garage.tsx",
     "artifacts/redline/app/(tabs)/garage.tsx"
+  ],
+  "Unable to open this link. Please try again.": [
+    "artifacts/redline/components/LegalLinks.tsx"
   ],
   "Unable to sign in with Google": [
     "artifacts/redline/components/auth.tsx"

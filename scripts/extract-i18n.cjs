@@ -15,6 +15,7 @@ function add(message, file) {
 function feedback(source, file) {
   const ast = babel.parseSync(source, { filename: file, babelrc: false, configFile: false, parserOpts: { plugins: ['typescript', 'jsx'] } });
   const usable = text => text.length <= 1600 && /[A-Za-z]{2}/.test(text) &&
+    !/^SET LOCAL\b/.test(text) &&
     !/^\s*<[!/A-Za-z]/.test(text) &&
     !/^[Mm][\d{][\s\S]*[HhVvLlZz]/.test(text) &&
     (/\s/.test(text) || /^[A-Z][a-z]+$/.test(text) || displayEnums.has(text)) &&
@@ -63,10 +64,15 @@ walk(root);
 function feedbackTree(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const file = path.join(dir, entry.name);
-    if (entry.isDirectory()) feedbackTree(file);
+    if (entry.isDirectory()) {
+      if (entry.name !== 'testing') feedbackTree(file);
+    }
     // Legal documents are explicitly English-only review drafts, not UI messages.
     // Do not machine-translate unapproved agreements as if they were app labels.
     else if (/\.(ts|tsx)$/.test(entry.name) && !/\.test\.|\.d\.ts$/.test(entry.name)
+      && !entry.name.endsWith('-worker.ts')
+      // Operational recovery code has no rider-facing feedback.
+      && !file.endsWith(path.join('rewarded-ads', 'recovery.ts'))
       && !file.includes(path.join('lib', 'legal') + path.sep)) feedback(fs.readFileSync(file, 'utf8'), file);
   }
 }

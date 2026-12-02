@@ -29,6 +29,16 @@ or production URL was invented. Pages deliberately stay draft: flipping a flag
 does not approve the prose, remove its draft warnings or activate a contact route.
 The in-app `/privacy` screen remains the existing **privacy settings** screen,
 not an approved public policy.
+Public policy/support and Apple EULA links are now accessible from Profile
+(including signed-out use), the authentication screens, Upgrade, and the purchase
+confirmation dialog. Native links use the configured shared API origin; web links
+use the current origin. No session token or account identifier is put in a URL.
+Link labels cover the existing 35 app languages; the documents explicitly remain
+English drafts. These preview links are not permanent App Store policy URLs.
+The confirmed operator is an individual using a studio name, not a confirmed
+registered company; the configured privacy contact is the approved support address.
+Proposed rights, content-license, consumer-protection and Utah-law clauses require
+review, as do actual provider deletion and retention commitments.
 
 See [Policy review requirements](POLICY_REVIEW.md) for the remaining decisions
 and the distinction between confirmed public contact details and legal approval.
@@ -79,7 +89,7 @@ the missing store, provider and physical-device results in this ledger.
 | Rewarded advertising | Simulated completion remains | Finish the separately queued verified-ad work. A client completion flag must not award production credits. Review consent/privacy/SDK requirements. |
 | Publisher/legal/contact | Public publisher/contact confirmed; policies remain drafts | Approve retention, provider deletion, rights handling, terms/EULA, moderation policy and language review. Rewrite/finalize drafts rather than only flipping a flag. |
 | Public hosting | No published backend was found during preparation | Authorize and publish the backend/public pages when ready, obtain the actual URL from deployment metadata, and confirm public access. Do not submit development URLs. |
-| In-app/store legal links | Not finalized | Put finalized policy/support and applicable Terms/EULA links in accessible app screens and the real paywall; use the same approved URLs in store metadata. Public draft pages alone do not satisfy this gate. |
+| In-app/store legal links | In-app draft links connected; store URLs pending | Approve the English policies, configure and verify permanent public HTTPS URLs, then use those same URLs in the live paywall and store metadata. Connected preview links do not satisfy this gate. |
 | Production authentication | Unverified | Verify published environment, email delivery, password reset, enabled social callbacks and any Sign in with Apple requirement/exception. Development helper login is not proof. |
 | Physical installed build | Unverified | Use the existing account/GPS release-verification task and native checklists; Expo Go/browser/native JS compilation is not enough. |
 | Notifications/workers | Real delivery/scheduling unverified | Configure provider credentials, controlled scheduler/worker operation, timezone/travel checks, consent, receipts and monitoring. Do not activate mass reminders during preparation. |

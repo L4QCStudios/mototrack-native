@@ -106,9 +106,17 @@ function contactBlock(config: LegalConfig): string {
     contactHtml = `<span class="unset">Not yet confirmed. No monitored support contact is published.</span>`;
   }
   const effective = text(config.effectiveDate as unknown);
+  const privacyEmail = text(config.privacyEmail as unknown);
+  const privacyHtml = privacyEmail && EMAIL.test(privacyEmail)
+    ? `<a href="mailto:${escapeHtml(encodeURIComponent(privacyEmail).replace(/%40/g, "@"))}">${escapeHtml(privacyEmail)}</a>`
+    : `<span class="unset">Not yet confirmed</span>`;
   return `<section class="card" aria-labelledby="pub-h"><h2 id="pub-h">Publisher and contact</h2><dl>
 <div><dt>Publisher</dt><dd data-legal-publisher>${publisherHtml}</dd></div>
+<div><dt>Legal operator</dt><dd data-legal-operator>${escapeHtml(config.operatorName)}</dd></div>
+<div><dt>Business status</dt><dd>Individual operating under a studio name; no registered company or LLC represented</dd></div>
 <div><dt>Support contact</dt><dd data-legal-contact>${contactHtml}</dd></div>
+<div><dt>Privacy contact</dt><dd data-legal-privacy-contact>${privacyHtml}</dd></div>
+<div><dt>State</dt><dd data-legal-region>${escapeHtml(config.publisherRegion)}</dd></div>
 <div><dt>Publisher country</dt><dd data-legal-country>${escapeHtml(config.publisherCountry)}</dd></div>
 <div><dt>Intended minimum account age</dt><dd data-legal-minimum-age>${escapeHtml(config.minimumAccountAge)} — enforcement pending</dd></div>
 <div><dt>Version</dt><dd class="mono" data-legal-version>${escapeHtml(config.policyVersion)}</dd></div>
@@ -165,7 +173,7 @@ export function renderLegalPage(document: LegalDocument, config: LegalConfig): s
 <p class="eyebrow">MotoTrack / ${escapeHtml(document.title)}</p>
 <h1 id="doc-title">${escapeHtml(document.title)}</h1>
 <p class="lede">${escapeHtml(document.description)}</p>
-<div class="notice" role="note" aria-label="Draft notice"><strong>Pre-release draft</strong><p>This English page is a draft for publisher and legal review. It is not a final policy or adopted agreement and has no effective date yet.</p></div>
+<div class="notice" role="note" aria-label="Draft notice"><strong>Pre-release draft</strong><p>This English page is general information, not legal advice. Publisher approval and qualified legal review are recommended. It is not a final policy or adopted agreement and has no effective date yet.</p></div>
 ${sections}
 ${iosLicense}
 </article>

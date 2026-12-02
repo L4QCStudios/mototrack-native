@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '@clerk/expo';
-import { Modal, View } from 'react-native';
+import { Modal, ScrollView, View } from 'react-native';
+import { LegalLinks } from '@/components/LegalLinks';
 import { Button } from '@workspace/mototrack-ui/components/native/button';
 import { Panel } from '@workspace/mototrack-ui/components/native/card';
 import { Message } from '@workspace/mototrack-ui/components/native/alert';
@@ -38,14 +39,17 @@ export function ProPurchaseActions({ active = false }: { active?: boolean }) {
       disabled={disabled} onPress={() => { void billing.restore(); }} testID="restore-purchases" /> : null}
     {live ? <Body muted>Finish your ride before managing purchases.</Body> : null}
     <Modal visible={confirm && !live && !!userId} transparent animationType="fade" onRequestClose={() => setConfirm(false)}>
-      <View style={{ flex: 1, backgroundColor: C.scrim, justifyContent: 'center', padding: space['6'] }}>
+      <View style={{ flex: 1, backgroundColor: C.scrim }}>
+        <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: space['6'] }}>
         <Panel glow style={{ gap: space['4'] }} testID="test-purchase-confirmation">
           <Heading level={3}>Test purchase</Heading>
           <Body>This is a Test Store purchase. You will not be charged.</Body>
           {billing.annual ? <Body>{tr('Go Pro — {price}/year', { price: billing.annual.product.priceString })}</Body> : null}
+          <LegalLinks testIDPrefix="checkout-legal" />
           <Button label="Continue" disabled={disabled} onPress={() => { setConfirm(false); void billing.purchase(); }} testID="confirm-test-purchase" />
           <Button label="Cancel" variant="outline" onPress={() => setConfirm(false)} testID="cancel-test-purchase" />
         </Panel>
+        </ScrollView>
       </View>
     </Modal>
   </View>;

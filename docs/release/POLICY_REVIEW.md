@@ -1,5 +1,15 @@
 # MotoTrack policy review requirements
 
+## Prepared for the current publisher review
+
+The owner has confirmed an individual operator using a studio name, Utah as the
+state of operation, and the support address for privacy requests too. Public
+settings/pages now distinguish that individual from a registered company. English
+drafts include proposed rights-request, content-license, service, consumer-rights
+and Utah-law clauses. Actual retention/provider deletion, age-enforcement evidence,
+publisher approval, an effective date and permanent public hosting remain release
+requirements. No legal approval or deployment is implied.
+
 ## Confirmed by the owner
 
 The public publisher name and monitored support email are configured in
@@ -10,8 +20,9 @@ routes or other private data.
 
 The owner also confirmed:
 
-- Publisher country: United States of America. No state-specific governing law
-  or court venue has been selected.
+- Publisher country: United States of America; state of operation: Utah.
+  Utah governing law is proposed in the English draft subject to mandatory
+  local consumer protections; it is not yet an approved clause or exclusive venue.
 - Intended minimum account age: 16. This does not lower existing 18+ discovery
   restrictions or establish that an account-wide age gate is implemented.
 - iOS application license: Apple's standard EULA. The Terms draft links to
