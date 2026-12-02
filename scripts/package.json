@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:stats-performance": "node ./test-personal-stats-performance.mjs",
+    "test:stats": "NODE_ENV=test tsx --import ./community-test-scanner.ts --test --test-concurrency=1 ../artifacts/api-server/src/routes/personal-stats.test.ts ../artifacts/redline/lib/stat-periods.test.ts ../artifacts/redline/components/stats-view.test.cjs",
     "test:billing": "NODE_ENV=test tsx --import ./community-test-scanner.ts --test ../artifacts/api-server/src/routes/billing.test.ts ../artifacts/redline/lib/purchases/session.test.ts",
     "test:account-reminders": "node --test ../artifacts/redline/lib/reminders/account-first.test.cjs ../artifacts/redline/lib/reminders/music-compatibility.test.cjs",
     "test:app-tour": "node --test ../artifacts/redline/lib/app-tour.test.cjs && NODE_ENV=test tsx --import ./community-test-scanner.ts --test ../artifacts/api-server/src/routes/app-tour.test.ts",

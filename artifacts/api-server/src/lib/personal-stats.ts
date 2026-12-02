@@ -22,8 +22,14 @@ export async function personalStats(db: Pick<PoolClient, "query">, owner: string
       SELECT month,count(*)::int AS ride_count,sum(distance_mi) AS distance_mi,
         sum(duration_min) AS duration_min,sum(paired_miles) AS paired_miles,sum(paired_minutes) AS paired_minutes
       FROM eligible GROUP BY month
-    ), types AS (
+    ), type_totals AS (
       SELECT month,ride_type,sum(distance_mi) AS distance_mi FROM eligible GROUP BY month,ride_type
+    ), types AS (
+      -- Aggregate the complete type breakdown once, not a correlated scan of
+      -- the entire materialized history for every returned month.
+      SELECT month,jsonb_agg(jsonb_build_object('ride_type',ride_type,'distance_mi',distance_mi)
+        ORDER BY distance_mi DESC,ride_type) AS ride_types
+      FROM type_totals GROUP BY month
     ), longest AS (
       SELECT DISTINCT ON (month) month,id,title,distance_mi
       FROM eligible ORDER BY month,distance_mi DESC,ride_date DESC,created_date DESC,id DESC
@@ -31,9 +37,8 @@ export async function personalStats(db: Pick<PoolClient, "query">, owner: string
     SELECT t.month AS key,t.ride_count,t.distance_mi,t.duration_min,t.paired_miles,t.paired_minutes,
       CASE WHEN t.paired_minutes>0 THEN t.paired_miles*60/t.paired_minutes ELSE NULL END AS average_mph,
       jsonb_build_object('id',l.id,'title',l.title,'distance_mi',l.distance_mi) AS longest,
-      (SELECT jsonb_agg(jsonb_build_object('ride_type',r.ride_type,'distance_mi',r.distance_mi)
-        ORDER BY r.distance_mi DESC,r.ride_type) FROM types r WHERE r.month=t.month) AS ride_types
-    FROM totals t JOIN longest l ON l.month=t.month ORDER BY t.month DESC
+      r.ride_types
+    FROM totals t JOIN longest l ON l.month=t.month JOIN types r ON r.month=t.month ORDER BY t.month DESC
   `, [owner]);
   const seasons = new Map<string, Month>();
   for (const month of rows) {
