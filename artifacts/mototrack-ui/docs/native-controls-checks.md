@@ -10,6 +10,38 @@ After the normal `pnpm install --frozen-lockfile`, this command needs no running
 workflow, browser, Expo session, credentials, rider account or database.
 Node's test runner exits nonzero if compilation or any assertion fails.
 
+## Automated validation
+
+From the repository root, `pnpm run check:controls` installs dependencies with
+`pnpm install --frozen-lockfile`, then runs the same isolated control suite.
+It intentionally requires Node 24+, matching the workspace's Node 24 toolchain
+and the CI job. Pinned JSDOM 29.0.1 supports that Node line.
+
+The repository job in `.github/workflows/shared-controls.yml` runs it on pushes, pull
+requests and manual dispatch, using Node 24 and the root pinned pnpm version.
+It has no services, application credentials, account fixtures or browser setup.
+Failed installs, assertions and terminated child processes return a nonzero
+exit; tests are never added to app startup, builds or post-merge database setup.
+
+There is no GitHub remote configured in this workspace, so local/project
+validation can be verified here, but a hosted Actions run requires pushing to a
+GitHub repository. Requiring that status before GitHub merges is an owner-set
+branch protection rule; this change does not alter repository permissions.
+
+The project validation registration was not retained: it generated a default
+Run workflow containing the test command. Runtime workflow configuration was
+restored instead of coupling tests to app launch.
+
+Failure propagation can be checked with a disposable Node preload that registers
+a failing `node:test` assertion in `native-controls.test.cjs` processes. Run
+the unchanged root gate with that process-local preload, confirm a nonzero
+result, then remove the preload and confirm a normal pass. Do not leave a
+permanent failure flag or mutate rider accounts to test the gate.
+
+`check:release` remains a separate release-readiness audit. These controls checks
+do not approve store billing, clear policy approval gates, or replace physical
+device, background GPS, sign-in, notification or account release evidence.
+
 ## Coverage
 
 The suite compiles and mounts the actual library TSX with React DOM and React

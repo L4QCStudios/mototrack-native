@@ -1,0 +1,33 @@
+name: Shared controls
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shared-controls-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shared-controls:
+    name: Shared native controls
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # Reads the pinned packageManager version from root package.json.
+      - uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+      - name: Install frozen dependencies and check rendered controls
+        run: pnpm run check:controls
