@@ -1,6 +1,6 @@
 ---
 name: Native map credentials
-description: Distinguish the Google Maps server connection from Android SDK configuration.
+description: Separate map credentials, callable server geocoding and compatible map/data-retention terms.
 ---
 
 The Replit Google Maps connection does not replace the native Android map SDK's
@@ -25,3 +25,17 @@ address-verification capability.
 **How to apply:** Check the current connection's supported calling method before
 depending on it. Do not reconnect without an authentication failure or reuse the
 restricted Android key for server geocoding.
+
+Check geocoder map-display and storage terms separately from authentication.
+Google's Geocoding policies require results displayed on a map to use a Google
+Map, and restrict stored content apart from specific exceptions.
+
+**Why:** MotoTrack currently uses Apple Maps on iOS and OpenStreetMap/Leaflet on
+web, and event meeting points need to persist for future rides. A separate
+Google server key would not by itself make that combination compliant.
+
+**How to apply:** Before adding street-address search, verify the current
+[Google policy](https://developers.google.com/maps/documentation/geocoding/policies)
+and select an approved provider compatible with the existing maps and persistent
+event coordinates, including required attribution. Do not silently replace the
+map stack or introduce a new provider/billing account without the user's choice.
