@@ -21,6 +21,18 @@ The approved intended live Pro prices are USD 34.99 per year and USD 5.99 per mo
 
 **How to apply:** Configure both monthly and annual packages in the current offering, attached to the same Pro entitlement. Use the approved US prices when configuring real store products; derive displayed, localized prices from the store rather than hardcoding the paywall. Keep activation separate from price approval and obtain store configuration and approval before enabling real purchases.
 
+Preserve the store's formatted currency price when translating the Pro interface.
+Do not choose billing currency from language or GPS or perform app-side FX.
+
+**Why:** The user explicitly wants worldwide riders to see local Pro prices.
+The displayed price must agree with native checkout, whose currency follows the
+customer's store country rather than a translation setting or travel location.
+
+**How to apply:** Use each package's localized `priceString` unchanged, including
+decimal separators, currency symbols and bidirectional marks. Verify actual
+storefront quotes when live billing becomes available; sample currency strings
+and Test Store products do not establish production currency coverage.
+
 Purchased Pro must be an auto-renewing monthly or yearly subscription, not a one-time unlock.
 
 **Why:** The user asked for "a recurrent yearly payment, not just a single one-time payment," and later added the monthly subscription option.

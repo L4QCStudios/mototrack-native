@@ -70,6 +70,39 @@ The server periodically rechecks RevenueCat for accounts with test entitlements.
 
 ## Before real purchases
 
+### Local currency is supplied by the store
+
+Pro price labels must use the selected package's `product.priceString` verbatim.
+RevenueCat obtains this formatted amount and currency from the store. Do not
+convert the USD base price with exchange rates, replace its currency symbol,
+or infer a charge currency from app language, profile region or GPS.
+
+For example, a Canadian storefront normally supplies CAD and Italy's storefront
+EUR; African countries have different supported billing currencies (South Africa
+uses ZAR). Travelling or selecting another language does not change a customer's
+storefront automatically. The displayed price must match the actual checkout,
+even when the phone language and store country differ.
+
+The existing annual UI follows this rule. The disabled build does not fall back
+to a USD quote. The monthly selector and real-store activation remain pending;
+both plan prices must come from their respective SDK products when integrated.
+USD 5.99/month and USD 34.99/year are approved US base prices, not worldwide
+numeric prices.
+
+Verification:
+
+```sh
+pnpm --filter @workspace/scripts run test:pro-pricing
+pnpm --filter @workspace/scripts exec tsx src/checkRevenueCatLocalizedPricing.ts
+```
+
+The compiled UI tests exercise sample CAD, EUR, ZAR, NGN, KES, JPY and EGP price
+strings across all app-language catalogs. They are not live store prices.
+The read-only catalog inspection does not initialize billing or enable purchases.
+Before release, verify monthly/yearly SDK quotes and matching native checkout
+in the supported storefronts. A catalog listing, Expo Go preview or mocked price
+does not establish live localized billing.
+
 After Apple and Google verification, configure the actual store apps, agreements,
 products and credentials. Live platform-key selection, real-store server
 verification, lifecycle webhooks, restore/transfer policy and store sandbox
