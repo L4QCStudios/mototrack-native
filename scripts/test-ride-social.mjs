@@ -14,6 +14,7 @@ run('pnpm', ['--filter', '@workspace/api-server', 'exec', 'esbuild',
   'src/lib/social/geometry.test.ts', 'src/routes/ride-social.test.ts',
   'src/routes/cross-account.test.ts',
   'src/routes/community-moderation.test.ts',
+  'src/routes/ride-share-preview.test.ts',
   'src/routes/redline.test.ts', 'src/routes/ride-allowance.test.ts',
   'src/routes/discovery.test.ts',
   'src/routes/rewarded-ads.test.ts',
@@ -42,6 +43,7 @@ function tests(dir) { return readdirSync(dir, { withFileTypes: true }).flatMap(e
   entry.isDirectory() ? tests(path.join(dir, entry.name)) : entry.name.endsWith('.test.cjs') ? [path.join(dir, entry.name)] : []); }
 // DB suites assert preservation of pre-existing rows: never race their fixtures.
 run(process.execPath, ['--test', '--test-concurrency=1', ...tests(out),
+  path.resolve('artifacts/redline/components/ride-share-preview.test.cjs'),
   path.resolve('scripts/i18n.test.cjs'),
   path.resolve('artifacts/redline/plugins/with-mototrack-maps.test.cjs'),
   path.resolve('artifacts/redline/server/static-path.test.cjs'),

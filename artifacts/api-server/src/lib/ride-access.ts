@@ -4,6 +4,8 @@ import { communityVisibleSql } from "./community-policy";
 
 export type Viewer = { id: string; role?: string } | null;
 export type Bind = (value: unknown) => string;
+const adultProfileSql = (owner: string) => `EXISTS(SELECT 1 FROM privacy_settings age WHERE age.owner_id=${owner} AND age.birth_date<=CURRENT_DATE-interval '18 years')`;
+const liveRideSql = (alias: string) => `COALESCE(to_jsonb(${alias})->>'is_deleted','false') <> 'true'`;
 export function notBlockedSql(viewer: Viewer, bind: Bind, ownerColumn: string): string {
   if (!viewer) return communityVisibleSql(ownerColumn, null);
   const id = bind(viewer.id);
@@ -11,7 +13,7 @@ export function notBlockedSql(viewer: Viewer, bind: Bind, ownerColumn: string): 
     (b.owner_id=${id} AND b.target_id=${ownerColumn}) OR (b.target_id=${id} AND b.owner_id=${ownerColumn})))`;
 }
 export function profileAccessSql(viewer: Viewer, bind: Bind, ownerColumn: string): string {
-  const grown = `EXISTS(SELECT 1 FROM privacy_settings age WHERE age.owner_id=${ownerColumn} AND age.birth_date<=CURRENT_DATE-interval '18 years')`;
+  const grown = adultProfileSql(ownerColumn);
   if (!viewer) return `(${grown} AND ${communityVisibleSql(ownerColumn, null)})`;
   const id = bind(viewer.id);
   return `(${notBlockedSql(viewer, bind, ownerColumn)} AND (${ownerColumn}=${id} OR ${grown} OR EXISTS(
@@ -25,7 +27,7 @@ export function profileAccessSql(viewer: Viewer, bind: Bind, ownerColumn: string
 /** The alias is a trusted table/alias constant, never request input. */
 export function rideAccessSql(viewer: Viewer, bind: Bind, alias = "rides"): string {
   // to_jsonb also handles the soft-delete flag introduced by the allowance system.
-  const live = `COALESCE(to_jsonb(${alias})->>'is_deleted','false') <> 'true'`;
+  const live = liveRideSql(alias);
   const people = profileAccessSql(viewer, bind, `${alias}.created_by_id`);
   if (!viewer) return `(${live} AND ${people} AND ${alias}.visibility='public')`;
   const id = bind(viewer.id);
@@ -89,11 +91,32 @@ export function mediaReferenceSql(column: string, id: string): string {
 
 export function mediaAccessSql(viewer: Viewer, bind: Bind): string {
   const owner = viewer ? `m.created_by_id=${bind(viewer.id)} OR ` : "";
+  return `(${owner}${linkedMediaAccessSql(profileAccessSql(viewer, bind, "m.created_by_id"), rideAccessSql(viewer, bind, "photo_ride"))})`;
+}
+
+/**
+ * Audience classes, not fabricated users. A Crew preview assumes an accepted,
+ * unblocked friend of this owner, with no special relationship to other owners.
+ * Only the candidate ride's audience is substituted, in a read-only expression.
+ */
+export function previewMediaAccessSql(ownerId: string, rideId: string, audience: "public" | "crew", bind: Bind): string {
+  const owner = bind(ownerId), ride = bind(rideId), choice = bind(audience);
+  const crew = audience === "crew";
+  const profile = (column: string) => `(${communityVisibleSql(column, null)} AND (
+    ${crew ? `${column}=${owner} OR ` : ""}${adultProfileSql(column)}))`;
+  const alias = "photo_ride", creator = `${alias}.created_by_id`;
+  const visibility = `(CASE WHEN ${alias}.id=${ride} AND ${creator}=${owner} THEN ${choice} ELSE ${alias}.visibility END)`;
+  const access = `(${liveRideSql(alias)} AND ${profile(creator)} AND (
+    ${visibility}='public'${crew ? ` OR (${creator}=${owner} AND ${visibility}='crew')` : ""}))`;
+  return linkedMediaAccessSql(profile("m.created_by_id"), access);
+}
+
+/** Keep restrictive cross-reference behavior identical for live reads and previews. */
+function linkedMediaAccessSql(profile: string, rideAccess: string): string {
   const linked = (alias: string) => `EXISTS (SELECT 1 FROM unnest(${alias}.photos) photo WHERE ${mediaReferenceSql("photo", "m.id")})`;
-  const rideAccess = rideAccessSql(viewer, bind, "photo_ride");
   // A photo shared across audiences inherits the most restrictive linked ride.
   // Otherwise a public profile/road could accidentally bypass a private ride's audience.
-  return `(${owner}(${profileAccessSql(viewer, bind, "m.created_by_id")} AND
+  return `(${profile} AND
     NOT EXISTS (SELECT 1 FROM rides photo_ride WHERE ${linked("photo_ride")} AND NOT ${rideAccess})
     AND (
       EXISTS (SELECT 1 FROM rides linked_ride WHERE ${linked("linked_ride")})
@@ -102,5 +125,5 @@ export function mediaAccessSql(viewer: Viewer, bind: Bind): string {
       OR EXISTS (SELECT 1 FROM roads WHERE ${mediaReferenceSql("roads.photo_url", "m.id")})
       OR EXISTS (SELECT 1 FROM events WHERE ${mediaReferenceSql("events.cover_url", "m.id")})
     )
-  ))`;
+  )`;
 }

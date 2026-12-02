@@ -25,6 +25,40 @@ Managed production schema changes remain part of Publish, never app startup.
 `test:rides` covers independent clients, stale Crew/Public/Private choices, ABA,
 simultaneous owner-lock contention, authorization, credits and fixture cleanup.
 
+## Owner-only shared-card preview
+
+Saved-ride owners can open **Preview shared view** and inspect Public, Crew or
+Private without saving that choice. The new
+`POST /api/redline/rides/:rideId/share-preview` accepts only an audience and
+returns a purpose-specific, non-cacheable DTO. Ownership is required even for
+administrators; no arbitrary viewer ID, publication flag, public preview link or
+temporary visibility update is supported.
+
+The server reads one repeatable, read-only snapshot and uses the same shared
+route projection as normal non-owner detail reads. It omits raw samples, exact
+ride timestamps, owner-only labels and privacy-zone centres, and applies all
+route zones before returning bounded display geometry. Fully hidden routes stay
+empty instead of falling back to the owner's route.
+
+Crew means an accepted, unblocked friend without extra relationships to other
+owners. Public respects adult eligibility. Account restrictions and held
+content return a blocked state; an available hypothetical card is not approval
+to publish. Photos and avatars follow the same most-restrictive-linked-ride
+policy without the owner's media bypass. Only the original card's primary photo
+is previewed when eligible, not a substituted gallery photo.
+
+The sheet has no publishing, cheer or comment actions. Closing it or switching
+accounts/rides discards its state and cancels pending requests; late responses
+cannot restore an old preview. Copy follows the existing 35-language catalogs.
+Compiled UI and disposable-fixture API regressions are included in `test:rides`.
+Signed-in rendering on physical phones remains unverified.
+
+Photo audience checks are not photo metadata removal. Existing media storage
+serves original upload bytes, and externally hosted photos have their host's
+access behavior. The preview warns that photos may reveal locations outside map
+zone protection. Do not claim that this feature removes EXIF/location metadata
+or revokes already downloaded copies.
+
 ## Source and scope
 
 The two attachments contain a rebuild request and a detailed export specification, but not the original source tree. This project reconstructs the described app rather than copying unavailable source files. The detailed specification takes precedence; the current requested output is Expo mobile.

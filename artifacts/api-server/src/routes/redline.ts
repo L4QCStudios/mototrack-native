@@ -29,6 +29,7 @@ import { validateEventArea } from "../lib/event-areas";
 import nearbyEvents from "./nearby-events";
 import leaderboard from "./leaderboard";
 import rideOverlay from "./ride-overlay";
+import rideSharePreview from "./ride-share-preview";
 import { queueLeaderboardEvent } from "../lib/leaderboard/queue";
 import billingRouter from "./billing";
 import personalStatsRouter from "./personal-stats";
@@ -53,6 +54,7 @@ router.use("/social", socialRouter);
 router.use(nearbyEvents);
 router.use("/leaderboard", leaderboard);
 router.use(rideOverlay);
+router.use(rideSharePreview);
 // Road discovery is a later phase. Retain its data without exposing it or starting provider work.
 router.use("/discovery", (_req, res) => {
   res.status(404).json({ error: "Road discovery is not available in this phase." });

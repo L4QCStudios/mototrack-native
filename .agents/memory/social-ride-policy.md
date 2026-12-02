@@ -46,3 +46,19 @@ The rider interpreted this as a broken cross-account feed.
 **How to apply:** Explain unmet eligibility at public-visibility selection and
 for existing public rides. Preserve private/crew audiences and fail-closed age
 rules while allowing owners to complete the existing private age check.
+
+## Sharing previews are read-only audience projections
+An owner preview must not impersonate a chosen rider, temporarily publish the
+ride, grant media access or create a publicly shareable preview link.
+
+**Why:** An owner's route and media permissions are broader than a shared
+audience's. Reusing those permissions would make the preview misleading even
+when the owner is legitimately signed in.
+
+**How to apply:** Use explicit Public/Crew audience classes and the real shared
+route policy. Crew assumes an eligible, accepted, unblocked friend without
+special relationships to other owners; individual permissions may hide more.
+Apply restrictive cross-ride photo rules independently of the owner's media
+bypass. Do not send private content for screening merely to open a preview.
+Clear private preview state on close and account changes. Map-zone protection
+does not imply that photo content or embedded metadata has been redacted.

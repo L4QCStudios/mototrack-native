@@ -75,7 +75,16 @@ function traceOf(points: LinePoint[]) {
 }
 /** Used by every legacy and new ride response. Raw data is opt-in AND owner-only. */
 export async function serializeRide(row: Row, viewer: Viewer, c: Sql = pool, includeRaw = false, lite = false): Promise<Row> {
-  const own = viewer?.id === row.created_by_id;
+  return rideView(row, c, {
+    own: viewer?.id === row.created_by_id, includeRaw, lite, revision: viewer?.role === "admin",
+  });
+}
+/** Explicit shared projection: no fabricated viewer identity and no raw-data path. */
+export async function sharedRideSnapshot(row: Row, c: Sql = pool): Promise<Row> {
+  return rideView(row, c, { own: false });
+}
+async function rideView(row: Row, c: Sql, options: { own: boolean; includeRaw?: boolean; lite?: boolean; revision?: boolean }): Promise<Row> {
+  const { own, includeRaw = false, lite = false, revision = false } = options;
   const base: LinePoint[] = row.simplified_route?.length ? row.simplified_route : simplify(validPoints(row.route_points));
   const privateZones = own ? [] : await zones(c, row.created_by_id);
   const safe = own ? base : sharedLine(base, privateZones);
@@ -85,7 +94,7 @@ export async function serializeRide(row: Row, viewer: Viewer, c: Sql = pool, inc
   const clean: Row = { ...row, simplified_route: line, trace: traceOf(line), route_points: raw };
   for (const k of ["idempotency_key", "min_lat", "max_lat", "min_lng", "max_lng", "upload_id", "social_distance_mi", "social_duration_min"]) delete clean[k];
   if (!own) {
-    if (viewer?.role !== "admin") delete clean.visibility_revision;
+    if (!revision) delete clean.visibility_revision;
     delete clean.start_label; delete clean.end_label;
     delete clean.started_at; delete clean.ended_at;
     for (const [key, precision] of [["distance_mi", 10], ["duration_min", 1], ["avg_speed_mph", 1], ["max_speed_mph", 1]] as const)

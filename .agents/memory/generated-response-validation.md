@@ -15,3 +15,15 @@ client type accepting them.
 response, not only the TypeScript types. Prefer a purpose-specific response
 schema and regeneration over patching generated files or globally weakening
 validation.
+
+Keep calendar-only response dates as calendar strings rather than silently
+introducing a time of day.
+
+**Why:** The installed generator coerced a date-formatted response into a Date;
+JSON serialization then emitted an artificial midnight timestamp instead of
+the intended calendar day. Client types alone did not catch the wire mismatch.
+
+**How to apply:** Assert the exact serialized day and validator round-trip.
+For day-only transport fields, use a validated string pattern or explicit
+day-preserving normalization. Keep genuine event instants and timezones intact;
+do not globally disable validation or patch generated output.

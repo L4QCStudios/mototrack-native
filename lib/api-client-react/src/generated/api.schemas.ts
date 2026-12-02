@@ -1091,6 +1091,67 @@ export interface RideRewardResult {
   usage: RideUsage;
 }
 
+export interface RideSharedPoint {
+  lat: number;
+  lng: number;
+  breakBefore?: boolean;
+}
+
+export interface RideSharedCard {
+  id: string;
+  title: string;
+  rider_name: string;
+  /** @nullable */
+  rider_avatar: string | null;
+  /**
+     * Calendar day only, not an instant; kept as a string without date coercion.
+     * @nullable
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+  ride_date: string | null;
+  event_ride: boolean;
+  group_ride: boolean;
+  /** @nullable */
+  road_name: string | null;
+  /** @nullable */
+  ride_type: string | null;
+  /** @nullable */
+  distance_mi: number | null;
+  /** @nullable */
+  duration_min: number | null;
+  /** @nullable */
+  max_speed_mph: number | null;
+  /**
+     * Only the original card's first photo, if eligible for this audience; never substitute a more restricted photo or use the owner's media bypass.
+     * @nullable
+     */
+  photo_url: string | null;
+  /** @maxItems 3000 */
+  simplified_route: RideSharedPoint[];
+  /** @maxItems 3000 */
+  trace: RideTracePoint[];
+}
+
+export type RideSharePreviewStatus = typeof RideSharePreviewStatus[keyof typeof RideSharePreviewStatus];
+
+
+export const RideSharePreviewStatus = {
+  available: 'available',
+  private: 'private',
+  age_restricted: 'age_restricted',
+  account_restricted: 'account_restricted',
+  content_review: 'content_review',
+} as const;
+
+export interface RideSharePreview {
+  audience: RideVisibility;
+  saved_audience: RideVisibility;
+  status: RideSharePreviewStatus;
+  /** @minimum 0 */
+  hidden_photo_count: number;
+  ride: RideSharedCard | null;
+}
+
 export interface EntityPage {
   items: EntityRecord[];
   /** @nullable */
@@ -1131,6 +1192,10 @@ export type GetCommunityReportsParams = {
  * @maximum 10000
  */
 page?: number;
+};
+
+export type CreateRideSharePreviewBody = {
+  audience: RideVisibility;
 };
 
 export type GetLeaderboardParams = {

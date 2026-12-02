@@ -217,6 +217,66 @@ export const UpdateAccountPreferencesResponse = zod.object({
 
 
 /**
+ * Owner only. Read-only, non-cacheable audience-class projection, not a specific viewer impersonation. Never changes visibility or grants media access. Returns no raw samples, exact ride timestamps, privacy-zone centres or public preview URL. Crew assumes an accepted, unblocked friend without additional relationships; individual permissions can hide more.
+ * @summary Preview an owner's privacy-trimmed shared card without publishing
+ */
+export const CreateRideSharePreviewParams = zod.object({
+  "rideId": zod.coerce.string()
+})
+
+export const CreateRideSharePreviewBody = zod.object({
+  "audience": zod.enum(['public', 'crew', 'private']).describe('Existing rides remain public; newly created rides default to crew.')
+})
+
+export const createRideSharePreviewResponseHiddenPhotoCountMin = 0;
+
+export const createRideSharePreviewResponseRideOneRideDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createRideSharePreviewResponseRideOneSimplifiedRouteMax = 3000;
+
+export const createRideSharePreviewResponseRideOneTraceItemXMin = 0;
+export const createRideSharePreviewResponseRideOneTraceItemXMax = 1;
+
+export const createRideSharePreviewResponseRideOneTraceItemYMin = 0;
+export const createRideSharePreviewResponseRideOneTraceItemYMax = 1;
+
+export const createRideSharePreviewResponseRideOneTraceMax = 3000;
+
+
+
+export const CreateRideSharePreviewResponse = zod.object({
+  "audience": zod.enum(['public', 'crew', 'private']).describe('Existing rides remain public; newly created rides default to crew.'),
+  "saved_audience": zod.enum(['public', 'crew', 'private']).describe('Existing rides remain public; newly created rides default to crew.'),
+  "status": zod.enum(['available', 'private', 'age_restricted', 'account_restricted', 'content_review']),
+  "hidden_photo_count": zod.int().min(createRideSharePreviewResponseHiddenPhotoCountMin),
+  "ride": zod.union([zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "rider_name": zod.string(),
+  "rider_avatar": zod.string().nullable(),
+  "ride_date": zod.string().regex(createRideSharePreviewResponseRideOneRideDateRegExp).nullable().describe('Calendar day only, not an instant; kept as a string without date coercion.'),
+  "event_ride": zod.boolean(),
+  "group_ride": zod.boolean(),
+  "road_name": zod.string().nullable(),
+  "ride_type": zod.string().nullable(),
+  "distance_mi": zod.number().nullable(),
+  "duration_min": zod.number().nullable(),
+  "max_speed_mph": zod.number().nullable(),
+  "photo_url": zod.string().nullable().describe('Only the original card\'s first photo, if eligible for this audience; never substitute a more restricted photo or use the owner\'s media bypass.'),
+  "simplified_route": zod.array(zod.object({
+  "lat": zod.number(),
+  "lng": zod.number(),
+  "breakBefore": zod.boolean().optional()
+})).max(createRideSharePreviewResponseRideOneSimplifiedRouteMax),
+  "trace": zod.array(zod.object({
+  "x": zod.number().min(createRideSharePreviewResponseRideOneTraceItemXMin).max(createRideSharePreviewResponseRideOneTraceItemXMax),
+  "y": zod.number().min(createRideSharePreviewResponseRideOneTraceItemYMin).max(createRideSharePreviewResponseRideOneTraceItemYMax),
+  "breakBefore": zod.boolean().optional().describe('Start a new trace segment without joining across a pause or GPS interruption.')
+})).max(createRideSharePreviewResponseRideOneTraceMax)
+}),zod.null()])
+})
+
+
+/**
  * @summary Render an owner-only MotoTrack PNG with optional privacy-trimmed route
  */
 export const CreateRideOverlayParams = zod.object({

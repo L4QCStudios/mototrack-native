@@ -14,6 +14,7 @@ import { LoadingBlock } from '@workspace/mototrack-ui/components/native/loading'
 import { RoutePreview } from '@workspace/mototrack-ui/components/native/route-preview';
 import { RideMap } from '@/components/ride-map';
 import { RideExportSheet } from '@/components/RideExportSheet';
+import { RideSharePreview } from '@/components/RideSharePreview';
 import { EventChip, GroupChip, ridePoints } from '@/components/social';
 import { C, M, T, s, space } from '@workspace/mototrack-ui/components/native/theme';
 import { Body, Caps, Heading, StatBlock } from '@workspace/mototrack-ui/components/native/typography';
@@ -107,6 +108,7 @@ export default function RideDetail() {
         {ride.notes ? <Panel style={{ gap: space['2'] }}><Caps>Notes</Caps><Body>{ride.notes}</Body></Panel> : null}
         {own ? <Button testID="export-overlay" variant="outline" icon="image" label="Share ride" onPress={() => { tap(); setExportOpen(true); }} /> : null}
         {own ? <RideReviewHold reviewId={((r: { community_review_id?: unknown }) => typeof r.community_review_id === 'string' ? r.community_review_id : null)(ride as { community_review_id?: unknown })} /> : null}
+        {own && st.uid ? <RideSharePreview key={st.uid + ':' + ride.id} ownerId={st.uid} rideId={ride.id} initialAudience={ride.visibility ?? 'crew'} /> : null}
         {own ? <RideVisibilityEditor key={st.uid + ':' + ride.id} ride={ride} onRefresh={async () => {
           const result = await full.refetch();
           if (result.isError || !result.data) throw result.error;

@@ -5,7 +5,7 @@
 - [Mutation failure checks](mutation-failure-checks.md) — uncertain writes need fresh reads; privacy preconditions use the revision the rider saw, never newer cache data.
 - [Generated validation exports](validation-exports.md) — automatic barrels can collide between operation schemas and TypeScript model names.
 - [Compiled UI verification](compiled-ui-tests.md) — localized render tests must include the production Babel transform; source-only tests can miss runtime crashes.
-- [Generated response validation](generated-response-validation.md) — generated Zod objects can strip undeclared fields despite OpenAPI additionalProperties; explicitly declare response models.
+- [Generated response validation](generated-response-validation.md) — declare fields explicitly; test wire JSON for stripped fields and calendar-date coercion.
 - [Shared ride photos](ride-privacy.md) — reused uploads intentionally inherit the most restrictive linked ride audience, even through public references.
 - [Road data provider policy](road-data-policy.md) — OSM licensing, endpoint usage permission and actual road coverage require separate checks.
 - [Native map credentials](native-map-credentials.md) — the Google Maps server connection cannot replace Android's separate app-restricted SDK key.

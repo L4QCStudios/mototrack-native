@@ -41,7 +41,7 @@ function component(file, name, globals) {
   return module[name] ?? module.default;
 }
 const elements = Object.fromEntries([
-  'View', 'Text', 'Pressable', 'RideCardFrame', 'Avatar', 'Chip', 'EventChip', 'GroupChip',
+  'View', 'Text', 'Pressable', 'RideCardFrame', 'Avatar', 'Chip', 'EventChip', 'GroupChip', 'RideSharePreview',
   'RideTitle', 'MediaImage', 'RideMap', 'RideRoute', 'RideStats', 'Feather', 'ScreenTop', 'EmptyState', 'Button',
 ].map(name => [name, name]));
 const ride = { id: 'fixture-ride', title: 'Synthetic ride', created_by_id: 'owner', duration_min: 1.45 };

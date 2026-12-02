@@ -177,6 +177,37 @@ paths:
         "400": { description: Unsupported language or units }
         "401": { description: Sign-in required }
         "409": { description: Account changed before the choice was saved }
+  /redline/rides/{rideId}/share-preview:
+    post:
+      operationId: createRideSharePreview
+      summary: Preview an owner's privacy-trimmed shared card without publishing
+      description: Owner only. Read-only, non-cacheable audience-class projection, not a specific viewer impersonation. Never changes visibility or grants media access. Returns no raw samples, exact ride timestamps, privacy-zone centres or public preview URL. Crew assumes an accepted, unblocked friend without additional relationships; individual permissions can hide more.
+      parameters:
+        - { name: rideId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [audience]
+              properties:
+                audience: { $ref: "#/components/schemas/RideVisibility" }
+      responses:
+        "200":
+          description: Private owner-only preview snapshot; never a publication or approval
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RideSharePreview" }
+        "400":
+          description: Invalid audience or unsupported viewer/publication fields
+        "401":
+          description: Sign-in required
+        "403":
+          description: The account changed during the request
+        "404":
+          description: An owned, live saved ride was not found
   /redline/rides/{rideId}/overlay:
     post:
       operationId: createRideOverlay
@@ -1632,6 +1663,60 @@ components:
         completed_month: { type: string, description: "Original UTC completion month; old retries cannot grant a new month's bonus." }
         message: { type: string }
         usage: { $ref: "#/components/schemas/RideUsage" }
+    RideSharedPoint:
+      type: object
+      additionalProperties: false
+      required: [lat, lng]
+      properties:
+        lat: { type: number }
+        lng: { type: number }
+        breakBefore: { type: boolean }
+    RideSharedCard:
+      type: object
+      additionalProperties: false
+      required: [id, title, rider_name, rider_avatar, ride_date, road_name, ride_type, distance_mi, duration_min, max_speed_mph, photo_url, event_ride, group_ride, simplified_route, trace]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        rider_name: { type: string }
+        rider_avatar: { type: [string, "null"] }
+        ride_date:
+          type: [string, "null"]
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+          description: Calendar day only, not an instant; kept as a string without date coercion.
+        event_ride: { type: boolean }
+        group_ride: { type: boolean }
+        road_name: { type: [string, "null"] }
+        ride_type: { type: [string, "null"] }
+        distance_mi: { type: [number, "null"] }
+        duration_min: { type: [number, "null"] }
+        max_speed_mph: { type: [number, "null"] }
+        photo_url:
+          type: [string, "null"]
+          description: Only the original card's first photo, if eligible for this audience; never substitute a more restricted photo or use the owner's media bypass.
+        simplified_route:
+          type: array
+          maxItems: 3000
+          items: { $ref: "#/components/schemas/RideSharedPoint" }
+        trace:
+          type: array
+          maxItems: 3000
+          items: { $ref: "#/components/schemas/RideTracePoint" }
+    RideSharePreview:
+      type: object
+      additionalProperties: false
+      required: [audience, saved_audience, status, hidden_photo_count, ride]
+      properties:
+        audience: { $ref: "#/components/schemas/RideVisibility" }
+        saved_audience: { $ref: "#/components/schemas/RideVisibility" }
+        status:
+          type: string
+          enum: [available, private, age_restricted, account_restricted, content_review]
+        hidden_photo_count: { type: integer, minimum: 0 }
+        ride:
+          anyOf:
+            - { $ref: "#/components/schemas/RideSharedCard" }
+            - { type: "null" }
     RideVisibility:
       type: string
       enum: [public, crew, private]
