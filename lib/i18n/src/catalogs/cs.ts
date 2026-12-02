@@ -1897,6 +1897,9 @@ const catalog: Catalog = {
   "Privacy Policy": "Zásady ochrany osobních údajů",
   "Support": "Podpora",
   "Terms of Use": "Podmínky používání",
-  "Unable to open this link. Please try again.": "Tento odkaz nelze otevřít. Zkuste to prosím znovu."
+  "Unable to open this link. Please try again.": "Tento odkaz nelze otevřít. Zkuste to prosím znovu.",
+  "Invalid privacy revision. Refresh privacy before trying again.": "Neplatná revize soukromí. Před dalším pokusem obnovte soukromí.",
+  "Refresh privacy to load the saved audience before changing it.": "Obnovte soukromí, abyste před změnou načetli uložené publikum.",
+  "This ride's privacy changed on another device. Refresh privacy, review the saved audience, then choose again.": "Soukromí této jízdy bylo změněno na jiném zařízení. Obnovte soukromí, zkontrolujte uložené publikum a poté zvolte znovu."
 };
 export default catalog;

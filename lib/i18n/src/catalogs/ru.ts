@@ -1897,6 +1897,9 @@ const catalog: Catalog = {
   "Privacy Policy": "Политика конфиденциальности",
   "Support": "Поддержка",
   "Terms of Use": "Условия использования",
-  "Unable to open this link. Please try again.": "Не удалось открыть эту ссылку. Попробуйте еще раз."
+  "Unable to open this link. Please try again.": "Не удалось открыть эту ссылку. Попробуйте еще раз.",
+  "Invalid privacy revision. Refresh privacy before trying again.": "Недопустимая версия настроек конфиденциальности. Обновите настройки конфиденциальности и попробуйте снова.",
+  "Refresh privacy to load the saved audience before changing it.": "Обновите настройки конфиденциальности, чтобы загрузить сохранённую аудиторию перед изменением.",
+  "This ride's privacy changed on another device. Refresh privacy, review the saved audience, then choose again.": "Конфиденциальность этой поездки была изменена на другом устройстве. Обновите настройки конфиденциальности, проверьте сохранённую аудиторию, затем выберите снова."
 };
 export default catalog;

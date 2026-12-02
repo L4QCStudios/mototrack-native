@@ -447,6 +447,7 @@ export const GetRideSocialResponse = zod.object({
   "bike": zod.string().nullable()
 })),
   "rides": zod.array(zod.object({
+  "visibility_revision": zod.uuid().optional().describe('Server-owned ride audience revision, returned to the owner or an authorized administrator. Changes on every effective audience transition, including a change back to a previous audience.'),
   "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({
   "x": zod.number().min(getRideSocialResponseGroupsItemRidesItemTraceItemXMin).max(getRideSocialResponseGroupsItemRidesItemTraceItemXMax),
@@ -488,6 +489,7 @@ export const GetRideSocialResponse = zod.object({
   "bike": zod.string().nullable()
 })),
   "rides": zod.array(zod.object({
+  "visibility_revision": zod.uuid().optional().describe('Server-owned ride audience revision, returned to the owner or an authorized administrator. Changes on every effective audience transition, including a change back to a previous audience.'),
   "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({
   "x": zod.number().min(getRideSocialResponseSuggestionsItemRidesItemTraceItemXMin).max(getRideSocialResponseSuggestionsItemRidesItemTraceItemXMax),
@@ -687,6 +689,7 @@ export const GetSharedRideGroupResponse = zod.object({
   "bike": zod.string().nullable()
 })),
   "rides": zod.array(zod.object({
+  "visibility_revision": zod.uuid().optional().describe('Server-owned ride audience revision, returned to the owner or an authorized administrator. Changes on every effective audience transition, including a change back to a previous audience.'),
   "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({
   "x": zod.number().min(getSharedRideGroupResponseRidesItemTraceItemXMin).max(getSharedRideGroupResponseRidesItemTraceItemXMax),
@@ -897,6 +900,7 @@ export const getSharedRideEventResponseRidesItemIdempotencyKeyMax = 128;
 
 export const GetSharedRideEventResponse = zod.object({
   "event": zod.object({
+  "visibility_revision": zod.uuid().optional().describe('Server-owned ride audience revision, returned to the owner or an authorized administrator. Changes on every effective audience transition, including a change back to a previous audience.'),
   "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({
   "x": zod.number().min(getSharedRideEventResponseEventTraceItemXMin).max(getSharedRideEventResponseEventTraceItemXMax),
@@ -925,6 +929,7 @@ export const GetSharedRideEventResponse = zod.object({
   "bike": zod.string().nullable()
 })),
   "rides": zod.array(zod.object({
+  "visibility_revision": zod.uuid().optional().describe('Server-owned ride audience revision, returned to the owner or an authorized administrator. Changes on every effective audience transition, including a change back to a previous audience.'),
   "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({
   "x": zod.number().min(getSharedRideEventResponseRidesItemTraceItemXMin).max(getSharedRideEventResponseRidesItemTraceItemXMax),
@@ -987,6 +992,7 @@ export const getRideEventSuggestionsResponseIdempotencyKeyMax = 128;
 
 
 export const GetRideEventSuggestionsResponseItem = zod.object({
+  "visibility_revision": zod.uuid().optional().describe('Server-owned ride audience revision, returned to the owner or an authorized administrator. Changes on every effective audience transition, including a change back to a previous audience.'),
   "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({
   "x": zod.number().min(getRideEventSuggestionsResponseTraceItemXMin).max(getRideEventSuggestionsResponseTraceItemXMax),
@@ -1472,6 +1478,7 @@ export const GetRedlineDataResponse = zod.object({
   "device_cleanup_proof": zod.string().optional(),
   "user": zod.record(zod.string(), zod.unknown()).nullable(),
   "collections": zod.record(zod.string(), zod.array(zod.object({
+  "visibility_revision": zod.uuid().optional().describe('Server-owned ride audience revision, returned to the owner or an authorized administrator. Changes on every effective audience transition, including a change back to a previous audience.'),
   "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({
   "x": zod.number().min(getRedlineDataResponseCollectionsItemTraceItemXMin).max(getRedlineDataResponseCollectionsItemTraceItemXMax),
@@ -1539,6 +1546,7 @@ export const listRedlineEntitiesResponseItemsItemIdempotencyKeyMax = 128;
 
 export const ListRedlineEntitiesResponse = zod.object({
   "items": zod.array(zod.object({
+  "visibility_revision": zod.uuid().optional().describe('Server-owned ride audience revision, returned to the owner or an authorized administrator. Changes on every effective audience transition, including a change back to a previous audience.'),
   "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({
   "x": zod.number().min(listRedlineEntitiesResponseItemsItemTraceItemXMin).max(listRedlineEntitiesResponseItemsItemTraceItemXMax),
@@ -1664,6 +1672,7 @@ export const getRedlineEntityResponseIdempotencyKeyMax = 128;
 
 
 export const GetRedlineEntityResponse = zod.object({
+  "visibility_revision": zod.uuid().optional().describe('Server-owned ride audience revision, returned to the owner or an authorized administrator. Changes on every effective audience transition, including a change back to a previous audience.'),
   "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({
   "x": zod.number().min(getRedlineEntityResponseTraceItemXMin).max(getRedlineEntityResponseTraceItemXMax),
@@ -1686,6 +1695,9 @@ export const GetRedlineEntityResponse = zod.object({
 })
 
 
+/**
+ * Ride audience updates require the exact visibility_revision read by this editor as expected_visibility_revision. Never fill it from a newer cache or automatically retry a conflict.
+ */
 export const UpdateRedlineEntityParams = zod.object({
   "entity": zod.coerce.string(),
   "id": zod.coerce.string()
@@ -1718,11 +1730,11 @@ export const updateRedlineEntityBodyRoutePointsItemHeadingMax = 360;
 
 export const updateRedlineEntityBodyRoutePointsMax = 100000;
 
-export const updateRedlineEntityBodyIdempotencyKeyMax = 128;
-
 
 
 export const UpdateRedlineEntityBody = zod.object({
+  "visibility": zod.enum(['public', 'crew', 'private']).optional().describe('Existing rides remain public; newly created rides default to crew.'),
+  "expected_visibility_revision": zod.uuid().optional().describe('Required when PATCHing a Ride with visibility, even when requesting the already-saved audience. Use the revision the rider actually viewed, not a silently refreshed value.'),
   "trace": zod.array(zod.object({
   "x": zod.number().min(updateRedlineEntityBodyTraceItemXMin).max(updateRedlineEntityBodyTraceItemXMax),
   "y": zod.number().min(updateRedlineEntityBodyTraceItemYMin).max(updateRedlineEntityBodyTraceItemYMax),
@@ -1736,9 +1748,7 @@ export const UpdateRedlineEntityBody = zod.object({
   "speed": zod.number().min(updateRedlineEntityBodyRoutePointsItemSpeedMin).max(updateRedlineEntityBodyRoutePointsItemSpeedMax).optional(),
   "heading": zod.number().min(updateRedlineEntityBodyRoutePointsItemHeadingMin).max(updateRedlineEntityBodyRoutePointsItemHeadingMax).optional(),
   "breakBefore": zod.boolean().optional()
-})).max(updateRedlineEntityBodyRoutePointsMax).optional(),
-  "visibility": zod.enum(['public', 'crew', 'private']).optional().describe('Existing rides remain public; newly created rides default to crew.'),
-  "idempotency_key": zod.string().min(1).max(updateRedlineEntityBodyIdempotencyKeyMax).optional().describe('Optional owner-scoped recording key; retries return the original saved ride.')
+})).max(updateRedlineEntityBodyRoutePointsMax).optional()
 })
 
 export const updateRedlineEntityResponseTraceItemXMin = 0;
@@ -1773,6 +1783,7 @@ export const updateRedlineEntityResponseIdempotencyKeyMax = 128;
 
 
 export const UpdateRedlineEntityResponse = zod.object({
+  "visibility_revision": zod.uuid().optional().describe('Server-owned ride audience revision, returned to the owner or an authorized administrator. Changes on every effective audience transition, including a change back to a previous audience.'),
   "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({
   "x": zod.number().min(updateRedlineEntityResponseTraceItemXMin).max(updateRedlineEntityResponseTraceItemXMax),
@@ -1901,6 +1912,7 @@ export const aggregateRedlineEntitiesResponseRowsItemIdempotencyKeyMax = 128;
 
 export const AggregateRedlineEntitiesResponse = zod.object({
   "rows": zod.array(zod.object({
+  "visibility_revision": zod.uuid().optional().describe('Server-owned ride audience revision, returned to the owner or an authorized administrator. Changes on every effective audience transition, including a change back to a previous audience.'),
   "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({
   "x": zod.number().min(aggregateRedlineEntitiesResponseRowsItemTraceItemXMin).max(aggregateRedlineEntitiesResponseRowsItemTraceItemXMax),
@@ -1975,6 +1987,7 @@ export const getCrossedRidersResponseIdempotencyKeyMax = 128;
 
 
 export const GetCrossedRidersResponseItem = zod.object({
+  "visibility_revision": zod.uuid().optional().describe('Server-owned ride audience revision, returned to the owner or an authorized administrator. Changes on every effective audience transition, including a change back to a previous audience.'),
   "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({
   "x": zod.number().min(getCrossedRidersResponseTraceItemXMin).max(getCrossedRidersResponseTraceItemXMax),

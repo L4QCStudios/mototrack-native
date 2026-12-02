@@ -4,6 +4,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const ts = require('typescript');
 const vm = require('node:vm');
+const { createRequire } = require('node:module');
+const fromApp = createRequire(path.resolve(__dirname, '../package.json'));
+const babel = fromApp('@babel/core');
+const localePlugin = require('../scripts/i18n-plugin.cjs');
+const expoConfig = fromApp.resolve('expo/metro-config');
+const { importExportPlugin } = require(require.resolve('metro-transform-plugins', { paths: [expoConfig] }));
 const jsx = (type, props) => ({ type, props: props ?? {} });
 const walk = node => Array.isArray(node) ? node.flatMap(walk)
   : node && typeof node === 'object' && node.type ? [node, ...walk(node.props.children)] : [];
@@ -13,6 +19,9 @@ function evaluate(text, globals) {
     module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX,
   } }).outputText;
   vm.runInNewContext(js, { exports, require(name) {
+    if (name === '@/lib/localization/runtime') return {
+      useLocaleSnapshot: () => ({ language: 'en', locale: 'en-US', units: 'imperial' }), tr: text => text,
+    };
     assert.equal(name, 'react/jsx-runtime'); return { jsx, jsxs: jsx, Fragment: 'Fragment' };
   }, ...globals });
   return exports;
@@ -22,7 +31,13 @@ function component(file, name, globals) {
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const fn = source.statements.find(s => ts.isFunctionDeclaration(s) && s.name?.text === name);
   assert.ok(fn, 'Actual component must exist');
-  const module = evaluate(fn.getText(source), globals);
+  // Privacy tests must exercise the production locale and Metro import visitors.
+  const compiled = name === 'RideVisibilityEditor' ? babel.transformSync(fn.getText(source), {
+    filename: path.resolve(__dirname, file), babelrc: false, configFile: false,
+    parserOpts: { plugins: ['typescript', 'jsx'] },
+    plugins: [localePlugin, [importExportPlugin, { importDefault: '_importDefault', importAll: '_importAll' }]],
+  }).code : fn.getText(source);
+  const module = evaluate(compiled, globals);
   return module[name] ?? module.default;
 }
 const elements = Object.fromEntries([
@@ -69,13 +84,13 @@ test('a rejected ride read never falls back to formerly accessible cached detail
 
 function privacyEditor(update, onRefresh) {
   const state = [], refs = []; let stateCursor = 0, refCursor = 0;
-  const saved = { ...ride, visibility: 'crew' };
+  const saved = { ...ride, visibility: 'crew', visibility_revision: '00000000-0000-4000-8000-000000000001' };
   const Editor = component('rides.tsx', 'RideVisibilityEditor', {
     ...elements, ...tokens, Panel: 'Panel', Caps: 'Caps', Body: 'Body', VisibilityPicker: 'VisibilityPicker', CommunityScreeningNotice: 'CommunityScreeningNotice',
     useWrite: () => ({ update }),
     useState(initial) { const i = stateCursor++; if (!(i in state)) state[i] = initial; return [state[i], v => { state[i] = v; }]; },
     useRef(initial) { const i = refCursor++; if (!refs[i]) refs[i] = { current: initial }; return refs[i]; },
-    errMsg: (_e, text) => text, success() {}, warn() {},
+    errMsg: (error, text) => error?.data?.error ?? text, success() {}, warn() {},
   });
   return { saved, render() { stateCursor = 0; refCursor = 0; return walk(Editor({ ride: saved, onRefresh })); } };
 }
@@ -102,4 +117,42 @@ test('rapid audience taps cannot dispatch concurrent privacy mutations', async (
   await picker.props.onChange('private');
   assert.equal(writes, 1);
   complete(); await first;
+});
+
+test('a stale rendered choice sends its own revision, then waits for a fresh explicit choice after conflict', async () => {
+  const changes = [];
+  const conflict = 'Privacy changed on another device. Refresh privacy and choose again.';
+  const h = privacyEditor(async (_entity, _id, data) => {
+    changes.push(data);
+    if (changes.length === 1) throw { status: 409, data: { error: conflict } };
+  }, async () => {
+    h.saved.visibility = 'private';
+    h.saved.visibility_revision = '00000000-0000-4000-8000-000000000003';
+  });
+  const stale = h.render().find(node => node.type === 'VisibilityPicker');
+  h.saved.visibility_revision = '00000000-0000-4000-8000-000000000002';
+  await stale.props.onChange('public');
+  assert.equal(changes[0].expected_visibility_revision, '00000000-0000-4000-8000-000000000001');
+  let tree = h.render();
+  assert.ok(!tree.some(node => node.type === 'VisibilityPicker'));
+  assert.ok(tree.some(node => node.type === 'Body' && node.props.children === conflict));
+  await tree.find(node => node.props.testID === 'refresh-ride-privacy').props.onPress();
+  tree = h.render();
+  assert.equal(tree.find(node => node.type === 'VisibilityPicker').props.value, 'private');
+  assert.equal(changes.length, 1, 'Refreshing must not silently resend the stale choice');
+  await tree.find(node => node.type === 'VisibilityPicker').props.onChange('crew');
+  assert.equal(changes.length, 2);
+  assert.equal(changes[1].expected_visibility_revision, '00000000-0000-4000-8000-000000000003');
+});
+
+test('a legacy or incomplete ride snapshot cannot change privacy until its revision is refreshed', async () => {
+  let writes = 0;
+  const h = privacyEditor(async () => { writes++; }, async () => {
+    h.saved.visibility_revision = '00000000-0000-4000-8000-000000000004';
+  });
+  delete h.saved.visibility_revision;
+  assert.ok(!h.render().some(node => node.type === 'VisibilityPicker'));
+  await h.render().find(node => node.props.testID === 'refresh-ride-privacy').props.onPress();
+  await h.render().find(node => node.type === 'VisibilityPicker').props.onChange('private');
+  assert.equal(writes, 1);
 });

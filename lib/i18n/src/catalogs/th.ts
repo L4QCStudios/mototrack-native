@@ -1897,6 +1897,9 @@ const catalog: Catalog = {
   "Privacy Policy": "นโยบายความเป็นส่วนตัว",
   "Support": "การสนับสนุน",
   "Terms of Use": "ข้อกำหนดการใช้งาน",
-  "Unable to open this link. Please try again.": "ไม่สามารถเปิดลิงก์นี้ได้ โปรดลองอีกครั้ง"
+  "Unable to open this link. Please try again.": "ไม่สามารถเปิดลิงก์นี้ได้ โปรดลองอีกครั้ง",
+  "Invalid privacy revision. Refresh privacy before trying again.": "การแก้ไขความเป็นส่วนตัวไม่ถูกต้อง รีเฟรชความเป็นส่วนตัวก่อนลองอีกครั้ง",
+  "Refresh privacy to load the saved audience before changing it.": "รีเฟรชความเป็นส่วนตัวเพื่อโหลดกลุ่มผู้ชมที่บันทึกไว้ก่อนเปลี่ยนแปลง",
+  "This ride's privacy changed on another device. Refresh privacy, review the saved audience, then choose again.": "ความเป็นส่วนตัวของการขี่นี้ถูกเปลี่ยนบนอุปกรณ์อื่น รีเฟรชความเป็นส่วนตัว ตรวจสอบกลุ่มผู้ชมที่บันทึกไว้ แล้วเลือกใหม่"
 };
 export default catalog;

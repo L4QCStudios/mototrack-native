@@ -2,7 +2,7 @@
 - [Saved-ride social privacy](social-ride-policy.md) — matching minimums do not change credits; maps do not restore Roads; consent and route privacy precede discovery.
 - [Event time policy](event-time-policy.md) — reject ambiguous DST times until the form offers an explicit offset choice; do not guess ride-event intervals.
 - [Event discovery while travelling](event-discovery-policy.md) — Nearby follows the phone; hosted and Going events remain available regardless of region or GPS permission.
-- [Mutation failure checks](mutation-failure-checks.md) — an aborted browser request does not prove a failed write; verify UI and server outcome before retrying.
+- [Mutation failure checks](mutation-failure-checks.md) — uncertain writes need fresh reads; privacy preconditions use the revision the rider saw, never newer cache data.
 - [Generated validation exports](validation-exports.md) — automatic barrels can collide between operation schemas and TypeScript model names.
 - [Compiled UI verification](compiled-ui-tests.md) — localized render tests must include the production Babel transform; source-only tests can miss runtime crashes.
 - [Generated response validation](generated-response-validation.md) — generated Zod objects can strip undeclared fields despite OpenAPI additionalProperties; explicitly declare response models.

@@ -58,6 +58,7 @@ router.use("/discovery", (_req, res) => {
   res.status(404).json({ error: "Road discovery is not available in this phase." });
 });
 const fail = (status: number, message: string): never => { throw Object.assign(new Error(message), { status }); };
+const PRIVACY_CONFLICT = "This ride's privacy changed on another device. Refresh privacy, review the saved audience, then choose again.";
 const asyncRoute = (fn: (req: Request, res: Response) => Promise<unknown>) =>
   (req: Request, res: Response, next: NextFunction) => { Promise.resolve(fn(req, res)).catch(next); };
 
@@ -392,6 +393,20 @@ router.patch("/entities/:entity/:id", asyncRoute(async (req, res) => {
   const before = (await pool.query(`SELECT * FROM "${model.table}" WHERE id=$1`, [req.params.id])).rows[0];
   if (!before) fail(404, "Record not found");
   if (!canWrite(entity, before, user)) fail(403, "You can only edit your own records.");
+  let expectedVisibilityRevision: string | undefined;
+  if (entity === "Ride") {
+    if (before.is_deleted) fail(404, "Record not found");
+    expectedVisibilityRevision = before.visibility_revision;
+    if (data.visibility !== undefined) {
+      if (req.body.expected_visibility_revision === undefined)
+        fail(428, "Refresh privacy to load the saved audience before changing it.");
+      const revision = z.uuid().safeParse(req.body.expected_visibility_revision);
+      if (revision.success) expectedVisibilityRevision = revision.data.toLowerCase();
+      else fail(400, "Invalid privacy revision. Refresh privacy before trying again.");
+      // Reject already-stale edits before invoking screening or other work.
+      if (expectedVisibilityRevision !== before.visibility_revision) fail(409, PRIVACY_CONFLICT);
+    }
+  }
   let commentVisibility: string | undefined;
   if (entity === "RideComment") {
     // Parent and author identity are immutable, including during preflight.
@@ -440,6 +455,12 @@ router.patch("/entities/:entity/:id", asyncRoute(async (req, res) => {
       usage = await readUsage(client, owner.created_by_id);
     }
     const record = (await client.query(`SELECT * FROM "${model.table}" WHERE id=$1 FOR UPDATE`, [req.params.id])).rows[0];
+    if (!record || entity === "Ride" && record.is_deleted) fail(404, "Record not found");
+    if (!canWrite(entity, record, user)) fail(403, "You can only edit your own records.");
+    // Recheck under the same owner/ride locks as the write. Also covers an
+    // implicit moderation-driven change to Private during a metadata edit.
+    if (entity === "Ride" && record.visibility_revision !== expectedVisibilityRevision)
+      fail(409, PRIVACY_CONFLICT);
     if (record && (entity === "Ride" && (data.visibility ?? record.visibility) !== screenedVisibility ||
       entity === "RideComment" && (record.ride_id !== before.ride_id || record.community_private !== before.community_private)))
       fail(409, "This content changed while it was being screened. Refresh before saving.");
@@ -447,8 +468,6 @@ router.patch("/entities/:entity/:id", asyncRoute(async (req, res) => {
       await client.query("UPDATE ride_comments SET community_private=true WHERE ride_id=$1 AND community_private IS NULL", [record.id]);
     if (record && JSON.stringify(sharedContent(entity, { ...record, ...data })) !== JSON.stringify(screenedContent))
       fail(409, "This content changed while it was being screened. Refresh before saving.");
-    if (!record || entity === "Ride" && record.is_deleted) fail(404, "Record not found");
-    if (!canWrite(entity, record, user)) fail(403, "You can only edit your own records.");
     if (entity === "Motorcycle") {
       const access = await requireBikeAccess(client, record.created_by_id, record.id);
       // Unsetting the free primary cannot be used to rotate through locked bikes.
@@ -482,6 +501,8 @@ router.patch("/entities/:entity/:id", asyncRoute(async (req, res) => {
     if (entity === "Road") { delete data.rating_sum; delete data.rating_count; }
     if (entity === "RideKudos" || entity === "EventRsvp" || entity === "RoadRating") fail(400, "Remove this response and add a new one instead.");
     await prepareMedia(client, data, user.id, record);
+    if (entity === "Ride" && data.visibility !== undefined && data.visibility !== record.visibility)
+      data.visibility_revision = randomUUID();
     if (entity === "Motorcycle" && data.is_primary) await client.query("UPDATE motorcycles SET is_primary=false,updated_date=now() WHERE created_by_id=$1 AND id<>$2", [record.created_by_id, record.id]);
     const keys = Object.keys(data);
     if (!keys.length) return record;

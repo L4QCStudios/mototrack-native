@@ -125,7 +125,8 @@ export function useWrite() {
   const currentViewer = useRef(viewer);
   currentViewer.current = viewer;
   const c = useCreateRedlineEntity();
-  const u = useUpdateRedlineEntity();
+  // An uncertain PATCH may already have committed. Reconcile instead of replaying.
+  const u = useUpdateRedlineEntity({ mutation: { retry: false } });
   const d = useDeleteRedlineEntity();
   const up = useUploadRedlinePhoto();
   const inval = (entity?: string, id?: string) => Promise.all([

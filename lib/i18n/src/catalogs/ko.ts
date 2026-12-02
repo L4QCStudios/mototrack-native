@@ -1897,6 +1897,9 @@ const catalog: Catalog = {
   "Privacy Policy": "개인정보 처리방침",
   "Support": "지원",
   "Terms of Use": "이용 약관",
-  "Unable to open this link. Please try again.": "이 링크를 열 수 없습니다. 다시 시도해 주세요."
+  "Unable to open this link. Please try again.": "이 링크를 열 수 없습니다. 다시 시도해 주세요.",
+  "Invalid privacy revision. Refresh privacy before trying again.": "유효하지 않은 개인정보 수정입니다. 다시 시도하기 전에 개인정보를 새로고침하세요.",
+  "Refresh privacy to load the saved audience before changing it.": "저장된 대상을 불러오려면 개인정보를 새로고침한 후 변경하세요.",
+  "This ride's privacy changed on another device. Refresh privacy, review the saved audience, then choose again.": "이 라이드의 개인정보가 다른 기기에서 변경되었습니다. 개인정보를 새로고침하고 저장된 대상을 검토한 다음 다시 선택하세요."
 };
 export default catalog;

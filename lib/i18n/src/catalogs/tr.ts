@@ -1897,6 +1897,9 @@ const catalog: Catalog = {
   "Privacy Policy": "Gizlilik Politikası",
   "Support": "Destek",
   "Terms of Use": "Kullanım Koşulları",
-  "Unable to open this link. Please try again.": "Bu bağlantı açılamıyor. Lütfen tekrar deneyin."
+  "Unable to open this link. Please try again.": "Bu bağlantı açılamıyor. Lütfen tekrar deneyin.",
+  "Invalid privacy revision. Refresh privacy before trying again.": "Geçersiz gizlilik revizyonu. Tekrar denemeden önce gizliliği yenileyin.",
+  "Refresh privacy to load the saved audience before changing it.": "Kaydedilmiş hedef kitleyi yüklemek için gizliliği yenileyin, ardından değiştirin.",
+  "This ride's privacy changed on another device. Refresh privacy, review the saved audience, then choose again.": "Bu sürüşün gizliliği başka bir cihazda değiştirildi. Gizliliği yenileyin, kaydedilmiş hedef kitleyi inceleyin, ardından yeniden seçin."
 };
 export default catalog;

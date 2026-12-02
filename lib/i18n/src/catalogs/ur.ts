@@ -1897,6 +1897,9 @@ const catalog: Catalog = {
   "Privacy Policy": "رازداری کی پالیسی",
   "Support": "سپورٹ",
   "Terms of Use": "استعمال کی شرائط",
-  "Unable to open this link. Please try again.": "اس لنک کو کھولا نہیں جا سکا۔ براہِ کرم دوبارہ کوشش کریں۔"
+  "Unable to open this link. Please try again.": "اس لنک کو کھولا نہیں جا سکا۔ براہِ کرم دوبارہ کوشش کریں۔",
+  "Invalid privacy revision. Refresh privacy before trying again.": "رازداری کی ترمیم درست نہیں ہے۔ دوبارہ کوشش کرنے سے پہلے رازداری کو ریفریش کریں۔",
+  "Refresh privacy to load the saved audience before changing it.": "محفوظ سامعین لوڈ کرنے کے لیے رازداری کو ریفریش کریں، پھر اسے تبدیل کریں۔",
+  "This ride's privacy changed on another device. Refresh privacy, review the saved audience, then choose again.": "اس سواری کی رازداری دوسرے آلے پر بدل گئی ہے۔ رازداری کو ریفریش کریں، محفوظ سامعین کا جائزہ لیں، پھر دوبارہ منتخب کریں۔"
 };
 export default catalog;

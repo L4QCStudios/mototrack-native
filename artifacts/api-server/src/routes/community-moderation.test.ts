@@ -218,7 +218,10 @@ test("community review keeps private data local, denies ordinary riders, and rec
       const comment = await post("/entities/RideComment", author, { ride_id: privateRideId!, body: "PRIVATE_COMMENT_SENTINEL" });
       assert.equal(comment.status, 201);
       assert.equal(calls.length, before);
-      assert.equal((await request("/entities/Ride/" + privateRideId!, author, "PATCH", { visibility: "public" })).status, 200);
+      const snapshot = (await request("/entities/Ride/" + privateRideId!, author)).body;
+      assert.equal((await request("/entities/Ride/" + privateRideId!, author, "PATCH", {
+        visibility: "public", expected_visibility_revision: snapshot.visibility_revision,
+      })).status, 200);
       const query = encodeURIComponent(JSON.stringify({ ride_id: privateRideId! }));
       assert.equal((await request("/entities/RideComment?query=" + query, reader)).body.items.length, 0);
       assert.equal((await request("/entities/RideComment?query=" + query, author)).body.items.length, 1);
@@ -257,7 +260,10 @@ test("community review keeps private data local, denies ordinary riders, and rec
         await barrier.query("SELECT id FROM rides WHERE id=$1 FOR UPDATE", [ride]);
         // The publisher holds the owner lock but cannot change the audience
         // until this barrier opens. All edits must preflight the private state.
-        publication = request("/entities/Ride/" + ride, moderator, "PATCH", { visibility: "public" });
+        const snapshot = (await request("/entities/Ride/" + ride, moderator)).body;
+        publication = request("/entities/Ride/" + ride, moderator, "PATCH", {
+          visibility: "public", expected_visibility_revision: snapshot.visibility_revision,
+        });
         const [publisherPid] = await blockedBy(pid, 1);
         edits = [
           request("/entities/Ride/" + ride, moderator, "PATCH", { notes: "REVIEW_ME_PRIVATE_RACE_NOTES" }),

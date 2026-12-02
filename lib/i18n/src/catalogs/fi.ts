@@ -1897,6 +1897,9 @@ const catalog: Catalog = {
   "Privacy Policy": "Tietosuojakäytäntö",
   "Support": "Tuki",
   "Terms of Use": "Käyttöehdot",
-  "Unable to open this link. Please try again.": "Tätä linkkiä ei voida avata. Yritä uudelleen."
+  "Unable to open this link. Please try again.": "Tätä linkkiä ei voida avata. Yritä uudelleen.",
+  "Invalid privacy revision. Refresh privacy before trying again.": "Virheellinen tietosuojaversio. Päivitä tietosuoja ennen kuin yrität uudelleen.",
+  "Refresh privacy to load the saved audience before changing it.": "Päivitä tietosuoja ladataksesi tallennetun yleisön ennen sen muuttamista.",
+  "This ride's privacy changed on another device. Refresh privacy, review the saved audience, then choose again.": "Tämän ajon tietosuoja on muuttunut toisella laitteella. Päivitä tietosuoja, tarkista tallennettu yleisö ja valitse sitten uudelleen."
 };
 export default catalog;

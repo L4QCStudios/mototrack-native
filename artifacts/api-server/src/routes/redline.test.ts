@@ -142,7 +142,8 @@ test("ride audiences protect every HTTP read and linked media", async t => {
       assert.equal((await request(`/entities/Friendship/${edge.id}`, crew, "DELETE")).status, 204);
       assert.equal((await request(`/entities/Ride/${rides[1].id}`, crew)).status, 404);
       assert.equal((await request(`/media/${photoIds[1]}`, crew)).status, 404);
-      assert.equal((await request(`/entities/Ride/${rides[0].id}`, owner, "PATCH", { visibility: "private" })).status, 200);
+      const snapshot = (await request(`/entities/Ride/${rides[0].id}`, owner)).body;
+      assert.equal((await request(`/entities/Ride/${rides[0].id}`, owner, "PATCH", { visibility: "private", expected_visibility_revision: snapshot.visibility_revision })).status, 200);
       assert.equal((await request(`/entities/Ride/${rides[0].id}`, null)).status, 404);
       assert.equal((await request(`/media/${photoIds[0]}`, null)).status, 404);
     });

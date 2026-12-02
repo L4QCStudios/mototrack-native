@@ -1897,6 +1897,9 @@ const catalog: Catalog = {
   "Privacy Policy": "隐私政策",
   "Support": "支持",
   "Terms of Use": "使用条款",
-  "Unable to open this link. Please try again.": "无法打开此链接。请重试。"
+  "Unable to open this link. Please try again.": "无法打开此链接。请重试。",
+  "Invalid privacy revision. Refresh privacy before trying again.": "隐私版本无效。请先刷新隐私，然后重试。",
+  "Refresh privacy to load the saved audience before changing it.": "刷新隐私以在更改之前加载已保存的受众。",
+  "This ride's privacy changed on another device. Refresh privacy, review the saved audience, then choose again.": "这次骑行的隐私已在其他设备上更改。请刷新隐私，查看已保存的受众，然后重新选择。"
 };
 export default catalog;

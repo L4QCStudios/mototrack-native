@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, date, doublePrecision, boolean, jsonb, uniqueIndex, integer, index, primaryKey } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, date, doublePrecision, boolean, jsonb, uniqueIndex, integer, index, primaryKey, uuid } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 
 const base = () => ({
@@ -48,6 +48,8 @@ export const rides = pgTable("rides", {
   ...base(), title: text("title").notNull(), rider_name: text("rider_name"), rider_avatar: text("rider_avatar"),
   // Public is the migration/legacy default. The API explicitly defaults new rides to crew.
   visibility: text("visibility", { enum: ["public", "crew", "private"] }).default("public").notNull(),
+  // Audience-only version: timestamps can lose precision and audiences can change back.
+  visibility_revision: uuid("visibility_revision").defaultRandom().notNull(),
   idempotency_key: text("idempotency_key"),
   counts_toward_limit: boolean("counts_toward_limit").default(true).notNull(),
   is_deleted: boolean("is_deleted").default(false).notNull(),

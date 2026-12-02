@@ -556,6 +556,8 @@ export const RideVisibility = {
 } as const;
 
 export interface EntityRecord {
+  /** Server-owned ride audience revision, returned to the owner or an authorized administrator. Changes on every effective audience transition, including a change back to a previous audience. */
+  readonly visibility_revision?: string;
   /**
      * Ride was saved privately rather than publishing content requiring safety review
      * @nullable
@@ -1024,6 +1026,21 @@ export interface DiscoveryMap {
 export interface DiscoveryAction {
   queued: number;
   message: string;
+}
+
+export interface EntityUpdate {
+  visibility?: RideVisibility;
+  /** Required when PATCHing a Ride with visibility, even when requesting the already-saved audience. Use the revision the rider actually viewed, not a silently refreshed value. */
+  expected_visibility_revision?: string;
+  /** @maxItems 20000 */
+  trace?: RideTracePoint[];
+  /** @maxItems 100000 */
+  route_points?: RideLocationPoint[];
+  [key: string]: unknown;
+ }
+
+export interface EntityWriteError {
+  error: string;
 }
 
 export interface DiscardedRide {

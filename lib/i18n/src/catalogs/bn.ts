@@ -1897,6 +1897,9 @@ const catalog: Catalog = {
   "Privacy Policy": "গোপনীয়তা নীতি",
   "Support": "সহায়তা",
   "Terms of Use": "ব্যবহারের শর্তাবলি",
-  "Unable to open this link. Please try again.": "এই লিঙ্কটি খোলা যাচ্ছে না। অনুগ্রহ করে আবার চেষ্টা করুন।"
+  "Unable to open this link. Please try again.": "এই লিঙ্কটি খোলা যাচ্ছে না। অনুগ্রহ করে আবার চেষ্টা করুন।",
+  "Invalid privacy revision. Refresh privacy before trying again.": "অবৈধ গোপনীয়তা সংস্করণ। আবার চেষ্টা করার আগে গোপনীয়তা রিফ্রেশ করুন।",
+  "Refresh privacy to load the saved audience before changing it.": "সংরক্ষিত অডিয়েন্স লোড করতে গোপনীয়তা রিফ্রেশ করুন, তারপর এটি পরিবর্তন করুন।",
+  "This ride's privacy changed on another device. Refresh privacy, review the saved audience, then choose again.": "এই রাইডের গোপনীয়তা অন্য একটি ডিভাইসে পরিবর্তন হয়েছে। গোপনীয়তা রিফ্রেশ করুন, সংরক্ষিত অডিয়েন্স পর্যালোচনা করুন, তারপর আবার নির্বাচন করুন।"
 };
 export default catalog;

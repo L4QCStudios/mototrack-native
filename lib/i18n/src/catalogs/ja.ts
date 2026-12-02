@@ -1897,6 +1897,9 @@ const catalog: Catalog = {
   "Privacy Policy": "プライバシーポリシー",
   "Support": "サポート",
   "Terms of Use": "利用規約",
-  "Unable to open this link. Please try again.": "このリンクを開けませんでした。もう一度お試しください。"
+  "Unable to open this link. Please try again.": "このリンクを開けませんでした。もう一度お試しください。",
+  "Invalid privacy revision. Refresh privacy before trying again.": "無効なプライバシー変更です。もう一度試す前にプライバシーを更新してください。",
+  "Refresh privacy to load the saved audience before changing it.": "保存済みの公開範囲を読み込むため、変更する前にプライバシーを更新してください。",
+  "This ride's privacy changed on another device. Refresh privacy, review the saved audience, then choose again.": "このライドのプライバシーが別のデバイスで変更されました。プライバシーを更新し、保存済みの公開範囲を確認してから、もう一度選択してください。"
 };
 export default catalog;

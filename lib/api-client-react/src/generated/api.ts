@@ -46,6 +46,8 @@ import type {
   DiscoverySummary,
   EntityPage,
   EntityRecord,
+  EntityUpdate,
+  EntityWriteError,
   Error,
   EventAreas,
   GarageBikeMileage,
@@ -4695,9 +4697,12 @@ export const getUpdateRedlineEntityUrl = (entity: string,
   return `/api/redline/entities/${entity}/${id}`
 }
 
+/**
+ * Ride audience updates require the exact visibility_revision read by this editor as expected_visibility_revision. Never fill it from a newer cache or automatically retry a conflict.
+ */
 export const updateRedlineEntity = async (entity: string,
     id: string,
-    entityRecord: NonReadonly<EntityRecord>, options?: Parameters<typeof customFetch>[1]): Promise<EntityRecord> => {
+    entityUpdate: EntityUpdate, options?: Parameters<typeof customFetch>[1]): Promise<EntityRecord> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -4718,7 +4723,7 @@ return customFetch<EntityRecord>(getUpdateRedlineEntityUrl(entity,id),
     ...options,
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(entityRecord)
+    body: JSON.stringify(entityUpdate)
   }
 );}
 
@@ -4728,7 +4733,7 @@ return customFetch<EntityRecord>(getUpdateRedlineEntityUrl(entity,id),
 
 export const getUpdateRedlineEntityMutationKey = () => ['updateRedlineEntity'] as const;
 
-export const getUpdateRedlineEntityMutationOptions = <TError = ErrorType<void>,
+export const getUpdateRedlineEntityMutationOptions = <TError = ErrorType<EntityWriteError | void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRedlineEntity>>, TError,UpdateRedlineEntityMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateRedlineEntity>>, TError,UpdateRedlineEntityMutationVariables, TContext> => {
 
@@ -4756,11 +4761,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type UpdateRedlineEntityMutationResult = NonNullable<Awaited<ReturnType<typeof updateRedlineEntity>>>
-    export type UpdateRedlineEntityMutationBody = BodyType<NonReadonly<EntityRecord>>
-    export type UpdateRedlineEntityMutationError = ErrorType<void>
-    export type UpdateRedlineEntityMutationVariables = {entity: string;id: string;data: BodyType<NonReadonly<EntityRecord>>}
+    export type UpdateRedlineEntityMutationBody = BodyType<EntityUpdate>
+    export type UpdateRedlineEntityMutationError = ErrorType<EntityWriteError | void>
+    export type UpdateRedlineEntityMutationVariables = {entity: string;id: string;data: BodyType<EntityUpdate>}
 
-    export const useUpdateRedlineEntity = <TError = ErrorType<void>,
+    export const useUpdateRedlineEntity = <TError = ErrorType<EntityWriteError | void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRedlineEntity>>, TError,UpdateRedlineEntityMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateRedlineEntity>>,

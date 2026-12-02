@@ -1897,6 +1897,9 @@ const catalog: Catalog = {
   "Privacy Policy": "Privacybeleid",
   "Support": "Ondersteuning",
   "Terms of Use": "Gebruiksvoorwaarden",
-  "Unable to open this link. Please try again.": "Kan deze link niet openen. Probeer het opnieuw."
+  "Unable to open this link. Please try again.": "Kan deze link niet openen. Probeer het opnieuw.",
+  "Invalid privacy revision. Refresh privacy before trying again.": "Ongeldige privacywijziging. Vernieuw de privacy voordat u het opnieuw probeert.",
+  "Refresh privacy to load the saved audience before changing it.": "Vernieuw de privacy om het opgeslagen publiek te laden voordat u het wijzigt.",
+  "This ride's privacy changed on another device. Refresh privacy, review the saved audience, then choose again.": "De privacy van deze rit is op een ander apparaat gewijzigd. Vernieuw de privacy, bekijk het opgeslagen publiek en kies dan opnieuw."
 };
 export default catalog;

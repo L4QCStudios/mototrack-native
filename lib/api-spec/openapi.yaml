@@ -703,12 +703,13 @@ paths:
                 $ref: "#/components/schemas/EntityRecord"
     patch:
       operationId: updateRedlineEntity
+      description: Ride audience updates require the exact visibility_revision read by this editor as expected_visibility_revision. Never fill it from a newer cache or automatically retry a conflict.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/EntityRecord"
+              $ref: "#/components/schemas/EntityUpdate"
       responses:
         "200":
           description: Updated entity
@@ -718,6 +719,21 @@ paths:
                 $ref: "#/components/schemas/EntityRecord"
         "403":
           description: Record is not writable, including a locked extra motorcycle
+        "400":
+          description: Invalid input or malformed visibility precondition
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EntityWriteError" }
+        "409":
+          description: Ride privacy changed since the supplied revision. Fetch the ride again and require a new explicit audience choice.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EntityWriteError" }
+        "428":
+          description: Ride audience update omitted expected_visibility_revision. Fetch the ride before choosing again.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EntityWriteError" }
     delete:
       operationId: deleteRedlineEntity
       responses:
@@ -1525,6 +1541,11 @@ components:
       type: object
       additionalProperties: true
       properties:
+        visibility_revision:
+          type: string
+          format: uuid
+          readOnly: true
+          description: Server-owned ride audience revision, returned to the owner or an authorized administrator. Changes on every effective audience transition, including a change back to a previous audience.
         community_review_id:
           type: [string, "null"]
           readOnly: true
@@ -1552,6 +1573,30 @@ components:
           type: boolean
           readOnly: true
           description: Ride deletion is soft; normal readers never receive deleted rides.
+    EntityUpdate:
+      type: object
+      additionalProperties: true
+      properties:
+        visibility:
+          $ref: "#/components/schemas/RideVisibility"
+        expected_visibility_revision:
+          type: string
+          format: uuid
+          writeOnly: true
+          description: Required when PATCHing a Ride with visibility, even when requesting the already-saved audience. Use the revision the rider actually viewed, not a silently refreshed value.
+        trace:
+          type: array
+          maxItems: 20000
+          items: { $ref: "#/components/schemas/RideTracePoint" }
+        route_points:
+          type: array
+          maxItems: 100000
+          items: { $ref: "#/components/schemas/RideLocationPoint" }
+    EntityWriteError:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
     DiscardedRide:
       type: object
       required: [discarded, message]

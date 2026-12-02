@@ -1897,6 +1897,9 @@ const catalog: Catalog = {
   "Privacy Policy": "Politica de confidențialitate",
   "Support": "Suport",
   "Terms of Use": "Termeni de utilizare",
-  "Unable to open this link. Please try again.": "Nu se poate deschide acest link. Vă rugăm să încercați din nou."
+  "Unable to open this link. Please try again.": "Nu se poate deschide acest link. Vă rugăm să încercați din nou.",
+  "Invalid privacy revision. Refresh privacy before trying again.": "Revizia confidențialității este invalidă. Reîmprospătați confidențialitatea înainte de a încerca din nou.",
+  "Refresh privacy to load the saved audience before changing it.": "Reîmprospătați confidențialitatea pentru a încărca audiența salvată înainte de a o modifica.",
+  "This ride's privacy changed on another device. Refresh privacy, review the saved audience, then choose again.": "Confidențialitatea acestei curse a fost schimbată pe un alt dispozitiv. Reîmprospătați confidențialitatea, verificați audiența salvată, apoi alegeți din nou."
 };
 export default catalog;

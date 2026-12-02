@@ -1897,6 +1897,9 @@ const catalog: Catalog = {
   "Privacy Policy": "Πολιτική απορρήτου",
   "Support": "Υποστήριξη",
   "Terms of Use": "Όροι χρήσης",
-  "Unable to open this link. Please try again.": "Δεν είναι δυνατό το άνοιγμα αυτού του συνδέσμου. Δοκιμάστε ξανά."
+  "Unable to open this link. Please try again.": "Δεν είναι δυνατό το άνοιγμα αυτού του συνδέσμου. Δοκιμάστε ξανά.",
+  "Invalid privacy revision. Refresh privacy before trying again.": "Μη έγκυρη αναθεώρηση απορρήτου. Ανανεώστε το απόρρητο πριν δοκιμάσετε ξανά.",
+  "Refresh privacy to load the saved audience before changing it.": "Ανανεώστε το απόρρητο για να φορτώσετε το αποθηκευμένο κοινό πριν το αλλάξετε.",
+  "This ride's privacy changed on another device. Refresh privacy, review the saved audience, then choose again.": "Το απόρρητο αυτής της διαδρομής άλλαξε σε άλλη συσκευή. Ανανεώστε το απόρρητο, ελέγξτε το αποθηκευμένο κοινό και μετά επιλέξτε ξανά."
 };
 export default catalog;

@@ -18,7 +18,7 @@ export type Ride = Base & {
   distance_mi?: number; duration_min?: number; avg_speed_mph?: number; max_speed_mph?: number;
   motorcycle_id?: string; motorcycle_label?: string; road_id?: string; road_name?: string;
   weather?: string; road_conditions?: string; notes?: string; photos?: string[];
-  trace?: Pt[]; route_points?: GeoPt[]; visibility?: Visibility; idempotency_key?: string; counts_toward_limit?: boolean; is_deleted?: boolean;
+  trace?: Pt[]; route_points?: GeoPt[]; visibility?: Visibility; visibility_revision?: string; idempotency_key?: string; counts_toward_limit?: boolean; is_deleted?: boolean;
   simplified_route?: RoutePoint[]; group_id?: string | null; event_id?: string | null;
   started_at?: string | null; ended_at?: string | null; social_eligible?: boolean;
 };

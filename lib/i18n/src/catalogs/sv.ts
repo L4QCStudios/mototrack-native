@@ -1897,6 +1897,9 @@ const catalog: Catalog = {
   "Privacy Policy": "Integritetspolicy",
   "Support": "Support",
   "Terms of Use": "Användarvillkor",
-  "Unable to open this link. Please try again.": "Det går inte att öppna den här länken. Försök igen."
+  "Unable to open this link. Please try again.": "Det går inte att öppna den här länken. Försök igen.",
+  "Invalid privacy revision. Refresh privacy before trying again.": "Ogiltig integritetsändring. Uppdatera integritet innan du försöker igen.",
+  "Refresh privacy to load the saved audience before changing it.": "Uppdatera integriteten för att ladda den sparade målgruppen innan du ändrar den.",
+  "This ride's privacy changed on another device. Refresh privacy, review the saved audience, then choose again.": "Den här turens integritet ändrades på en annan enhet. Uppdatera integriteten, granska den sparade målgruppen och välj sedan igen."
 };
 export default catalog;

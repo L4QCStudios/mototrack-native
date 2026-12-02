@@ -1897,6 +1897,9 @@ const catalog: Catalog = {
   "Privacy Policy": "מדיניות פרטיות",
   "Support": "תמיכה",
   "Terms of Use": "תנאי השימוש",
-  "Unable to open this link. Please try again.": "לא ניתן לפתוח את הקישור הזה. אנא נסה שוב."
+  "Unable to open this link. Please try again.": "לא ניתן לפתוח את הקישור הזה. אנא נסה שוב.",
+  "Invalid privacy revision. Refresh privacy before trying again.": "עדכון הפרטיות אינו חוקי. רענן את הפרטיות לפני ניסיון שוב.",
+  "Refresh privacy to load the saved audience before changing it.": "רענן את הפרטיות כדי לטעון את קהל היעד שנשמר לפני שינויו.",
+  "This ride's privacy changed on another device. Refresh privacy, review the saved audience, then choose again.": "הפרטיות של הרכיבה הזו השתנתה במכשיר אחר. רענן את הפרטיות, בדוק את קהל היעד שנשמר, ואז בחר שוב."
 };
 export default catalog;

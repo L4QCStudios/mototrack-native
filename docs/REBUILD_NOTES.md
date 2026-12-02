@@ -1,5 +1,30 @@
 # Redline rebuild
 
+## Saved-ride privacy on multiple devices
+
+Ride responses provide an opaque, server-owned `visibility_revision` to the
+owner and authorized administrators. A Ride PATCH containing `visibility` must
+send the `expected_visibility_revision` that the editor rendered. Missing
+preconditions return 428, malformed ones 400, and stale ones 409. Authorization
+is checked first; the revision is rechecked under the owner/ride write locks.
+
+Every effective audience transition rotates the revision, including a change
+back to a previous audience and a screening downgrade to Private. Unrelated
+metadata edits do not rotate it. Client-supplied read-only revisions are ignored.
+Other viewers receive no revision or additional raw-route access. Ride credits,
+statistics and deletion rules are unchanged.
+
+The existing editor blocks choices after an uncertain save or missing revision.
+Refresh reads the saved audience; the next choice must be explicit. Neither the
+editor nor the shared write hook rebases an old selection onto a newer cache
+revision or automatically retries a PATCH. Older clients must load the updated
+app to edit an audience; missing preconditions never bypass protection.
+
+The additive column uses the normal development schema and post-merge workflows.
+Managed production schema changes remain part of Publish, never app startup.
+`test:rides` covers independent clients, stale Crew/Public/Private choices, ABA,
+simultaneous owner-lock contention, authorization, credits and fixture cleanup.
+
 ## Source and scope
 
 The two attachments contain a rebuild request and a detailed export specification, but not the original source tree. This project reconstructs the described app rather than copying unavailable source files. The detailed specification takes precedence; the current requested output is Expo mobile.

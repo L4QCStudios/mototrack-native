@@ -1897,6 +1897,9 @@ const catalog: Catalog = {
   "Privacy Policy": "Polityka prywatności",
   "Support": "Wsparcie",
   "Terms of Use": "Warunki korzystania",
-  "Unable to open this link. Please try again.": "Nie można otworzyć tego łącza. Spróbuj ponownie."
+  "Unable to open this link. Please try again.": "Nie można otworzyć tego łącza. Spróbuj ponownie.",
+  "Invalid privacy revision. Refresh privacy before trying again.": "Nieprawidłowa rewizja prywatności. Odśwież ustawienia prywatności przed ponowną próbą.",
+  "Refresh privacy to load the saved audience before changing it.": "Odśwież prywatność, aby wczytać zapisany odbiorców przed zmianą.",
+  "This ride's privacy changed on another device. Refresh privacy, review the saved audience, then choose again.": "Prywatność tej przejażdżki została zmieniona na innym urządzeniu. Odśwież prywatność, sprawdź zapisanych odbiorców, a następnie wybierz ponownie."
 };
 export default catalog;

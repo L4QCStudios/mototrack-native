@@ -1897,6 +1897,9 @@ const catalog: Catalog = {
   "Privacy Policy": "Chính sách quyền riêng tư",
   "Support": "Hỗ trợ",
   "Terms of Use": "Điều khoản sử dụng",
-  "Unable to open this link. Please try again.": "Không thể mở liên kết này. Vui lòng thử lại."
+  "Unable to open this link. Please try again.": "Không thể mở liên kết này. Vui lòng thử lại.",
+  "Invalid privacy revision. Refresh privacy before trying again.": "Bản sửa đổi quyền riêng tư không hợp lệ. Hãy làm mới quyền riêng tư trước khi thử lại.",
+  "Refresh privacy to load the saved audience before changing it.": "Làm mới quyền riêng tư để tải đối tượng đã lưu trước khi thay đổi.",
+  "This ride's privacy changed on another device. Refresh privacy, review the saved audience, then choose again.": "Quyền riêng tư của chuyến đi này đã được thay đổi trên thiết bị khác. Hãy làm mới quyền riêng tư, xem lại đối tượng đã lưu, rồi chọn lại."
 };
 export default catalog;

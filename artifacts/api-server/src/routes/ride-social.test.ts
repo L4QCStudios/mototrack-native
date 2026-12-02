@@ -66,11 +66,13 @@ test("saved rides, privacy, shared groups, events and staged uploads stay owner-
     await t.test("Crew → Public → Crew immediately changes detail, bootstrap and stranger access without changing credits", async () => {
       const friendshipId = randomUUID();
       const ride = (await save(owner, { visibility: "crew", route_points: [] })).body;
+      let revision = ride.visibility_revision;
       await pool.query(`INSERT INTO friendships(id,created_by_id,requester_id,recipient_id,status)
         VALUES($1,$2,$2,$3,'accepted')`, [friendshipId, owner, mate]);
       for (const visibility of ["crew", "public", "crew"]) {
-        const updated = await request("/entities/Ride/" + ride.id, owner, "PATCH", { visibility });
+        const updated = await request("/entities/Ride/" + ride.id, owner, "PATCH", { visibility, expected_visibility_revision: revision });
         assert.equal(updated.status, 200); assert.equal(updated.body.visibility, visibility);
+        revision = updated.body.visibility_revision;
         assert.equal((await request("/entities/Ride/" + ride.id, owner)).body.visibility, visibility);
         assert.equal((await request("/entities/Ride/" + ride.id, mate)).status, 200);
         assert.equal((await request("/entities/Ride/" + ride.id, stranger)).status, visibility === "public" ? 200 : 404);
@@ -83,6 +85,103 @@ test("saved rides, privacy, shared groups, events and staged uploads stay owner-
       assert.equal((await request("/entities/Ride/" + ride.id, owner, "DELETE")).status, 204);
       await pool.query("DELETE FROM friendships WHERE id=$1", [friendshipId]);
       assert.equal((await request("/usage", owner)).body.used, 1);
+    });
+    await t.test("two isolated phones cannot overwrite newer audiences, including ABA and simultaneous writes", async () => {
+      const ride = (await save(owner, { visibility: "crew", route_points: [], distance_mi: 0.1 })).body;
+      assert.ok(ride.id && ride.visibility_revision, failures.join());
+      const path = "/entities/Ride/" + ride.id;
+      const usage = (await request("/usage", owner)).body;
+      // Independent snapshots: neither client sees the other's response/cache.
+      const phone = () => {
+        let snapshot: any;
+        return {
+          async refresh() {
+            const result = await request(path, owner);
+            assert.equal(result.status, 200);
+            snapshot = structuredClone(result.body);
+            return snapshot;
+          },
+          async choose(visibility: string) {
+            const result = await request(path, owner, "PATCH", {
+              visibility, expected_visibility_revision: snapshot.visibility_revision,
+            });
+            if (result.status === 200) snapshot = structuredClone(result.body);
+            return result;
+          },
+        };
+      };
+      const first = phone(), second = phone();
+      try {
+        const original = await first.refresh(); await second.refresh();
+        assert.equal((await request(path, owner, "PATCH", { visibility: "private" })).status, 428);
+        for (const revision of [null, "", "not-a-revision"])
+          assert.equal((await request(path, owner, "PATCH", { visibility: "public", expected_visibility_revision: revision })).status, 400);
+        assert.equal((await request(path, stranger, "PATCH", { visibility: "private", expected_visibility_revision: original.visibility_revision })).status, 403);
+        assert.equal((await request(path, null, "PATCH", { visibility: "private", expected_visibility_revision: original.visibility_revision })).status, 401);
+        assert.equal((await request(path, owner, "PATCH", { visibility: "public", expected_visibility_revision: a.visibility_revision })).status, 409,
+          "A revision for a different ride must not authorize this edit");
+        const publicRide = await first.choose("public");
+        assert.equal(publicRide.status, 200);
+        assert.notEqual(publicRide.body.visibility_revision, original.visibility_revision);
+        for (const visibility of ["crew", "public", "private"]) {
+          const conflict = await second.choose(visibility);
+          assert.equal(conflict.status, 409);
+          assert.match(conflict.body.error, /changed on another device/);
+          assert.equal(conflict.body.route_points, undefined);
+          assert.equal((await dbRide(ride.id)).visibility, "public");
+        }
+        assert.equal((await request(path, stranger)).body.visibility_revision, undefined);
+        const fresh = await second.refresh();
+        assert.equal(fresh.visibility, "public");
+        assert.equal((await second.choose("private")).status, 200);
+        assert.equal((await request(path, stranger)).status, 404);
+        assert.equal((await second.choose("public")).status, 200);
+        assert.equal((await first.choose("crew")).status, 409,
+          "Public -> Private -> Public must not make an old Public revision current again");
+
+        await first.refresh(); await second.refresh();
+        const barrier = await pool.connect();
+        let pending: Promise<any[]> | undefined;
+        try {
+          await barrier.query("BEGIN");
+          const pid = (await barrier.query("SELECT pg_backend_pid() AS pid")).rows[0].pid;
+          await barrier.query("SELECT id FROM redline_users WHERE id=$1 FOR UPDATE", [owner]);
+          pending = Promise.all([first.choose("crew"), second.choose("private")]);
+          let waiting = 0;
+          for (let attempt = 0; attempt < 100; attempt++) {
+            waiting = (await pool.query(`WITH RECURSIVE blocked(pid) AS (
+              SELECT pid FROM pg_stat_activity WHERE $1=ANY(pg_blocking_pids(pid))
+              UNION SELECT a.pid FROM pg_stat_activity a JOIN blocked b ON b.pid=ANY(pg_blocking_pids(a.pid))
+            ) SELECT count(*)::int AS n FROM blocked`, [pid])).rows[0].n;
+            if (waiting >= 2) break;
+            await new Promise(resolve => setTimeout(resolve, 20));
+          }
+          assert.ok(waiting >= 2, "Both HTTP clients must pass preflight and wait on the owner's write lock");
+          await barrier.query("COMMIT");
+          const results = await pending;
+          assert.deepEqual(results.map(result => result.status).sort(), [200, 409]);
+          const winner = results.find(result => result.status === 200)!;
+          const stored = await dbRide(ride.id);
+          assert.equal(stored.visibility, winner.body.visibility);
+          assert.equal(stored.visibility_revision, winner.body.visibility_revision);
+        } finally {
+          await barrier.query("ROLLBACK"); barrier.release();
+          if (pending) await pending;
+        }
+        const current = (await request(path, owner)).body;
+        assert.equal((await request(path, owner, "PATCH", {
+          notes: "Fixture metadata edit", visibility_revision: randomUUID(),
+        })).status, 200);
+        assert.equal((await dbRide(ride.id)).visibility_revision, current.visibility_revision,
+          "Client-supplied read-only revisions and unrelated metadata must not rotate the audience version");
+        const after = (await request("/usage", owner)).body;
+        for (const key of ["used", "allowed", "bonus", "is_pro"]) assert.equal(after[key], usage[key], key);
+        assert.equal((await request(path, owner, "DELETE")).status, 204);
+        assert.equal((await first.choose("public")).status, 404);
+      } finally {
+        await pool.query("DELETE FROM rides WHERE id=$1 AND created_by_id=$2", [ride.id, owner]);
+        assert.equal((await pool.query("SELECT 1 FROM rides WHERE id=$1", [ride.id])).rowCount, 0);
+      }
     });
     await t.test("passing is asymmetric opt-in, private to the recording owner, with no encounter push", async () => {
       assert.equal((await request("/entities/Rider/" + mate, owner)).body.created_by_id, mate);
@@ -101,14 +200,14 @@ test("saved rides, privacy, shared groups, events and staged uploads stay owner-
     });
     await t.test("two confirmations create one shared group without granting access to private rides", async () => {
       assert.equal((await request("/social", mate)).body.suggestions.length, 0, "a private ride must not leak through a group prompt");
-      await request("/entities/Ride/" + a.id, owner, "PATCH", { visibility: "public" });
+      a = (await request("/entities/Ride/" + a.id, owner, "PATCH", { visibility: "public", expected_visibility_revision: a.visibility_revision })).body;
       await matchSavedPair(await dbRide(a.id), await dbRide(b.id));
       const social = (await request("/social", owner)).body;
       assert.equal(social.suggestions.length, 1); groupId = social.suggestions[0].id;
       assert.equal((await action(owner, { kind: "group.respond", target_id: groupId, decision: "confirmed" })).status, 200);
       assert.notEqual((await pool.query("SELECT status FROM ride_groups WHERE id=$1", [groupId])).rows[0].status, "confirmed");
       assert.equal((await action(mate, { kind: "group.respond", target_id: groupId, decision: "confirmed" })).status, 200);
-      await request("/entities/Ride/" + a.id, owner, "PATCH", { visibility: "private" });
+      a = (await request("/entities/Ride/" + a.id, owner, "PATCH", { visibility: "private", expected_visibility_revision: a.visibility_revision })).body;
       const g = (await request("/social/groups/" + groupId, mate)).body;
       assert.equal(g.status, "confirmed"); assert.equal(g.rides.length, 1); assert.equal(g.rides[0].id, b.id);
       assert.ok(g.distance_mi > 6, "shared distance is recomputed from GPS, not the client-supplied one-mile billing statistic");

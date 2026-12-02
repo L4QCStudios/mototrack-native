@@ -10,6 +10,8 @@ import type { RideTracePoint } from './rideTracePoint';
 import type { RideVisibility } from './rideVisibility';
 
 export interface EntityRecord {
+  /** Server-owned ride audience revision, returned to the owner or an authorized administrator. Changes on every effective audience transition, including a change back to a previous audience. */
+  readonly visibility_revision?: string;
   /**
      * Ride was saved privately rather than publishing content requiring safety review
      * @nullable

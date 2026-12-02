@@ -85,6 +85,7 @@ export async function serializeRide(row: Row, viewer: Viewer, c: Sql = pool, inc
   const clean: Row = { ...row, simplified_route: line, trace: traceOf(line), route_points: raw };
   for (const k of ["idempotency_key", "min_lat", "max_lat", "min_lng", "max_lng", "upload_id", "social_distance_mi", "social_duration_min"]) delete clean[k];
   if (!own) {
+    if (viewer?.role !== "admin") delete clean.visibility_revision;
     delete clean.start_label; delete clean.end_label;
     delete clean.started_at; delete clean.ended_at;
     for (const [key, precision] of [["distance_mi", 10], ["duration_min", 1], ["avg_speed_mph", 1], ["max_speed_mph", 1]] as const)

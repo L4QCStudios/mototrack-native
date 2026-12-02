@@ -1897,6 +1897,9 @@ const catalog: Catalog = {
   "Privacy Policy": "Kebijakan Privasi",
   "Support": "Dukungan",
   "Terms of Use": "Ketentuan Penggunaan",
-  "Unable to open this link. Please try again.": "Tidak dapat membuka tautan ini. Silakan coba lagi."
+  "Unable to open this link. Please try again.": "Tidak dapat membuka tautan ini. Silakan coba lagi.",
+  "Invalid privacy revision. Refresh privacy before trying again.": "Revisi privasi tidak valid. Segarkan privasi sebelum mencoba lagi.",
+  "Refresh privacy to load the saved audience before changing it.": "Segarkan privasi untuk memuat audiens tersimpan sebelum mengubahnya.",
+  "This ride's privacy changed on another device. Refresh privacy, review the saved audience, then choose again.": "Privasi perjalanan ini telah berubah di perangkat lain. Segarkan privasi, tinjau audiens tersimpan, lalu pilih lagi."
 };
 export default catalog;

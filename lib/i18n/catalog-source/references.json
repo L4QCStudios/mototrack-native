@@ -2500,6 +2500,9 @@
   "Invalid PORT value: \"{p0}\"": [
     "artifacts/api-server/src/index.ts"
   ],
+  "Invalid privacy revision. Refresh privacy before trying again.": [
+    "artifacts/api-server/src/routes/redline.ts"
+  ],
   "Invalid reminder request.": [
     "artifacts/api-server/src/routes/ride-reminders.ts"
   ],
@@ -4494,6 +4497,9 @@
     "artifacts/redline/components/rides.tsx",
     "components/rides.tsx"
   ],
+  "Refresh privacy to load the saved audience before changing it.": [
+    "artifacts/api-server/src/routes/redline.ts"
+  ],
   "Refresh reminder settings": [
     "artifacts/redline/components/EventReminderSettings.tsx",
     "artifacts/redline/components/GarageReminderSettings.tsx",
@@ -6258,6 +6264,9 @@
   "This ride isn't in your recent matching list. You can queue its GPS route for road matching.": [
     "artifacts/redline/components/discovery.tsx",
     "components/discovery.tsx"
+  ],
+  "This ride's privacy changed on another device. Refresh privacy, review the saved audience, then choose again.": [
+    "artifacts/api-server/src/routes/redline.ts"
   ],
   "This road area is too dense. Try a nearby smaller area later.": [
     "artifacts/api-server/src/lib/discovery-geometry.ts"

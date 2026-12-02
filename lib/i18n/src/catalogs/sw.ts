@@ -1897,6 +1897,9 @@ const catalog: Catalog = {
   "Privacy Policy": "Sera ya Faragha",
   "Support": "Msaada",
   "Terms of Use": "Masharti ya Matumizi",
-  "Unable to open this link. Please try again.": "Imeshindikana kufungua kiungo hiki. Tafadhali jaribu tena."
+  "Unable to open this link. Please try again.": "Imeshindikana kufungua kiungo hiki. Tafadhali jaribu tena.",
+  "Invalid privacy revision. Refresh privacy before trying again.": "Toleo la faragha si sahihi. Onyesha upya faragha kabla ya kujaribu tena.",
+  "Refresh privacy to load the saved audience before changing it.": "Onyesha upya faragha ili kupakia hadhira iliyohifadhiwa kabla ya kuibadilisha.",
+  "This ride's privacy changed on another device. Refresh privacy, review the saved audience, then choose again.": "Faragha ya safari hii imebadilishwa kwenye kifaa kingine. Onyesha upya faragha, kagua hadhira iliyohifadhiwa, kisha chagua tena."
 };
 export default catalog;

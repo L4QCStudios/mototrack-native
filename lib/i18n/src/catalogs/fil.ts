@@ -1897,6 +1897,9 @@ const catalog: Catalog = {
   "Privacy Policy": "Patakaran sa Privacy",
   "Support": "Suporta",
   "Terms of Use": "Mga Tuntunin ng Paggamit",
-  "Unable to open this link. Please try again.": "Hindi mabuksan ang link na ito. Pakisubukang muli."
+  "Unable to open this link. Please try again.": "Hindi mabuksan ang link na ito. Pakisubukang muli.",
+  "Invalid privacy revision. Refresh privacy before trying again.": "Di-wastong rebisyon ng privacy. I-refresh ang privacy bago subukang muli.",
+  "Refresh privacy to load the saved audience before changing it.": "I-refresh ang privacy para i-load ang naka-save na audience bago ito baguhin.",
+  "This ride's privacy changed on another device. Refresh privacy, review the saved audience, then choose again.": "Nagbago ang privacy ng ride na ito sa ibang device. I-refresh ang privacy, suriin ang naka-save na audience, tapos pumili muli."
 };
 export default catalog;

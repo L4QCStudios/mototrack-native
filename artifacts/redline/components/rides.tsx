@@ -181,15 +181,17 @@ export function VisibilityPicker({ value, onChange, disabled }: { value: Visibil
 export function RideVisibilityEditor({ ride, onRefresh }: { ride: Ride; onRefresh: () => Promise<unknown> }) {
   const { update } = useWrite();
   const current: Visibility = ride.visibility ?? 'public';
+  const revision = ride.visibility_revision;
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [uncertain, setUncertain] = useState(false);
   const pending = useRef(false);
   const set = async (v: Visibility) => {
-    if (pending.current || v === current) return;
+    if (pending.current || uncertain || !revision || v === current) return;
     pending.current = true;
     setBusy(true); setErr(null);
-    try { await update('Ride', ride.id, { visibility: v }); success(); }
+    // Use the revision this screen rendered, never a newer background cache value.
+    try { await update('Ride', ride.id, { visibility: v, expected_visibility_revision: revision }); success(); }
     catch (e) { setUncertain(true); setErr(errMsg(e, 'Could not confirm who can see this ride.')); warn(); }
     finally { pending.current = false; setBusy(false); }
   };
@@ -209,7 +211,7 @@ export function RideVisibilityEditor({ ride, onRefresh }: { ride: Ride; onRefres
         <Caps style={{ color: C.chalk }}>Who can see this ride</Caps>
         {busy ? <Caps>Updating</Caps> : null}
       </View>
-      {uncertain ? <>
+      {uncertain || !revision ? <>
         <Body muted>Privacy is unconfirmed. Refresh to check the saved audience before changing it again.</Body>
         <Button label="Refresh privacy" icon="refresh-cw" variant="outline" loading={busy} disabled={busy} onPress={refresh} testID="refresh-ride-privacy" />
       </> : <VisibilityPicker value={current} onChange={set} disabled={busy} />}

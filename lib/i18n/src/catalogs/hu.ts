@@ -1897,6 +1897,9 @@ const catalog: Catalog = {
   "Privacy Policy": "Adatvédelmi irányelvek",
   "Support": "Támogatás",
   "Terms of Use": "Felhasználási feltételek",
-  "Unable to open this link. Please try again.": "Nem sikerült megnyitni ezt a linket. Kérjük, próbálja újra."
+  "Unable to open this link. Please try again.": "Nem sikerült megnyitni ezt a linket. Kérjük, próbálja újra.",
+  "Invalid privacy revision. Refresh privacy before trying again.": "Érvénytelen adatvédelmi verzió. Frissítse az adatvédelmet, mielőtt újra próbálja.",
+  "Refresh privacy to load the saved audience before changing it.": "Frissítse az adatvédelmet, hogy betöltse a mentett közönséget, mielőtt módosítaná.",
+  "This ride's privacy changed on another device. Refresh privacy, review the saved audience, then choose again.": "Ennek az útnak az adatvédelme egy másik eszközön megváltozott. Frissítse az adatvédelmet, ellenőrizze a mentett közönséget, majd válassza ki újra."
 };
 export default catalog;

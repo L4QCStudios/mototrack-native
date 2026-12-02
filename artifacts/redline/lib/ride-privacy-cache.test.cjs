@@ -8,7 +8,7 @@ const { QueryClient } = require('@tanstack/react-query');
 
 function fixture() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  let identity = 'owner', cursor = 0, mutate = async ({ data }) => ({ id: 'ride', visibility: data.visibility });
+  let identity = 'owner', cursor = 0, mutationOptions, mutate = async ({ data }) => ({ id: 'ride', visibility: data.visibility });
   const refs = [], invalidated = [];
   const api = {
     getGetRedlineDataQueryKey: () => ['/api/redline/data'],
@@ -21,7 +21,7 @@ function fixture() {
     getListRedlineEntitiesQueryKey: e => [`/api/redline/entities/${e}`],
     useCreateRedlineEntity: () => ({ mutateAsync: async () => ({ id: 'new' }) }),
     useDeleteRedlineEntity: () => ({ mutateAsync: async () => undefined }), useUploadRedlinePhoto: () => ({}),
-    useUpdateRedlineEntity: () => ({ mutateAsync: args => mutate(args) }),
+    useUpdateRedlineEntity: options => { mutationOptions = options; return { mutateAsync: args => mutate(args) }; },
   };
   const ports = {
     '@tanstack/react-query': { useQueryClient: () => qc },
@@ -43,6 +43,7 @@ function fixture() {
   return { qc, invalidated, key: id => exports.viewerEntityKey('Ride', 'ride', id),
     hook: () => { cursor = 0; return exports.useWrite(); },
     switchTo: id => { identity = id; },
+    mutationOptions: () => mutationOptions,
     mutation: fn => { mutate = fn; } };
 }
 
@@ -62,6 +63,26 @@ test('Crew → Public → Crew replaces the exact mounted viewer cache and inval
     assert.ok(f.invalidated.some(x => x.queryKey?.[0] === '/api/redline/social'));
     const social = f.invalidated.find(x => x.predicate?.({ queryKey: ['/api/redline/social/groups/group-id'] }));
     assert.ok(social); assert.equal(social.predicate({ queryKey: ['/api/redline/social/events/event-id'] }), true);
+  } finally { f.qc.clear(); }
+});
+
+test('privacy PATCHes retain the rendered precondition instead of replacing it from a newer cache', async () => {
+  const f = fixture(), key = f.key('owner');
+  let sent;
+  f.qc.setQueryData(key, { id: 'ride', visibility: 'private', visibility_revision: 'newer-cache-revision' });
+  f.mutation(async args => {
+    sent = args.data;
+    throw { status: 409, data: { error: 'Privacy conflict' } };
+  });
+  try {
+    const write = f.hook();
+    assert.equal(f.mutationOptions().mutation.retry, false);
+    await assert.rejects(() => write.update('Ride', 'ride', {
+      visibility: 'public', expected_visibility_revision: 'rendered-screen-revision',
+    }));
+    assert.equal(sent.expected_visibility_revision, 'rendered-screen-revision');
+    assert.equal(f.qc.getQueryData(key).visibility, 'private');
+    assert.equal(f.qc.getQueryData(key).visibility_revision, 'newer-cache-revision');
   } finally { f.qc.clear(); }
 });
 test('late writes cannot resurrect a cleared old-account detail cache after switching accounts', async () => {
