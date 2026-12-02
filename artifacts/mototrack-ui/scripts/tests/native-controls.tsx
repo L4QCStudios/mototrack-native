@@ -137,6 +137,7 @@ for (const state of [{ disabled: true }, { loading: true }, { disabled: true, lo
     mount(<Button testID="off" label="Unavailable" {...state} onPress={() => presses++} />);
     const button = byID("off");
     assert.equal(button.getAttribute("aria-disabled"), "true");
+    assert.equal(button.getAttribute("aria-busy"), String(!!state.loading));
     target(button);
     click(button);
     keyboard(button);
@@ -145,6 +146,59 @@ for (const state of [{ disabled: true }, { loading: true }, { disabled: true, lo
     if (state.loading) assert.ok(button.querySelector('[role="progressbar"]'));
   });
 }
+test("Button announces busy transitions separately from disabled state and restores activation", () => {
+  let presses = 0;
+  function Sample() {
+    const [loading, setLoading] = useState(false), [disabled, setDisabled] = useState(false);
+    return <>
+      <Button testID="save" label="Save local sample" loading={loading} disabled={disabled} onPress={() => presses++} />
+      <button data-testid="load" onClick={() => setLoading(v => !v)}>Toggle loading</button>
+      <button data-testid="disable" onClick={() => setDisabled(v => !v)}>Toggle disabled</button>
+    </>;
+  }
+  mount(<Sample />);
+  const button = byID("save");
+  assert.equal(button.getAttribute("aria-busy"), "false");
+  click(button); assert.equal(presses, 1);
+  click(byID("load"));
+  assert.equal(button.getAttribute("aria-busy"), "true");
+  assert.equal(button.getAttribute("aria-disabled"), "true");
+  assert.ok(button.querySelector('[role="progressbar"]'));
+  click(button); keyboard(button); keyboard(button, " ");
+  assert.equal(presses, 1);
+  click(byID("load"));
+  assert.equal(button.getAttribute("aria-busy"), "false");
+  assert.notEqual(button.getAttribute("aria-disabled"), "true");
+  assert.equal(button.querySelector('[role="progressbar"]'), null);
+  click(button); assert.equal(presses, 2);
+  click(byID("disable"));
+  assert.equal(button.getAttribute("aria-busy"), "false", "Disabled is not synonymous with busy");
+  click(byID("load"));
+  assert.equal(button.getAttribute("aria-busy"), "true");
+  click(byID("load"));
+  assert.equal(button.getAttribute("aria-busy"), "false");
+  assert.equal(button.getAttribute("aria-disabled"), "true", "Ending loading must not enable an explicitly disabled control");
+  click(button); keyboard(button);
+  assert.equal(presses, 2);
+  click(byID("disable"));
+  click(button); assert.equal(presses, 3);
+});
+test("IconButton controlled selection announces changes and parent resets", () => {
+  function Sample() {
+    const [active, setActive] = useState(false);
+    return <>
+      <IconButton testID="toggle" icon="check" label="Select local sample" active={active} onPress={() => setActive(v => !v)} />
+      <button data-testid="reset" onClick={() => setActive(false)}>Reset selection</button>
+    </>;
+  }
+  mount(<Sample />);
+  const icon = byID("toggle");
+  assert.equal(icon.getAttribute("aria-pressed"), "false");
+  click(icon); assert.equal(icon.getAttribute("aria-pressed"), "true");
+  click(icon); assert.equal(icon.getAttribute("aria-pressed"), "false");
+  click(icon); assert.equal(icon.getAttribute("aria-pressed"), "true");
+  click(byID("reset")); assert.equal(icon.getAttribute("aria-pressed"), "false");
+});
 test("IconButton exposes selection, focuses and refuses disabled presses", () => {
   let presses = 0;
   mount(<><IconButton testID="icon" icon="check" label="Select" active onPress={() => presses++} />
@@ -152,6 +206,9 @@ test("IconButton exposes selection, focuses and refuses disabled presses", () =>
   target(byID("icon"));
   ring(byID("icon"));
   assert.equal(style(byID("icon")).borderColor, "rgb(255, 90, 31)");
+  assert.equal(byID("icon").getAttribute("aria-pressed"), "true");
+  assert.equal(byID("icon").getAttribute("aria-selected"), null, "Buttons use aria-pressed, not an unsupported selected attribute");
+  assert.equal(byID("off").getAttribute("aria-pressed"), null, "Ordinary action icons are not toggle buttons");
   click(byID("icon"));
   click(byID("icon"));
   assert.equal(presses, 2);
@@ -172,10 +229,14 @@ for (const small of [false, true]) {
     ring(chip);
     const selected = () => style(chip.firstElementChild!).borderColor === "rgb(255, 90, 31)";
     assert.equal(selected(), false);
+    assert.equal(chip.getAttribute("aria-pressed"), "false");
     click(chip);
     assert.equal(selected(), true);
+    assert.equal(chip.getAttribute("aria-pressed"), "true");
     click(chip);
     assert.equal(selected(), false);
+    assert.equal(chip.getAttribute("aria-pressed"), "false");
+    assert.equal(chip.getAttribute("aria-selected"), null);
   });
 }
 test("ChipSelect updates controlled selection without selecting two options", () => {
@@ -188,11 +249,15 @@ test("ChipSelect updates controlled selection without selecting two options", ()
   const chips = [...container.querySelectorAll<HTMLElement>('[role="button"]')];
   assert.equal(chips.length, 2);
   const selected = () => chips.map(c => style(c.firstElementChild!).borderColor === "rgb(255, 90, 31)");
+  const announced = () => chips.map(c => c.getAttribute("aria-pressed"));
   assert.deepEqual(selected(), [true, false]);
+  assert.deepEqual(announced(), ["true", "false"]);
   click(chips[1]);
   assert.deepEqual(selected(), [false, true]);
+  assert.deepEqual(announced(), ["false", "true"]);
   click(chips[0]);
   assert.deepEqual(selected(), [true, false]);
+  assert.deepEqual(announced(), ["true", "false"]);
   assert.deepEqual(changes, ["Touring", "Local"]);
 });
 test("Disabled Chip refuses activation; informational Chip and Card are not buttons", () => {
@@ -201,6 +266,7 @@ test("Disabled Chip refuses activation; informational Chip and Card are not butt
     <Chip label="Informational" /><Card testID="static"><Text>Static card</Text></Card></>);
   const chip = byID("off");
   assert.equal(chip.getAttribute("aria-disabled"), "true");
+  assert.equal(chip.getAttribute("aria-pressed"), "true");
   click(chip);
   keyboard(chip);
   assert.equal(presses, 0);

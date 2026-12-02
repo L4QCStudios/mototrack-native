@@ -1,5 +1,5 @@
 import React from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { tick } from "./haptics";
 import { Caps } from "./typography";
 import { C, FONTS, M, T, radii, space, useFocusRing } from "./theme";
@@ -21,8 +21,11 @@ export function Chip({ label, active, onPress, small, testID, variant = "neutral
   );
   const { focusProps, ring } = useFocusRing();
   if (!onPress) return body;
+  // Toggle-button semantics on web; retain native accessibilityState.selected.
+  const webSelection = Platform.OS === "web" && active !== undefined ? { "aria-pressed": active } : {};
   return (
     <Pressable testID={testID} disabled={disabled} {...focusProps} accessibilityRole="button" accessibilityState={{ selected: !!active, disabled: !!disabled }}
+      {...webSelection}
       onPress={() => { tick(); onPress(); }} style={[{ minHeight: M.touch, minWidth: M.touch, justifyContent: "center", borderRadius: radii.pill }, ring]}>{body}</Pressable>
   );
 }

@@ -24,9 +24,14 @@ haptics are replaced. No consumer application code is imported.
   precedence and read-only propagation.
 - Button: all supported sizes retain at least 48px CSS height/width; enabled
   clicks activate, disabled/loading/both refuse click and Enter/Space attempts;
-  loading displays a spinner.
+  loading displays a spinner and sets real DOM `aria-busy`; busy changes
+  false/true/false independently of explicit disabled state. Finishing loading
+  restores activation only when the caller has not also disabled the button.
 - IconButton and Chip: enabled presses and disabled refusal; selected icon
   border and controlled chip selection, including small chips and ChipSelect.
+  Real DOM `aria-pressed` follows selection both ways, including parent-driven
+  icon resets and exactly one selected ChipSelect option. Ordinary action icons
+  and informational chips are not exposed as toggle buttons.
 - Card, Panel and CutBox: interactive targets, click forwarding, focus and blur;
   static cards and informational chips do not become buttons.
 - Theme and every enabled interactive family: teal `#2BD9C4` focus outline,
@@ -47,10 +52,25 @@ HTML buttons, so enabled activation uses click events, not claimed keyboard
 activation coverage. ResizeObserver is a no-op because scrolling/layout is not
 under test.
 
-Selection is checked through the actual selected border and local state.
-React Native Web 0.21.4 does not project the composite `accessibilityState`
-selected/busy fields into DOM ARIA attributes; this suite does not claim
-screen-reader announcement coverage.
+## Native/web accessibility boundary
+
+React Native Web 0.21.4 does not project composite `accessibilityState.selected`
+or `.busy` into DOM ARIA attributes. The components retain these composite
+states for iOS/Android, and Button also supplies the supported flat `aria-busy`
+alias with the same value.
+
+Interactive chips and active-capable icon buttons retain their button role.
+On web their selection is exposed through `aria-pressed`, the valid toggle-button
+state, rather than `aria-selected` (which belongs to roles such as tabs/options).
+That web-only prop is not sent to native hosts. An omitted `active` value leaves
+ordinary action buttons untoggled; controlled false/true values are explicit.
+No roles, hit targets, visual tokens, disabled behavior or activation callbacks
+were changed.
+
+The suite checks actual rendered DOM attributes and transitions, not a source
+regex or a mocked Pressable. It does not certify what VoiceOver, TalkBack or any
+browser/screen-reader combination speaks; those require device/assistive-tech
+verification. JSDOM and native accessibility-host behavior are different checks.
 
 These are library-level checks, not a replacement for physical-device
 account/GPS release checks. They neither run nor change authentication,

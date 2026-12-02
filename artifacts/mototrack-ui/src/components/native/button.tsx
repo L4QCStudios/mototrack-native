@@ -1,6 +1,6 @@
 import { Feather } from "@expo/vector-icons";
 import React from "react";
-import { ActivityIndicator, Pressable, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { ActivityIndicator, Platform, Pressable, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { tap, thud } from "./haptics";
 import { C, FONTS, M, T, radii, s, space, useFocusRing } from "./theme";
 import { useScriptStyle } from "./localization";
@@ -31,7 +31,7 @@ export function Button({ label, onPress, variant = "primary", icon, disabled, lo
   return (
     <View style={[full && { alignSelf: "stretch" }, style]}>
       <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label}
-        accessibilityState={{ disabled: off, busy: !!loading }} disabled={off} {...focusProps}
+        accessibilityState={{ disabled: off, busy: !!loading }} aria-busy={!!loading} disabled={off} {...focusProps}
         onPress={() => { if (variant === "primary" || variant === "default") thud(); else tap(); onPress?.(); }}
         style={({ pressed }) => ({
           minHeight: size === "lg" ? M.buttonHeight + space["2"] : M.buttonHeight, minWidth: M.touch,
@@ -54,9 +54,12 @@ export function IconButton({ icon, onPress, label, active, testID, color, disabl
   icon: keyof typeof Feather.glyphMap; onPress: () => void; label: string; active?: boolean; testID?: string; color?: string; disabled?: boolean;
 }) {
   const { focusProps, ring } = useFocusRing();
+  // RN Web drops composite selected state. A button uses pressed, not the
+  // aria-selected state reserved for options/tabs. Native keeps selected.
+  const webSelection = Platform.OS === "web" && active !== undefined ? { "aria-pressed": active } : {};
   return (
     <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled, selected: !!active }}
-      disabled={disabled} {...focusProps} onPress={() => { tap(); onPress(); }}
+      {...webSelection} disabled={disabled} {...focusProps} onPress={() => { tap(); onPress(); }}
       style={({ pressed }) => [s.iconBtn, active && { borderColor: C.orange }, pressed && { opacity: 0.6 }, disabled && { opacity: 0.5 }, ring]}>
       <Feather name={icon} size={M.icon} color={color ?? (active ? C.orange : C.chalk)} />
     </Pressable>

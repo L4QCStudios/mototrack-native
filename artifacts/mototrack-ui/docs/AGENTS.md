@@ -138,6 +138,11 @@ update its story and registry entry in the same change and note meaningful
 additions or customizations in "What's here" above. Register new component pages
 with dynamic imports; do not eagerly import stories into the registry.
 
+Native accessibility retains composite `accessibilityState` on iOS/Android.
+Web button-role selections use `aria-pressed` only when `active` is supplied;
+loading buttons also expose the supported flat `aria-busy` alias. See
+`native-controls-checks.md` for actual DOM checks and device-verification limits.
+
 Native components live under `src/components/native/`. Match an existing web
 component family's public API wherever React Native supports it, and document
 platform-required differences in "What's here". Native components are not

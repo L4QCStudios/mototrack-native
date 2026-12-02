@@ -1,6 +1,6 @@
 ---
-name: Expo web inactive-tab accessibility
-description: Why inactive web scenes need focus-aware hiding without discarding tab state.
+name: Expo web accessibility boundaries
+description: Native/Web forwarding differences for inactive tabs and selected or busy controls.
 ---
 Keep inactive web tab scenes mounted but hidden from keyboard and screen-reader
 navigation.
@@ -17,9 +17,13 @@ before removing the compatibility behavior.
 React Native Web 0.21.4 also does not project composite `accessibilityState`
 selected/busy fields into DOM ARIA attributes.
 
-**Why:** Rendering the real shared chips and loading buttons showed their
-visual state updating while `aria-selected` and `aria-busy` remained absent.
+**Why:** Rendering real shared controls showed visual selection/loading changes
+without corresponding DOM accessibility state. Native composite props alone
+did not establish web forwarding.
 
-**How to apply:** When adding screen-reader regression checks, inspect rendered
-DOM forwarding separately from native accessibility props. Do not replace a
-missing DOM assertion with a claim that native props guarantee web announcements.
+**How to apply:** Preserve native composite state, but verify actual DOM output.
+Button-role selections use web `aria-pressed`, not the `aria-selected` state
+intended for tabs/options; ordinary action buttons without selection should not
+become toggles. Use the supported flat `aria-busy` alias for loading. Test both
+directions and disabled/loading independence. DOM assertions are not proof of
+what a physical screen reader speaks.

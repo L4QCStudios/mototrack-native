@@ -12,7 +12,7 @@
 - [Workspace peer links](workspace-installs.md) — after a scoped Expo install, restore stale workspace dependency links with a root frozen install before changing versions.
 - [Metro context validation](metro-context-validation.md) — check context errors in a fresh session; a serving endpoint does not prove the managed workflow owns Metro.
 - [Expo web document](expo-html-document.md) — SDK58 custom HTML must preserve injected server nodes/attributes or valid pages load without bootstrap scripts.
-- [Expo web accessibility](expo-web-accessibility.md) — inactive tabs need focus-aware hiding while RN Web filters Router's inert prop; preserve mounted form state.
+- [Expo web accessibility](expo-web-accessibility.md) — RN Web filters inert and composite selected/busy state; verify DOM forwarding without changing native semantics.
 - [Expo native verification](expo-native-verification.md) — compile native platforms sequentially, outside browser testing, to avoid terminating Metro under load.
 - [Native GPS timestamps](native-gps-timestamps.md) — phone samples may include fractional milliseconds; compare persisted metadata at round-trip precision, not raw floating-point precision.
 - [GPS peak confidence](peak-speed-policy.md) — warnings are advisory; preserve measured peaks and route privacy, and treat missing raw evidence as unknown.
