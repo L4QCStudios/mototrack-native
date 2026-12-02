@@ -51,7 +51,8 @@ export async function usageRankings(owner: string, category: "rides" | "events",
       JOIN privacy_settings p ON p.owner_id=s.owner_id
       WHERE p.birth_date>=date '1900-01-01' AND p.birth_date<=CURRENT_DATE-interval '18 years'),
     ranked AS (SELECT *,rank() OVER(ORDER BY count DESC)::int AS rank FROM visible),
-    readable AS (SELECT * FROM ranked WHERE NOT EXISTS(SELECT 1 FROM rider_blocks b
+    readable AS (SELECT * FROM ranked WHERE NOT EXISTS(SELECT 1 FROM community_restrictions safety
+      WHERE safety.user_id=ranked.owner_id AND safety.active=true) AND NOT EXISTS(SELECT 1 FROM rider_blocks b
       WHERE (b.owner_id=$3 AND b.target_id=ranked.owner_id) OR (b.target_id=$3 AND b.owner_id=ranked.owner_id)))
     SELECT COALESCE((SELECT jsonb_agg(jsonb_build_object('rider_id',rider_id,'display_name',display_name,
       'avatar_url',avatar_url,'rank',rank,'count',count) ORDER BY rank,lower(display_name),rider_id)

@@ -18,9 +18,10 @@ export const riderBlocks = pgTable("rider_blocks", {
   target_id: text("target_id").notNull().references(() => users.id, { onDelete: "cascade" }),
 }, t => [primaryKey({ columns: [t.owner_id, t.target_id] }), index("rider_blocks_reverse").on(t.target_id, t.owner_id)]);
 export const riderReports = pgTable("rider_reports", {
-  id: text("id").primaryKey(), owner_id: text("owner_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  id: text("id").primaryKey(), owner_id: text("owner_id").references(() => users.id, { onDelete: "set null" }),
   target_id: text("target_id").notNull().references(() => users.id, { onDelete: "cascade" }), reason: text("reason").notNull(),
   created_at: instant("created_at").defaultNow().notNull(), status: text("status").default("open").notNull(),
+  review_version: integer("review_version").default(0).notNull(),
 });
 export const ridePoints = pgTable("ride_points", {
   ride_id: text("ride_id").notNull().references(() => rides.id, { onDelete: "cascade" }), n: integer("n").notNull(),

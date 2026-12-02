@@ -13,6 +13,7 @@ export const EXPERIENCES = ['Just starting', 'Everyday rider', 'Weekend warrior'
 export const PACES = ['Relaxed', 'Steady', 'Spirited'] as const;
 
 export type Ride = Base & {
+  community_review_id?: string | null;
   title: string; rider_name?: string; rider_avatar?: string; ride_date: string; ride_type?: string;
   distance_mi?: number; duration_min?: number; avg_speed_mph?: number; max_speed_mph?: number;
   motorcycle_id?: string; motorcycle_label?: string; road_id?: string; road_name?: string;

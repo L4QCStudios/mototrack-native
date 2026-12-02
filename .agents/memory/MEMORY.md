@@ -18,6 +18,8 @@
 - [GPS peak confidence](peak-speed-policy.md) — warnings are advisory; preserve measured peaks and route privacy, and treat missing raw evidence as unknown.
 - [Reminder delivery policy](reminder-delivery-policy.md) — UTC seasons, ambiguous-send dedupe and per-installation silent-channel migration preserve delivery.
 - [Ride engagement alerts](ride-engagement-policy.md) — preserve cheer-toggle deduplication and keep private ride/comment content out of lock-screen alerts.
+- [Community safety](community-safety-policy.md) — owner-approved screening scope; review as available, no invented SLA, and no automatic publication after clearance.
+- [Startup fonts](startup-font-loading.md) — the launch gate must cover lazy icon fonts and offer a caught, text-only retry path.
 - [Authentication navigation](auth-navigation.md) — account transitions can remount navigation; use destination-aware completion and remove completed auth history.
 - [App tour policy](app-tour-policy.md) — new-account learning is optional, account-scoped and separate from consent; recordings and unsaved work take priority.
 - [Usage leaderboard](usage-leaderboard.md) — app-wide participation, never racing; existing ride rules and corroborated completed events, not creation spam.

@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { CommunityScreeningNotice } from '@/components/community';
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import type { SocialGroup } from '@workspace/api-client-react';
@@ -102,6 +103,7 @@ export default function Groups() {
             ))}
             <Panel style={{ gap: space['3'] }}>
               <Caps style={{ color: C.chalk }}>Start a group ride</Caps>
+              <CommunityScreeningNotice privateOption={false} />
               <Field label="Name (optional)" value={name} onChangeText={setName} placeholder="Saturday canyon crew" testID="group-name" />
               <Button label="Start and get invite code" icon="users" onPress={create} loading={busy === 'create'} testID="group-create" />
             </Panel>

@@ -23,6 +23,11 @@ function feedback(source, file) {
   babel.traverse(ast, {
     StringLiteral(p) {
       if (p.parentPath.isImportDeclaration() || p.parentPath.isExportDeclaration()) return;
+      // This bank is already localized and interpolated directly, not looked up
+      // in the English UI catalog. Re-extracting it translates every language again.
+      if (file.endsWith(path.join('social', 'ride-notifications.ts')) &&
+        p.findParent(parent => parent.isVariableDeclarator() &&
+          parent.node.id.type === 'Identifier' && parent.node.id.name.startsWith('rideNotification'))) return;
       if (usable(p.node.value)) add(p.node.value, file);
     },
     TemplateLiteral(p) {
@@ -59,7 +64,10 @@ function feedbackTree(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const file = path.join(dir, entry.name);
     if (entry.isDirectory()) feedbackTree(file);
-    else if (/\.(ts|tsx)$/.test(entry.name) && !/\.test\.|\.d\.ts$/.test(entry.name)) feedback(fs.readFileSync(file, 'utf8'), file);
+    // Legal documents are explicitly English-only review drafts, not UI messages.
+    // Do not machine-translate unapproved agreements as if they were app labels.
+    else if (/\.(ts|tsx)$/.test(entry.name) && !/\.test\.|\.d\.ts$/.test(entry.name)
+      && !file.includes(path.join('lib', 'legal') + path.sep)) feedback(fs.readFileSync(file, 'utf8'), file);
   }
 }
 feedbackTree(path.resolve('artifacts/api-server/src'));

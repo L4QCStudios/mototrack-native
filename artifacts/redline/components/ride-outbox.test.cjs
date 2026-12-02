@@ -11,6 +11,7 @@ function pureModule(file, ports = {}) {
     { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
   vm.runInNewContext(code, { exports, require(name) {
     if (name in ports) return ports[name];
+    if (name === '@/components/community') return { CommunityScreeningNotice: 'CommunityScreeningNotice' };
     throw Error('Unexpected import: ' + name);
   } });
   return exports;
@@ -38,6 +39,7 @@ function render(rows = [], options = {}) {
   const exports = {};
   const source = ts.transpileModule(fs.readFileSync(path.join(__dirname, 'ride-outbox.tsx'), 'utf8'),
     { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
+  ports['@/components/community'] = { CommunityScreeningNotice: 'CommunityScreeningNotice' };
   vm.runInNewContext(source, { exports, require(name) {
     if (name in ports) return ports[name];
     throw Error('Unexpected import: ' + name);
@@ -144,6 +146,7 @@ function recording({ diskFailure = false, synced = false, speedAvailable = true 
   const exports = {};
   const source = ts.transpileModule(fs.readFileSync(path.join(__dirname, '../app/(tabs)/record.tsx'), 'utf8'),
     { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
+  ports['@/components/community'] = { CommunityScreeningNotice: 'CommunityScreeningNotice' };
   vm.runInNewContext(source, { exports, require(name) {
     if (name in ports) return ports[name];
     throw Error('Unexpected import: ' + name);

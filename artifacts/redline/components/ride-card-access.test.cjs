@@ -71,7 +71,7 @@ function privacyEditor(update, onRefresh) {
   const state = [], refs = []; let stateCursor = 0, refCursor = 0;
   const saved = { ...ride, visibility: 'crew' };
   const Editor = component('rides.tsx', 'RideVisibilityEditor', {
-    ...elements, ...tokens, Panel: 'Panel', Caps: 'Caps', Body: 'Body', VisibilityPicker: 'VisibilityPicker',
+    ...elements, ...tokens, Panel: 'Panel', Caps: 'Caps', Body: 'Body', VisibilityPicker: 'VisibilityPicker', CommunityScreeningNotice: 'CommunityScreeningNotice',
     useWrite: () => ({ update }),
     useState(initial) { const i = stateCursor++; if (!(i in state)) state[i] = initial; return [state[i], v => { state[i] = v; }]; },
     useRef(initial) { const i = refCursor++; if (!refs[i]) refs[i] = { current: initial }; return refs[i]; },

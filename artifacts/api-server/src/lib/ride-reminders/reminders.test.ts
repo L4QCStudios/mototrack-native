@@ -203,18 +203,20 @@ test("durable account reminders, authenticated ownership and provider failures",
     });
     await t.test("June 1 kickoff includes active riders, is annual, and covers inactivity without next-day nagging", async () => {
       const active = await owner(), inactive = await owner();
-      await device(active); await device(inactive);
+      const activePhone = await device(active); await device(inactive);
       await pool.query("UPDATE ride_reminder_accounts SET last_saved_at='2028-06-01T00:00:00Z' WHERE owner_id=$1", [active]);
       clock = new Date("2028-06-01T12:00:00Z");
       await run([active, inactive]); await run([active, inactive]);
       assert.equal(messages.length, 2);
+      const firstSummer = messages.find(message => message.to === activePhone.token)!.body;
       assert.ok((await deliveries(inactive)).every(d => d.kind === "summer"));
       clock = new Date("2028-06-02T12:00:00Z"); await run([active, inactive]); assert.equal(messages.length, 2);
       clock = new Date(new Date("2028-06-01T12:00:00Z").getTime() + INACTIVITY_MS - 1);
       await run([active, inactive]); assert.equal(messages.length, 2);
       clock = new Date(clock.getTime() + 1); await run([active, inactive]); assert.equal(messages.length, 4);
       clock = new Date("2029-06-01T12:00:00Z"); await run([active, inactive]); assert.equal(messages.length, 6);
-      assert.notEqual(messages[0].body, messages[4].body);
+      // Delivery UUID ordering is not rider ordering; compare the same phone.
+      assert.notEqual(firstSummer, messages.filter(message => message.to === activePhone.token).at(-1)!.body);
       resetProvider();
     });
     await t.test("missed June kickoff expires instead of sending days later", async () => {

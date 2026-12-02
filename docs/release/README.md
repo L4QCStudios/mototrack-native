@@ -83,7 +83,7 @@ the missing store, provider and physical-device results in this ledger.
 | Production authentication | Unverified | Verify published environment, email delivery, password reset, enabled social callbacks and any Sign in with Apple requirement/exception. Development helper login is not proof. |
 | Physical installed build | Unverified | Use the existing account/GPS release-verification task and native checklists; Expo Go/browser/native JS compilation is not enough. |
 | Notifications/workers | Real delivery/scheduling unverified | Configure provider credentials, controlled scheduler/worker operation, timezone/travel checks, consent, receipts and monitoring. Do not activate mass reminders during preparation. |
-| UGC moderation | Reports/blocks exist; complete moderation process unverified | Verify pre-publication objectionable-content filtering, reporting, removal/response responsibility and monitored contact. A report table is not an operating moderation system. |
+| UGC moderation | Implemented; release verification remains | Shared-content screening, held-content review, reversible restrictions and audit receipts are implemented. The confirmed owner has development reviewer access. Verify the owner's review workflow and production membership, review legacy public content, and finalize policy/retention and translated notices. No guaranteed response time is claimed. |
 | Native compliance | Source review only | Inspect signed build identity, alpha-free iOS icons, privacy manifests, required-reason APIs, export compliance and real permission prompts. |
 | Store assets/metadata | Draft inventory | Capture truthful screenshots from the finished installed build, finalize listing/privacy/age rating, supply review access securely. |
 

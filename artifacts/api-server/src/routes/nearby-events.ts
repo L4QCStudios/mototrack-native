@@ -4,6 +4,7 @@ import { GetEventAreasResponse, GetNearbyEventsResponse, GetMyEventsResponse } f
 import { z } from "zod/v4";
 import { identity } from "../lib/redline-identity";
 import { EVENT_RADIUS_KM, eventArea, searchEventAreas } from "../lib/event-areas";
+import { communityVisibleSql } from "../lib/community-policy";
 
 const router = Router();
 const route = (fn: (req: Request, res: Response) => Promise<unknown>) =>
@@ -12,8 +13,8 @@ const coordinate = (min: number, max: number) => z.preprocess(v => typeof v === 
   z.number().finite().min(min).max(max));
 const coordinates = z.object({ lat: coordinate(-90, 90), lng: coordinate(-180, 180) });
 const pageOffset = (query: Request["query"]) => (z.coerce.number().int().min(1).max(1000).default(1).parse(query.page) - 1) * 100;
-const visible = `NOT EXISTS(SELECT 1 FROM rider_blocks b WHERE
-  (b.owner_id=$1 AND b.target_id=e.created_by_id) OR (b.target_id=$1 AND b.owner_id=e.created_by_id))`;
+const visible = `(${communityVisibleSql("e.created_by_id", "$1")} AND NOT EXISTS(SELECT 1 FROM rider_blocks b WHERE
+  (b.owner_id=$1 AND b.target_id=e.created_by_id) OR (b.target_id=$1 AND b.owner_id=e.created_by_id)))`;
 const attendance = `(SELECT r.id FROM event_rsvps r WHERE r.event_id=e.id AND r.created_by_id=$1) AS my_rsvp_id,
   (SELECT count(*)::int FROM event_rsvps r WHERE r.event_id=e.id) AS going_count`;
 const wire = (rows: unknown[]) => JSON.parse(JSON.stringify(rows));

@@ -46,7 +46,7 @@ test('stats switches the actual screen totals, breakdowns and chart labels betwe
     'expo-router': { router:{ navigate(){} }, useFocusEffect: fn=>fn() },
     '@/components/ui': { ...ui, ScreenTop:'ScreenTop', SignInCTA:'SignInCTA', ErrorState:'ErrorState', content:{} },
     '@/lib/data': { useRedline:()=>({ uid:owner, isLoading:false, isError:false, get myRides(){throw Error('Stats must not use the capped public feed');} }) },
-    '@/lib/localization/runtime': { useLocaleSnapshot:()=>({ units:'imperial', locale:'en-US' }), convertDisplayMeasurement:value=>value, displayMeasurementUnit:value=>value, tr:value=>{assert.equal(typeof value,'string');return value;} },
+    '@/lib/localization/runtime': { trCount:(key,n)=>`${n} ${n===1?key.replace(/s$/,''):key}`, useLocaleSnapshot:()=>({ units:'imperial', locale:'en-US' }), convertDisplayMeasurement:value=>value, displayMeasurementUnit:value=>value, tr:value=>{assert.equal(typeof value,'string');return value;} },
     '@/lib/geo': load(path.resolve(__dirname,'../lib/geo.ts'), { 'react-native': { Platform: { OS: 'web' } } }),
     '@/lib/stat-periods': load(path.resolve(__dirname,'../lib/stat-periods.ts'),{}),
     '@/lib/ride-metrics': load(path.resolve(__dirname,'../lib/ride-metrics.ts'),{}),
@@ -70,7 +70,7 @@ test('stats switches the actual screen totals, breakdowns and chart labels betwe
   assert.equal(tree.find(n=>n.type==='StatBlock'&&n.props.label==='Distance').props.value,'30.0');
   assert.equal(tree.find(n=>n.type==='StatBlock'&&n.props.label==='Avg').props.value,'45.0');
   assert.equal(tree.find(n=>n.type==='StatBlock'&&n.props.label==='Time').props.value,'40:00');
-  assert.ok(tree.some(n=>n.type==='Caps'&&n.props.children[0]===1204));
+  assert.ok(tree.some(n=>n.type==='Caps'&&n.props.children==='1204 rides'));
   tree.find(n=>n.props?.testID==='stats-season').props.onPress();
   tree=render();
   assert.equal(tree.find(n=>n.type==='StatBlock'&&n.props.label==='Distance').props.value,'50.0');

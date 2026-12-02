@@ -9,7 +9,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { AppState, Platform } from 'react-native';
+import { AppState, Platform, View } from 'react-native';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { InterstitialHost } from '@/components/usage';
 import { SettingsProvider } from '@/lib/theme';
@@ -20,9 +20,11 @@ import { OutboxProvider } from '@/lib/recording/outbox-provider';
 import { RevokedAccountGuard } from '@/components/revoked-account';
 import { setRecordingOwner } from '@/lib/recording/runtime';
 import { RideRemindersProvider } from '@/lib/reminders/provider';
-import { C } from '@workspace/mototrack-ui/components/native/theme';
-import { BrandedLoading, StartupOverlay } from '@/components/startup';
-import { useDesignSystemFonts } from '@workspace/mototrack-ui/hooks/use-fonts';
+import { C, space } from '@workspace/mototrack-ui/components/native/theme';
+import { Button } from '@workspace/mototrack-ui/components/native/button';
+import { Body } from '@workspace/mototrack-ui/components/native/typography';
+import { BrandedLoading, StartupOverlay, handOffBootPlaceholder } from '@/components/startup';
+import { useStartupFonts } from '@/lib/startup-fonts';
 import { bindNativeQueryFocus } from '@/lib/power-policy';
 import { PresentationProvider } from '@/lib/presentation';
 import { AppTourProvider } from '@/lib/app-tour';
@@ -110,16 +112,24 @@ export function SuspenseFallback() {
 
 export default function RootLayout() {
   const locale = useLocaleSnapshot();
-  const { fontsLoaded, fontError } = useDesignSystemFonts();
+  const fonts = useStartupFonts();
   const [startupReady, setStartupReady] = useState(false);
   const finishStartup = useCallback(() => setStartupReady(true), []);
   useEffect(() => {
     if (Platform.OS !== 'web') return bindNativeQueryFocus(AppState, focused => focusManager.setFocused(focused));
   }, []);
   useEffect(() => {
-    if (fontsLoaded || fontError) SplashScreen.hideAsync();
-  }, [fontsLoaded, fontError]);
-  if (!fontsLoaded && !fontError) return null;
+    // A failed font must not leave the native splash or static web logo indefinitely.
+    if (fonts.ready || fonts.error) void SplashScreen.hideAsync().catch(() => {});
+  }, [fonts.ready, fonts.error]);
+  if (fonts.error) return (
+    <View onLayout={handOffBootPlaceholder}
+      style={{ flex: 1, backgroundColor: C.asphalt, justifyContent: 'center', padding: space['6'], gap: space['4'] }}>
+      <Body>Some app icons could not load. Check your connection and try again.</Body>
+      <Button label="Retry loading" onPress={fonts.retry} testID="startup-font-retry" />
+    </View>
+  );
+  if (!fonts.ready) return <BrandedLoading label="Loading MotoTrack" />;
 
   return (
     <SafeAreaProvider>

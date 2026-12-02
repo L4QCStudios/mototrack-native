@@ -102,6 +102,8 @@ export const initials = (name?: string) =>
   (name || 'R').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('') || 'R';
 
 /** Uploads come back as relative /api/redline/media/{id}; prefix the API host for native rendering. */
+const UUID = '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}';
+const REVIEW_PHOTO_PATH = new RegExp('^/api/redline/moderation/content/(' + UUID + ')/photo/(' + UUID + ')$');
 const MEDIA_PATH = /^\/?api\/redline\/media\/([A-Za-z0-9_-]{1,128})$/;
 const MEDIA_ABS = /^https?:\/\/[^/?#]+(\/api\/redline\/media\/[A-Za-z0-9_-]{1,128})$/i;
 /** Canonical internal media path, or null. Old absolute hosts are reduced to the path only. */
@@ -109,6 +111,9 @@ export function internalMediaPath(u?: string | null): string | null {
   if (!u) return null;
   const rel = u.match(MEDIA_PATH);
   if (rel) return '/api/redline/media/' + rel[1];
+  // Moderation review photos: relative same-origin path only, never an absolute or foreign host.
+  const review = u.match(REVIEW_PHOTO_PATH);
+  if (review) return '/api/redline/moderation/content/' + review[1] + '/photo/' + review[2];
   const abs = u.match(MEDIA_ABS);
   return abs ? abs[1]! : null;
 }

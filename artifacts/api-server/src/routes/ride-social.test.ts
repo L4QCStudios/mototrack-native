@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { pathToFileURL } from "node:url";
+import { resolve } from "node:path";
 import { createServer } from "node:http";
 import { once } from "node:events";
 import test from "node:test";
@@ -165,7 +167,9 @@ test("saved rides, privacy, shared groups, events and staged uploads stay owner-
     await t.test("manual invite groups use local opaque codes and explicit joins", async () => {
       // Execute the real client adapter without widening the server TS project.
       // The root test runner uses Node's TypeScript support; Expo checks its types.
-      const clientModule = new URL("../../../redline/lib/group-invites.ts", import.meta.url).href;
+      const clientModule = process.env.MOTOTRACK_TEST_ROOT
+        ? pathToFileURL(resolve(process.env.MOTOTRACK_TEST_ROOT, "artifacts/redline/lib/group-invites.ts")).href
+        : new URL("../../../redline/lib/group-invites.ts", import.meta.url).href;
       const { groupJoinCommand, normalizeGroupInviteCode } = await import(clientModule);
       let g = await action(owner, { kind: "group.create", name: "Fixture group" });
       for (let attempt = 0; attempt < 4 && !(/[a-z]/.test(g.body.code) && /[A-Z]/.test(g.body.code)); attempt++)

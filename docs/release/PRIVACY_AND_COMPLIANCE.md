@@ -16,6 +16,7 @@ the answers. “Private ride” does not mean “not collected” when a route i
 | Identifiers/notifications | User IDs, push tokens, account opt-ins, device/timezone check-ins | Review identifiers and relevant usage data. No SDK/notification “not tracking” inference from a silent sound setting. |
 | Purchases | Intended store/RevenueCat transaction and entitlement lifecycle | Review Purchase History once live stores are connected. MotoTrack has no card-entry form; this does not eliminate purchase-data disclosure. |
 | Usage/community | Qualifying ride/event participation, RSVPs, crew relations, cheers, leaderboard credit, blocks/reports | Review Product Interaction, Other User Content and purposes. Rankings are app participation, not racing. |
+| Safety screening/review | Selected shared text, normalized photo copies, screening outcomes, held-content summaries, moderator membership and decision receipts | OpenAI processes prospective shared content via Replit AI Integrations. Do not include GPS/routes, contacts, birth dates, private ride drafts or garage service notes. Account deletion removes owned review content and anonymizes related receipts; a reporter's identity/text are removed while a minimal case can remain to keep restrictions reversible. Final retention still requires publisher review. |
 | Garage/activity | Bikes, mileage, service history, ride timing/statistics | Classify actual fields accurately, including whether any activity belongs under Fitness or Other Data. No HealthKit integration is claimed. |
 | Diagnostics | Server request/error/job records and any enabled production diagnostics/SDK behavior | Determine actual collection, linkage and retention. Do not claim no logs merely because credentials are redacted. |
 | Private adult check | Optional birth date for riders-you-passed discovery consent | Review Other Data/age-related handling and retention; this check does not establish the entire app's App Store age rating. |
@@ -38,6 +39,10 @@ remove a collection disclosure.
   requests and network metadata. Review native credentials, provider policies,
   attribution and externally opened meeting coordinates.
 - **Open-Meteo:** weather requests include selected coordinates.
+- **OpenAI via Replit AI Integrations:** owner-approved text/image safety screening
+  before sharing. Requests use selected shared fields and EXIF-stripped images;
+  store:false is requested, not a zero-retention guarantee. Provider terms, regions,
+  international transfer and final retention disclosure remain publisher review items.
 - **Expo Push Service/APNs/FCM:** configured push delivery uses device tokens,
   message payloads and receipts. Review actual production provisioning/scheduling.
 - **Advertising provider:** **not connected**. Decide the actual provider and

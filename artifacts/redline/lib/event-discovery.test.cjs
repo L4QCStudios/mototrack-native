@@ -16,6 +16,7 @@ function load(relative, ports, globals = {}) {
   const exports = {};
   vm.runInNewContext(code, { exports, Date, Error, AbortSignal, setTimeout, clearTimeout, ...globals,
     require(name) {
+      if (name === '@/lib/localization/runtime') return { trCount: (key, n) => `${n} ${n === 1 ? key.replace(/s$/, '') : key}` };
       if (name in ports) return ports[name];
       throw new Error('Unexpected discovery dependency: ' + name);
     },

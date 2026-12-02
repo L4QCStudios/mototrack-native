@@ -49,12 +49,14 @@ export async function zones(c: Sql, id: string) {
   return (await c.query("SELECT id,label,lat,lng,radius_m FROM privacy_zones WHERE owner_id=$1 ORDER BY id", [id])).rows;
 }
 export async function isBlocked(c: Sql, a: string, b: string) {
-  return !!(await c.query("SELECT 1 FROM rider_blocks WHERE (owner_id=$1 AND target_id=$2) OR (owner_id=$2 AND target_id=$1)", [a, b])).rowCount;
+  return !!(await c.query(`SELECT 1 FROM rider_blocks WHERE (owner_id=$1 AND target_id=$2) OR (owner_id=$2 AND target_id=$1)
+    UNION ALL SELECT 1 FROM community_restrictions WHERE user_id IN($1,$2) AND active=true LIMIT 1`, [a, b])).rowCount;
 }
 export async function rider(c: Sql, id: string, bike?: string) {
   const r = (await c.query(`SELECT r.display_name,r.handle,r.avatar_url,
     (SELECT nickname||' · '||make||' '||model FROM motorcycles WHERE created_by_id=r.created_by_id AND ${unlockedBikeSql()} ORDER BY is_primary DESC,created_date ASC,id ASC LIMIT 1) AS bike
-    FROM riders r WHERE created_by_id=$1`, [id])).rows[0];
+    FROM riders r WHERE created_by_id=$1 AND NOT EXISTS(
+      SELECT 1 FROM community_restrictions safety WHERE safety.user_id=r.created_by_id AND safety.active=true)`, [id])).rows[0];
   return { user_id: id, name: r?.display_name ?? "Rider", handle: r?.handle || "rider",
     avatar: r?.avatar_url || null, bike: bike || r?.bike || null };
 }

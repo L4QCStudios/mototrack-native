@@ -51,6 +51,7 @@ export const rides = pgTable("rides", {
   idempotency_key: text("idempotency_key"),
   counts_toward_limit: boolean("counts_toward_limit").default(true).notNull(),
   is_deleted: boolean("is_deleted").default(false).notNull(),
+  community_review_id: text("community_review_id"),
   ride_date: date("ride_date", { mode: "string" }).notNull(), ride_type: text("ride_type"),
   distance_mi: doublePrecision("distance_mi"), duration_min: doublePrecision("duration_min"),
   avg_speed_mph: doublePrecision("avg_speed_mph"), max_speed_mph: doublePrecision("max_speed_mph"),
@@ -92,6 +93,8 @@ export const rideKudos = pgTable("ride_kudos", {
 export const rideComments = pgTable("ride_comments", {
   ...base(), ride_id: text("ride_id").notNull(), body: text("body").notNull(),
   author_name: text("author_name"), author_avatar: text("author_avatar"),
+  // NULL is legacy evidence, not an approval. Audience expansion quarantines it.
+  community_private: boolean("community_private"),
 });
 export const events = pgTable("events", {
   ...base(), title: text("title").notNull(), description: text("description"),
@@ -111,7 +114,7 @@ export const media = pgTable("redline_media", {
   id: text("id").primaryKey(), created_by_id: text("created_by_id").notNull(), mime: text("mime").notNull(),
   base64: text("base64").notNull(), created_date: timestamp("created_date", { withTimezone: true }).defaultNow().notNull(),
 });
-export const insertRideSchema = createInsertSchema(rides).omit({ id: true, created_by_id: true, created_date: true, updated_date: true, counts_toward_limit: true, is_deleted: true });
+export const insertRideSchema = createInsertSchema(rides).omit({ id: true, created_by_id: true, created_date: true, updated_date: true, counts_toward_limit: true, is_deleted: true, community_review_id: true });
 export const insertMotorcycleSchema = createInsertSchema(motorcycles).omit({ id: true, created_by_id: true, created_date: true, updated_date: true });
 export type Ride = typeof rides.$inferSelect;
 export type Motorcycle = typeof motorcycles.$inferSelect;

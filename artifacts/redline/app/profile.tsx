@@ -28,6 +28,8 @@ import { useRideReminders } from '@/lib/reminders/provider';
 import { useAppTour } from '@/lib/app-tour';
 import { usePresentationBlocker } from '@/lib/presentation';
 import { LanguageSettings } from '@/components/LanguageSettings';
+import { CommunityScreeningNotice, useModerationAccess } from '@/components/community';
+import { OwnContentReviewStatus } from '@/components/content-review';
 
 
 function ProfileForm({ me }: { me: Rider }) {
@@ -59,6 +61,7 @@ function ProfileForm({ me }: { me: Rider }) {
       <Field label="Region" value={f.region} onChangeText={set('region')} placeholder="Front Range, CO" />
       <ChipSelect label="Experience" options={EXPERIENCES} value={f.experience as (typeof EXPERIENCES)[number]} onChange={set('experience')} />
       <Field label="Bio" value={f.bio} onChangeText={set('bio')} multiline placeholder="Weekend canyon chaser, coffee stop enthusiast." />
+      <CommunityScreeningNotice privateOption={false} testID="profile-screening-notice" />
       <Message text={err} />
       {saved ? <Message tone="ok" text="Saved" /> : null}
       <Button label={busy ? 'Saving…' : 'Save profile'} icon="check" onPress={save} loading={busy} testID="save-profile" />
@@ -73,6 +76,7 @@ export default function Profile() {
   const tour = useAppTour();
   const [signOutError, setSignOutError] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
+  const moderation = useModerationAccess();
   const total = st.myRides.reduce((a, r) => a + (r.distance_mi ?? 0), 0);
   return (
     <View style={s.screen}>
@@ -99,6 +103,8 @@ export default function Profile() {
               <Button label="Privacy" icon="shield" variant="outline" onPress={() => router.push('/privacy')} style={{ flex: 1 }} testID="open-privacy" />
               <Button label="Group rides" icon="users" variant="outline" onPress={() => router.push('/groups')} style={{ flex: 1 }} testID="open-groups" />
             </View>
+            {!moderation.authorized && !moderation.isLoading ? <OwnContentReviewStatus /> : null}
+            {moderation.authorized ? <Button label="Review reports and held content" icon="flag" variant="outline" onPress={() => router.push('/moderation')} testID="open-moderation" /> : null}
             <RideReminderSettings />
             <EventReminderSettings />
             <Button label="Replay app tour" icon="compass" variant="outline" onPress={tour.replay} testID="replay-app-tour" />

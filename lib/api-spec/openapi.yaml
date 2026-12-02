@@ -11,6 +11,99 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /redline/moderation/content:
+    get:
+      operationId: getCommunityContentReviews
+      summary: Read own screening outcomes or the authorized moderator's screening queue
+      responses:
+        "200":
+          description: Minimal content records without GPS or account contact details
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CommunityContentReviews" }
+  /redline/moderation/content/{reviewId}:
+    post:
+      operationId: reviewCommunityContent
+      summary: Approve or reject an exact screened-content fingerprint; never auto-publish
+      parameters:
+        - in: path
+          name: reviewId
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CommunityContentDecision" }
+      responses:
+        "200":
+          description: Confirmed auditable decision
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CommunityReviewResult" }
+        "403": { description: Moderator permission required }
+        "409": { description: Review changed or request key reused }
+  /redline/moderation/content/{reviewId}/photo/{mediaId}:
+    get:
+      operationId: getCommunityReviewPhoto
+      summary: Owner or moderator only; metadata-stripped photo from this review
+      parameters:
+        - { in: path, name: reviewId, required: true, schema: { type: string } }
+        - { in: path, name: mediaId, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Sanitized JPEG preview
+          content:
+            image/jpeg:
+              schema: { type: string, contentEncoding: binary }
+        "404": { description: Review or photo not available }
+  /redline/moderation/access:
+    get:
+      operationId: getCommunityModerationAccess
+      summary: Check the signed-in account's server-owned moderation permission
+      responses:
+        "200":
+          description: Permission only; no queue data for ordinary riders
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CommunityModerationAccess" }
+  /redline/moderation/reports:
+    get:
+      operationId: getCommunityReports
+      summary: Read a bounded report queue, authorized moderators only
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1, maximum: 10000, default: 1 }
+      responses:
+        "200":
+          description: Report queue with minimal public-content previews
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CommunityReports" }
+        "403": { description: Moderator permission required }
+  /redline/moderation/reports/{reportId}:
+    post:
+      operationId: reviewCommunityReport
+      summary: Record an idempotent, version-checked moderator decision
+      parameters:
+        - in: path
+          name: reportId
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CommunityReportDecision" }
+      responses:
+        "200":
+          description: Confirmed moderation action
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CommunityReviewResult" }
+        "403": { description: Moderator permission required }
+        "409": { description: Stale report version or changed idempotent request }
   /legal/{document}:
     get:
       operationId: getMotoTrackLegalDocument
@@ -748,6 +841,84 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    CommunityContentReview:
+      type: object
+      required: [id, entity, state, reason, summary, version, photo_paths]
+      properties:
+        id: { type: string }
+        entity: { type: string }
+        state: { type: string }
+        reason: { type: string }
+        summary: { type: string }
+        version: { type: string }
+        photo_paths:
+          type: array
+          items: { type: string }
+    CommunityContentReviews:
+      type: object
+      required: [reviews]
+      properties:
+        reviews:
+          type: array
+          items: { $ref: "#/components/schemas/CommunityContentReview" }
+    CommunityContentDecision:
+      type: object
+      required: [action, reason, version, request_key]
+      properties:
+        action: { type: string, enum: [approve, reject] }
+        reason: { type: string, minLength: 1, maxLength: 2000 }
+        version: { type: string }
+        request_key: { type: string, minLength: 16, maxLength: 128 }
+        photos_reviewed: { type: boolean, description: Required true to manually approve a submission with photos }
+    CommunityModerationAccess:
+      type: object
+      required: [authorized]
+      properties:
+        authorized: { type: boolean }
+    CommunityPreview:
+      type: object
+      required: [entity, id, text]
+      properties:
+        entity: { type: string }
+        id: { type: string }
+        text: { type: string }
+    CommunityReport:
+      type: object
+      required: [id, target_id, reason, status, review_version, created_at, restricted, previews]
+      properties:
+        id: { type: string }
+        target_id: { type: string }
+        reason: { type: string }
+        status: { type: string }
+        review_version: { type: integer }
+        created_at: { type: string }
+        restricted: { type: boolean }
+        previews:
+          type: array
+          items: { $ref: "#/components/schemas/CommunityPreview" }
+    CommunityReports:
+      type: object
+      required: [reports, has_more]
+      properties:
+        reports:
+          type: array
+          items: { $ref: "#/components/schemas/CommunityReport" }
+        has_more: { type: boolean }
+    CommunityReportDecision:
+      type: object
+      required: [action, reason, version, request_key]
+      properties:
+        action: { type: string, enum: [restrict, restore, dismiss] }
+        reason: { type: string, minLength: 1, maxLength: 2000 }
+        version: { type: integer, minimum: 0 }
+        request_key: { type: string, minLength: 16, maxLength: 128 }
+    CommunityReviewResult:
+      type: object
+      required: [ok, id, action]
+      properties:
+        ok: { type: boolean }
+        id: { type: string }
+        action: { type: string }
     PersonalStatsLongestRide:
       type: object
       required: [id, title, distance_mi]
@@ -1354,6 +1525,10 @@ components:
       type: object
       additionalProperties: true
       properties:
+        community_review_id:
+          type: [string, "null"]
+          readOnly: true
+          description: Ride was saved privately rather than publishing content requiring safety review
         trace:
           type: array
           maxItems: 20000

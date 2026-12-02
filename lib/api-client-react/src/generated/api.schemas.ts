@@ -5,6 +5,102 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface CommunityContentReview {
+  id: string;
+  entity: string;
+  state: string;
+  reason: string;
+  summary: string;
+  version: string;
+  photo_paths: string[];
+}
+
+export interface CommunityContentReviews {
+  reviews: CommunityContentReview[];
+}
+
+export type CommunityContentDecisionAction = typeof CommunityContentDecisionAction[keyof typeof CommunityContentDecisionAction];
+
+
+export const CommunityContentDecisionAction = {
+  approve: 'approve',
+  reject: 'reject',
+} as const;
+
+export interface CommunityContentDecision {
+  action: CommunityContentDecisionAction;
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  reason: string;
+  version: string;
+  /**
+     * @minLength 16
+     * @maxLength 128
+     */
+  request_key: string;
+  /** Required true to manually approve a submission with photos */
+  photos_reviewed?: boolean;
+}
+
+export interface CommunityModerationAccess {
+  authorized: boolean;
+}
+
+export interface CommunityPreview {
+  entity: string;
+  id: string;
+  text: string;
+}
+
+export interface CommunityReport {
+  id: string;
+  target_id: string;
+  reason: string;
+  status: string;
+  review_version: number;
+  created_at: string;
+  restricted: boolean;
+  previews: CommunityPreview[];
+}
+
+export interface CommunityReports {
+  reports: CommunityReport[];
+  has_more: boolean;
+}
+
+export type CommunityReportDecisionAction = typeof CommunityReportDecisionAction[keyof typeof CommunityReportDecisionAction];
+
+
+export const CommunityReportDecisionAction = {
+  restrict: 'restrict',
+  restore: 'restore',
+  dismiss: 'dismiss',
+} as const;
+
+export interface CommunityReportDecision {
+  action: CommunityReportDecisionAction;
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  reason: string;
+  /** @minimum 0 */
+  version: number;
+  /**
+     * @minLength 16
+     * @maxLength 128
+     */
+  request_key: string;
+}
+
+export interface CommunityReviewResult {
+  ok: boolean;
+  id: string;
+  action: string;
+}
+
 export interface PersonalStatsLongestRide {
   id: string;
   title: string;
@@ -460,6 +556,11 @@ export const RideVisibility = {
 } as const;
 
 export interface EntityRecord {
+  /**
+     * Ride was saved privately rather than publishing content requiring safety review
+     * @nullable
+     */
+  readonly community_review_id?: string | null;
   /** @maxItems 20000 */
   trace?: RideTracePoint[];
   /** @maxItems 100000 */
@@ -1006,6 +1107,14 @@ export interface Conditions {
 export interface HealthStatus {
   status: string;
 }
+
+export type GetCommunityReportsParams = {
+/**
+ * @minimum 1
+ * @maximum 10000
+ */
+page?: number;
+};
 
 export type GetLeaderboardParams = {
 category?: GetLeaderboardCategory;

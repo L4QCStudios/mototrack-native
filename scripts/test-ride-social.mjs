@@ -1,6 +1,8 @@
 import { spawnSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 const out = path.resolve('generated-artifacts/ride-tests');
 function run(command, args, env = process.env) {
   const result = spawnSync(command, args, { stdio: 'inherit', env });
@@ -11,7 +13,9 @@ run(process.execPath, ['scripts/extract-i18n.cjs']);
 run('pnpm', ['--filter', '@workspace/api-server', 'exec', 'esbuild',
   'src/lib/social/geometry.test.ts', 'src/routes/ride-social.test.ts',
   'src/routes/cross-account.test.ts',
+  'src/routes/community-moderation.test.ts',
   'src/routes/redline.test.ts', 'src/routes/ride-allowance.test.ts',
+  'src/routes/discovery.test.ts',
   'src/routes/rewarded-ads.test.ts',
   'src/routes/ride-categories.test.ts',
   'src/routes/app-tour.test.ts', '../redline/lib/garage-access.test.ts',
@@ -27,6 +31,8 @@ run('pnpm', ['--filter', '@workspace/api-server', 'exec', 'esbuild',
   'src/lib/leaderboard/leaderboard.test.ts',
   'src/lib/ride-overlay/overlay.test.ts',
   '--bundle', '--platform=node', '--format=cjs',
+  '--inject:' + path.resolve('scripts/community-test-scanner.ts'),
+  '--external:sharp', '--external:openai',
   '--external:pg', '--external:pino', '--external:pino-http', '--external:@clerk/express',
   '--external:@resvg/resvg-wasm',
   '--external:@replit/connectors-sdk',
@@ -40,6 +46,8 @@ run(process.execPath, ['--test', '--test-concurrency=1', ...tests(out),
   path.resolve('artifacts/redline/server/static-path.test.cjs'),
   path.resolve('artifacts/redline/lib/reminders/music-compatibility.test.cjs'),
   path.resolve('artifacts/redline/lib/reminders/ride-notifications.test.cjs'),
+  path.resolve('artifacts/redline/lib/review-photo-url.test.cjs'),
+  path.resolve('artifacts/redline/lib/startup-fonts.test.cjs'),
   path.resolve('artifacts/redline/lib/reminders/account-first.test.cjs'),
   path.resolve('artifacts/redline/components/auth-navigation.test.cjs'),
   path.resolve('artifacts/redline/components/authenticator-qr.test.cjs'),
@@ -63,5 +71,5 @@ run(process.execPath, ['--test', '--test-concurrency=1', ...tests(out),
   path.resolve('artifacts/redline/components/rewarded-ads.test.cjs'),
   path.resolve('artifacts/redline/lib/ride-privacy-cache.test.cjs'),
   path.resolve('artifacts/redline/lib/app-tour.test.cjs')], {
-  ...process.env, NODE_ENV: 'test', NODE_PATH: path.resolve('artifacts/api-server/node_modules'),
+  ...process.env, NODE_ENV: 'test', MOTOTRACK_TEST_ROOT: process.cwd(), NODE_PATH: path.resolve('artifacts/api-server/node_modules'),
 });

@@ -13,6 +13,7 @@ function load(file, ports) {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
   }).outputText;
   vm.runInNewContext(code, { exports, Date, Intl, Error, require(name) {
+    if (name === '@/components/community') return { CommunityScreeningNotice: 'CommunityScreeningNotice' };
     if (name in ports) return ports[name];
     throw new Error('Unexpected event test dependency: ' + name);
   } }, { filename: file });

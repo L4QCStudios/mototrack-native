@@ -106,7 +106,9 @@ export async function state(userId: string) {
   const following = (await pool.query(`SELECT f.target_id FROM rider_follows f WHERE f.owner_id=$1 AND NOT EXISTS(
     SELECT 1 FROM rider_blocks b WHERE (b.owner_id=$1 AND b.target_id=f.target_id) OR (b.target_id=$1 AND b.owner_id=f.target_id))`, [userId])).rows.map(r => r.target_id);
   const notifications = (await pool.query(`SELECT n.id,n.kind,n.message,n.target_id,n.created_at,n.read FROM social_notifications n
-    WHERE n.owner_id=$1 AND ${liveRideNotificationSql} AND NOT EXISTS(SELECT 1 FROM rider_blocks b WHERE
+    WHERE n.owner_id=$1 AND ${liveRideNotificationSql}
+    AND NOT EXISTS(SELECT 1 FROM community_restrictions safety WHERE safety.user_id=n.actor_id AND safety.active=true)
+    AND NOT EXISTS(SELECT 1 FROM rider_blocks b WHERE
       (b.owner_id=$1 AND b.target_id=n.actor_id) OR (b.target_id=$1 AND b.owner_id=n.actor_id))
     AND (n.kind<>'group' OR EXISTS(SELECT 1 FROM ride_group_members m JOIN ride_groups g ON g.id=m.group_id
       WHERE m.group_id=n.target_id AND m.user_id=$1 AND m.status='suggested' AND g.expires_at>now()))

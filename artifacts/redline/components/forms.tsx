@@ -6,6 +6,7 @@ import { PhotoField, Sheet } from '@/components/Sheet';
 import type { EventArea } from '@workspace/api-client-react';
 import { EventMeetingPointField } from '@/components/EventMeetingPointField';
 import { Message } from '@workspace/mototrack-ui/components/native/alert';
+import { CommunityScreeningNotice } from '@/components/community';
 import { Button } from '@workspace/mototrack-ui/components/native/button';
 import { Chip, ChipSelect } from '@workspace/mototrack-ui/components/native/chip';
 import { success, warn } from '@workspace/mototrack-ui/components/native/haptics';
@@ -49,6 +50,7 @@ export function BikeForm({ open, onClose, bike, willLock = false }: { open: bool
   const set = (k2: keyof typeof f) => (v: string) => setF((p) => ({ ...p, [k2]: v }));
   return (
     <Sheet open={open} onClose={onClose} title={bike ? 'Edit motorcycle' : 'Add motorcycle'} eyebrow="Garage">
+      <CommunityScreeningNotice privateOption={false} />
       <Message tone="warn" text={!bike && willLock ? 'This bike will be saved as a locked Garage card. Your current free bike stays usable. Pro unlocks the extra bike’s details and features.' : null} />
       <Field label="Nickname" value={f.nickname} onChangeText={set('nickname')} placeholder="Night Owl" testID="bike-nickname" />
       <View style={{ flexDirection: 'row', gap: space['3'] }}>
@@ -190,6 +192,7 @@ export function EventForm({ open, onClose }: { open: boolean; onClose: () => voi
       <Field label="Description" value={f.description} onChangeText={set('description')} editable={!busy} multiline placeholder="Route, stops, what to bring" />
       <PhotoField label="Cover image (optional)" value={f.cover} onChange={(u) => change({ cover: u })} onError={setErr} />
       <Caps>After posting, open the event to share its invite link with riders.</Caps>
+      <CommunityScreeningNotice privateOption={false} testID="event-screening-notice" />
       <Message text={err ?? fields.title ?? fields.date} />
       <Button label={busy ? 'Saving…' : 'Post ride'} icon="calendar" size="lg" onPress={save} loading={busy} testID="event-save" />
       </View>

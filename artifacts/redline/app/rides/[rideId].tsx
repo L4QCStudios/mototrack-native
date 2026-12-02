@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { MediaImage } from '@/components/media';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
+import { RideReviewHold } from '@/components/content-review';
 import { PassedRiders, RideComments, RideVisibilityEditor, useCheer } from '@/components/rides';
 import { Button } from '@workspace/mototrack-ui/components/native/button';
 import { Panel } from '@workspace/mototrack-ui/components/native/card';
@@ -105,6 +106,7 @@ export default function RideDetail() {
         <Button testID="ride-cheer" label={kudos.length + ' cheers'} icon="zap" variant={liked ? 'primary' : 'neutral'} disabled={!!busy} onPress={() => toggle(ride)} />
         {ride.notes ? <Panel style={{ gap: space['2'] }}><Caps>Notes</Caps><Body>{ride.notes}</Body></Panel> : null}
         {own ? <Button testID="export-overlay" variant="outline" icon="image" label="Share ride" onPress={() => { tap(); setExportOpen(true); }} /> : null}
+        {own ? <RideReviewHold reviewId={((r: { community_review_id?: unknown }) => typeof r.community_review_id === 'string' ? r.community_review_id : null)(ride as { community_review_id?: unknown })} /> : null}
         {own ? <RideVisibilityEditor key={st.uid + ':' + ride.id} ride={ride} onRefresh={async () => {
           const result = await full.refetch();
           if (result.isError || !result.data) throw result.error;

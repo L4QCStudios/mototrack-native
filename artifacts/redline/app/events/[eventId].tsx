@@ -23,6 +23,7 @@ import { duration, eventDate, fmtNum } from '@/lib/geo';
 import { formatEventTime } from '@/lib/event-time';
 import { trCount } from '@/lib/localization/runtime';
 import type { RedEvent, Ride } from '@/lib/types';
+import { CommunityScreeningNotice } from '@/components/community';
 
 export default function EventDetail() {
   const { eventId, code } = useLocalSearchParams<{ eventId: string; code?: string }>();
@@ -81,6 +82,7 @@ export default function EventDetail() {
         {ev.description ? <Body muted>{ev.description}</Body> : null}
         <Message text={err} />
         {st.uid === ev.created_by_id ? <Panel style={{ gap: space['3'] }}>
+          <CommunityScreeningNotice privateOption={false} testID="event-edit-screening-notice" />
           <Button label={areaEditor ? 'Keep event area' : ev.location_lat == null ? 'Set event area' : 'Change event area'} variant="outline" size="sm"
             onPress={() => setAreaEditor(!areaEditor)} testID="edit-event-area" />
           {ev.location_lat == null ? <Body muted>Set a public area so nearby riders can find this event.</Body> : null}

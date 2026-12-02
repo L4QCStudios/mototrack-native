@@ -10,6 +10,11 @@ import type { RideTracePoint } from './rideTracePoint';
 import type { RideVisibility } from './rideVisibility';
 
 export interface EntityRecord {
+  /**
+     * Ride was saved privately rather than publishing content requiring safety review
+     * @nullable
+     */
+  readonly community_review_id?: string | null;
   /** @maxItems 20000 */
   trace?: RideTracePoint[];
   /** @maxItems 100000 */

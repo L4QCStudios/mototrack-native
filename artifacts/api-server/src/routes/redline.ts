@@ -1,5 +1,5 @@
 import { Router, type Request, type Response, type NextFunction } from "express";
-import { randomInt, randomUUID } from "node:crypto";
+import { randomInt, randomUUID, createHash } from "node:crypto";
 import { pool } from "@workspace/db";
 import type { PoolClient } from "pg";
 import { z } from "zod/v4";
@@ -32,6 +32,8 @@ import rideOverlay from "./ride-overlay";
 import { queueLeaderboardEvent } from "../lib/leaderboard/queue";
 import billingRouter from "./billing";
 import personalStatsRouter from "./personal-stats";
+import communityModerationRouter from "./community-moderation";
+import { requireSharedContent, sharedContent, screenSharedContent } from "../lib/community-screening";
 
 const router = Router();
 // Privacy must be re-evaluated on every request, including media and former crew members.
@@ -40,6 +42,7 @@ router.use((_req, res, next) => {
   next();
 });
 router.use("/reminders", rideReminders);
+router.use("/moderation", communityModerationRouter);
 router.use("/billing", billingRouter);
 router.use("/rewards", rewardedAdsRouter);
 router.use("/app-tour", appTourRouter);
@@ -69,7 +72,7 @@ async function ensureRider(user: User, db: Pick<PoolClient, "query"> = pool) {
     try {
       const inserted = await db.query(
         "INSERT INTO riders(id,created_by_id,display_name,handle,friend_code,experience) VALUES($1,$2,$3,$4,$5,'Everyday rider') ON CONFLICT(created_by_id) DO UPDATE SET created_by_id=EXCLUDED.created_by_id RETURNING *",
-        [randomUUID(), user.id, user.full_name, user.full_name.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 20) || "rider", friendCode()],
+        [randomUUID(), user.id, "Rider", "rider" + createHash("sha256").update(user.id).digest("hex").slice(0, 8), friendCode()],
       );
       return inserted.rows[0];
     } catch (error: any) {
@@ -234,6 +237,26 @@ router.post("/entities/:entity", asyncRoute(async (req, res) => {
   const entity = String(req.params.entity) as Entity, model = getModel(entity);
   // Schema strips system fields. Ownership and names are never trusted from the client.
   const data: Row = model.schema.parse(req.body);
+  let commentVisibility: string | undefined;
+  if (entity === "RideComment") {
+    const values: unknown[] = [data.ride_id];
+    const access = rideAccessSql(user, value => { values.push(value); return "$" + values.length; });
+    const parent = (await pool.query(`SELECT visibility FROM rides WHERE id=$1 AND ${access}`, values)).rows[0];
+    if (!parent) fail(404, "Ride not found");
+    commentVisibility = parent.visibility;
+    data.community_private = parent.visibility === "private";
+  }
+  const retry = entity === "Ride" && data.idempotency_key
+    ? (await pool.query("SELECT 1 FROM rides WHERE created_by_id=$1 AND idempotency_key=$2", [user.id, data.idempotency_key])).rowCount : 0;
+  if (!retry) {
+    if (entity === "Ride") {
+      const review = await screenSharedContent(user.id, entity, data);
+      if (review && review.state !== "approved") {
+        // Never lose a recording or its GPS because sharing could not be cleared.
+        data.visibility = "private"; data.community_review_id = review.id;
+      }
+    } else await requireSharedContent(user.id, entity, data);
+  }
   const created = await transaction(async client => {
     await lockActiveUser(client, user.id, entity === "Ride" || entity === "Motorcycle");
     if (entity === "Motorcycle") await prepareGarageAddition(client, user.id, data);
@@ -315,8 +338,10 @@ router.post("/entities/:entity", asyncRoute(async (req, res) => {
       await lockPeople(client, [user.id, parent.created_by_id]);
       const values: unknown[] = [data.ride_id];
       const access = rideAccessSql(user, v => { values.push(v); return "$" + values.length; });
-      const exists = await client.query(`SELECT id FROM rides WHERE id=$1 AND ${access} FOR SHARE`, values);
+      const exists = await client.query(`SELECT id,visibility FROM rides WHERE id=$1 AND ${access} FOR SHARE`, values);
       if (!exists.rows.length) fail(404, "Ride not found");
+      if (entity === "RideComment" && exists.rows[0].visibility !== commentVisibility)
+        fail(409, "This content changed while it was being screened. Refresh before saving.");
       reactionOwner = parent.created_by_id;
       if (entity === "RideKudos") data.giver_name = rider.display_name;
       else { data.author_name = rider.display_name; data.author_avatar = rider.avatar_url || ""; }
@@ -364,10 +389,49 @@ router.patch("/entities/:entity/:id", asyncRoute(async (req, res) => {
   const user = (await identity(req, true))!;
   const entity = String(req.params.entity) as Entity, model = getModel(entity);
   let data: Row = model.schema.partial().parse(req.body);
+  const before = (await pool.query(`SELECT * FROM "${model.table}" WHERE id=$1`, [req.params.id])).rows[0];
+  if (!before) fail(404, "Record not found");
+  if (!canWrite(entity, before, user)) fail(403, "You can only edit your own records.");
+  let commentVisibility: string | undefined;
+  if (entity === "RideComment") {
+    // Parent and author identity are immutable, including during preflight.
+    // An ignored relationship-only PATCH must not publish a private comment.
+    data = data.body === undefined ? {} : { body: data.body };
+    if (data.body === undefined) {
+      res.json(normalizeRead(await serializeEntity(entity, before, user)));
+      return;
+    }
+    const values: unknown[] = [before.ride_id];
+    const access = rideAccessSql(user, value => { values.push(value); return "$" + values.length; });
+    const parent = (await pool.query(`SELECT visibility FROM rides WHERE id=$1 AND ${access}`, values)).rows[0];
+    if (!parent) fail(404, "Ride not found");
+    commentVisibility = parent.visibility;
+    // Editing a retained private comment is not a new sharing action.
+    data.community_private = before.community_private === true || parent.visibility === "private";
+  }
+  if (entity === "Ride") {
+    const review = await screenSharedContent(before.created_by_id, entity, { ...before, ...data });
+    if (review && review.state !== "approved") {
+      data.visibility = "private"; data.community_review_id = review.id;
+    } else if (review) data.community_review_id = null;
+  } else if (entity !== "Motorcycle" || JSON.stringify(sharedContent(entity, before)) !== JSON.stringify(sharedContent(entity, { ...before, ...data })))
+    await requireSharedContent(before.created_by_id, entity, { ...before, ...data });
+  const screenedContent = sharedContent(entity, { ...before, ...data });
+  const screenedVisibility = entity === "Ride" ? (data.visibility ?? before.visibility) : undefined;
   const updated = await transaction(async client => {
     await lockActiveUser(client, user.id, entity === "Ride" || entity === "Motorcycle");
     // Lock the owner's garage before any row lock, consistent with create.
     if (entity === "Motorcycle" && data.is_primary) await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", ["garage:" + user.id]);
+    if (entity === "RideComment") {
+      // Match publication's parent-before-comments lock order. Hold this
+      // audience stable through the write, without holding locks during AI I/O.
+      const values: unknown[] = [before.ride_id];
+      const access = rideAccessSql(user, value => { values.push(value); return "$" + values.length; });
+      const parent = (await client.query(`SELECT visibility FROM rides WHERE id=$1 AND ${access} FOR SHARE`, values)).rows[0];
+      if (!parent) fail(404, "Ride not found");
+      if (parent.visibility !== commentVisibility)
+        fail(409, "This content changed while it was being screened. Refresh before saving.");
+    }
     let usage: Awaited<ReturnType<typeof readUsage>> | undefined;
     if (entity === "Ride") {
       const owner = (await client.query("SELECT created_by_id FROM rides WHERE id=$1", [req.params.id])).rows[0];
@@ -376,6 +440,13 @@ router.patch("/entities/:entity/:id", asyncRoute(async (req, res) => {
       usage = await readUsage(client, owner.created_by_id);
     }
     const record = (await client.query(`SELECT * FROM "${model.table}" WHERE id=$1 FOR UPDATE`, [req.params.id])).rows[0];
+    if (record && (entity === "Ride" && (data.visibility ?? record.visibility) !== screenedVisibility ||
+      entity === "RideComment" && (record.ride_id !== before.ride_id || record.community_private !== before.community_private)))
+      fail(409, "This content changed while it was being screened. Refresh before saving.");
+    if (entity === "Ride" && record?.visibility === "private" && data.visibility && data.visibility !== "private")
+      await client.query("UPDATE ride_comments SET community_private=true WHERE ride_id=$1 AND community_private IS NULL", [record.id]);
+    if (record && JSON.stringify(sharedContent(entity, { ...record, ...data })) !== JSON.stringify(screenedContent))
+      fail(409, "This content changed while it was being screened. Refresh before saving.");
     if (!record || entity === "Ride" && record.is_deleted) fail(404, "Record not found");
     if (!canWrite(entity, record, user)) fail(403, "You can only edit your own records.");
     if (entity === "Motorcycle") {
@@ -410,14 +481,6 @@ router.patch("/entities/:entity/:id", asyncRoute(async (req, res) => {
     }
     if (entity === "Road") { delete data.rating_sum; delete data.rating_count; }
     if (entity === "RideKudos" || entity === "EventRsvp" || entity === "RoadRating") fail(400, "Remove this response and add a new one instead.");
-    if (entity === "RideComment") {
-      // A comment cannot be moved onto an inaccessible ride or used to reveal its id.
-      delete data.ride_id;
-      const values: unknown[] = [record.ride_id];
-      const access = rideAccessSql(user, v => { values.push(v); return "$" + values.length; });
-      const parent = await client.query(`SELECT id FROM rides WHERE id=$1 AND ${access} FOR SHARE`, values);
-      if (!parent.rowCount) fail(404, "Ride not found");
-    }
     await prepareMedia(client, data, user.id, record);
     if (entity === "Motorcycle" && data.is_primary) await client.query("UPDATE motorcycles SET is_primary=false,updated_date=now() WHERE created_by_id=$1 AND id<>$2", [record.created_by_id, record.id]);
     const keys = Object.keys(data);

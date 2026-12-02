@@ -43,7 +43,7 @@ test("ride and event categories save, reload and aggregate without rewriting exi
           // ride credit. Quota and discard rules are not bypassed or modified.
           const body = entity === "Ride"
             ? { title: owner, ride_date: "2027-06-01", ride_type: category, distance_mi: 0.1, duration_min: 2, visibility: "private" }
-            : { title: owner, event_date: "2027-06-01", ride_type: category, timezone: "UTC" };
+            : { title: owner, event_date: "2027-06-01", ride_type: category, timezone: "UTC", location_lat: 40.8, location_lng: -111.9 };
           const created = await request<EntityFixture>(`/entities/${entity}`, "POST", body);
           assert.equal(created.status, 201, JSON.stringify(created.body));
           assert.ok(created.body.id, "Fixture must really be saved, not discarded");

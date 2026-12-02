@@ -12,7 +12,7 @@ function evaluate(source, fileName, ports = {}, globals = {}) {
   const code = ts.transpileModule(source, { fileName, compilerOptions: {
     target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX,
   } }).outputText;
-  vm.runInNewContext(code, { exports, Date, ...globals, require: name => {
+  vm.runInNewContext(code, { exports, Date, CommunityScreeningNotice: 'CommunityScreeningNotice', ...globals, require: name => {
     if (!(name in ports)) throw new Error('Unexpected category test import: ' + name);
     return ports[name];
   } }, { filename: fileName });
@@ -89,12 +89,12 @@ test('actual recording selector wraps all options and preserves selected histori
   }
   assert.ok(render('Leisure', () => {}, true).props.children.every(n => n.props.disabled));
 });
-test('actual statistics reducer groups new and historical labels without a whitelist', () => {
+test('actual statistics view retains all server category labels without a whitelist', () => {
   const { file, text } = nodeFrom('app/stats.tsx', node => ts.isVariableDeclaration(node) && node.name.getText() === 'types');
   const expression = text.slice(text.indexOf('=') + 1);
-  const { group } = evaluate('export const group = inMonth => (' + expression + ');', file);
-  const rides = [...fresh, ...legacy].flatMap(ride_type => [{ ride_type, distance_mi: 1 }, { ride_type, distance_mi: 2 }]);
-  const grouped = Object.fromEntries(group(rides));
+  const { readTypes } = evaluate('export const readTypes = period => (' + expression + ');', file);
+  const ride_types = [...fresh, ...legacy].map(ride_type => ({ ride_type, distance_mi: 3 }));
+  const grouped = Object.fromEntries(readTypes({ ride_types }).map(row => [row.ride_type, row.distance_mi]));
   assert.equal(Object.keys(grouped).length, 13);
   for (const category of [...fresh, ...legacy]) assert.equal(grouped[category], 3);
 });

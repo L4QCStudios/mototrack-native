@@ -1,17 +1,18 @@
 import type { Entity } from "./redline-models";
 import { unlockedBikeSql } from "./garage-access";
+import { communityVisibleSql } from "./community-policy";
 
 export type Viewer = { id: string; role?: string } | null;
 export type Bind = (value: unknown) => string;
 export function notBlockedSql(viewer: Viewer, bind: Bind, ownerColumn: string): string {
-  if (!viewer) return "TRUE";
+  if (!viewer) return communityVisibleSql(ownerColumn, null);
   const id = bind(viewer.id);
-  return `NOT EXISTS(SELECT 1 FROM rider_blocks b WHERE
-    (b.owner_id=${id} AND b.target_id=${ownerColumn}) OR (b.target_id=${id} AND b.owner_id=${ownerColumn}))`;
+  return `(${communityVisibleSql(ownerColumn, id)} AND NOT EXISTS(SELECT 1 FROM rider_blocks b WHERE
+    (b.owner_id=${id} AND b.target_id=${ownerColumn}) OR (b.target_id=${id} AND b.owner_id=${ownerColumn})))`;
 }
 export function profileAccessSql(viewer: Viewer, bind: Bind, ownerColumn: string): string {
   const grown = `EXISTS(SELECT 1 FROM privacy_settings age WHERE age.owner_id=${ownerColumn} AND age.birth_date<=CURRENT_DATE-interval '18 years')`;
-  if (!viewer) return grown;
+  if (!viewer) return `(${grown} AND ${communityVisibleSql(ownerColumn, null)})`;
   const id = bind(viewer.id);
   return `(${notBlockedSql(viewer, bind, ownerColumn)} AND (${ownerColumn}=${id} OR ${grown} OR EXISTS(
     SELECT 1 FROM friendships f WHERE f.status='accepted' AND
@@ -45,7 +46,9 @@ export function entityAccessSql(entity: Entity, viewer: Viewer, bind: Bind): str
   if (entity === "Ride") return rideAccessSql(viewer, bind);
   if (entity === "RideComment" || entity === "RideKudos") {
     const table = entity === "RideComment" ? "ride_comments" : "ride_kudos";
-    return `(${notBlockedSql(viewer, bind, `${table}.created_by_id`)} AND EXISTS (SELECT 1 FROM rides visible_ride WHERE visible_ride.id=${table}.ride_id AND ${rideAccessSql(viewer, bind, "visible_ride")}))`;
+    const draft = entity === "RideComment"
+      ? `(ride_comments.community_private IS NOT TRUE${viewer ? ` OR ride_comments.created_by_id=${bind(viewer.id)}` : ""}) AND ` : "";
+    return `(${draft}${notBlockedSql(viewer, bind, `${table}.created_by_id`)} AND EXISTS (SELECT 1 FROM rides visible_ride WHERE visible_ride.id=${table}.ride_id AND ${rideAccessSql(viewer, bind, "visible_ride")}))`;
   }
   if (entity === "Friendship") {
     if (!viewer) return "FALSE";

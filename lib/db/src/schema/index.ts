@@ -4,6 +4,7 @@ export * from "./redline";
 export * from "./ride-reminders";
 export * from "./discovery";
 export * from "./ride-social";
+export * from "./community-moderation";
 // Export your models here. Add one export per file
 // export * from "./posts";
 //

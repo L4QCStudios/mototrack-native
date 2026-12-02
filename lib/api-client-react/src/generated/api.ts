@@ -31,6 +31,12 @@ import type {
   AppTourState,
   AppTourUpdate,
   BillingConfiguration,
+  CommunityContentDecision,
+  CommunityContentReviews,
+  CommunityModerationAccess,
+  CommunityReportDecision,
+  CommunityReports,
+  CommunityReviewResult,
   Conditions,
   CountRedlineEntitiesParams,
   DiscardedRide,
@@ -45,6 +51,7 @@ import type {
   GarageBikeMileage,
   GarageMileage,
   GarageServiceInput,
+  GetCommunityReportsParams,
   GetDeviceDeletionStatus200,
   GetEventAreasParams,
   GetLeaderboardParams,
@@ -137,6 +144,603 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetCommunityContentReviewsUrl = () => {
+
+
+
+
+  return `/api/redline/moderation/content`
+}
+
+/**
+ * @summary Read own screening outcomes or the authorized moderator's screening queue
+ */
+export const getCommunityContentReviews = async ( options?: Parameters<typeof customFetch>[1]): Promise<CommunityContentReviews> => {
+
+  return customFetch<CommunityContentReviews>(getGetCommunityContentReviewsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCommunityContentReviewsQueryKey = () => {
+    return [
+    `/api/redline/moderation/content`
+    ] as const;
+    }
+
+
+export const getGetCommunityContentReviewsQueryOptions = <TData = Awaited<ReturnType<typeof getCommunityContentReviews>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommunityContentReviews>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCommunityContentReviewsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCommunityContentReviews>>> = ({ signal }) => getCommunityContentReviews({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCommunityContentReviews>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetCommunityContentReviewsQueryResult = NonNullable<Awaited<ReturnType<typeof getCommunityContentReviews>>>
+export type GetCommunityContentReviewsQueryError = ErrorType<unknown>
+
+
+export function useGetCommunityContentReviews<TData = Awaited<ReturnType<typeof getCommunityContentReviews>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommunityContentReviews>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCommunityContentReviews>>,
+          TError,
+          Awaited<ReturnType<typeof getCommunityContentReviews>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCommunityContentReviews<TData = Awaited<ReturnType<typeof getCommunityContentReviews>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommunityContentReviews>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCommunityContentReviews>>,
+          TError,
+          Awaited<ReturnType<typeof getCommunityContentReviews>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCommunityContentReviews<TData = Awaited<ReturnType<typeof getCommunityContentReviews>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommunityContentReviews>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Read own screening outcomes or the authorized moderator's screening queue
+ */
+
+export function useGetCommunityContentReviews<TData = Awaited<ReturnType<typeof getCommunityContentReviews>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommunityContentReviews>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetCommunityContentReviewsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReviewCommunityContentUrl = (reviewId: string,) => {
+
+
+
+
+  return `/api/redline/moderation/content/${reviewId}`
+}
+
+/**
+ * @summary Approve or reject an exact screened-content fingerprint; never auto-publish
+ */
+export const reviewCommunityContent = async (reviewId: string,
+    communityContentDecision: CommunityContentDecision, options?: Parameters<typeof customFetch>[1]): Promise<CommunityReviewResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CommunityReviewResult>(getReviewCommunityContentUrl(reviewId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(communityContentDecision)
+  }
+);}
+
+
+
+
+
+export const getReviewCommunityContentMutationKey = () => ['reviewCommunityContent'] as const;
+
+export const getReviewCommunityContentMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewCommunityContent>>, TError,ReviewCommunityContentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reviewCommunityContent>>, TError,ReviewCommunityContentMutationVariables, TContext> => {
+
+const mutationKey = getReviewCommunityContentMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reviewCommunityContent>>, ReviewCommunityContentMutationVariables> = (props) => {
+          const {reviewId,data} = props ?? {};
+
+          return  reviewCommunityContent(reviewId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReviewCommunityContentMutationResult = NonNullable<Awaited<ReturnType<typeof reviewCommunityContent>>>
+    export type ReviewCommunityContentMutationBody = BodyType<CommunityContentDecision>
+    export type ReviewCommunityContentMutationError = ErrorType<void>
+    export type ReviewCommunityContentMutationVariables = {reviewId: string;data: BodyType<CommunityContentDecision>}
+
+    /**
+ * @summary Approve or reject an exact screened-content fingerprint; never auto-publish
+ */
+export const useReviewCommunityContent = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewCommunityContent>>, TError,ReviewCommunityContentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof reviewCommunityContent>>,
+        TError,
+        ReviewCommunityContentMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReviewCommunityContentMutationOptions(options), queryClient);
+    }
+
+export const getGetCommunityReviewPhotoUrl = (reviewId: string,
+    mediaId: string,) => {
+
+
+
+
+  return `/api/redline/moderation/content/${reviewId}/photo/${mediaId}`
+}
+
+/**
+ * @summary Owner or moderator only; metadata-stripped photo from this review
+ */
+export const getCommunityReviewPhoto = async (reviewId: string,
+    mediaId: string, options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getGetCommunityReviewPhotoUrl(reviewId,mediaId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCommunityReviewPhotoQueryKey = (reviewId: string,
+    mediaId: string,) => {
+    return [
+    `/api/redline/moderation/content/${reviewId}/photo/${mediaId}`
+    ] as const;
+    }
+
+
+export const getGetCommunityReviewPhotoQueryOptions = <TData = Awaited<ReturnType<typeof getCommunityReviewPhoto>>, TError = ErrorType<void>>(reviewId: string,
+    mediaId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommunityReviewPhoto>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCommunityReviewPhotoQueryKey(reviewId,mediaId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCommunityReviewPhoto>>> = ({ signal }) => getCommunityReviewPhoto(reviewId,mediaId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: reviewId !== null && reviewId !== undefined && mediaId !== null && mediaId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCommunityReviewPhoto>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetCommunityReviewPhotoQueryResult = NonNullable<Awaited<ReturnType<typeof getCommunityReviewPhoto>>>
+export type GetCommunityReviewPhotoQueryError = ErrorType<void>
+
+
+export function useGetCommunityReviewPhoto<TData = Awaited<ReturnType<typeof getCommunityReviewPhoto>>, TError = ErrorType<void>>(
+ reviewId: string,
+    mediaId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommunityReviewPhoto>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCommunityReviewPhoto>>,
+          TError,
+          Awaited<ReturnType<typeof getCommunityReviewPhoto>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCommunityReviewPhoto<TData = Awaited<ReturnType<typeof getCommunityReviewPhoto>>, TError = ErrorType<void>>(
+ reviewId: string,
+    mediaId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommunityReviewPhoto>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCommunityReviewPhoto>>,
+          TError,
+          Awaited<ReturnType<typeof getCommunityReviewPhoto>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCommunityReviewPhoto<TData = Awaited<ReturnType<typeof getCommunityReviewPhoto>>, TError = ErrorType<void>>(
+ reviewId: string,
+    mediaId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommunityReviewPhoto>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Owner or moderator only; metadata-stripped photo from this review
+ */
+
+export function useGetCommunityReviewPhoto<TData = Awaited<ReturnType<typeof getCommunityReviewPhoto>>, TError = ErrorType<void>>(
+ reviewId: string,
+    mediaId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommunityReviewPhoto>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetCommunityReviewPhotoQueryOptions(reviewId,mediaId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetCommunityModerationAccessUrl = () => {
+
+
+
+
+  return `/api/redline/moderation/access`
+}
+
+/**
+ * @summary Check the signed-in account's server-owned moderation permission
+ */
+export const getCommunityModerationAccess = async ( options?: Parameters<typeof customFetch>[1]): Promise<CommunityModerationAccess> => {
+
+  return customFetch<CommunityModerationAccess>(getGetCommunityModerationAccessUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCommunityModerationAccessQueryKey = () => {
+    return [
+    `/api/redline/moderation/access`
+    ] as const;
+    }
+
+
+export const getGetCommunityModerationAccessQueryOptions = <TData = Awaited<ReturnType<typeof getCommunityModerationAccess>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommunityModerationAccess>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCommunityModerationAccessQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCommunityModerationAccess>>> = ({ signal }) => getCommunityModerationAccess({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCommunityModerationAccess>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetCommunityModerationAccessQueryResult = NonNullable<Awaited<ReturnType<typeof getCommunityModerationAccess>>>
+export type GetCommunityModerationAccessQueryError = ErrorType<unknown>
+
+
+export function useGetCommunityModerationAccess<TData = Awaited<ReturnType<typeof getCommunityModerationAccess>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommunityModerationAccess>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCommunityModerationAccess>>,
+          TError,
+          Awaited<ReturnType<typeof getCommunityModerationAccess>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCommunityModerationAccess<TData = Awaited<ReturnType<typeof getCommunityModerationAccess>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommunityModerationAccess>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCommunityModerationAccess>>,
+          TError,
+          Awaited<ReturnType<typeof getCommunityModerationAccess>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCommunityModerationAccess<TData = Awaited<ReturnType<typeof getCommunityModerationAccess>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommunityModerationAccess>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Check the signed-in account's server-owned moderation permission
+ */
+
+export function useGetCommunityModerationAccess<TData = Awaited<ReturnType<typeof getCommunityModerationAccess>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommunityModerationAccess>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetCommunityModerationAccessQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetCommunityReportsUrl = (params?: GetCommunityReportsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/redline/moderation/reports?${stringifiedParams}` : `/api/redline/moderation/reports`
+}
+
+/**
+ * @summary Read a bounded report queue, authorized moderators only
+ */
+export const getCommunityReports = async (params?: GetCommunityReportsParams, options?: Parameters<typeof customFetch>[1]): Promise<CommunityReports> => {
+
+  return customFetch<CommunityReports>(getGetCommunityReportsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCommunityReportsQueryKey = (params?: GetCommunityReportsParams,) => {
+    return [
+    `/api/redline/moderation/reports`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetCommunityReportsQueryOptions = <TData = Awaited<ReturnType<typeof getCommunityReports>>, TError = ErrorType<void>>(params?: GetCommunityReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommunityReports>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCommunityReportsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCommunityReports>>> = ({ signal }) => getCommunityReports(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCommunityReports>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetCommunityReportsQueryResult = NonNullable<Awaited<ReturnType<typeof getCommunityReports>>>
+export type GetCommunityReportsQueryError = ErrorType<void>
+
+
+export function useGetCommunityReports<TData = Awaited<ReturnType<typeof getCommunityReports>>, TError = ErrorType<void>>(
+ params: undefined |  GetCommunityReportsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommunityReports>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCommunityReports>>,
+          TError,
+          Awaited<ReturnType<typeof getCommunityReports>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCommunityReports<TData = Awaited<ReturnType<typeof getCommunityReports>>, TError = ErrorType<void>>(
+ params?: GetCommunityReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommunityReports>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCommunityReports>>,
+          TError,
+          Awaited<ReturnType<typeof getCommunityReports>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCommunityReports<TData = Awaited<ReturnType<typeof getCommunityReports>>, TError = ErrorType<void>>(
+ params?: GetCommunityReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommunityReports>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Read a bounded report queue, authorized moderators only
+ */
+
+export function useGetCommunityReports<TData = Awaited<ReturnType<typeof getCommunityReports>>, TError = ErrorType<void>>(
+ params?: GetCommunityReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommunityReports>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetCommunityReportsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReviewCommunityReportUrl = (reportId: string,) => {
+
+
+
+
+  return `/api/redline/moderation/reports/${reportId}`
+}
+
+/**
+ * @summary Record an idempotent, version-checked moderator decision
+ */
+export const reviewCommunityReport = async (reportId: string,
+    communityReportDecision: CommunityReportDecision, options?: Parameters<typeof customFetch>[1]): Promise<CommunityReviewResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CommunityReviewResult>(getReviewCommunityReportUrl(reportId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(communityReportDecision)
+  }
+);}
+
+
+
+
+
+export const getReviewCommunityReportMutationKey = () => ['reviewCommunityReport'] as const;
+
+export const getReviewCommunityReportMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewCommunityReport>>, TError,ReviewCommunityReportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reviewCommunityReport>>, TError,ReviewCommunityReportMutationVariables, TContext> => {
+
+const mutationKey = getReviewCommunityReportMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reviewCommunityReport>>, ReviewCommunityReportMutationVariables> = (props) => {
+          const {reportId,data} = props ?? {};
+
+          return  reviewCommunityReport(reportId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReviewCommunityReportMutationResult = NonNullable<Awaited<ReturnType<typeof reviewCommunityReport>>>
+    export type ReviewCommunityReportMutationBody = BodyType<CommunityReportDecision>
+    export type ReviewCommunityReportMutationError = ErrorType<void>
+    export type ReviewCommunityReportMutationVariables = {reportId: string;data: BodyType<CommunityReportDecision>}
+
+    /**
+ * @summary Record an idempotent, version-checked moderator decision
+ */
+export const useReviewCommunityReport = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewCommunityReport>>, TError,ReviewCommunityReportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof reviewCommunityReport>>,
+        TError,
+        ReviewCommunityReportMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReviewCommunityReportMutationOptions(options), queryClient);
+    }
 
 export const getGetMotoTrackLegalDocumentUrl = (document: 'privacy' | 'terms' | 'support',) => {
 

@@ -50,7 +50,11 @@ function launch({ reduced = false, state = 'active', platform = 'web', element =
     setTimeout(callback, delay) { const id = timers.size + 1; timers.set(id, { callback, delay }); return id; },
     clearTimeout: id => timers.delete(id),
   });
-  return { exports, effects, updates, timers, animations, listeners };
+  const runEffects = () => {
+    const cleanups = effects.splice(0).map(effect => effect()).filter(fn => typeof fn === 'function');
+    return () => cleanups.forEach(cleanup => cleanup());
+  };
+  return { exports, effects, updates, timers, animations, listeners, runEffects };
 }
 
 test('browser handoff waits for layout, releases input and removes its placeholder once', () => {
@@ -77,7 +81,7 @@ test('cold launch finishes under one second and does not replay on remount', () 
   const h = launch();
   const view = h.exports.StartupOverlay();
   assert.equal(view.props.pointerEvents, 'auto');
-  h.effects[0]();
+  h.runEffects();
   assert.ok(h.animations[0].steps.reduce((sum, step) => sum + step.duration, 0) < 1000);
   h.animations[0].complete();
   assert.deepEqual(h.updates, [false]);
@@ -85,25 +89,25 @@ test('cold launch finishes under one second and does not replay on remount', () 
 });
 test('unmount stops animation and listeners without a late state update', () => {
   const h = launch(); h.exports.StartupOverlay();
-  const cleanup = h.effects[0]();
+  const cleanup = h.runEffects();
   cleanup(); h.animations[0].complete();
   assert.equal(h.listeners.size, 0);
   assert.deepEqual(h.updates, []);
 });
 test('backgrounding clears the intro instead of leaving a blocked screen', () => {
-  const h = launch(); h.exports.StartupOverlay(); h.effects[0]();
+  const h = launch(); h.exports.StartupOverlay(); h.runEffects();
   [...h.listeners][0]('background');
   assert.deepEqual(h.updates, [false]);
 });
 test('reduced motion and background launches have no animation or forced hold', () => {
   const reduced = launch({ reduced: true });
-  reduced.exports.StartupOverlay(); reduced.effects[0]();
+  reduced.exports.StartupOverlay(); reduced.runEffects();
   assert.equal(reduced.animations.length, 0);
   const timer = [...reduced.timers.values()][0];
   assert.equal(timer.delay, 0); timer.callback();
   assert.deepEqual(reduced.updates, [false]);
   const hidden = launch({ state: 'background' });
-  hidden.exports.StartupOverlay(); hidden.effects[0]();
+  hidden.exports.StartupOverlay(); hidden.runEffects();
   assert.equal(hidden.animations.length, 0);
   assert.deepEqual(hidden.updates, [false]);
 });
@@ -111,7 +115,7 @@ test('branded loading stops its spinner when backgrounded and unsubscribes', () 
   const h = launch({ state: 'background' });
   const view = h.exports.BrandedLoading({ label: 'Opening MotoTrack' });
   assert.equal(view.props.children[1], null);
-  const cleanup = h.effects[0]();
+  const cleanup = h.runEffects();
   [...h.listeners][0]('active');
   assert.deepEqual(h.updates, [true]);
   cleanup(); assert.equal(h.listeners.size, 0);
@@ -123,8 +127,9 @@ test('web bootstrap injection, font-error fall-through and provider mounting rem
   assert.ok(html.indexOf('{children}') < html.indexOf('<div id={BOOT_PLACEHOLDER_ID}'));
   assert.ok(html.includes('prefers-reduced-motion:reduce'));
   const root = readFileSync(path.join(__dirname, '../app/_layout.tsx'), 'utf8');
-  assert.ok(root.includes('if (!fontsLoaded && !fontError) return null'));
-  assert.ok(root.indexOf('</ErrorBoundary>') < root.indexOf('<StartupOverlay />'));
+  assert.ok(root.includes('if (!fonts.ready) return <BrandedLoading'));
+  assert.ok(root.includes('startup-font-retry'));
+  assert.ok(root.indexOf('</ErrorBoundary>') < root.indexOf('<StartupOverlay '));
   assert.ok(root.includes('void queryClient.cancelQueries()'));
   assert.ok(root.includes('queryClient.clear()'));
   assert.ok(root.includes('export function SuspenseFallback()'));

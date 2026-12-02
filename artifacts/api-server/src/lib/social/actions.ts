@@ -5,6 +5,7 @@ import { profileAccessSql } from "../ride-access";
 import { ActOnRideSocialBody } from "@workspace/api-zod";
 import { inTransaction, privacy, lockPeople, isBlocked, rider, notify, invalidatePerson, fail, userHash, canReadRide, rawPoints, zones, type Sql } from "./store";
 import { adult, RETENTION_MS, compareRides, safeMatchingPoints } from "./geometry";
+import { requireSharedContent } from "../community-screening";
 const required = (value: unknown, label = "Selection") => typeof value === "string" && value.trim() ? value.trim() : fail(400, label + " is required.");
 async function targetExists(c: Sql, id: string) {
   if (!(await c.query("SELECT 1 FROM riders WHERE created_by_id=$1", [id])).rowCount) fail(404, "Rider not found.");
@@ -18,6 +19,14 @@ export async function syncGroupStatus(c: Sql, id: string) {
   }
 }
 export async function removeAccount(c: Sql, id: string) {
+  // Keep an action receipt without retaining account identifiers or free-text
+  // reasons that may repeat personal information about a deleted account.
+  await c.query(`UPDATE community_moderation_audit SET reason='Account deleted',fingerprint='redacted',request_key='deleted:'||id,
+    reviewer_id=NULL,target_id=NULL,report_id=NULL,content_review_id=NULL
+    WHERE reviewer_id=$1 OR target_id=$1 OR report_id IN(SELECT id FROM rider_reports WHERE owner_id=$1 OR target_id=$1)`, [id]);
+  // Keep the minimal case needed to reverse a restriction after a reporter leaves,
+  // without retaining their identity, original report text, or stale review version.
+  await c.query(`UPDATE rider_reports SET owner_id=NULL,reason='Reporter account deleted',review_version=review_version+1 WHERE owner_id=$1`, [id]);
   await c.query("INSERT INTO deleted_accounts(user_hash,pending_auth_id) VALUES($1,$2) ON CONFLICT(user_hash) DO NOTHING", [userHash(id), id]);
   await c.query(`UPDATE ride_groups g SET name='Group ride',host_id=(SELECT user_id FROM ride_group_members
     WHERE group_id=g.id AND user_id<>$1 AND status='confirmed' ORDER BY user_id LIMIT 1)
@@ -41,6 +50,7 @@ export async function removeAccount(c: Sql, id: string) {
 }
 export async function act(userId: string, input: unknown) {
   const data = ActOnRideSocialBody.parse(input);
+  if (data.kind === "group.create") await requireSharedContent(userId, "Group", { name: data.name });
   return inTransaction(async c => {
     if (!(await c.query(`SELECT id FROM redline_users WHERE id=$1 FOR ${data.kind === "account.delete" ? "UPDATE" : "KEY SHARE"}`, [userId])).rowCount)
       fail(401, "This account no longer exists.");
@@ -174,10 +184,16 @@ export async function act(userId: string, input: unknown) {
       await c.query("DELETE FROM rider_blocks WHERE owner_id=$1 AND target_id=$2", [userId, id]); return { ok: true };
     }
     if (data.kind === "report") {
+      const reason = required(data.reason, "Report details");
+      await targetExists(c, id);
+      if (id === userId) fail(400, "You cannot report yourself.");
+      const existing = (await c.query("SELECT id FROM rider_reports WHERE owner_id=$1 AND target_id=$2 AND reason=$3 AND status='open' ORDER BY created_at LIMIT 1", [userId, id, reason])).rows[0];
+      if (existing) return { ok: true, id: existing.id, message: "Report saved for review. You can also block this rider." };
       const n = (await c.query("SELECT count(*)::int n FROM rider_reports WHERE owner_id=$1 AND created_at>now()-interval '1 day'", [userId])).rows[0].n;
       if (n >= 10) fail(429, "Your reports are saved. Please try again tomorrow.");
-      await c.query("INSERT INTO rider_reports(id,owner_id,target_id,reason) VALUES($1,$2,$3,$4)", [randomUUID(), userId, id, required(data.reason, "Report details")]);
-      return { ok: true, message: "Report saved for review. You can also block this rider." };
+      const reportId = randomUUID();
+      await c.query("INSERT INTO rider_reports(id,owner_id,target_id,reason) VALUES($1,$2,$3,$4)", [reportId, userId, id, reason]);
+      return { ok: true, id: reportId, message: "Report saved for review. You can also block this rider." };
     }
     if (data.kind === "unfollow") { await c.query("DELETE FROM rider_follows WHERE owner_id=$1 AND target_id=$2", [userId, id]); return { ok: true }; }
     if (data.kind === "follow") {

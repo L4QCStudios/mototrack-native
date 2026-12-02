@@ -5,6 +5,7 @@ import { MediaImage } from '@/components/media';
 import React, { useState, useRef } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Message } from '@workspace/mototrack-ui/components/native/alert';
+import { CommunityScreeningNotice } from '@/components/community';
 import { Skeleton } from '@workspace/mototrack-ui/components/native/loading';
 import { RideCardFrame, RideRoute, RideStats, RideTitle } from '@workspace/mototrack-ui/components/native/ride-card';
 import { Button } from '@workspace/mototrack-ui/components/native/button';
@@ -122,6 +123,7 @@ export function RideComments({ rideId }: { rideId: string }) {
       ))}
       {st.uid ? (
         <>
+          <CommunityScreeningNotice privateOption={false} testID="comment-screening-notice" />
           <Field testID="comment-input" multiline value={body} onChangeText={setBody} placeholder="Nice line through that canyon — keep it up!" error={err} />
           <Button label="Post comment" icon="send" onPress={post} loading={busy} disabled={!body.trim()} testID="post-comment" />
         </>
@@ -211,6 +213,7 @@ export function RideVisibilityEditor({ ride, onRefresh }: { ride: Ride; onRefres
         <Body muted>Privacy is unconfirmed. Refresh to check the saved audience before changing it again.</Body>
         <Button label="Refresh privacy" icon="refresh-cw" variant="outline" loading={busy} disabled={busy} onPress={refresh} testID="refresh-ride-privacy" />
       </> : <VisibilityPicker value={current} onChange={set} disabled={busy} />}
+      <CommunityScreeningNotice testID="ride-edit-screening-notice" />
       {err ? <Body muted>{err}</Body> : null}
     </Panel>
   );

@@ -25,3 +25,14 @@ Compiler-generated identifier references must be cloned, and injected imports mu
 **Why:** Metro's import rewriting can turn an unregistered/shared reference into a namespace-object call. Type checks and a plain Babel/TypeScript transform do not expose this runtime failure.
 
 **How to apply:** Treat the generated AST as a tree, refresh scope bindings after injecting imports, and keep an execution test using Metro's actual import transform.
+
+Already-localized notification banks must not be extracted again as English UI
+messages. English-only legal review drafts remain outside normal UI translation.
+
+**Why:** Re-extracting a multilingual template bank treats foreign-language text
+as English keys, duplicates translation work and can alter named placeholders.
+Machine translation also does not approve a legal document.
+
+**How to apply:** Keep direct language-indexed templates separate from catalog
+extraction, preserve interpolation tokens, and obtain separate review for legal
+translations and safety-critical wording.

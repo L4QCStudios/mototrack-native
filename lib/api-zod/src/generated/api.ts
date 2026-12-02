@@ -9,6 +9,139 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Read own screening outcomes or the authorized moderator's screening queue
+ */
+export const GetCommunityContentReviewsResponse = zod.object({
+  "reviews": zod.array(zod.object({
+  "id": zod.string(),
+  "entity": zod.string(),
+  "state": zod.string(),
+  "reason": zod.string(),
+  "summary": zod.string(),
+  "version": zod.string(),
+  "photo_paths": zod.array(zod.string())
+}))
+})
+
+
+/**
+ * @summary Approve or reject an exact screened-content fingerprint; never auto-publish
+ */
+export const reviewCommunityContentPathReviewIdMax = 128;
+
+
+
+export const ReviewCommunityContentParams = zod.object({
+  "reviewId": zod.coerce.string().min(1).max(reviewCommunityContentPathReviewIdMax)
+})
+
+export const reviewCommunityContentBodyReasonMax = 2000;
+
+export const reviewCommunityContentBodyRequestKeyMin = 16;
+export const reviewCommunityContentBodyRequestKeyMax = 128;
+
+
+
+export const ReviewCommunityContentBody = zod.object({
+  "action": zod.enum(['approve', 'reject']),
+  "reason": zod.string().min(1).max(reviewCommunityContentBodyReasonMax),
+  "version": zod.string(),
+  "request_key": zod.string().min(reviewCommunityContentBodyRequestKeyMin).max(reviewCommunityContentBodyRequestKeyMax),
+  "photos_reviewed": zod.boolean().optional().describe('Required true to manually approve a submission with photos')
+})
+
+export const ReviewCommunityContentResponse = zod.object({
+  "ok": zod.boolean(),
+  "id": zod.string(),
+  "action": zod.string()
+})
+
+
+/**
+ * @summary Owner or moderator only; metadata-stripped photo from this review
+ */
+export const GetCommunityReviewPhotoParams = zod.object({
+  "reviewId": zod.coerce.string(),
+  "mediaId": zod.coerce.string()
+})
+
+export const GetCommunityReviewPhotoResponse = zod.unknown()
+
+
+/**
+ * @summary Check the signed-in account's server-owned moderation permission
+ */
+export const GetCommunityModerationAccessResponse = zod.object({
+  "authorized": zod.boolean()
+})
+
+
+/**
+ * @summary Read a bounded report queue, authorized moderators only
+ */
+export const getCommunityReportsQueryPageDefault = 1;
+export const getCommunityReportsQueryPageMax = 10000;
+
+
+
+export const GetCommunityReportsQueryParams = zod.object({
+  "page": zod.coerce.number().int().min(1).max(getCommunityReportsQueryPageMax).default(getCommunityReportsQueryPageDefault)
+})
+
+export const GetCommunityReportsResponse = zod.object({
+  "reports": zod.array(zod.object({
+  "id": zod.string(),
+  "target_id": zod.string(),
+  "reason": zod.string(),
+  "status": zod.string(),
+  "review_version": zod.int(),
+  "created_at": zod.string(),
+  "restricted": zod.boolean(),
+  "previews": zod.array(zod.object({
+  "entity": zod.string(),
+  "id": zod.string(),
+  "text": zod.string()
+}))
+})),
+  "has_more": zod.boolean()
+})
+
+
+/**
+ * @summary Record an idempotent, version-checked moderator decision
+ */
+export const reviewCommunityReportPathReportIdMax = 128;
+
+
+
+export const ReviewCommunityReportParams = zod.object({
+  "reportId": zod.coerce.string().min(1).max(reviewCommunityReportPathReportIdMax)
+})
+
+export const reviewCommunityReportBodyReasonMax = 2000;
+
+export const reviewCommunityReportBodyVersionMin = 0;
+
+export const reviewCommunityReportBodyRequestKeyMin = 16;
+export const reviewCommunityReportBodyRequestKeyMax = 128;
+
+
+
+export const ReviewCommunityReportBody = zod.object({
+  "action": zod.enum(['restrict', 'restore', 'dismiss']),
+  "reason": zod.string().min(1).max(reviewCommunityReportBodyReasonMax),
+  "version": zod.int().min(reviewCommunityReportBodyVersionMin),
+  "request_key": zod.string().min(reviewCommunityReportBodyRequestKeyMin).max(reviewCommunityReportBodyRequestKeyMax)
+})
+
+export const ReviewCommunityReportResponse = zod.object({
+  "ok": zod.boolean(),
+  "id": zod.string(),
+  "action": zod.string()
+})
+
+
+/**
  * Accessible without signing in. Draft status is explicit; these pages are not approved release policies.
  * @summary Public English draft legal and support pages
  */
@@ -314,6 +447,7 @@ export const GetRideSocialResponse = zod.object({
   "bike": zod.string().nullable()
 })),
   "rides": zod.array(zod.object({
+  "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({
   "x": zod.number().min(getRideSocialResponseGroupsItemRidesItemTraceItemXMin).max(getRideSocialResponseGroupsItemRidesItemTraceItemXMax),
   "y": zod.number().min(getRideSocialResponseGroupsItemRidesItemTraceItemYMin).max(getRideSocialResponseGroupsItemRidesItemTraceItemYMax),
@@ -354,6 +488,7 @@ export const GetRideSocialResponse = zod.object({
   "bike": zod.string().nullable()
 })),
   "rides": zod.array(zod.object({
+  "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({
   "x": zod.number().min(getRideSocialResponseSuggestionsItemRidesItemTraceItemXMin).max(getRideSocialResponseSuggestionsItemRidesItemTraceItemXMax),
   "y": zod.number().min(getRideSocialResponseSuggestionsItemRidesItemTraceItemYMin).max(getRideSocialResponseSuggestionsItemRidesItemTraceItemYMax),
@@ -552,6 +687,7 @@ export const GetSharedRideGroupResponse = zod.object({
   "bike": zod.string().nullable()
 })),
   "rides": zod.array(zod.object({
+  "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({
   "x": zod.number().min(getSharedRideGroupResponseRidesItemTraceItemXMin).max(getSharedRideGroupResponseRidesItemTraceItemXMax),
   "y": zod.number().min(getSharedRideGroupResponseRidesItemTraceItemYMin).max(getSharedRideGroupResponseRidesItemTraceItemYMax),
@@ -761,6 +897,7 @@ export const getSharedRideEventResponseRidesItemIdempotencyKeyMax = 128;
 
 export const GetSharedRideEventResponse = zod.object({
   "event": zod.object({
+  "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({
   "x": zod.number().min(getSharedRideEventResponseEventTraceItemXMin).max(getSharedRideEventResponseEventTraceItemXMax),
   "y": zod.number().min(getSharedRideEventResponseEventTraceItemYMin).max(getSharedRideEventResponseEventTraceItemYMax),
@@ -788,6 +925,7 @@ export const GetSharedRideEventResponse = zod.object({
   "bike": zod.string().nullable()
 })),
   "rides": zod.array(zod.object({
+  "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({
   "x": zod.number().min(getSharedRideEventResponseRidesItemTraceItemXMin).max(getSharedRideEventResponseRidesItemTraceItemXMax),
   "y": zod.number().min(getSharedRideEventResponseRidesItemTraceItemYMin).max(getSharedRideEventResponseRidesItemTraceItemYMax),
@@ -849,6 +987,7 @@ export const getRideEventSuggestionsResponseIdempotencyKeyMax = 128;
 
 
 export const GetRideEventSuggestionsResponseItem = zod.object({
+  "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({
   "x": zod.number().min(getRideEventSuggestionsResponseTraceItemXMin).max(getRideEventSuggestionsResponseTraceItemXMax),
   "y": zod.number().min(getRideEventSuggestionsResponseTraceItemYMin).max(getRideEventSuggestionsResponseTraceItemYMax),
@@ -1333,6 +1472,7 @@ export const GetRedlineDataResponse = zod.object({
   "device_cleanup_proof": zod.string().optional(),
   "user": zod.record(zod.string(), zod.unknown()).nullable(),
   "collections": zod.record(zod.string(), zod.array(zod.object({
+  "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({
   "x": zod.number().min(getRedlineDataResponseCollectionsItemTraceItemXMin).max(getRedlineDataResponseCollectionsItemTraceItemXMax),
   "y": zod.number().min(getRedlineDataResponseCollectionsItemTraceItemYMin).max(getRedlineDataResponseCollectionsItemTraceItemYMax),
@@ -1399,6 +1539,7 @@ export const listRedlineEntitiesResponseItemsItemIdempotencyKeyMax = 128;
 
 export const ListRedlineEntitiesResponse = zod.object({
   "items": zod.array(zod.object({
+  "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({
   "x": zod.number().min(listRedlineEntitiesResponseItemsItemTraceItemXMin).max(listRedlineEntitiesResponseItemsItemTraceItemXMax),
   "y": zod.number().min(listRedlineEntitiesResponseItemsItemTraceItemYMin).max(listRedlineEntitiesResponseItemsItemTraceItemYMax),
@@ -1523,6 +1664,7 @@ export const getRedlineEntityResponseIdempotencyKeyMax = 128;
 
 
 export const GetRedlineEntityResponse = zod.object({
+  "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({
   "x": zod.number().min(getRedlineEntityResponseTraceItemXMin).max(getRedlineEntityResponseTraceItemXMax),
   "y": zod.number().min(getRedlineEntityResponseTraceItemYMin).max(getRedlineEntityResponseTraceItemYMax),
@@ -1631,6 +1773,7 @@ export const updateRedlineEntityResponseIdempotencyKeyMax = 128;
 
 
 export const UpdateRedlineEntityResponse = zod.object({
+  "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({
   "x": zod.number().min(updateRedlineEntityResponseTraceItemXMin).max(updateRedlineEntityResponseTraceItemXMax),
   "y": zod.number().min(updateRedlineEntityResponseTraceItemYMin).max(updateRedlineEntityResponseTraceItemYMax),
@@ -1758,6 +1901,7 @@ export const aggregateRedlineEntitiesResponseRowsItemIdempotencyKeyMax = 128;
 
 export const AggregateRedlineEntitiesResponse = zod.object({
   "rows": zod.array(zod.object({
+  "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({
   "x": zod.number().min(aggregateRedlineEntitiesResponseRowsItemTraceItemXMin).max(aggregateRedlineEntitiesResponseRowsItemTraceItemXMax),
   "y": zod.number().min(aggregateRedlineEntitiesResponseRowsItemTraceItemYMin).max(aggregateRedlineEntitiesResponseRowsItemTraceItemYMax),
@@ -1831,6 +1975,7 @@ export const getCrossedRidersResponseIdempotencyKeyMax = 128;
 
 
 export const GetCrossedRidersResponseItem = zod.object({
+  "community_review_id": zod.string().nullish().describe('Ride was saved privately rather than publishing content requiring safety review'),
   "trace": zod.array(zod.object({
   "x": zod.number().min(getCrossedRidersResponseTraceItemXMin).max(getCrossedRidersResponseTraceItemXMax),
   "y": zod.number().min(getCrossedRidersResponseTraceItemYMin).max(getCrossedRidersResponseTraceItemYMax),

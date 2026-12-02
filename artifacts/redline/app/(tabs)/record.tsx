@@ -29,6 +29,7 @@ import { getRecordingSnapshot, locationPrimerRequired } from '@/lib/recording/ru
 import { useRideOutbox } from '@/lib/recording/outbox-provider';
 import { uploadStore } from '@/lib/recording/outbox-store';
 import { usePresentationBlocker } from '@/lib/presentation';
+import { CommunityScreeningNotice } from '@/components/community';
 
 const SHORT_MSG = "Ride too short - not counted. Rides under 0.5 miles don't use a free ride.";
 
@@ -250,6 +251,7 @@ export default function Record() {
           startedAt={rec.draft?.startedAt ?? Date.now()} endedAt={rec.draft?.lastFixAt || Date.now()} disabled={detailsLocked} />
         </View>
 
+        <CommunityScreeningNotice testID="ride-save-screening-notice" />
         <Message text={err} />
         {limitHit ? <Button label="See ride options" icon="zap" variant="outline" onPress={() => router.push('/upgrade')} testID="save-upgrade" /> : null}
         <Button label={saving ? 'Saving…' : err || rec.draft?.savePayload ? 'Retry save' : 'Save ride'} icon="save" size="lg" disabled={!finished || saving || rec.busy || !rec.ready} loading={saving} onPress={save} testID="save-ride" />
