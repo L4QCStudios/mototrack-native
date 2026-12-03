@@ -16,8 +16,21 @@ const path = require('path');
 const { staticFile } = require('./static-path.cjs');
 
 const STATIC_ROOT = path.resolve(__dirname, '..', 'static-build');
+const PUBLIC_ROOT = path.resolve(__dirname, '..', 'public');
 const TEMPLATE_PATH = path.resolve(__dirname, 'templates', 'landing-page.html');
 const basePath = (process.env.BASE_PATH || '/').replace(/\/+$/, '');
+
+const PUBLIC_PWA_FILES = new Set([
+  '/manifest.json',
+  '/manifest.webmanifest',
+  '/sw.js',
+  '/register-sw.js',
+  '/offline.html',
+  '/icon-192.png',
+  '/icon-512.png',
+  '/apple-touch-icon.png',
+  '/favicon.svg',
+]);
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -119,13 +132,25 @@ function serveStaticFile(urlPath, res, staticRoot) {
   res.end(content);
 }
 
-function serveWebRequest(req, res, pathname, webRoot, landingPageTemplate, appName, mountPath) {
+function serveWebRequest(req, res, pathname, webRoot, publicRoot, landingPageTemplate, appName, mountPath) {
   if (pathname === '/download') {
     return serveLandingPage(req, res, landingPageTemplate, appName, mountPath);
   }
+  if (PUBLIC_PWA_FILES.has(pathname)) {
+    const publicFile = staticFile(publicRoot, pathname);
+    if (publicFile.status === 200) {
+      return serveStaticFile(pathname, res, publicRoot);
+    }
+  }
+
   const index = path.join(webRoot, 'index.html');
   if (!fs.existsSync(index)) {
-    return serveLandingPage(req, res, landingPageTemplate, appName, mountPath);
+    res.writeHead(503, {
+      'content-type': 'text/plain; charset=utf-8',
+      'retry-after': '60',
+    });
+    res.end('MotoTrack web build is unavailable.');
+    return;
   }
 
   const requestedPath = pathname === '/' ? '/index.html' : pathname;
@@ -146,6 +171,7 @@ const appName = getAppName();
 function createStaticServer(options = {}) {
   const staticRoot = options.staticRoot || STATIC_ROOT;
   const webRoot = options.webRoot || path.join(staticRoot, 'web');
+  const publicRoot = options.publicRoot || PUBLIC_ROOT;
   const mountPath = (options.basePath ?? basePath).replace(/\/+$/, '');
   return http.createServer((req, res) => {
     try {
@@ -165,7 +191,7 @@ function createStaticServer(options = {}) {
 
       }
 
-      serveWebRequest(req, res, pathname, webRoot, landingPageTemplate, appName, mountPath);
+      serveWebRequest(req, res, pathname, webRoot, publicRoot, landingPageTemplate, appName, mountPath);
     } catch {
       if (!res.headersSent) res.writeHead(400);
       res.end('Unable to serve this request');
