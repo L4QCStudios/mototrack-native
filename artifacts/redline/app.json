@@ -53,6 +53,7 @@
       "supportsTablet": false
     },
     "android": {
+      "package": "com.l4qcstudios.mototrack",
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO"
       ]
