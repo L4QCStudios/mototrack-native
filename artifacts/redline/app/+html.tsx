@@ -19,20 +19,21 @@ export default function Root({ children }: PropsWithChildren) {
       <meta name="viewport" content="width=device-width, initial-scale=1" />
       <title>MotoTrack — Every ride counts</title>
       <meta name="description" content="Record motorcycle rides, share with your crew, find riding events, and keep your garage. Every ride counts, whatever the pace." />
-      <meta name="theme-color" content={tokens.color.dark.background} />
+      <meta name="theme-color" content="#000000" />
       <meta property="og:title" content="MotoTrack — Every ride counts" />
       <meta property="og:description" content="Your rides. Your crew. Your garage. A rider-first motorcycle ride log." />
       <meta property="og:type" content="website" />
       <meta property="og:image" content="/icon-512.png" />
       <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
       <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-      <link rel="manifest" href="/manifest.webmanifest" />
+      <link rel="manifest" href="/manifest.json" />
       <ScrollViewStyleReset />
       <style dangerouslySetInnerHTML={{ __html: `html,body{background:${tokens.color.dark.background};color:${tokens.color.dark.foreground}}:is(button,a,input,textarea,select,summary,[tabindex]):focus-visible{outline:${tokens.foundation.component["focus-width"]} solid ${tokens.color.dark.ring}!important;outline-offset:${tokens.foundation.component["focus-offset"]}!important}${bootCss}` }} />
     </head>
     <body {...bodyAttributes}>{children}
       {/* Static boot placeholder outside the app root; removed by components/startup once React's branded view lays out. */}
       <div id={BOOT_PLACEHOLDER_ID} aria-hidden="true" dangerouslySetInnerHTML={{ __html: bootMarkup }} />
+      <script src="/register-sw.js" defer />
       {bodyNodes}</body>
   </html>;
 }

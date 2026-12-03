@@ -2,9 +2,10 @@
  * Standalone production server for Expo static builds.
  *
  * Serves the output of build.js (static-build/) with two special routes:
- * - GET / or /manifest with expo-platform header → platform manifest JSON
- * - GET / without expo-platform → landing page HTML
- * Everything else falls through to static file serving from ./static-build/.
+ * - GET / or /manifest with expo-platform header → native Expo manifest JSON
+ * - GET / without expo-platform → installable Expo web app
+ * - GET /download → optional Expo launch landing page
+ * Other web requests are served from static-build/web/.
  *
  * Zero external dependencies — uses only Node.js built-ins (http, fs, path).
  */
@@ -22,6 +23,7 @@ const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
@@ -117,11 +119,33 @@ function serveStaticFile(urlPath, res, staticRoot) {
   res.end(content);
 }
 
+function serveWebRequest(req, res, pathname, webRoot, landingPageTemplate, appName, mountPath) {
+  if (pathname === '/download') {
+    return serveLandingPage(req, res, landingPageTemplate, appName, mountPath);
+  }
+  const index = path.join(webRoot, 'index.html');
+  if (!fs.existsSync(index)) {
+    return serveLandingPage(req, res, landingPageTemplate, appName, mountPath);
+  }
+
+  const requestedPath = pathname === '/' ? '/index.html' : pathname;
+  const resolved = staticFile(webRoot, requestedPath);
+  if (resolved.status === 200) {
+    return serveStaticFile(requestedPath, res, webRoot);
+  }
+  if (resolved.status === 404 && String(req.headers.accept || '').includes('text/html')) {
+    return serveStaticFile('/index.html', res, webRoot);
+  }
+  res.writeHead(resolved.status);
+  res.end(resolved.status === 403 ? 'Forbidden' : resolved.status === 400 ? 'Bad Request' : 'Not Found');
+}
+
 const landingPageTemplate = fs.readFileSync(TEMPLATE_PATH, 'utf-8');
 const appName = getAppName();
 
 function createStaticServer(options = {}) {
   const staticRoot = options.staticRoot || STATIC_ROOT;
+  const webRoot = options.webRoot || path.join(staticRoot, 'web');
   const mountPath = (options.basePath ?? basePath).replace(/\/+$/, '');
   return http.createServer((req, res) => {
     try {
@@ -139,12 +163,9 @@ function createStaticServer(options = {}) {
           return serveManifest(platform, res, staticRoot);
         }
 
-        if (pathname === '/') {
-          return serveLandingPage(req, res, landingPageTemplate, appName, mountPath);
-        }
       }
 
-      serveStaticFile(pathname, res, staticRoot);
+      serveWebRequest(req, res, pathname, webRoot, landingPageTemplate, appName, mountPath);
     } catch {
       if (!res.headersSent) res.writeHead(400);
       res.end('Unable to serve this request');

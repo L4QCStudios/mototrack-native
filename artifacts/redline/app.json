@@ -59,7 +59,7 @@
       ]
     },
     "web": {
-      "favicon": "./public/favicon.svg",
+      "favicon": "./public/icon-512.png",
       "output": "static"
     },
     "plugins": [

@@ -188,6 +188,37 @@ async function startMetro(expoPublicDomain, expoPublicReplId) {
   process.exit(1);
 }
 
+async function exportWebPwa(expoPublicDomain, expoPublicReplId) {
+  console.log('Exporting the installable MotoTrack web app...');
+  const env = {
+    ...process.env,
+    EXPO_PUBLIC_DOMAIN: expoPublicDomain,
+    EXPO_PUBLIC_REPL_ID: expoPublicReplId || '',
+    EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY:
+      process.env.CLERK_PUBLISHABLE_KEY ||
+      process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY ||
+      '',
+    ...(process.env.CLERK_PROXY_URL
+      ? { EXPO_PUBLIC_CLERK_PROXY_URL: `https://${expoPublicDomain}${process.env.CLERK_PROXY_URL}` }
+      : {}),
+  };
+  await new Promise((resolve, reject) => {
+    const child = spawn(
+      'pnpm',
+      ['exec', 'expo', 'export', '--platform', 'web', '--output-dir', 'static-build/web'],
+      { cwd: projectRoot, env, stdio: 'inherit' },
+    );
+    child.once('error', reject);
+    child.once('close', (code) => {
+      if (code === 0) resolve();
+      else reject(new Error(`Expo web export exited with code ${code}`));
+    });
+  });
+  const html = path.join(projectRoot, 'static-build', 'web', 'index.html');
+  if (!fs.existsSync(html)) throw new Error('Expo web export did not produce index.html.');
+  console.log('Installable web app exported');
+}
+
 async function downloadFile(url, outputPath) {
   const controller = new AbortController();
   const fiveMinMS = 5 * 60 * 1_000;
@@ -524,7 +555,7 @@ function updateManifests(manifests, timestamp, baseUrl, assetsByHash) {
 }
 
 async function main() {
-  console.log('Building static Expo Go deployment...');
+  console.log('Building MotoTrack web app and native Expo bundles...');
 
   setupSignalHandlers();
 
@@ -536,6 +567,7 @@ async function main() {
   prepareDirectories(timestamp);
   clearMetroCache();
 
+  await exportWebPwa(domain, expoPublicReplId);
   await startMetro(domain, expoPublicReplId);
 
   const downloadTimeout = 600000;
