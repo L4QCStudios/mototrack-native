@@ -11,12 +11,16 @@ test('PWA manifest has the requested identity, theme and root icon URLs', () => 
   const manifest = JSON.parse(fs.readFileSync(path.join(pub, 'manifest.json'), 'utf8'));
   assert.deepEqual({
     name: manifest.name, short_name: manifest.short_name, start_url: manifest.start_url,
-    display: manifest.display, background_color: manifest.background_color,
+    scope: manifest.scope, display: manifest.display, background_color: manifest.background_color,
     theme_color: manifest.theme_color, description: manifest.description,
   }, {
     name: 'MotoTrack', short_name: 'MotoTrack', start_url: '/', display: 'standalone',
-    background_color: '#ffffff', theme_color: '#000000', description: 'Track your motorcycle rides',
+    scope: '/', background_color: '#ffffff', theme_color: '#000000', description: 'Track your motorcycle rides',
   });
+  assert.ok(fs.existsSync(path.join(root, 'app', '(tabs)', 'index.tsx')), 'Expo Router root route should resolve to the Home tab');
+  const alternateManifest = JSON.parse(fs.readFileSync(path.join(pub, 'manifest.webmanifest'), 'utf8'));
+  assert.equal(alternateManifest.start_url, '/');
+  assert.equal(alternateManifest.scope, '/');
   for (const icon of manifest.icons) {
     assert.equal(icon.purpose, 'any maskable');
     assert.equal(icon.type, 'image/png');
@@ -39,6 +43,7 @@ test('Expo HTML links the requested manifest and registers the offline worker', 
   assert.match(html, /<link rel="manifest" href="\/manifest\.json"/);
   assert.match(html, /<script src="\/register-sw\.js" defer/);
   const worker = fs.readFileSync(path.join(pub, 'sw.js'), 'utf8');
+  assert.match(worker, /mototrack-shell-v3/);
   assert.match(worker, /const APP_SHELL = "\/"/);
   assert.match(worker, /cache\.addAll\(REQUIRED_SHELL_FILES\)/);
   assert.match(worker, /cache\.put\(APP_SHELL/);

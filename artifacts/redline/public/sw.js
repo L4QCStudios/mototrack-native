@@ -1,4 +1,4 @@
-const CACHE_NAME = "mototrack-shell-v2";
+const CACHE_NAME = "mototrack-shell-v3";
 const OFFLINE_PAGE = "/offline.html";
 const APP_SHELL = "/";
 const REQUIRED_SHELL_FILES = [
