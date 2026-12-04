@@ -31,6 +31,8 @@ import { AppTourProvider } from '@/lib/app-tour';
 import { LocalizationProvider } from '@/lib/localization/provider';
 import { useLocaleSnapshot } from '@/lib/localization/runtime';
 
+export const unstable_settings = { anchor: '(tabs)' };
+
 SplashScreen.preventAutoHideAsync();
 
 const domain = process.env.EXPO_PUBLIC_DOMAIN;

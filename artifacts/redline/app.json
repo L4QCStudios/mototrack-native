@@ -54,6 +54,7 @@
     },
     "android": {
       "package": "com.l4qcstudios.mototrack",
+      "versionCode": 4,
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO"
       ]
