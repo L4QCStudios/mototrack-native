@@ -9,8 +9,6 @@ import { RecordTabIcon, TabBarIcon, tabBarScreenOptions } from '@workspace/motot
 import { C, M, space } from '@workspace/mototrack-ui/components/native/theme';
 import { WebTabScene } from '@/components/WebTabScene';
 
-export const unstable_settings = { anchor: 'index' };
-
 function NativeTabLayout() {
   return (
     <NativeTabs tintColor={C.orange}>

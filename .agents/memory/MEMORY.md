@@ -30,3 +30,4 @@
 - [Rewarded-ad workflow](rewarded-ad-workflow.md) — verify native SDK publishing support first; secure server rewards separately from blocked ad delivery.
 - [Public legal policy](public-legal-policy.md) — do not infer company registration from the studio brand; privacy requests use the public support contact too.
 - [Validation startup isolation](validation-startup-isolation.md) — registration can attach checks to the default Run workflow; keep CI out of app launch and preserve startup settings.
+- [Android release identity](android-release-identity.md) — use native Expo, not PWABuilder; preserve the existing package and signing key.

@@ -24,6 +24,20 @@ const Stack = { Screen: 'Screen', Protected: 'Protected' };
 const theme = { C: {}, M: {}, s: {}, space: {} };
 const rootFile = path.join(root, 'app/_layout.tsx');
 const parsed = ts.createSourceFile(rootFile, fs.readFileSync(rootFile, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+test('cold-start anchor resolves to the existing Home tabs without replacing deep links', () => {
+  const settings = parsed.statements.find(n => ts.isVariableStatement(n) &&
+    n.declarationList.declarations.some(d => d.name.getText(parsed) === 'unstable_settings'));
+  assert.ok(settings, 'The root navigator must declare its cold-start anchor');
+  const actual = evaluate(settings.getText(parsed), rootFile, {}).unstable_settings;
+  const { getLayoutAnchor } = require(path.join(sdk, 'build/layoutAnchor.js'));
+  const node = {
+    type: 'layout', contextKey: './_layout.tsx',
+    children: [{ route: '(tabs)' }, { route: 'events/[eventId]' }],
+    loadRoute: () => ({ unstable_settings: actual }),
+  };
+  assert.equal(getLayoutAnchor(node), '(tabs)');
+  assert.ok(fs.existsSync(path.join(root, 'app/(tabs)/index.tsx')), 'Home must exist at /');
+});
 const navFunction = parsed.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === 'RootLayoutNav');
 assert.ok(navFunction, 'Test the actual root navigator declaration, not a copied guard');
 function declaredRoutes(signedIn, session) {
